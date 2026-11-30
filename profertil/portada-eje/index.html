@@ -642,8 +642,9 @@ h1, h2, h3, p, figure { margin: 0; }
 
   // ── Forma de las secciones ──────────────────────────────────────────────────────────────────────
   // Una Forma grande en el color claro del par, detrás de las filas. Es una capa lenta, con el mismo lenguaje que la foto
-  // de Cifras: FORMA.vel es su velocidad en pantalla (1 = con la página, 0 = fija). En el centro de la pantalla está donde
-  // la pone el diseño; al asomar va más arriba y al salir más abajo, siempre recortada dentro de la sección.
+  // de Cifras: FORMA.vel es su velocidad en pantalla (1 = con la página, 0 = fija en la pantalla). Cuando el borde de
+  // arriba de la sección llega al borde de arriba de la pantalla, la Forma está donde la pone el diseño; antes y después
+  // se corre (1 - vel) por cada px de scroll, sin topes, así con 0 queda clavada. Siempre recortada dentro de la sección.
   // Posición y tamaño en px del diseño de 1440 (Figma): x 487, y 262, 2123 de ancho.
   var FORMA = { x: 487, y: 262, escala: 1, vel: .2 };
   var secciones = document.querySelector(".pe-secciones"), forma = secciones.querySelector(".pe-forma"), MF = null;
@@ -651,15 +652,14 @@ h1, h2, h3, p, figure { margin: 0; }
     forma.style.setProperty("--fx", FORMA.x); forma.style.setProperty("--fy", FORMA.y); forma.style.setProperty("--fs", FORMA.escala);
   }
   function medirForma() {
-    var top = arriba(secciones) + forma.offsetTop, h = forma.offsetHeight;
-    MF = { y: null, ini: top - H, largo: H + h };
+    MF = { y: null, ancla: arriba(secciones) };
   }
   function cuadroForma(forzar) {
     if (!MF) return;
     var y = scrollY;
     if (y === MF.y && !forzar) return;
     MF.y = y;
-    var d = (1 - FORMA.vel) * MF.largo / 2, yF = mueve ? -d + 2 * d * lim((y - MF.ini) / MF.largo) : 0;
+    var yF = mueve ? (1 - FORMA.vel) * (y - MF.ancla) : 0;
     pon(forma, "transform", ty(yF));
   }
   function cuadroCapas(forzar) { cuadroCifras(forzar); cuadroForma(forzar); }
