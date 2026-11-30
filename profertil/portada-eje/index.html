@@ -54,7 +54,6 @@
 <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../componentes/tokens.css">
 <link rel="stylesheet" href="../componentes/base.css">
-<link rel="stylesheet" href="../animadores-texto/animadores.css">
 <link rel="preload" as="image" href="media/campo.webp" media="(min-width: 761px)">
 <link rel="preload" as="image" href="media/campo-chica.webp" media="(max-width: 760px)">
 <style>
@@ -99,6 +98,8 @@ h1, h2, h3, p, figure { margin: 0; }
 .pe-h3 { font: 600 40px/40px var(--f-display); letter-spacing: -.035em; }
 /* Piezas que parte el Revelado con scroll de la librería. */
 .pf-sr__w, .pf-sr__p { display: inline-block; }
+/* Capas: el motor de scroll las corre con translate (cada una a su velocidad, data-vel). */
+[data-vel] { will-change: translate; }
 
 /* ── Composición con Formas (hero y cierre) ─────────────────────────────────
    Dos Formas del sistema giradas forman el borde; en el hero, la foto va recortada con la Forma.
@@ -118,7 +119,8 @@ h1, h2, h3, p, figure { margin: 0; }
   -webkit-mask-image: url(media/mascara.svg); mask-image: url(media/mascara.svg); -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
   -webkit-mask-size: calc(1283.85 * var(--e) * var(--k)) calc(1389.37 * var(--e) * var(--k)); mask-size: calc(1283.85 * var(--e) * var(--k)) calc(1389.37 * var(--e) * var(--k));
   -webkit-mask-position: calc((859.02 - 641.93 * var(--k)) * var(--e)) calc((264.1 - 694.69 * var(--k)) * var(--e)); mask-position: calc((859.02 - 641.93 * var(--k)) * var(--e)) calc((264.1 - 694.69 * var(--k)) * var(--e)); }
-.pe-foto img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* La foto es más alta que la Forma que la recorta: baja más lenta que la página (capa 0,7x) sin dejar borde. */
+.pe-foto img { position: absolute; left: 0; top: -20%; width: 100%; height: 140%; object-fit: cover; }
 /* Filtro negro parejo sobre la foto: da contraste al título sin degradado. */
 .pe-foto::after { content: ""; position: absolute; inset: 0; background: rgb(0 0 0 / .28); }
 .pe-hero__enc { position: relative; display: flex; flex-direction: column; align-items: center; gap: 16px; width: min(720px, 100%); margin-inline: auto; color: var(--tiza); }
@@ -131,37 +133,25 @@ h1, h2, h3, p, figure { margin: 0; }
 .pe-cifras__cab .pe-h2 { color: var(--par-tinta); }
 .pe-cifras__cab p { color: var(--ink); }
 .pe-datos { position: relative; overflow: clip; padding: calc(252 * var(--u)) 0 calc(266 * var(--u)); }
-.pe-datos__foto { position: absolute; left: 0; top: -14%; width: 100%; height: 128%; object-fit: cover; }
+.pe-datos__foto { position: absolute; left: 0; top: -22%; width: 100%; height: 144%; object-fit: cover; }
 .pe-datos__lista { position: relative; display: flex; flex-direction: column; list-style: none; margin: 0; padding: 0; }
 /* Patrón de columnas: ancho a la izquierda, angosto a la derecha, angosto al medio; al cuarto vuelve a empezar. */
-.pe-dato { --x: 103.29; --w: 456.86; --v: 1; display: flex; flex-direction: column; align-items: center; gap: calc(36 * var(--u));
+.pe-dato { --x: 103.29; --w: 456.86; display: flex; flex-direction: column; align-items: center; gap: calc(36 * var(--u));
   width: calc(var(--w) * var(--u)); margin-left: calc(var(--x) * var(--u)); padding: calc(36 * var(--u)) 16px calc(28 * var(--u)); box-sizing: border-box;
   border-radius: calc(36 * var(--u)); background: var(--bg); color: var(--par-tinta); text-align: center; }
-.pe-dato:nth-child(3n + 2) { --x: 958.65; --w: 339.74; --v: 1.7; margin-top: calc(80 * var(--u)); }
-.pe-dato:nth-child(3n + 3) { --x: 335.35; --w: 339.74; --v: 1.3; margin-top: calc(123 * var(--u)); }
+.pe-dato:nth-child(3n + 2) { --x: 958.65; --w: 339.74; margin-top: calc(80 * var(--u)); }
+.pe-dato:nth-child(3n + 3) { --x: 335.35; --w: 339.74; margin-top: calc(123 * var(--u)); }
 .pe-dato:nth-child(3n + 1):not(:first-child) { margin-top: calc(110 * var(--u)); }
 .pe-dato__n { font: 600 max(56px, calc(104 * var(--u)))/.78 var(--f-display); letter-spacing: -.03em; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .pe-dato__desc { font: 400 18px/20px var(--f-body); }
-/* Parallax: la foto va más lenta que la página y cada tarjeta más rápida, cada columna a su velocidad (--v). */
-@keyframes pe-fondo { from { transform: translateY(-11%); } to { transform: translateY(11%); } }
-@keyframes pe-tarjeta { from { translate: 0 calc(var(--v) * 70px); } to { translate: 0 calc(var(--v) * -70px); } }
-/* Aparición: la tarjeta se descubre de abajo hacia arriba mientras entra en pantalla. */
-@keyframes pe-aparece { from { opacity: 0; scale: .94; clip-path: inset(40% 0 0 0 round calc(36 * var(--u))); } to { opacity: 1; scale: 1; clip-path: inset(0 0 0 0 round calc(36 * var(--u))); } }
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .pe-datos__foto { animation: pe-fondo linear both; animation-timeline: view(); animation-range: cover; }
-    .pe-dato { animation: pe-tarjeta linear both, pe-aparece linear both; animation-timeline: view(), view(); animation-range: cover, entry 10% entry 90%; }
-  }
-}
-
 /* ── Secciones del eje ── */
 .pe-secciones { position: relative; z-index: 1; margin-top: -31px; padding: 128px 0 160px; border-radius: 51px 51px 0 0; background: var(--par-2); color: var(--par-2-texto); }
 .pe-secciones .pe-cab { padding-inline: 24px; box-sizing: border-box; }
 .pe-filas { list-style: none; margin: 160px 0 0; padding: 0; }
 .pe-fila { display: grid; grid-template-columns: 1fr 1fr; height: calc(480 * var(--u)); }
 .pe-fila__foto { position: relative; overflow: hidden; border-bottom-left-radius: calc(117 * var(--u)); }
-/* Como en el carrusel de fotos: la foto es más alta que su marco (132%) y ese sobrante es el parallax. La mueve el JS. */
-.pe-fila__foto img { position: absolute; left: 0; top: 50%; width: 100%; height: 132%; object-fit: cover; transform: translate3d(0, -50%, 0); will-change: transform; }
+/* Como en el carrusel de fotos: la foto es más alta que su marco y ese sobrante es el parallax. La mueve el JS. */
+.pe-fila__foto img { position: absolute; left: 0; top: 50%; width: 100%; height: 150%; object-fit: cover; transform: translate3d(0, -50%, 0); will-change: transform; }
 .pe-fila__txt { display: flex; flex-direction: column; justify-content: center; gap: 16px; padding-left: calc(96 * var(--u)); }
 .pe-fila__txt p { max-width: 34ch; font: 400 18px/24px var(--f-body); }
 .pe-fila:nth-child(even) .pe-fila__foto { order: 2; border-radius: 0 calc(116 * var(--u)) 0 0; }
@@ -236,44 +226,44 @@ h1, h2, h3, p, figure { margin: 0; }
     <div class="pe-escena" aria-hidden="true">
       <div class="pe-borde pe-borde--a"></div>
       <div class="pe-borde pe-borde--b"></div>
-      <div class="pe-foto"><picture><source media="(max-width: 760px)" srcset="media/campo-chica.webp"><img src="media/campo.webp" alt="" fetchpriority="high"></picture></div>
+      <div class="pe-foto"><picture><source media="(max-width: 760px)" srcset="media/campo-chica.webp"><img src="media/campo.webp" alt="" fetchpriority="high" data-vel=".7" data-arriba></picture></div>
     </div>
-    <div class="pe-hero__enc">
+    <div class="pe-hero__enc" data-vel="1.18" data-arriba>
       <p class="pe-hero__eje">Sostenibilidad</p>
-      <h1 class="pe-h1" id="titulo" data-anim="sube" data-disparo="carga">Nutrir la tierra de forma sostenible</h1>
+      <h1 class="pe-h1" id="titulo">Nutrir la tierra de forma sostenible</h1>
     </div>
-    <div class="pe-bajada-caja" data-revela="resaltado">
+    <div class="pe-bajada-caja" data-revela="resaltado" data-vel="1.1" data-arriba>
       <p class="pe-bajada">La sostenibilidad orienta nuestro trabajo. Nuestros productos apuntalan el cuidado de uno de los principales recursos del país, <strong>el suelo.</strong></p>
     </div>
   </section>
 
   <section class="pe-cifras" aria-labelledby="t-cifras">
     <div class="pe-cifras__cab">
-      <div class="pe-cab" data-revela="sube">
+      <div class="pe-cab" data-revela="titulo" data-vel="1.12">
         <h2 class="pe-h2" id="t-cifras">Lo que medimos</h2>
         <p>Algunos números que muestran hasta dónde llega nuestro compromiso</p>
       </div>
     </div>
     <div class="pe-datos">
-      <img class="pe-datos__foto" src="media/campo-chica.webp" srcset="media/campo-chica.webp 1200w, media/campo.webp 2000w" sizes="100vw" alt="" loading="lazy">
+      <img class="pe-datos__foto" src="media/campo-chica.webp" srcset="media/campo-chica.webp 1200w, media/campo.webp 2000w" sizes="100vw" alt="" loading="lazy" data-vel=".75">
       <ul class="pe-datos__lista">
-        <li class="pe-dato"><figure><strong class="pe-dato__n" data-anim="cifra">66%</strong></figure><p class="pe-dato__desc">de la producción con energía renovable</p></li>
-        <li class="pe-dato"><figure><strong class="pe-dato__n" data-anim="cifra">9</strong></figure><p class="pe-dato__desc">Objetivos de Desarrollo Sostenible prioritarios</p></li>
+        <li class="pe-dato"><figure><strong class="pe-dato__n" data-cuenta>66%</strong></figure><p class="pe-dato__desc">de la producción con energía renovable</p></li>
+        <li class="pe-dato"><figure><strong class="pe-dato__n" data-cuenta>9</strong></figure><p class="pe-dato__desc">Objetivos de Desarrollo Sostenible prioritarios</p></li>
         <li class="pe-dato"><figure><strong class="pe-dato__n">2014</strong></figure><p class="pe-dato__desc">el año en que adherimos al Pacto Global</p></li>
-        <li class="pe-dato"><figure><strong class="pe-dato__n" data-anim="cifra">25</strong></figure><p class="pe-dato__desc">años produciendo en Bahía Blanca</p></li>
+        <li class="pe-dato"><figure><strong class="pe-dato__n" data-cuenta>25</strong></figure><p class="pe-dato__desc">años produciendo en Bahía Blanca</p></li>
       </ul>
     </div>
   </section>
 
   <section class="pe-secciones" aria-labelledby="t-secciones">
-    <div class="pe-cab" data-revela="sube">
+    <div class="pe-cab" data-revela="titulo" data-vel="1.12">
       <h2 class="pe-h2" id="t-secciones">Cómo lo hacemos</h2>
       <p>Tres frentes ordenan nuestra gestión sostenible</p>
     </div>
     <ul class="pe-filas">
-      <li class="pe-fila"><div class="pe-fila__foto"><img src="../carrusel-fotos/fotos/demo-3.webp" alt="" loading="lazy"></div><article class="pe-fila__txt"><h3 class="pe-h3">Certificaciones</h3><p>Normas ISO 9001, 14001, 45001 y 50001, Cuidado Responsable, Protect &amp; Sustain y Carbono Neutro.</p></article></li>
-      <li class="pe-fila"><div class="pe-fila__foto"><img src="../carrusel-fotos/fotos/demo-2.webp" alt="" loading="lazy"></div><article class="pe-fila__txt"><h3 class="pe-h3">Cuidado ambiental</h3><p>Medimos y reducimos el impacto de nuestra operación en el aire, el agua y el suelo.</p></article></li>
-      <li class="pe-fila"><div class="pe-fila__foto"><img src="../carrusel-fotos/fotos/demo-1.webp" alt="" loading="lazy"></div><article class="pe-fila__txt"><h3 class="pe-h3">Comunidad</h3><p>Club de Huertas, Visitas a Planta, Creciendo en Comunidad y Mesa de Proyectos.</p></article></li>
+      <li class="pe-fila"><div class="pe-fila__foto"><img src="../carrusel-fotos/fotos/demo-3.webp" alt="" loading="lazy"></div><article class="pe-fila__txt" data-revela="titulo" data-vel="1.16"><h3 class="pe-h3">Certificaciones</h3><p>Normas ISO 9001, 14001, 45001 y 50001, Cuidado Responsable, Protect &amp; Sustain y Carbono Neutro.</p></article></li>
+      <li class="pe-fila"><div class="pe-fila__foto"><img src="../carrusel-fotos/fotos/demo-2.webp" alt="" loading="lazy"></div><article class="pe-fila__txt" data-revela="titulo" data-vel="1.16"><h3 class="pe-h3">Cuidado ambiental</h3><p>Medimos y reducimos el impacto de nuestra operación en el aire, el agua y el suelo.</p></article></li>
+      <li class="pe-fila"><div class="pe-fila__foto"><img src="../carrusel-fotos/fotos/demo-1.webp" alt="" loading="lazy"></div><article class="pe-fila__txt" data-revela="titulo" data-vel="1.16"><h3 class="pe-h3">Comunidad</h3><p>Club de Huertas, Visitas a Planta, Creciendo en Comunidad y Mesa de Proyectos.</p></article></li>
     </ul>
   </section>
 
@@ -282,8 +272,8 @@ h1, h2, h3, p, figure { margin: 0; }
       <div class="pe-borde pe-borde--a"></div>
       <div class="pe-borde pe-borde--b"></div>
     </div>
-    <div class="pe-cab">
-      <div data-revela="sube"><h2 class="pe-h2" id="t-cierre">Reporte de Sostenibilidad</h2></div>
+    <div class="pe-cab" data-vel="1.12">
+      <div data-revela="titulo"><h2 class="pe-h2" id="t-cierre">Reporte de Sostenibilidad</h2></div>
       <a class="pf-boton-color" href="https://rs.profertil.com.ar" target="_blank" rel="noopener">Ver el reporte<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
     </div>
   </section>
@@ -307,20 +297,28 @@ h1, h2, h3, p, figure { margin: 0; }
 </script>
 <script src="../componentes/c/revela-scroll.js"></script>
 <script src="../componentes/c/carrusel.js"></script>
-<script src="../animadores-texto/animadores.js"></script>
 <script>
 (function () {
   document.getElementById("logo").innerHTML = window.LOGO_BLANCO;
 
-  // Revelado con scroll (componente revela-scroll): arma las partes con su html() y corre su js() sobre este bloque.
-  // Las palabras en <strong> conservan el peso.
+  var quieto = matchMedia("(prefers-reduced-motion: reduce)");
+  function lim(x) { return Math.min(1, Math.max(0, x)); }
+  function sale(x) { return 1 - Math.pow(1 - x, 3); }
+
+  // ── Textos: Revelado con scroll (componente revela-scroll), en modo Scroll ──────────────────────
+  // Arma las partes con el html() del componente y corre su js() sobre el bloque, con los valores de una variante
+  // más los controles que se pisan. Todo sigue la posición del scroll: si se vuelve, se apaga.
+  //  - resaltado: la variante Resaltado tal cual; el color es el del par.
+  //  - titulo: palabra por palabra, efecto Sube, sin desenfoque ni giro, con un leve suavizado.
+  // El tramo del componente va desde que el bloque asoma hasta que su final llega al borde de abajo; un título de una
+  // línea lo recorre en 50 px. "recorrido" alarga ese tramo con un relleno invisible (que no ocupa lugar) para que
+  // el revelado se vea mientras el texto sube por la pantalla.
   var RS = Libreria.piezas["revela-scroll"];
-  function revelar(caja) {
-    var el = caja.querySelector("h1, h2, .pe-bajada");
-    var s = {};
-    RS.controles.forEach(function (c) { if (c && c.id) s[c.id] = c.def; });
-    var v = RS.variantes.filter(function (x) { return x[0] === caja.dataset.revela; })[0];
-    Object.assign(s, v[3]);
+  var REVELA = {
+    resaltado: { variante: "resaltado", pisar: {}, recorrido: "55vh" },
+    titulo: { variante: "revelado", pisar: { efecto: "sube", desenfoque: false, giro: 0, opacidad: 0, paso: .07, suavizado: .4 }, recorrido: "36vh" }
+  };
+  function partir(el, s) {
     // Qué palabras van en negrita, por su orden.
     var fuertes = [], n = 0;
     (function recorrer(nodo, fuerte) {
@@ -336,12 +334,123 @@ h1, h2, h3, p, figure { margin: 0; }
     el.classList.add("pf-sr__t");
     var ws = el.querySelectorAll(".pf-sr__w");
     fuertes.forEach(function (i) { if (ws[i]) ws[i].classList.add("pe-fuerte"); });
-    // El color del resaltado es el del par.
-    caja.style.setProperty("--sr-resalte", "var(--par-resalte)");
+  }
+  function ajustes(variante, pisar) {
+    var s = {};
+    RS.controles.forEach(function (c) { if (c && c.id) s[c.id] = c.def; });
+    var v = RS.variantes.filter(function (x) { return x[0] === variante; })[0];
+    return Object.assign(s, v[3], pisar);
+  }
+  function revelar(caja) {
+    var R = REVELA[caja.dataset.revela], el = caja.querySelector("h2, h3, .pe-bajada"), s = ajustes(R.variante, R.pisar);
+    partir(el, s);
+    el.style.paddingBottom = R.recorrido; el.style.marginBottom = "-" + R.recorrido; el.style.pointerEvents = "none";
+    caja.style.setProperty("--sr-resalte", "var(--par-resalte)");   // el resaltado, en el color del par
     new Function("document", RS.js(s))({ querySelector: function () { return caja; }, documentElement: document.documentElement, fonts: document.fonts });
   }
   var bajada = document.querySelector('[data-revela="resaltado"]'), bajadaHTML = bajada.innerHTML;
   document.querySelectorAll("[data-revela]").forEach(revelar);
+
+  // El h1 arranca completo (está arriba de todo) y se desarma palabra por palabra al bajar; al volver se rearma.
+  var h1 = document.getElementById("titulo");
+  partir(h1, ajustes("revelado", {}));
+  var palabrasH1 = [].slice.call(h1.querySelectorAll(".pf-sr__p"));
+
+  // Tarjetas de cifras: cada columna a su velocidad (patrón de tres que se repite).
+  var VEL_DATO = [1.15, 1.35, 1.25];
+  [].forEach.call(document.querySelectorAll(".pe-dato"), function (d, i) { d.dataset.vel = VEL_DATO[i % 3]; });
+
+  // ── Motor de capas ─────────────────────────────────────────────────────────────────────────────
+  // La misma mecánica del carrusel de fotos (c/carrusel.js), llevada al scroll de la página: una sola posición
+  // suavizada (S) persigue al scroll con su suavizado por cuadro (igual a cualquier tasa de cuadros) y se frena
+  // cuando queda a menos de QUIETO. Cada capa [data-vel] se corre con translate según S:
+  //   velocidad 1 = va con la página; 0,7 = más lenta (fotos de fondo); 1,2 = más rápida (textos y tarjetas).
+  // Cada capa queda en su lugar cuando su centro pasa por el centro de la pantalla (en el hero, data-arriba: con la página arriba de todo), así en reposo
+  // todo queda donde lo pone el diseño.
+  var CR = Libreria.piezas["carrusel-fotos"], def = {};
+  CR.controles.forEach(function (c) { if (c && c.id) def[c.id] = c.def; });
+  // Las constantes del carrusel: suavizado con mouse (control Suavizado) y con el dedo, umbral de quieto,
+  // y la curva y el rango del parallax de la foto dentro de su marco.
+  var C = { SUAVIZADO: def.suave, SUAVIZADO_TACTIL: 0.09, QUIETO: 0.4, PARALAJE_CURVA: def.curva, PARALAJE_RANGO: 0.78 };
+  var tactil = matchMedia("(pointer: coarse)");
+  var capas = [].slice.call(document.querySelectorAll("[data-vel]"));
+  var marcos = [].slice.call(document.querySelectorAll(".pe-fila__foto")), fotos = marcos.map(function (m) { return m.querySelector("img"); });
+  var H = innerHeight, med = [], medF = [], S = scrollY, objetivo = scrollY, ultimo = 0, corriendo = false;
+
+  function medir() {
+    H = innerHeight;
+    capas.forEach(function (c) { c.style.translate = "none"; });
+    med = capas.map(function (c) {
+      var r = c.getBoundingClientRect(), n = c.querySelector("[data-cuenta]");
+      var m = { el: c, v: +c.dataset.vel, arriba: c.hasAttribute("data-arriba"), top: r.top + scrollY, centro: r.top + scrollY + r.height / 2, dato: c.classList.contains("pe-dato") };
+      if (n) { var t = n.dataset.cuenta || n.textContent.trim(); n.dataset.cuenta = t; var mm = t.match(/^(\d+)(.*)$/); m.num = n; m.fin = +mm[1]; m.suf = mm[2]; }
+      return m;
+    });
+    // Filas: como en el carrusel, cuánto sobra la foto a cada lado de su marco y su rango de recorrido.
+    medF = marcos.map(function (m, i) {
+      var r = m.getBoundingClientRect();
+      return { centro: r.top + scrollY + r.height / 2, alto: r.height, tope: Math.max(0, (fotos[i].offsetHeight - r.height) / 2) };
+    });
+    pintar();
+  }
+
+  function pintar() {
+    var q = quieto.matches;
+    med.forEach(function (m) {
+      var y = 0;
+      if (!q) {
+        var rel = m.arriba ? -S : m.centro - (S + H / 2);
+        y = -(1 - m.v) * rel;
+      }
+      if (m.dato) {
+        // Aparición atada al scroll: sube desde abajo y se vuelve opaca mientras la tarjeta entra (de 100% a 50% del alto
+        // de la pantalla); el número cuenta con el mismo avance. Al volver se desarma.
+        var t = q ? 1 : sale(lim((H - (m.top - S)) / (H * .5)));
+        y += (1 - t) * 160;
+        m.el.style.opacity = q ? "" : t.toFixed(3);
+        if (m.num) m.num.textContent = Math.round(m.fin * t) + m.suf;
+      }
+      m.el.style.translate = y ? "0 " + y.toFixed(1) + "px" : "";
+    });
+    // h1: en la primera media pantalla de scroll cada palabra sube y se apaga, una después de la otra.
+    var n = palabrasH1.length, paso = .09, tramo = .45, at = (q ? 0 : lim(S / (H * .5))) * (tramo + (n - 1) * paso);
+    palabrasH1.forEach(function (w, i) {
+      var t = lim((at - i * paso) / tramo);
+      w.style.opacity = t ? (1 - t).toFixed(3) : "";
+      w.style.transform = t ? "translateY(" + (-t * 45).toFixed(1) + "%)" : "";
+    });
+    // Filas: el marco (la máscara) va con la página y la foto se corre adentro con la curva del carrusel.
+    medF.forEach(function (m, i) {
+      var rel = m.centro - (S + H / 2);
+      if (Math.abs(rel) > H + m.alto) return;
+      var p = 0;
+      if (!q) {
+        var rango = (H + m.alto) / 2 * C.PARALAJE_RANGO;
+        var a = Math.max(-1, Math.min(1, -rel / rango));
+        p = Math.sign(a) * Math.pow(Math.abs(a), C.PARALAJE_CURVA) * m.tope;
+      }
+      fotos[i].style.transform = "translate3d(0, calc(-50% + " + p.toFixed(2) + "px), 0)";
+    });
+  }
+
+  function tick(ahora) {
+    var f = Math.min(4, (ahora - ultimo) / 16.667); ultimo = ahora;     // cuadros de 60 fps transcurridos
+    var suave = tactil.matches ? C.SUAVIZADO_TACTIL : C.SUAVIZADO;
+    S += (objetivo - S) * (quieto.matches ? 1 : 1 - Math.pow(1 - suave, f));
+    var llego = Math.abs(objetivo - S) < C.QUIETO;
+    if (llego) S = objetivo;
+    pintar();
+    if (llego) corriendo = false; else requestAnimationFrame(tick);
+  }
+  function arrancar() { if (!corriendo) { corriendo = true; ultimo = performance.now(); requestAnimationFrame(tick); } }
+  addEventListener("scroll", function () { objetivo = scrollY; arrancar(); }, { passive: true });
+  function rehacer() { objetivo = S = scrollY; medir(); }
+  addEventListener("resize", rehacer);
+  if (document.fonts) document.fonts.ready.then(rehacer);
+  addEventListener("load", rehacer);
+  quieto.addEventListener("change", rehacer);
+  rehacer();
+  window.peMotor = { medir: rehacer, estado: function () { return { S: S, objetivo: objetivo }; } };
 
   // Barra: se vuelve sólida al bajar.
   var barra = document.getElementById("pf-top"), pedido = false;
@@ -351,51 +460,6 @@ h1, h2, h3, p, figure { margin: 0; }
   }
   addEventListener("scroll", function () { if (!pedido) { pedido = true; requestAnimationFrame(tic); } }, { passive: true });
   tic();
-
-  // Filas de secciones con la lógica del carrusel de fotos (componente carrusel-fotos), llevada al scroll:
-  // una sola posición suavizada persigue al scroll con el mismo suavizado por cuadro, y cada foto, más alta que su
-  // marco, se corre con la misma curva de parallax. El marco (la máscara) va con la página; la foto, a otra velocidad.
-  (function () {
-    var CR = Libreria.piezas["carrusel-fotos"], s = {};
-    CR.controles.forEach(function (c) { if (c && c.id) s[c.id] = c.def; });
-    var C = JSON.parse(CR.js(s).match(/var C = (\{[^}]*\});/)[1]);   // las constantes del carrusel, tal cual
-    var marcos = [].slice.call(document.querySelectorAll(".pe-fila__foto")), imgs = marcos.map(function (m) { return m.querySelector("img"); });
-    var reducido = matchMedia("(prefers-reduced-motion: reduce)"), tactil = matchMedia("(pointer: coarse)");
-    var objetivo = scrollY, actual = scrollY, ultimo = 0, corriendo = false, H = innerHeight, med = [];
-    function medir() {
-      H = innerHeight;
-      med = marcos.map(function (m, i) {
-        var r = m.getBoundingClientRect();
-        return { centro: r.top + scrollY + r.height / 2, alto: r.height, tope: Math.max(0, (imgs[i].offsetHeight - r.height) / 2) };
-      });
-    }
-    function pintar() {
-      med.forEach(function (m, i) {
-        var rel = m.centro - (actual + H / 2);             // del centro del marco al centro de la pantalla
-        if (Math.abs(rel) > H + m.alto) return;
-        var rango = (H + m.alto) / 2 * C.PARALAJE_RANGO;
-        var a = Math.max(-1, Math.min(1, -rel / rango));
-        var p = Math.sign(a) * Math.pow(Math.abs(a), C.PARALAJE_CURVA) * m.tope;
-        imgs[i].style.transform = "translate3d(0, calc(-50% + " + p.toFixed(2) + "px), 0)";
-      });
-    }
-    function tick(ahora) {
-      var f = Math.min(4, (ahora - ultimo) / 16.667); ultimo = ahora;     // cuadros de 60 fps transcurridos
-      var suave = tactil.matches ? C.SUAVIZADO_TACTIL : C.SUAVIZADO;
-      actual += (objetivo - actual) * (reducido.matches ? 1 : 1 - Math.pow(1 - suave, f));
-      var llego = Math.abs(objetivo - actual) < C.QUIETO;
-      if (llego) actual = objetivo;
-      pintar();
-      if (llego) corriendo = false; else requestAnimationFrame(tick);
-    }
-    function arrancar() { if (!corriendo) { corriendo = true; ultimo = performance.now(); requestAnimationFrame(tick); } }
-    addEventListener("scroll", function () { objetivo = scrollY; arrancar(); }, { passive: true });
-    function rehacer() { medir(); objetivo = actual = scrollY; pintar(); }
-    addEventListener("resize", rehacer);
-    imgs.forEach(function (im) { im.addEventListener("load", rehacer); });
-    if (document.fonts) document.fonts.ready.then(rehacer);
-    rehacer();
-  })();
 
   // Selector de par: cambia data-par en <html>. El resaltado toma su color al arrancar, así que la bajada se vuelve a montar.
   var sel = document.querySelector(".pe-pares .pf-selector"), ind = sel.querySelector(".pf-selector__ind"), botones = sel.querySelectorAll("button");
@@ -413,10 +477,8 @@ h1, h2, h3, p, figure { margin: 0; }
   }
   function cambiar(par, quieto) {
     elegir(par, quieto);
-    var nueva = bajada.cloneNode(false);
-    nueva.innerHTML = bajadaHTML;
-    bajada.replaceWith(nueva); bajada = nueva;
-    revelar(nueva);
+    bajada.innerHTML = bajadaHTML;
+    revelar(bajada);
   }
   botones.forEach(function (b) { b.addEventListener("click", function () { cambiar(b.dataset.par); }); });
   // El par también se elige desde el link (#verde, #azul, #amarillo, #naranja).
