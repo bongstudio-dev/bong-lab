@@ -211,34 +211,12 @@ h1, h2, h3, p, figure { margin: 0; }
 .pe-dato__n { font: 600 max(56px, calc(104 * var(--u)))/.78 var(--f-display); letter-spacing: -.03em; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .pe-dato__desc { font: 400 18px/20px var(--f-body); color: var(--foto-texto); }
 .pe-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-/* ── Panel de ajustes de la Forma (solo con ?tweaker) ── Fondo opaco y sin desenfoque: no suma costo al scroll. */
-.pe-aj { position: fixed; z-index: 70; top: 88px; right: 16px; width: 248px; max-height: calc(100svh - 104px); overflow: auto; box-sizing: border-box; padding: 10px 12px 12px;
-  border-radius: 16px; background: var(--tiza); border: 1px solid rgb(10 30 74 / .14); color: var(--ink); font: 400 13px/1.3 var(--f-body); }
-.pe-aj__cab { display: flex; align-items: center; gap: 8px; }
-.pe-aj__cab b { flex: 1; font-weight: 600; }
-.pe-aj button { font: inherit; color: inherit; cursor: pointer; border: 1px solid rgb(10 30 74 / .18); background: transparent; border-radius: 999px; padding: 3px 9px; }
-.pe-aj button[aria-pressed="true"] { background: var(--azul); border-color: var(--azul); color: var(--tiza); }
-.pe-aj__pliega { padding: 3px 8px !important; }
-.pe-aj__cuerpo { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
-.pe-aj--plegado .pe-aj__cuerpo { display: none; }
-.pe-aj__fila { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.pe-aj__fila > span { flex: 1; }
-.pe-aj__fila > div { display: flex; gap: 3px; }
-.pe-aj__fila input { width: 100%; accent-color: var(--azul); }
-.pe-aj__fila output { min-width: 40px; text-align: right; font-variant-numeric: tabular-nums; }
-.pe-aj__ctl { display: grid; gap: 2px; }
-.pe-aj__formas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
-.pe-aj__pie { display: flex; justify-content: flex-end; gap: 6px; margin-top: 4px; }
 /* ── Secciones del eje ── */
 /* Se monta sobre la foto de Cifras (margen negativo = --solape de .pe-datos): la foto sigue debajo a su velocidad. */
-.pe-secciones { position: relative; z-index: 2; margin-top: calc(max(160px, calc(220 * var(--u))) * -1); padding: 128px 0 160px; border-radius: 51px 51px 0 0; background: var(--par-1); color: var(--par-1-texto); }
+/* Fondo marfil (tiza) en todos los pares: titulares en la tinta del par y bajadas en gris. */
+.pe-secciones { position: relative; z-index: 2; margin-top: calc(max(160px, calc(220 * var(--u))) * -1); padding: 128px 0 160px; border-radius: 51px 51px 0 0; background: var(--tiza); color: var(--par-tinta); }
+.pe-secciones .pe-cab p, .pe-fila__txt p { color: var(--color-gris-slogan); }
 .pe-secciones .pe-cab { padding-inline: 24px; box-sizing: border-box; }
-/* Forma de fondo (Master, Secciones del eje): una sola, en el color claro del par, detrás de las filas. La ubica el JS
-   con transform, medida desde el centro de la pantalla, y lo que sobra se recorta dentro de la sección, así no tapa el
-   cierre. Es una capa lenta que se mueve en cada cuadro: va en su propia capa para no volver a pintarse. */
-.pe-secciones { overflow: clip; }
-.pe-forma { position: absolute; z-index: 0; left: 0; top: 0; width: calc(2123.31 * var(--u)); transform-origin: 50% 50%; height: auto; aspect-ratio: var(--fa, 2123.31 / 2363.68);
-  fill: var(--par-2); pointer-events: none; will-change: transform; }
 .pe-secciones > .pe-cab, .pe-filas { position: relative; z-index: 1; }
 /* Filas: grilla de 12 columnas con margen de página. Foto en 6 columnas, una vacía y texto en 5; se alternan.
    La foto sangra hasta el borde de la pantalla y solo redondea el lado que mira al texto. Cada fila ocupa casi todo
@@ -265,13 +243,14 @@ h1, h2, h3, p, figure { margin: 0; }
 .pe-fila__txt { grid-area: b; display: flex; flex-direction: column; gap: 32px; }
 /* Mismo peso que el h2 de la sección (600). */
 .pe-fila .pe-h3 { font: 600 clamp(40px, 2.8vw, 52px)/1.12 var(--f-display); letter-spacing: -.025em; text-wrap: balance; }
-.pe-fila__txt p { font: 400 23px/1.26 var(--f-body); color: color-mix(in srgb, var(--par-1-texto) 80%, transparent); text-wrap: pretty; }
+.pe-fila__txt p { font: 400 23px/1.26 var(--f-body); text-wrap: pretty; }
 
 /* ── Cierre ── */
 .pe-cierre { position: relative; overflow: clip; height: calc(847 * var(--e)); min-height: 520px; box-sizing: border-box; padding: clamp(88px, 128 * var(--e), 140px) 24px 0; background: var(--par-2); color: var(--par-1-texto); }
-/* Colores invertidos respecto del hero: las Formas del empalme siguen el color oscuro de las secciones y el fondo del
-   cierre va en el claro. El título y el botón quedan sobre las Formas: van con el texto de --par-1. */
-.pe-cierre .pe-borde { background: var(--par-1); }
+/* Las Formas del empalme siguen el marfil de las secciones y el fondo del cierre va en el claro del par. El título
+   queda sobre las Formas: va en la tinta del par, como los titulares de las secciones. */
+.pe-cierre .pe-borde { background: var(--tiza); }
+.pe-cierre .pe-h2 { color: var(--par-tinta); }
 .pe-cierre .pe-borde { top: calc(-841.05 * var(--e)); }
 .pe-cierre .pe-borde--a { left: calc(367.52 * var(--e)); }
 .pe-cierre .pe-borde--b { left: calc(-120.52 * var(--e)); }
@@ -386,7 +365,6 @@ h1, h2, h3, p, figure { margin: 0; }
   </section>
 
   <section class="pe-secciones" aria-labelledby="t-secciones">
-    <svg class="pe-forma" viewBox="0 0 2123.31 2363.68" aria-hidden="true" focusable="false"><path d="M0.929412 1233.14C828.325 1282.2 1021.17 1806.95 1061.67 2123.94C1102.22 1806.93 1295.16 1282.39 2122.38 1233.34C2130.08 1475.44 2114.45 2329.25 1067.74 2363.31C1067.73 2363.42 1067.73 2363.48 1067.73 2363.48C1066.82 2363.45 1065.91 2363.42 1065.01 2363.39C1061.88 2363.49 1058.74 2363.59 1055.59 2363.68C1055.59 2363.68 1055.56 2363.48 1055.52 2363.11C8.85876 2329.03 -6.7646 1475.24 0.929412 1233.14Z"/><path d="M1148.21 86.0623C1528.18 466.035 1528.18 1082.1 1148.21 1462.07L1062.13 1548.13L976.073 1462.07C596.1 1082.1 596.1 466.035 976.073 86.0623L1062.13 0L1148.21 86.0623Z"/></svg>
     <div class="pe-cab" data-vel="1.12">
       <h2 class="pe-h2" id="t-secciones">Cómo lo hacemos</h2>
       <p>Cuatro frentes ordenan nuestra gestión sostenible</p>
@@ -556,7 +534,6 @@ h1, h2, h3, p, figure { margin: 0; }
     });
     salidaH1();
     medirCifras();
-    medirForma();
     alScroll();
     cuadroCapas(true);
   }
@@ -641,50 +618,7 @@ h1, h2, h3, p, figure { margin: 0; }
     });
   }
 
-  // ── Forma de las secciones ──────────────────────────────────────────────────────────────────────
-  // Una Forma grande en el color claro del par, detrás de las filas. Es una capa lenta, con el mismo lenguaje que la foto
-  // de Cifras: FORMA.vel es su velocidad en pantalla (1 = con la página, 0 = fija en la pantalla).
-  // Posición: x e y son la distancia del centro de la Forma al centro de la pantalla, en px del diseño de 1440. Valen
-  // tal cual cuando el centro de la sección pasa por el centro de la pantalla; antes y después la Forma se corre según
-  // su velocidad (con 0 se queda siempre ahí).
-  // Escala: va lineal de escala inicial (la sección asoma por abajo) a escala final (la sección termina de irse por arriba).
-  // Los valores por defecto reproducen el Figma (Forma de 2123 x 2364 en x 487, y 262 de una sección de 1440 x 2611).
-  var FORMA = { x: 829, y: 139, e0: 1, e1: 1, vel: .2, forma: "trigo" };
-  // Formas del Master (página #1): viewBox y trazado de cada una. Todas arrancan con el mismo ancho de diseño (2123 a
-  // 1440) y su propio alto; el tamaño final se ajusta con la escala.
-  var FORMAS = {
-    trigo: { nombre: "Trigo", vb: [2123.31, 2363.68], d: ["M0.929412 1233.14C828.325 1282.2 1021.17 1806.95 1061.67 2123.94C1102.22 1806.93 1295.16 1282.39 2122.38 1233.34C2130.08 1475.44 2114.45 2329.25 1067.74 2363.31C1067.73 2363.42 1067.73 2363.48 1067.73 2363.48C1066.82 2363.45 1065.91 2363.42 1065.01 2363.39C1061.88 2363.49 1058.74 2363.59 1055.59 2363.68C1055.59 2363.68 1055.56 2363.48 1055.52 2363.11C8.85876 2329.03 -6.7646 1475.24 0.929412 1233.14Z", "M1148.21 86.0623C1528.18 466.035 1528.18 1082.1 1148.21 1462.07L1062.13 1548.13L976.073 1462.07C596.1 1082.1 596.1 466.035 976.073 86.0623L1062.13 0L1148.21 86.0623Z"] },
-    plantas: { nombre: "Plantas", vb: [549, 496], d: ["M118.055 495C-147.411 217.847 117.741 1.73486 118.055 1.47897C150.89 33.5795 175.884 65.0124 194.423 95.5026C228.832 36.1397 271.903 1.47896 271.903 1.47896C305.133 33.5946 330.423 65.0421 349.18 95.5458C383.2 36.1565 425.799 1.47895 425.799 1.47895C669.324 239.557 481.72 440.771 425.799 495C393.551 461.333 369.133 428.566 351.12 396.978C323.87 443.067 290.607 477.069 271.903 495C239.284 461.335 214.585 428.57 196.363 396.983C169.425 443.069 136.544 477.07 118.055 495Z"] },
-    flor: { nombre: "Flor", vb: [861, 860], d: ["M3.75593e-05 859.258C19.0191 525.639 221.885 447.117 345.242 430.416C221.874 413.683 19.1303 335.104 0.117458 1.58862C86.007 -1.25238 369.921 3.76164 429.026 326.261C488.11 3.70414 772.054 -1.30997 857.948 1.52779C838.916 335.388 635.774 413.786 512.44 430.406C635.783 447.059 838.821 525.505 857.849 859.273C771.952 862.113 487.999 857.102 428.921 534.526C369.838 857.086 85.8947 862.098 3.75593e-05 859.258Z"] },
-    capas: { nombre: "Capas", vb: [416, 326], d: ["M415.484 162.189C415.484 183.488 411.293 204.579 403.151 224.256C395.009 243.934 383.076 261.814 368.032 276.875C352.988 291.935 335.128 303.884 315.472 312.035C295.815 320.186 274.748 324.38 253.472 324.38L253.472 261.11C249.222 266.646 244.613 271.915 239.663 276.875C224.639 291.935 206.802 303.884 187.172 312.035C167.541 320.186 146.502 324.38 125.254 324.38L125.254 266.586C122.265 270.144 119.119 273.577 115.824 276.875C100.781 291.935 82.921 303.884 63.265 312.035C43.6075 320.186 22.5403 324.38 1.2646 324.38L1.26456 5.43184e-05C22.5402 4.96664e-05 43.6074 4.1947 63.2649 12.3454C82.921 20.4963 100.781 32.4439 115.824 47.5046C119.119 50.8026 122.265 54.2357 125.254 57.7934L125.254 3.80592e-05C146.502 5.61738e-05 167.541 4.19464 187.172 12.3454C206.802 20.4963 224.639 32.4439 239.663 47.5046C244.613 52.4652 249.222 57.7334 253.472 63.2692L253.472 2.12454e-05C274.748 2.76275e-05 295.815 4.19461 315.472 12.3454C335.128 20.4963 352.988 32.4438 368.032 47.5046C383.076 62.565 395.009 80.4442 403.151 100.121C411.293 119.799 415.484 140.89 415.484 162.189Z"] },
-    gota: { nombre: "Gota", vb: [775, 626], d: ["M475.472 0.837734C478.163 0.954433 480.858 1.10067 483.549 1.28732C534.772 4.84072 584.329 20.9768 627.829 48.2568C671.33 75.5374 707.437 113.125 732.942 157.691C758.445 202.255 772.564 252.423 774.049 303.748C775.534 355.074 764.336 405.98 741.451 451.946C718.566 497.91 684.697 537.521 642.847 567.27C600.996 597.02 552.451 615.993 501.517 622.502C485.673 624.526 469.749 625.317 453.885 624.907L6.1026e-05 624.907C0.0013887 452.224 139.989 312.235 312.673 312.235L312.937 312.235C140.494 312.233 0.703452 172.443 0.702521 0.000372795L475.472 0.000270254L475.472 0.837734Z"] },
-    destello: { nombre: "Destello", vb: [397, 397], d: ["M198.244 0C199.966 0 201.361 1.39539 201.361 3.11714C201.361 71.7394 216.004 119.517 246.89 150.203C277.78 180.893 325.564 195.127 393.372 195.127C395.094 195.127 396.489 196.523 396.489 198.244C396.489 199.966 395.094 201.361 393.372 201.361C325.584 201.361 277.795 215.999 246.897 246.897C215.999 277.795 201.361 325.584 201.361 393.372C201.361 395.094 199.966 396.489 198.244 396.489C196.523 396.489 195.127 395.094 195.127 393.372C195.127 325.59 180.389 277.799 149.439 246.899C118.488 215.999 70.6965 201.361 3.11714 201.361C1.39539 201.361 0 199.966 0 198.244C0.000156205 196.522 1.39549 195.127 3.11714 195.127C70.7173 195.127 118.502 180.893 149.446 150.2C180.384 119.512 195.127 71.7342 195.127 3.11714C195.127 1.39548 196.522 0.000144279 198.244 0Z"] }
-  };
-  function ponerForma() {
-    var F = FORMAS[FORMA.forma] || FORMAS.trigo;
-    forma.setAttribute("viewBox", "0 0 " + F.vb[0] + " " + F.vb[1]);
-    forma.innerHTML = F.d.map(function (d) { return '<path d="' + d + '"/>'; }).join("");
-    forma.style.setProperty("--fa", F.vb[0] + " / " + F.vb[1]);
-  }
-  var secciones = document.querySelector(".pe-secciones"), forma = secciones.querySelector(".pe-forma"), MF = null;
-  function medirForma() {
-    // La Forma es un <svg>: no tiene offsetWidth, así que su tamaño sale del ancho de la sección (2123 x 2364 a 1440).
-    var F = FORMAS[FORMA.forma] || FORMAS.trigo;
-    var S = arriba(secciones), h = secciones.offsetHeight, W = secciones.offsetWidth, fw = W * 2123.31 / 1440;
-    MF = { y: null, S: S, h: h, W: W, ancla: S + h / 2 - H / 2, fw: fw, fh: fw * F.vb[1] / F.vb[0] };
-  }
-  function cuadroForma(forzar) {
-    if (!MF) return;
-    var y = mueve ? scrollY : MF.ancla;
-    if (y === MF.y && !forzar) return;
-    MF.y = y;
-    var u = MF.W / 1440;
-    var cx = MF.W / 2 + FORMA.x * u;
-    var cy = H / 2 + MF.ancla - MF.S + FORMA.y * u + (1 - FORMA.vel) * (y - MF.ancla);
-    var p = lim((y - (MF.S - H)) / (MF.h + H)), e = FORMA.e0 + (FORMA.e1 - FORMA.e0) * p;
-    pon(forma, "transform", "translate(" + (cx - MF.fw / 2).toFixed(1) + "px," + (cy - MF.fh / 2).toFixed(1) + "px) scale(" + e.toFixed(4) + ")");
-  }
-  function cuadroCapas(forzar) { cuadroCifras(forzar); cuadroForma(forzar); }
+  function cuadroCapas(forzar) { cuadroCifras(forzar); }
 
   // h1: se desarma palabra por palabra cuando su borde de arriba pasa bajo la barra (12% de la pantalla) y termina cuando
   // sale entero por arriba. Cada palabra tiene su tramo de scroll (animation-range en px): lo corre el navegador.
@@ -751,69 +685,6 @@ h1, h2, h3, p, figure { margin: 0; }
   quieto.addEventListener("change", function () { location.reload(); });
   medir();
   window.peMotor = { medir: medir, lenis: lenis };
-
-  // ── Panel de ajustes de la Forma (solo con ?tweaker en el link) ────────────────────────────────
-  // Posición desde el centro de la pantalla (px del diseño de 1440), escala inicial y final, y velocidad de la capa. El
-  // estado queda en el link (por ejemplo ?tweaker&fx=829&fy=139&fe0=1&fe1=1&fv=0.2) y "Copiar valores" lo copia.
-  var q0 = new URLSearchParams(location.search);
-  if (q0.has("tweaker")) {
-    var DEF = Object.assign({}, FORMA);
-    var CTL = [
-      ["x", "fx", "Posición X desde el centro", -1600, 1600, 1],
-      ["y", "fy", "Posición Y desde el centro", -1600, 1600, 1],
-      ["e0", "fe0", "Escala inicial", .2, 3, .01],
-      ["e1", "fe1", "Escala final", .2, 3, .01],
-      ["vel", "fv", "Velocidad", 0, 1, .01]
-    ];
-    CTL.forEach(function (c) { var v = parseFloat(q0.get(c[1])); if (!isNaN(v)) FORMA[c[0]] = Math.min(c[4], Math.max(c[3], v)); });
-    if (FORMAS[q0.get("ff")]) FORMA.forma = q0.get("ff");
-    var panel = document.createElement("aside");
-    panel.className = "pe-aj"; panel.setAttribute("aria-label", "Ajustes de la Forma");
-    panel.innerHTML = '<div class="pe-aj__cab"><b>Forma</b>' +
-      '<button type="button" class="pe-aj__pliega" aria-expanded="true" aria-label="Plegar">–</button></div>' +
-      '<div class="pe-aj__cuerpo"><div class="pe-aj__formas">' + Object.keys(FORMAS).map(function (k) {
-        return '<button type="button" data-forma="' + k + '">' + FORMAS[k].nombre + '</button>';
-      }).join("") + '</div>' + CTL.map(function (c) {
-        return '<label class="pe-aj__ctl"><span class="pe-aj__fila"><span>' + c[2] + '</span><output data-o="' + c[0] + '"></output></span>' +
-          '<span class="pe-aj__fila"><input type="range" data-k="' + c[0] + '" min="' + c[3] + '" max="' + c[4] + '" step="' + c[5] + '"></span></label>';
-      }).join("") + '<p class="pe-aj__fila"><span>Posición medida con el centro de la sección en el centro de la pantalla. Velocidad 0 queda fija en la pantalla, 1 va con la página.</span></p>' +
-      '<div class="pe-aj__pie"><button type="button" data-reset>Restablecer</button><button type="button" data-copiar>Copiar valores</button></div></div>';
-    document.body.appendChild(panel);
-    function fmt(k) { return k === "x" || k === "y" ? String(Math.round(FORMA[k])) : FORMA[k].toFixed(2); }
-    function pintar() {
-      panel.querySelectorAll("[data-k]").forEach(function (i) { i.value = FORMA[i.dataset.k]; });
-      panel.querySelectorAll("[data-o]").forEach(function (o) { o.textContent = fmt(o.dataset.o); });
-      panel.querySelectorAll("[data-forma]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.forma === FORMA.forma)); });
-    }
-    function link() {
-      var q = new URLSearchParams(location.search); q.delete("tweaker");
-      q.set("ff", FORMA.forma); CTL.forEach(function (c) { q.set(c[1], fmt(c[0])); });
-      return location.pathname + "?tweaker&" + q + location.hash;
-    }
-    function aplicar() {
-      ponerForma(); medirForma(); cuadroForma(true); pintar();
-      try { history.replaceState(null, "", link()); } catch (e) {}
-    }
-    panel.addEventListener("input", function (e) {
-      var k = e.target.dataset && e.target.dataset.k; if (!k) return;
-      FORMA[k] = +e.target.value; aplicar();
-    });
-    panel.addEventListener("click", function (e) {
-      var b = e.target.closest("button"); if (!b) return;
-      if (b.dataset.forma) { FORMA.forma = b.dataset.forma; aplicar(); }
-      else if (b.classList.contains("pe-aj__pliega")) {
-        var pleg = panel.classList.toggle("pe-aj--plegado");
-        b.textContent = pleg ? "+" : "–"; b.setAttribute("aria-expanded", String(!pleg)); b.setAttribute("aria-label", pleg ? "Desplegar" : "Plegar");
-      } else if (b.hasAttribute("data-reset")) { Object.assign(FORMA, DEF); aplicar(); }
-      else if (b.hasAttribute("data-copiar")) {
-        var txt = "forma " + FORMAS[FORMA.forma].nombre + ", x " + fmt("x") + ", y " + fmt("y") + ", escala inicial " + fmt("e0") + ", escala final " + fmt("e1") + ", velocidad " + fmt("vel") + "\n" + location.origin + link();
-        var listo = function () { b.textContent = "Copiado"; setTimeout(function () { b.textContent = "Copiar valores"; }, 1400); };
-        if (navigator.clipboard) navigator.clipboard.writeText(txt).then(listo, function () { prompt("Valores", txt); });
-        else prompt("Valores", txt);
-      }
-    });
-    aplicar();
-  }
 
   // El dock de colores (par y barra) aparece solo con ?colores en el link; sin él la página queda limpia.
   var dock = document.querySelector(".pe-pares");
