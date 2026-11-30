@@ -94,26 +94,43 @@ body { margin: 0; overflow-x: clip; background: var(--bg); color: var(--ink); fo
 h1, h2, h3, p, figure { margin: 0; }
 .pe-cab { display: flex; flex-direction: column; align-items: center; gap: 24px; width: min(720px, 100%); margin-inline: auto; text-align: center; }
 .pe-cab p { width: min(480px, 100%); font: 400 24px/28px var(--f-body); }
-.pe-h1 { font: 600 88px/83px var(--f-display); letter-spacing: -.04em; text-wrap: balance; }
+.pe-h1 { font: 600 clamp(50px, 7.8vw, 124px)/.94 var(--f-display); letter-spacing: -.04em; text-wrap: balance; }
 .pe-h2 { font: 600 60px/61px var(--f-display); letter-spacing: -.035em; text-wrap: balance; }
 .pe-h3 { font: 600 40px/40px var(--f-display); letter-spacing: -.035em; }
 /* Piezas que parte el Revelado con scroll de la librería. */
 .pf-sr__w, .pf-sr__p { display: inline-block; }
-/* Capas: el motor de scroll las corre con translate (cada una a su velocidad, data-vel). */
-[data-vel] { will-change: translate; }
+/* ── Capas ────────────────────────────────────────────────────────────────────
+   Cada capa [data-vel] se corre con translate a su velocidad: 0,65 = más lenta (fotos de fondo), 1 = con la página,
+   1,1 a 1,35 = más rápida (textos, tarjetas). Lo mueve el navegador con animaciones atadas al scroll (animation-timeline),
+   no el código: así va pegado al scroll también en Safari y en el celular. El JS solo mide y deja en --d el recorrido:
+   (1 - velocidad) x (alto de pantalla + alto de la capa) / 2. El mapeo es lineal: en el centro de la pantalla, la capa
+   está donde la pone el diseño. Las del hero (data-arriba) van con el scroll de la página desde arriba de todo. */
+@keyframes pe-capa { from { translate: 0 calc(var(--d, 0px) * -1); } to { translate: 0 var(--d, 0px); } }
+@keyframes pe-capa-arriba { from { translate: 0 0; } to { translate: 0 var(--d, 0px); } }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    [data-vel] { animation: pe-capa linear both; animation-timeline: view(); animation-range: cover 0% cover 100%; }
+    [data-vel][data-arriba] { animation: pe-capa-arriba linear both; animation-timeline: scroll(root); animation-range: 0px 2000px; }
+  }
+}
 
 /* ── Composición con Formas (hero y cierre) ─────────────────────────────────
    Dos Formas del sistema giradas forman el borde; en el hero, la foto va recortada con la Forma.
    Todo se ubica en píxeles del diseño (--e); en el celular la escena queda más ancha que la pantalla
    y centrada, así la Forma conserva su dibujo. */
-.pe-escena { --e: var(--u); position: absolute; top: 0; left: 50%; width: calc(1440 * var(--e)); height: 100%; transform: translateX(-50%); pointer-events: none; }
+/* --e es un píxel del diseño dentro de las composiciones con Formas: escala con el ancho, pero en pantallas altas
+   (celular, tablet vertical) escala con el alto, así la Forma llena la pantalla y no queda chica a mitad de camino. */
+.pe-hero, .pe-cierre { --e: calc(max(100vw, 130svh) / 1440); }
+.pe-escena { position: absolute; top: 0; left: 50%; width: calc(1440 * var(--e)); height: 100%; transform: translateX(-50%); pointer-events: none; }
 .pe-borde { position: absolute; width: calc(1193.03 * var(--e)); height: calc(1383.03 * var(--e)); background: var(--par-2);
   -webkit-mask: url(media/borde.svg) 0 0 / 100% 100% no-repeat; mask: url(media/borde.svg) 0 0 / 100% 100% no-repeat; }
 
 /* ── Hero ── */
-.pe-hero { position: relative; overflow: clip; background: var(--par-1); color: var(--par-1-texto); padding: calc(480 * var(--u)) 24px 128px; text-align: center; }
+/* El título va sobre la foto, centrado en la Forma; la bajada empieza debajo de la Forma. */
+.pe-hero { position: relative; overflow: clip; background: var(--par-1); color: var(--par-1-texto); padding: calc(842 * var(--e) + clamp(48px, 142 * var(--e), 160px)) 24px 128px; text-align: center; }
+/* Las dos Formas del borde, simétricas respecto del centro (la máscara de la foto también está centrada). */
 .pe-hero .pe-borde { top: calc(-663.51 * var(--e)); }
-.pe-hero .pe-borde--a { left: calc(318.98 * var(--e)); }
+.pe-hero .pe-borde--a { left: calc(386.02 * var(--e)); }
 .pe-hero .pe-borde--b { left: calc(-139.02 * var(--e)); }
 /* Foto recortada con la Forma, quieta. --k escala la máscara desde su centro (1 = la Forma del diseño). */
 .pe-foto { --k: 1; position: absolute; left: calc(-139.02 * var(--e)); top: calc(-116.97 * var(--e)); width: calc(1647.93 * var(--e)); height: calc(1098.75 * var(--e)); overflow: hidden;
@@ -121,24 +138,35 @@ h1, h2, h3, p, figure { margin: 0; }
   -webkit-mask-size: calc(1283.85 * var(--e) * var(--k)) calc(1389.37 * var(--e) * var(--k)); mask-size: calc(1283.85 * var(--e) * var(--k)) calc(1389.37 * var(--e) * var(--k));
   -webkit-mask-position: calc((859.02 - 641.93 * var(--k)) * var(--e)) calc((264.1 - 694.69 * var(--k)) * var(--e)); mask-position: calc((859.02 - 641.93 * var(--k)) * var(--e)) calc((264.1 - 694.69 * var(--k)) * var(--e)); }
 /* La foto es más alta que la Forma que la recorta: baja más lenta que la página (capa 0,65x) sin dejar borde. */
-.pe-foto img { position: absolute; left: 0; top: -30%; width: 100%; height: 160%; object-fit: cover; }
+.pe-foto img { position: absolute; left: 0; top: -22%; width: 100%; height: 144%; object-fit: cover; }
 /* Entrada: la Forma arranca agrandada (la cámara adentro de la foto) y se aleja hasta su tamaño, una sola vez al cargar.
    La foto acompaña con un leve zoom out. Curva larga y suave, sin rebote. */
 @property --k { syntax: "<number>"; inherits: false; initial-value: 1; }
 @keyframes pe-acerca { from { --k: 2.6; } to { --k: 1; } }
-@keyframes pe-aleja { from { scale: 1.18; } to { scale: 1; } }
+@keyframes pe-aleja { from { scale: 1.12; } to { scale: 1; } }
 @media (prefers-reduced-motion: no-preference) {
   .pe-foto { animation: pe-acerca 2.2s cubic-bezier(.45, 0, .15, 1) both; }
   .pe-foto img { animation: pe-aleja 2.4s cubic-bezier(.45, 0, .15, 1) both; }
+  @supports (animation-timeline: view()) {
+    .pe-foto img[data-vel] { animation: pe-capa-arriba linear both, pe-aleja 2.4s cubic-bezier(.45, 0, .15, 1) both;
+      animation-timeline: scroll(root), auto; animation-range: 0px 2000px, normal; }
+  }
   .pe-espera { opacity: 0; }
   .pe-bajada-caja { transition: opacity .9s ease; }
 }
 /* Filtro negro parejo sobre la foto: da contraste al título sin degradado. */
 .pe-foto::after { content: ""; position: absolute; inset: 0; background: rgb(0 0 0 / .28); }
-.pe-hero__enc { position: relative; display: flex; flex-direction: column; align-items: center; gap: 16px; width: min(720px, 100%); margin-inline: auto; color: var(--tiza); }
+.pe-hero__enc { position: absolute; left: 0; right: 0; top: calc(560 * var(--e)); transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; gap: 18px; width: min(1000px, 100% - 40px); margin-inline: auto; color: var(--tiza); }
 .pe-hero__eje { font: 600 24px/24px var(--f-body); }
-.pe-bajada { position: relative; width: min(720px, 100%); margin: calc(381 * var(--u)) auto 0; font: 500 40px/38px var(--f-display); letter-spacing: -.01em; text-wrap: pretty; }
+.pe-bajada { position: relative; width: min(980px, 100%); margin: 0 auto; font: 500 clamp(28px, 3.9vw, 58px)/1.04 var(--f-display); letter-spacing: -.02em; text-wrap: pretty; }
 .pe-bajada .pe-fuerte { font-weight: 700; }
+/* Salida del h1: cada palabra sube y se apaga en su tramo de scroll (el JS le pone animation-range en px). */
+@keyframes pe-sale { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-40%); } }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .pe-sale { animation: pe-sale linear both; animation-timeline: scroll(root); }
+  }
+}
 
 /* ── Cifras ── */
 .pe-cifras__cab { background: var(--bg); padding: 236px 24px 239px; }
@@ -156,22 +184,38 @@ h1, h2, h3, p, figure { margin: 0; }
 .pe-dato:nth-child(3n + 1):not(:first-child) { margin-top: calc(110 * var(--u)); }
 .pe-dato__n { font: 600 max(56px, calc(104 * var(--u)))/.78 var(--f-display); letter-spacing: -.03em; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .pe-dato__desc { font: 400 18px/20px var(--f-body); }
+/* Aparición atada al scroll: mientras la tarjeta entra sube 160 px y se vuelve opaca; después queda entera hasta salir.
+   Va en transform y opacity, aparte del translate de la capa. El número cuenta por tiempo (JS), una vez que se ve. */
+@keyframes pe-aparece { 0% { opacity: 0; transform: translateY(160px); } 50% { opacity: .78; } 100% { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .pe-dato[data-vel] { animation: pe-capa linear both, pe-aparece linear both; animation-timeline: view(), view(); animation-range: cover 0% cover 100%, cover 0% cover 40%; }
+  }
+}
 /* ── Secciones del eje ── */
 .pe-secciones { position: relative; z-index: 1; margin-top: -31px; padding: 128px 0 160px; border-radius: 51px 51px 0 0; background: var(--par-2); color: var(--par-2-texto); }
 .pe-secciones .pe-cab { padding-inline: 24px; box-sizing: border-box; }
 .pe-filas { list-style: none; margin: 160px 0 0; padding: 0; }
 .pe-fila { display: grid; grid-template-columns: 1fr 1fr; height: calc(480 * var(--u)); }
 .pe-fila__foto { position: relative; overflow: hidden; border-bottom-left-radius: calc(117 * var(--u)); }
-/* La foto es más alta que su marco: ese sobrante es lo que se corre adentro con el scroll. La mueve el JS. */
-.pe-fila__foto img { position: absolute; left: 0; top: 50%; width: 100%; height: 165%; object-fit: cover; transform: translate3d(0, -50%, 0); will-change: transform; }
+/* La foto es más alta que su marco (165%): ese sobrante se recorre entero, de un borde al otro, mientras el marco
+   cruza la pantalla. Lineal y atado al scroll del marco (view-timeline), igual en todas las filas. */
+.pe-fila__foto { view-timeline: --pe-fila block; }
+.pe-fila__foto img { position: absolute; left: 0; top: -32.5%; width: 100%; height: 165%; object-fit: cover; }
+@keyframes pe-foto-fila { from { translate: 0 -19.7%; } to { translate: 0 19.7%; } }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .pe-fila__foto img { animation: pe-foto-fila linear both; animation-timeline: --pe-fila; animation-range: cover 0% cover 100%; }
+  }
+}
 .pe-fila__txt { display: flex; flex-direction: column; justify-content: center; gap: 16px; padding-left: calc(96 * var(--u)); }
 .pe-fila__txt p { max-width: 34ch; font: 400 18px/24px var(--f-body); }
 .pe-fila:nth-child(even) .pe-fila__foto { order: 2; border-radius: 0 calc(116 * var(--u)) 0 0; }
 
 /* ── Cierre ── */
-.pe-cierre { position: relative; overflow: clip; height: calc(847 * var(--u)); min-height: 520px; box-sizing: border-box; padding: 128px 24px 0; background: var(--par-1); color: var(--par-2-texto); }
+.pe-cierre { position: relative; overflow: clip; height: calc(847 * var(--e)); min-height: 520px; box-sizing: border-box; padding: clamp(88px, 128 * var(--e), 140px) 24px 0; background: var(--par-1); color: var(--par-2-texto); }
 .pe-cierre .pe-borde { top: calc(-841.05 * var(--e)); }
-.pe-cierre .pe-borde--a { left: calc(337.48 * var(--e)); }
+.pe-cierre .pe-borde--a { left: calc(367.52 * var(--e)); }
 .pe-cierre .pe-borde--b { left: calc(-120.52 * var(--e)); }
 .pe-cierre .pe-cab { position: relative; gap: 32px; }
 .pe-cierre .pf-boton-color { color: var(--par-boton); }
@@ -184,15 +228,12 @@ h1, h2, h3, p, figure { margin: 0; }
 .pe-pares button { gap: 8px; }
 .pe-pares i { width: 14px; height: 14px; border-radius: 999px; background: linear-gradient(90deg, var(--a) 50%, var(--b) 50%); }
 
-/* ── Celular ── */
-@media (max-width: 760px) {
-  .pe-escena { --e: calc(900px / 1440); }
-  .pe-hero { padding: 300px 20px 72px; }
+/* ── Celular y tablet vertical ── */
+@media (max-width: 900px) {
+  .pe-hero { padding-inline: 20px; padding-bottom: 88px; }
   .pe-hero__eje { font-size: 16px; line-height: 16px; }
-  .pe-h1 { font-size: 48px; line-height: 46px; }
   .pe-h2 { font-size: 38px; line-height: 39px; }
   .pe-h3 { font-size: 30px; line-height: 30px; }
-  .pe-bajada { margin-top: 240px; font-size: 26px; line-height: 27px; }
   .pe-cab { gap: 16px; }
   .pe-cab p { font-size: 18px; line-height: 24px; }
   .pe-cifras__cab { padding: 112px 20px; }
@@ -206,11 +247,13 @@ h1, h2, h3, p, figure { margin: 0; }
   .pe-secciones { padding: 96px 0 112px; border-radius: 32px 32px 0 0; }
   .pe-filas { margin-top: 96px; }
   .pe-fila { display: block; height: auto; }
-  .pe-fila__foto { height: 68vw; border-bottom-left-radius: 64px; }
+  .pe-fila__foto { height: min(68vw, 560px); border-bottom-left-radius: 64px; }
   .pe-fila:nth-child(even) .pe-fila__foto { border-radius: 0 64px 0 0; }
   .pe-fila__txt { gap: 10px; padding: 32px 20px 56px; }
   .pe-fila__txt p { font-size: 16px; }
-  .pe-cierre { height: auto; min-height: 0; padding: 96px 20px 360px; }
+  .pe-cierre { padding-inline: 20px; }
+}
+@media (max-width: 640px) {
   .pe-pares button { padding: 6px 10px; }
   .pe-pares span { display: none; }
 }
@@ -242,7 +285,7 @@ h1, h2, h3, p, figure { margin: 0; }
     </div>
     <div class="pe-hero__enc" data-vel="1.18" data-arriba>
       <p class="pe-hero__eje pe-espera">Sostenibilidad</p>
-      <h1 class="pe-h1 pe-espera" id="titulo">Nutrir la tierra de forma sostenible</h1>
+      <h1 class="pe-h1 pe-espera" id="titulo">Nutrimos la tierra de forma sostenible</h1>
     </div>
     <div class="pe-bajada-caja pe-espera" data-revela="resaltado" data-vel="1.1" data-arriba>
       <p class="pe-bajada">La sostenibilidad orienta nuestro trabajo. Nuestros productos apuntalan el cuidado de uno de los principales recursos del país, <strong>el suelo.</strong></p>
@@ -389,13 +432,17 @@ h1, h2, h3, p, figure { margin: 0; }
   // Lo único que corre por tiempo: la entrada de la página. La Forma arranca agrandada, como si la cámara estuviera
   // adentro de la foto, y se aleja hasta su tamaño (CSS, pe-acerca). Con ese movimiento entran, escalonados, el
   // nombre del eje, el h1 palabra por palabra y la bajada.
-  var h1 = document.getElementById("titulo"), eje = document.querySelector(".pe-hero__eje");
-  var palabrasH1 = [];
-  function entrar(el, ms) { setTimeout(function () { revelar(el, "entrada"); el.classList.remove("pe-espera"); }, ms); }
-  if (quieto.matches) [eje, h1, bajada].forEach(function (el) { el.classList.remove("pe-espera"); });
+  var eje = document.querySelector(".pe-hero__eje"), h1Entrada = document.getElementById("titulo");
+  function entrar(el, ms) {
+    setTimeout(function () {
+      revelar(el, "entrada"); el.classList.remove("pe-espera");
+      if (el === h1Entrada && window.peMotor) peMotor.medir();   // ya partido en palabras: se arma su salida
+    }, ms);
+  }
+  if (quieto.matches) [eje, h1Entrada, bajada].forEach(function (el) { el.classList.remove("pe-espera"); });
   else {
     entrar(eje, 600);
-    entrar(h1, 850);
+    entrar(h1Entrada, 850);
     setTimeout(function () { bajada.classList.remove("pe-espera"); }, 1600);
   }
 
@@ -403,95 +450,96 @@ h1, h2, h3, p, figure { margin: 0; }
   var VEL_DATO = [1.15, 1.35, 1.25];
   [].forEach.call(document.querySelectorAll(".pe-dato"), function (d, i) { d.dataset.vel = VEL_DATO[i % 3]; });
 
-  // ── Un solo reloj ──────────────────────────────────────────────────────────────────────────────
-  // La página entera se desplaza con un scroll suave (Lenis, en vendor/): contenido, capas, textos y fotos leen la
-  // misma posición en el mismo cuadro. Nada tiene suavizado propio. Con el dedo el scroll es el nativo del teléfono y
-  // todo lee esa misma posición. Con movimiento reducido no hay scroll suave ni capas.
+  // ── Capas: un solo reloj, el scroll de la página ────────────────────────────────────────────────
+  // El movimiento lo hace el navegador con animaciones atadas al scroll (ver "Capas" en el CSS). Acá solo se mide y se
+  // deja en --d el recorrido de cada capa. Con Lenis (scroll suave en desktop) la página entera se desliza y las capas
+  // siguen esa misma posición; con el dedo, el scroll nativo.
   //
-  // Capas [data-vel]: translate = (1 - velocidad) × distancia al centro de la pantalla, lineal.
-  //   0,65 = más lenta (fotos de fondo); 1 = con la página (Formas, marcos); 1,1 a 1,35 = más rápida (textos, tarjetas).
-  // Cada capa queda en su lugar cuando su centro pasa por el centro de la pantalla (en el hero, data-arriba: con la
-  // página arriba de todo), así en reposo todo queda donde lo pone el diseño.
+  // Alto de pantalla estable: en el celular, la barra del navegador cambia el alto visible mientras se scrollea y eso
+  // dispara resize sin parar. Se mide el alto chico (100svh) y solo se vuelve a medir cuando cambia el ancho.
   var capas = [].slice.call(document.querySelectorAll("[data-vel]"));
-  var marcos = [].slice.call(document.querySelectorAll(".pe-fila__foto")), fotos = marcos.map(function (m) { return m.querySelector("img"); });
   var barra = document.getElementById("pf-top");
-  var H = innerHeight, med = [], medF = [], medH1 = null, Y = scrollY;
+  var sonda = document.createElement("div");
+  sonda.style.cssText = "position:absolute;top:0;left:0;width:1px;height:100svh;visibility:hidden;pointer-events:none";
+  document.body.appendChild(sonda);
+  var H = 0, ancho = 0;
+  function arriba(el) { var t = 0; while (el) { t += el.offsetTop; el = el.offsetParent; } return t; }   // posición sin translate
 
   function medir() {
-    H = innerHeight;
+    H = sonda.offsetHeight || innerHeight; ancho = innerWidth;
     alargados.forEach(alargar);
-    capas.forEach(function (c) { c.style.translate = "none"; });
-    med = capas.map(function (c) {
-      var r = c.getBoundingClientRect(), n = c.querySelector("[data-cuenta]");
-      var m = { el: c, v: +c.dataset.vel, arriba: c.hasAttribute("data-arriba"), top: r.top + scrollY, centro: r.top + scrollY + r.height / 2, dato: c.classList.contains("pe-dato") };
-      if (n) { var t = n.dataset.cuenta || n.textContent.trim(); n.dataset.cuenta = t; var mm = t.match(/^(\d+)(.*)$/); m.num = n; m.fin = +mm[1]; m.suf = mm[2]; }
-      return m;
+    // En columna (celular y tablet vertical) las tarjetas van más juntas: sus velocidades se acercan a 1 para no encimarse.
+    var columna = matchMedia("(max-width: 900px)").matches;
+    capas.forEach(function (c) {
+      var v = +c.dataset.vel;
+      if (columna && c.classList.contains("pe-dato")) v = 1 + (v - 1) * .35;
+      // Arranca en -d (asoma por abajo) y termina en +d (sale por arriba): una capa lenta (v < 1) baja respecto de la página.
+      var d = c.hasAttribute("data-arriba") ? (1 - v) * 2000 : (1 - v) * (H + c.offsetHeight) / 2;
+      c.style.setProperty("--d", d.toFixed(1) + "px");
     });
-    var rh = h1.getBoundingClientRect(), capaH1 = med.filter(function (m) { return m.el.contains(h1); })[0];
-    medH1 = { top: rh.top + scrollY, alto: rh.height, v: capaH1 ? capaH1.v : 1 };
-    // Filas: la foto sobra por arriba y por abajo de su marco (tope). Su velocidad sale de ahí, igual en todas:
-    // recorre el sobrante entero, de un borde al otro, mientras el marco cruza la pantalla, sin topes ni curva.
-    medF = marcos.map(function (m, i) {
-      var r = m.getBoundingClientRect(), tope = Math.max(0, (fotos[i].offsetHeight - r.height) / 2);
-      return { centro: r.top + scrollY + r.height / 2, alto: r.height, tope: tope, k: tope / ((H + r.height) / 2) };
-    });
-    pintar(scrollY);
+    salidaH1();
   }
 
-  function pintar(y) {
-    Y = y;
-    var q = quieto.matches;
-    barra.classList.toggle("pf-barra--solida", y > H * .6);
-    med.forEach(function (m) {
-      var d = 0;
-      if (!q) d = -(1 - m.v) * (m.arriba ? -y : m.centro - (y + H / 2));
-      if (m.dato) {
-        // Aparición: mientras la tarjeta entra (su borde de arriba va del pie de la pantalla a la mitad) sube 160 px
-        // y se vuelve opaca; después queda entera hasta que sale. El número cuenta con el mismo avance.
-        var t = q ? 1 : lim((H - (m.top - y)) / (H * .5));
-        d += (1 - t) * 160;
-        m.el.style.opacity = q ? "" : sale(t).toFixed(3);
-        if (m.num) m.num.textContent = Math.round(m.fin * sale(t)) + m.suf;
-      }
-      m.el.style.translate = d ? "0 " + d.toFixed(2) + "px" : "";
+  // h1: se desarma palabra por palabra cuando su borde de arriba pasa bajo la barra (12% de la pantalla) y termina cuando
+  // sale entero por arriba. Cada palabra tiene su tramo de scroll (animation-range en px): lo corre el navegador.
+  var h1 = document.getElementById("titulo"), capaH1 = h1.closest("[data-vel]");
+  function salidaH1() {
+    var ws = [].slice.call(h1.querySelectorAll(".pf-sr__w"));
+    if (!ws.length) return;
+    var v = capaH1 ? +capaH1.dataset.vel : 1, T = arriba(h1), h = h1.offsetHeight;
+    var y0 = Math.max(0, (T - H * .12) / v), y1 = (T + h) / v, largo = y1 - y0;
+    var n = ws.length, paso = .08, tramo = .5, total = tramo + (n - 1) * paso;
+    ws.forEach(function (w, i) {
+      var a = y0 + largo * (i * paso) / total, b = y0 + largo * (i * paso + tramo) / total;
+      w.style.animationRange = a.toFixed(0) + "px " + b.toFixed(0) + "px";
+      w.classList.add("pe-sale");
     });
-    // h1: se desarma cuando su borde de arriba pasa por debajo de la barra (12% de la pantalla) y termina cuando
-    // sale entero por arriba; cada palabra sube y se apaga, una después de la otra.
-    if (medH1) {
-      if (!palabrasH1.length) palabrasH1 = [].slice.call(h1.querySelectorAll(".pf-sr__w"));
-      var arriba = medH1.top - y + (q ? 0 : -(1 - medH1.v) * y), n = palabrasH1.length, paso = .08, tramo = .5;
-      var at = (q ? 0 : lim((H * .12 - arriba) / (medH1.alto + H * .12))) * (tramo + (n - 1) * paso);
-      palabrasH1.forEach(function (w, i) {
-        var t = lim((at - i * paso) / tramo);
-        w.style.opacity = t ? (1 - t).toFixed(3) : "";
-        w.style.transform = t ? "translateY(" + (-t * 40).toFixed(2) + "%)" : "";
+  }
+
+  // Cifras: el número cuenta por tiempo, una vez que la tarjeta se ve, desde 0 hasta su valor (1,4 s, curva de salida).
+  // Si la tarjeta sale de la pantalla vuelve a 0, para contar de nuevo la próxima vez: nunca queda a mitad de camino.
+  var nums = [].slice.call(document.querySelectorAll("[data-cuenta]"));
+  nums.forEach(function (n) { var t = n.textContent.trim(), m = t.match(/^(\d+)(.*)$/); n._fin = +m[1]; n._suf = m[2]; n._txt = t; });
+  function contar(n) {
+    if (n._va) return; n._va = true;
+    var t0 = performance.now();
+    (function cuadro(ahora) {
+      var x = Math.min(1, (ahora - t0) / 1400);
+      n.textContent = Math.round(n._fin * (1 - Math.pow(1 - x, 3))) + n._suf;
+      if (x < 1 && n._va) n._raf = requestAnimationFrame(cuadro);
+    })(t0);
+  }
+  if (quieto.matches || !window.IntersectionObserver) nums.forEach(function (n) { n.textContent = n._txt; });
+  else {
+    nums.forEach(function (n) { n.textContent = "0" + n._suf; });
+    var mira = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        var n = e.target.querySelector("[data-cuenta]");
+        if (e.intersectionRatio >= .6) contar(n);
+        else if (!e.isIntersecting) { cancelAnimationFrame(n._raf); n._va = false; n.textContent = "0" + n._suf; }
       });
-    }
-    // Filas: el marco (la máscara) va con la página; la foto se corre adentro en proporción directa al scroll.
-    medF.forEach(function (m, i) {
-      // Siempre se calcula, con el valor limitado al sobrante: lejos de la pantalla la foto queda en su tope y al
-      // entrar sigue desde ahí, sin saltos.
-      var rel = m.centro - (y + H / 2);
-      var p = q ? 0 : Math.max(-m.tope, Math.min(m.tope, -m.k * rel));
-      fotos[i].style.transform = "translate3d(0, calc(-50% + " + p.toFixed(2) + "px), 0)";
-    });
+    }, { threshold: [0, .6] });
+    nums.forEach(function (n) { mira.observe(n.closest(".pe-dato")); });
   }
 
+  // Scroll suave de página completa (Lenis, en vendor/): con mouse y trackpad. Con el dedo y con movimiento reducido,
+  // el scroll nativo.
   var lenis = null;
   if (!quieto.matches && window.Lenis) {
     lenis = new Lenis({ autoRaf: false });
-    // Lenis mueve la página dentro de su cuadro y avisa en el mismo cuadro: las capas se pintan con esa posición.
-    lenis.on("scroll", function () { pintar(scrollY); });   // la posición que tiene la página, la misma que ve el resto
     (function cuadro(t) { lenis.raf(t); requestAnimationFrame(cuadro); })(performance.now());
-  } else {
-    addEventListener("scroll", function () { pintar(scrollY); }, { passive: true });
   }
-  addEventListener("resize", medir);
+  var pedido = false;
+  addEventListener("scroll", function () {
+    if (pedido) return; pedido = true;
+    requestAnimationFrame(function () { pedido = false; barra.classList.toggle("pf-barra--solida", scrollY > H * .6); });
+  }, { passive: true });
+  addEventListener("resize", function () { if (innerWidth !== ancho) medir(); });
   if (document.fonts) document.fonts.ready.then(medir);
   addEventListener("load", medir);
   quieto.addEventListener("change", function () { location.reload(); });
   medir();
-  window.peMotor = { medir: medir, lenis: lenis, y: function () { return Y; } };
+  window.peMotor = { medir: medir, lenis: lenis };
 
   // Selector de par: cambia data-par en <html>. El resaltado toma su color al arrancar, así que la bajada se vuelve a montar.
   var sel = document.querySelector(".pe-pares .pf-selector"), ind = sel.querySelector(".pf-selector__ind"), botones = sel.querySelectorAll("button");
