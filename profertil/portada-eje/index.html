@@ -232,11 +232,11 @@ h1, h2, h3, p, figure { margin: 0; }
 /* Se monta sobre la foto de Cifras (margen negativo = --solape de .pe-datos): la foto sigue debajo a su velocidad. */
 .pe-secciones { position: relative; z-index: 2; margin-top: calc(max(160px, calc(220 * var(--u))) * -1); padding: 128px 0 160px; border-radius: 51px 51px 0 0; background: var(--par-1); color: var(--par-1-texto); }
 .pe-secciones .pe-cab { padding-inline: 24px; box-sizing: border-box; }
-/* Forma de fondo (Master, Secciones del eje): una sola, en el color claro del par, detrás de las filas. Se ubica en px
-   del diseño de 1440 (--fx, --fy, --fs los pone el JS) y lo que sobra se recorta dentro de la sección, así no tapa el
+/* Forma de fondo (Master, Secciones del eje): una sola, en el color claro del par, detrás de las filas. La ubica el JS
+   con transform, medida desde el centro de la pantalla, y lo que sobra se recorta dentro de la sección, así no tapa el
    cierre. Es una capa lenta que se mueve en cada cuadro: va en su propia capa para no volver a pintarse. */
 .pe-secciones { overflow: clip; }
-.pe-forma { position: absolute; z-index: 0; left: calc(var(--fx, 487) * var(--u)); top: calc(var(--fy, 262) * var(--u)); width: calc(2123.31 * var(--fs, 1) * var(--u)); height: auto; aspect-ratio: 2123.31 / 2363.68;
+.pe-forma { position: absolute; z-index: 0; left: 0; top: 0; width: calc(2123.31 * var(--u)); transform-origin: 50% 50%; height: auto; aspect-ratio: 2123.31 / 2363.68;
   fill: var(--par-2); pointer-events: none; will-change: transform; }
 .pe-secciones > .pe-cab, .pe-filas { position: relative; z-index: 1; }
 /* Filas: grilla de 12 columnas con margen de página. Foto en 6 columnas, una vacía y texto en 5; se alternan.
@@ -642,28 +642,30 @@ h1, h2, h3, p, figure { margin: 0; }
 
   // ── Forma de las secciones ──────────────────────────────────────────────────────────────────────
   // Una Forma grande en el color claro del par, detrás de las filas. Es una capa lenta, con el mismo lenguaje que la foto
-  // de Cifras: FORMA.vel es su velocidad en pantalla (1 = con la página, 0 = fija en la pantalla). Cuando el borde de
-  // arriba de la sección llega al borde de arriba de la pantalla, la Forma está donde la pone el diseño; antes y después
-  // se corre (1 - vel) por cada px de scroll, sin topes, así con 0 queda clavada. Siempre recortada dentro de la sección.
-  // Posición y tamaño en px del diseño de 1440 (Figma): x 487, y 262, 2123 de ancho.
-  var FORMA = { x: 487, y: 262, escala: 1, vel: .2 };
+  // de Cifras: FORMA.vel es su velocidad en pantalla (1 = con la página, 0 = fija en la pantalla).
+  // Posición: x e y son la distancia del centro de la Forma al centro de la pantalla, en px del diseño de 1440. Valen
+  // tal cual cuando el centro de la sección pasa por el centro de la pantalla; antes y después la Forma se corre según
+  // su velocidad (con 0 se queda siempre ahí).
+  // Escala: va lineal de escala inicial (la sección asoma por abajo) a escala final (la sección termina de irse por arriba).
+  // Los valores por defecto reproducen el Figma (Forma de 2123 x 2364 en x 487, y 262 de una sección de 1440 x 2611).
+  var FORMA = { x: 829, y: 139, e0: 1, e1: 1, vel: .2 };
   var secciones = document.querySelector(".pe-secciones"), forma = secciones.querySelector(".pe-forma"), MF = null;
-  function ubicarForma() {
-    forma.style.setProperty("--fx", FORMA.x); forma.style.setProperty("--fy", FORMA.y); forma.style.setProperty("--fs", FORMA.escala);
-  }
   function medirForma() {
-    MF = { y: null, ancla: arriba(secciones) };
+    var S = arriba(secciones), h = secciones.offsetHeight;
+    MF = { y: null, S: S, h: h, W: secciones.offsetWidth, ancla: S + h / 2 - H / 2, fw: forma.offsetWidth, fh: forma.offsetHeight };
   }
   function cuadroForma(forzar) {
     if (!MF) return;
-    var y = scrollY;
+    var y = mueve ? scrollY : MF.ancla;
     if (y === MF.y && !forzar) return;
     MF.y = y;
-    var yF = mueve ? (1 - FORMA.vel) * (y - MF.ancla) : 0;
-    pon(forma, "transform", ty(yF));
+    var u = MF.W / 1440;
+    var cx = MF.W / 2 + FORMA.x * u;
+    var cy = H / 2 + MF.ancla - MF.S + FORMA.y * u + (1 - FORMA.vel) * (y - MF.ancla);
+    var p = lim((y - (MF.S - H)) / (MF.h + H)), e = FORMA.e0 + (FORMA.e1 - FORMA.e0) * p;
+    pon(forma, "transform", "translate(" + (cx - MF.fw / 2).toFixed(1) + "px," + (cy - MF.fh / 2).toFixed(1) + "px) scale(" + e.toFixed(4) + ")");
   }
   function cuadroCapas(forzar) { cuadroCifras(forzar); cuadroForma(forzar); }
-  ubicarForma();
 
   // h1: se desarma palabra por palabra cuando su borde de arriba pasa bajo la barra (12% de la pantalla) y termina cuando
   // sale entero por arriba. Cada palabra tiene su tramo de scroll (animation-range en px): lo corre el navegador.
@@ -732,15 +734,16 @@ h1, h2, h3, p, figure { margin: 0; }
   window.peMotor = { medir: medir, lenis: lenis };
 
   // ── Panel de ajustes de la Forma (solo con ?tweaker en el link) ────────────────────────────────
-  // Posición (px del diseño de 1440), escala y velocidad de la capa. El estado queda en el link
-  // (por ejemplo ?tweaker&fx=487&fy=262&fs=1&fv=0.2) y "Copiar valores" lo copia junto con los números.
+  // Posición desde el centro de la pantalla (px del diseño de 1440), escala inicial y final, y velocidad de la capa. El
+  // estado queda en el link (por ejemplo ?tweaker&fx=829&fy=139&fe0=1&fe1=1&fv=0.2) y "Copiar valores" lo copia.
   var q0 = new URLSearchParams(location.search);
   if (q0.has("tweaker")) {
     var DEF = Object.assign({}, FORMA);
     var CTL = [
-      ["x", "fx", "Posición X", -800, 1600, 1],
-      ["y", "fy", "Posición Y", -800, 2400, 1],
-      ["escala", "fs", "Escala", .3, 2, .01],
+      ["x", "fx", "Posición X desde el centro", -1600, 1600, 1],
+      ["y", "fy", "Posición Y desde el centro", -1600, 1600, 1],
+      ["e0", "fe0", "Escala inicial", .2, 3, .01],
+      ["e1", "fe1", "Escala final", .2, 3, .01],
       ["vel", "fv", "Velocidad", 0, 1, .01]
     ];
     CTL.forEach(function (c) { var v = parseFloat(q0.get(c[1])); if (!isNaN(v)) FORMA[c[0]] = Math.min(c[4], Math.max(c[3], v)); });
@@ -751,7 +754,7 @@ h1, h2, h3, p, figure { margin: 0; }
       '<div class="pe-aj__cuerpo">' + CTL.map(function (c) {
         return '<label class="pe-aj__ctl"><span class="pe-aj__fila"><span>' + c[2] + '</span><output data-o="' + c[0] + '"></output></span>' +
           '<span class="pe-aj__fila"><input type="range" data-k="' + c[0] + '" min="' + c[3] + '" max="' + c[4] + '" step="' + c[5] + '"></span></label>';
-      }).join("") + '<p class="pe-aj__fila"><span>Velocidad 0 queda fija en la pantalla, 1 va con la página.</span></p>' +
+      }).join("") + '<p class="pe-aj__fila"><span>Posición medida con el centro de la sección en el centro de la pantalla. Velocidad 0 queda fija en la pantalla, 1 va con la página.</span></p>' +
       '<div class="pe-aj__pie"><button type="button" data-reset>Restablecer</button><button type="button" data-copiar>Copiar valores</button></div></div>';
     document.body.appendChild(panel);
     function fmt(k) { return k === "x" || k === "y" ? String(Math.round(FORMA[k])) : FORMA[k].toFixed(2); }
@@ -765,7 +768,7 @@ h1, h2, h3, p, figure { margin: 0; }
       return location.pathname + "?tweaker&" + q + location.hash;
     }
     function aplicar() {
-      ubicarForma(); medirForma(); cuadroForma(true); pintar();
+      medirForma(); cuadroForma(true); pintar();
       try { history.replaceState(null, "", link()); } catch (e) {}
     }
     panel.addEventListener("input", function (e) {
@@ -779,7 +782,7 @@ h1, h2, h3, p, figure { margin: 0; }
         b.textContent = pleg ? "+" : "–"; b.setAttribute("aria-expanded", String(!pleg)); b.setAttribute("aria-label", pleg ? "Desplegar" : "Plegar");
       } else if (b.hasAttribute("data-reset")) { Object.assign(FORMA, DEF); aplicar(); }
       else if (b.hasAttribute("data-copiar")) {
-        var txt = "x " + fmt("x") + ", y " + fmt("y") + ", escala " + fmt("escala") + ", velocidad " + fmt("vel") + "\n" + location.origin + link();
+        var txt = "x " + fmt("x") + ", y " + fmt("y") + ", escala inicial " + fmt("e0") + ", escala final " + fmt("e1") + ", velocidad " + fmt("vel") + "\n" + location.origin + link();
         var listo = function () { b.textContent = "Copiado"; setTimeout(function () { b.textContent = "Copiar valores"; }, 1400); };
         if (navigator.clipboard) navigator.clipboard.writeText(txt).then(listo, function () { prompt("Valores", txt); });
         else prompt("Valores", txt);
