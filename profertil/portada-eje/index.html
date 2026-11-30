@@ -226,17 +226,17 @@ h1, h2, h3, p, figure { margin: 0; }
 .pe-secciones .pe-cab p, .pe-fila__txt p { color: color-mix(in srgb, var(--par-1-texto) 80%, transparent); }
 .pe-secciones .pe-cab { padding-inline: 24px; box-sizing: border-box; }
 .pe-secciones > .pe-cab, .pe-filas { position: relative; z-index: 1; }
-/* Filas: grilla de 12 columnas con margen de página. Foto en 6 columnas, una vacía y texto en 5; se alternan.
+/* Filas: grilla de 12 columnas con margen de página. Foto en 7 columnas, una vacía y texto en 4; se alternan.
    La foto sangra hasta el borde de la pantalla y solo redondea el lado que mira al texto. Cada fila ocupa casi todo
    el alto de la pantalla (menos la barra); entre filas, 2rem. El texto va centrado en alto respecto de la foto. */
 .pe-filas { --m: min(3.646vw, 93px); --g: min(1.042vw, 26.7px); display: flex; flex-direction: column; gap: 2rem; list-style: none; margin: 160px 0 0; padding: 0 var(--m); }
-.pe-fila { container-type: inline-size; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--g); grid-template-areas: "b b b b b . a a a a a a"; align-items: center; }
-.pe-fila:nth-child(even) { grid-template-areas: "a a a a a a . b b b b b"; }
+.pe-fila { container-type: inline-size; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--g); grid-template-areas: "b b b b . a a a a a a a"; align-items: center; }
+.pe-fila:nth-child(even) { grid-template-areas: "a a a a a a a . b b b b"; }
 /* Máscara en hoja (Master, Foto parallax): dos esquinas opuestas redondeadas y dos rectas, sin suavizado. El radio es
    el 9,86% del ancho de la máscara (71 en 720) y la diagonal se espeja según el lado de la foto: a la derecha,
    arriba-izquierda y abajo-derecha; a la izquierda, arriba-derecha y abajo-izquierda.
-   Ancho de la máscara: 6 columnas + 5 separaciones + el margen que sangra = 50cqw - g/2 + m (cqw de la fila). */
-.pe-fila__foto { --r: calc((50cqw - var(--g) / 2 + var(--m)) * .0986); grid-area: a; position: relative; overflow: hidden; width: calc(100% + var(--m)); height: clamp(460px, 85svh, 1000px); border-radius: var(--r) 0 var(--r) 0; }
+   Ancho de la máscara: 7 columnas + 6 separaciones + el margen que sangra = (100cqw - 11g) x 7/12 + 6g + m (cqw de la fila). */
+.pe-fila__foto { --r: calc(((100cqw - 11 * var(--g)) * 7 / 12 + 6 * var(--g) + var(--m)) * .0986); grid-area: a; position: relative; overflow: hidden; width: calc(100% + var(--m)); height: clamp(460px, 85svh, 1000px); border-radius: var(--r) 0 var(--r) 0; }
 .pe-fila:nth-child(even) .pe-fila__foto { margin-left: calc(var(--m) * -1); border-radius: 0 var(--r) 0 var(--r); }
 /* La foto es más alta que su marco (130%): ese sobrante se recorre entero, de un borde al otro, mientras el marco
    cruza la pantalla. Lineal y atado al scroll del marco (view-timeline): máscara y foto a distinta velocidad. */
