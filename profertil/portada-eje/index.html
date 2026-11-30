@@ -172,7 +172,8 @@ h1, h2, h3, p, figure { margin: 0; }
 .pe-cifras__cab { background: var(--bg); padding: 236px 24px 239px; }
 .pe-cifras__cab .pe-h2 { color: var(--par-tinta); }
 .pe-cifras__cab p { color: var(--ink); }
-.pe-datos { position: relative; overflow: clip; padding: calc(252 * var(--u)) 0 calc(266 * var(--u)); }
+/* La foto de Cifras también va en hoja: arriba-izquierda y abajo-derecha redondeadas, 9,86% del ancho. */
+.pe-datos { position: relative; overflow: clip; border-radius: 9.86vw 0 9.86vw 0; padding: calc(252 * var(--u)) 0 calc(266 * var(--u)); }
 .pe-datos__foto { position: absolute; left: 0; top: -30%; width: 100%; height: 160%; object-fit: cover; }
 .pe-datos__lista { position: relative; display: flex; flex-direction: column; list-style: none; margin: 0; padding: 0; }
 /* Patrón de columnas: ancho a la izquierda, angosto a la derecha, angosto al medio; al cuarto vuelve a empezar. */
@@ -193,16 +194,20 @@ h1, h2, h3, p, figure { margin: 0; }
   }
 }
 /* ── Secciones del eje ── */
-.pe-secciones { position: relative; z-index: 1; margin-top: -31px; padding: 128px 0 160px; border-radius: 51px 51px 0 0; background: var(--par-2); color: var(--par-2-texto); }
+.pe-secciones { position: relative; z-index: 1; margin-top: 2rem; padding: 128px 0 160px; border-radius: 51px 51px 0 0; background: var(--par-2); color: var(--par-2-texto); }
 .pe-secciones .pe-cab { padding-inline: 24px; box-sizing: border-box; }
 /* Filas: grilla de 12 columnas con margen de página. Foto en 6 columnas, una vacía y texto en 5; se alternan.
    La foto sangra hasta el borde de la pantalla y solo redondea el lado que mira al texto. Cada fila ocupa casi todo
    el alto de la pantalla (menos la barra); entre filas, 2rem. El texto va centrado en alto respecto de la foto. */
 .pe-filas { --m: min(3.646vw, 93px); --g: min(1.042vw, 26.7px); display: flex; flex-direction: column; gap: 2rem; list-style: none; margin: 160px 0 0; padding: 0 var(--m); }
-.pe-fila { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--g); grid-template-areas: "b b b b b . a a a a a a"; align-items: center; }
+.pe-fila { container-type: inline-size; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--g); grid-template-areas: "b b b b b . a a a a a a"; align-items: center; }
 .pe-fila:nth-child(even) { grid-template-areas: "a a a a a a . b b b b b"; }
-.pe-fila__foto { grid-area: a; position: relative; overflow: hidden; width: calc(100% + var(--m)); height: clamp(460px, calc(100svh - 76px - 2rem), 1000px); border-radius: 1.25rem 0 0 1.25rem; }
-.pe-fila:nth-child(even) .pe-fila__foto { margin-left: calc(var(--m) * -1); border-radius: 0 1.25rem 1.25rem 0; }
+/* Máscara en hoja (Master, Foto parallax): dos esquinas opuestas redondeadas y dos rectas, sin suavizado. El radio es
+   el 9,86% del ancho de la máscara (71 en 720) y la diagonal se espeja según el lado de la foto: a la derecha,
+   arriba-izquierda y abajo-derecha; a la izquierda, arriba-derecha y abajo-izquierda.
+   Ancho de la máscara: 6 columnas + 5 separaciones + el margen que sangra = 50cqw - g/2 + m (cqw de la fila). */
+.pe-fila__foto { --r: calc((50cqw - var(--g) / 2 + var(--m)) * .0986); grid-area: a; position: relative; overflow: hidden; width: calc(100% + var(--m)); height: clamp(460px, calc(100svh - 76px - 2rem), 1000px); border-radius: var(--r) 0 var(--r) 0; }
+.pe-fila:nth-child(even) .pe-fila__foto { margin-left: calc(var(--m) * -1); border-radius: 0 var(--r) 0 var(--r); }
 /* La foto es más alta que su marco (130%): ese sobrante se recorre entero, de un borde al otro, mientras el marco
    cruza la pantalla. Lineal y atado al scroll del marco (view-timeline): máscara y foto a distinta velocidad. */
 .pe-fila__foto { view-timeline: --pe-fila block; }
@@ -214,7 +219,7 @@ h1, h2, h3, p, figure { margin: 0; }
   }
 }
 .pe-fila__txt { grid-area: b; display: flex; flex-direction: column; gap: 32px; }
-.pe-fila .pe-h3 { font: 400 clamp(40px, 2.8vw, 52px)/1.2 var(--f-display); letter-spacing: -.02em; text-wrap: balance; }
+.pe-fila .pe-h3 { font: 700 clamp(40px, 2.8vw, 52px)/1.12 var(--f-display); letter-spacing: -.025em; text-wrap: balance; }
 .pe-fila__txt p { font: 400 23px/1.26 var(--f-body); color: color-mix(in srgb, var(--par-2-texto) 80%, transparent); text-wrap: pretty; }
 
 /* ── Cierre ── */
@@ -257,7 +262,7 @@ h1, h2, h3, p, figure { margin: 0; }
   .pe-secciones { padding: 96px 0 112px; border-radius: 32px 32px 0 0; }
   .pe-filas { margin-top: 96px; padding: 0; gap: 0; }
   .pe-fila { display: block; }
-  .pe-fila__foto, .pe-fila:nth-child(even) .pe-fila__foto { width: 100%; height: auto; aspect-ratio: 390 / 610; margin: 0; border-radius: 0; }
+  .pe-fila__foto, .pe-fila:nth-child(even) .pe-fila__foto { --r: calc(100cqw * .0986); width: 100%; height: auto; aspect-ratio: 390 / 610; margin: 0; }
   .pe-fila__txt { gap: 20px; padding: 4rem 5.128vw 3.75rem; }
   .pe-fila .pe-h3 { font-size: 34px; }
   .pe-fila__txt p { font-size: 19px; }
