@@ -651,8 +651,9 @@ h1, h2, h3, p, figure { margin: 0; }
   var FORMA = { x: 829, y: 139, e0: 1, e1: 1, vel: .2 };
   var secciones = document.querySelector(".pe-secciones"), forma = secciones.querySelector(".pe-forma"), MF = null;
   function medirForma() {
-    var S = arriba(secciones), h = secciones.offsetHeight;
-    MF = { y: null, S: S, h: h, W: secciones.offsetWidth, ancla: S + h / 2 - H / 2, fw: forma.offsetWidth, fh: forma.offsetHeight };
+    // La Forma es un <svg>: no tiene offsetWidth, así que su tamaño sale del ancho de la sección (2123 x 2364 a 1440).
+    var S = arriba(secciones), h = secciones.offsetHeight, W = secciones.offsetWidth, fw = W * 2123.31 / 1440;
+    MF = { y: null, S: S, h: h, W: W, ancla: S + h / 2 - H / 2, fw: fw, fh: fw * 2363.68 / 2123.31 };
   }
   function cuadroForma(forzar) {
     if (!MF) return;
