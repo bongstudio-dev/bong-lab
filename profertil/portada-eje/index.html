@@ -177,14 +177,16 @@ h1, h2, h3, p, figure { margin: 0; }
 }
 
 /* ── Cifras ── */
-.pe-cifras__cab { background: var(--bg); padding: 236px 24px 239px; }
-.pe-cifras__cab .pe-h2 { color: var(--par-tinta); }
-.pe-cifras__cab p { color: var(--ink); }
+/* Cifras va a 0,82 de la escala de las demás secciones: cabecera, tarjetas, línea, puntos y separaciones. */
+.pe-cifras__cab { background: var(--bg); padding: 194px 24px 196px; }
+.pe-cifras__cab .pe-cab { gap: 20px; }
+.pe-cifras__cab .pe-h2 { font-size: 49px; line-height: 50px; color: var(--par-tinta); }
+.pe-cifras__cab p { width: min(394px, 100%); font-size: 20px; line-height: 23px; color: var(--ink); }
 /* La foto de Cifras también va en hoja: arriba-izquierda y abajo-derecha redondeadas, 9,86% del ancho. Va a todo el
    ancho, baja más lenta que la página (0,65x) y lleva un filtro negro parejo para que el texto blanco se lea.
    Abajo queda más alta que su contenido: la sección siguiente se monta encima (--solape) y la tapa sin dejar calle. */
 .pe-datos { --solape: max(160px, calc(220 * var(--u))); position: relative; overflow: clip; border-radius: 9.86vw 0 9.86vw 0;
-  padding: calc(166 * var(--u)) 0 calc(250 * var(--u) + var(--solape)); }
+  padding: calc(136 * var(--u)) 0 calc(205 * var(--u) + var(--solape)); }
 /* La foto es la única capa propia de la sección: se mueve en cada cuadro y así no se vuelve a pintar. */
 .pe-datos__foto { position: absolute; left: 0; top: -30%; width: 100%; height: 160%; object-fit: cover; will-change: transform; }
 .pe-datos::after { content: ""; position: absolute; inset: 0; background: rgb(0 0 0 / .3); pointer-events: none; }
@@ -198,22 +200,22 @@ h1, h2, h3, p, figure { margin: 0; }
 /* Línea de tiempo: una línea vertical al centro y un punto por dato. Cada dato es una fila de tres columnas (tarjeta,
    punto, tarjeta), así el punto queda siempre a la altura del centro de su tarjeta. Las tarjetas se alternan: las de la
    izquierda alineadas a la izquierda, las de la derecha a la derecha, a 142 del borde (Figma). */
-.pe-datos__lista { --m: calc(142 * var(--u)); --p: max(28px, calc(40 * var(--u))); position: relative; z-index: 1; display: flex; flex-direction: column; gap: calc(26 * var(--u));
+.pe-datos__lista { --m: calc(142 * var(--u)); --p: max(23px, calc(33 * var(--u))); position: relative; z-index: 1; display: flex; flex-direction: column; gap: calc(21 * var(--u));
   list-style: none; margin: 0; padding: 0 var(--m); }
 /* La línea es un carril redondeado; el trazo ocupa todo el largo y baja desde arriba con translate (solo transform),
    así la punta redondeada es la que avanza. */
-.pe-linea { position: absolute; z-index: 0; left: 50%; top: calc(-166 * var(--u)); width: 8px; height: var(--largo, 100%); margin-left: -4px; border-radius: 999px; overflow: hidden; }
+.pe-linea { position: absolute; z-index: 0; left: 50%; top: calc(-136 * var(--u)); width: 7px; height: var(--largo, 100%); margin-left: -3.5px; border-radius: 999px; overflow: hidden; }
 .pe-linea__trazo { position: absolute; inset: 0; border-radius: 999px; }
-.pe-dato { display: grid; grid-template-columns: minmax(0, 1fr) var(--p) minmax(0, 1fr); align-items: center; min-height: calc(228 * var(--u)); }
+.pe-dato { display: grid; grid-template-columns: minmax(0, 1fr) var(--p) minmax(0, 1fr); align-items: center; min-height: calc(187 * var(--u)); }
 .pe-dato__punto { grid-column: 2; grid-row: 1; width: var(--p); height: var(--p); border-radius: 999px; }
-.pe-dato__tarjeta { grid-column: 1; grid-row: 1; justify-self: start; display: flex; flex-direction: column; align-items: center; gap: calc(30 * var(--u));
-  min-width: calc(340 * var(--u)); padding: calc(36 * var(--u)) calc(22 * var(--u)) calc(30 * var(--u));
-  border-radius: calc(36 * var(--u)); color: var(--tiza); text-align: center; }
+.pe-dato__tarjeta { grid-column: 1; grid-row: 1; justify-self: start; display: flex; flex-direction: column; align-items: center; gap: calc(25 * var(--u));
+  min-width: calc(279 * var(--u)); padding: calc(30 * var(--u)) calc(18 * var(--u)) calc(25 * var(--u));
+  border-radius: calc(30 * var(--u)); color: var(--tiza); text-align: center; }
 .pe-dato__tarjeta > figure, .pe-dato__tarjeta > p { position: relative; }
 /* El primer hijo de la lista es la línea: los datos pares (2.º, 4.º) son los hijos impares. */
 .pe-dato:nth-child(odd) .pe-dato__tarjeta { grid-column: 3; justify-self: end; }
-.pe-dato__n { font: 600 max(56px, calc(104 * var(--u)))/.78 var(--f-display); letter-spacing: -.03em; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.pe-dato__desc { font: 400 18px/20px var(--f-body); color: var(--foto-texto); }
+.pe-dato__n { font: 600 max(46px, calc(85 * var(--u)))/.78 var(--f-display); letter-spacing: -.03em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pe-dato__desc { font: 400 15px/17px var(--f-body); color: var(--foto-texto); }
 .pe-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* ── Secciones del eje ── */
 /* Se monta sobre la foto de Cifras (margen negativo = --solape de .pe-datos): la foto sigue debajo a su velocidad. */
@@ -311,16 +313,19 @@ h1, h2, h3, p, figure { margin: 0; }
   .pe-h3 { font-size: 30px; line-height: 30px; }
   .pe-cab { gap: 16px; }
   .pe-cab p { font-size: 18px; line-height: 24px; }
-  .pe-cifras__cab { padding: 112px 20px; }
+  .pe-cifras__cab { padding: 92px 20px; }
+  .pe-cifras__cab .pe-cab { gap: 13px; }
+  .pe-cifras__cab .pe-h2 { font-size: 32px; line-height: 33px; }
+  .pe-cifras__cab p { font-size: 16px; line-height: 20px; }
   /* En columna la línea va a la izquierda y todas las tarjetas a su derecha, cada una a la altura de su punto. */
-  .pe-datos { --solape: 96px; padding: 96px 0 calc(128px + var(--solape)); border-radius: 9.86vw 0 9.86vw 0; }
-  .pe-datos__lista { --m: 20px; --p: 28px; gap: 28px; }
-  .pe-linea { left: calc(var(--m) + var(--p) / 2); top: -96px; }
-  .pe-dato { grid-template-columns: var(--p) minmax(0, 1fr); column-gap: 16px; min-height: 0; }
+  .pe-datos { --solape: 96px; padding: 80px 0 calc(105px + var(--solape)); border-radius: 9.86vw 0 9.86vw 0; }
+  .pe-datos__lista { --m: 20px; --p: 23px; gap: 23px; }
+  .pe-linea { left: calc(var(--m) + var(--p) / 2); top: -80px; }
+  .pe-dato { grid-template-columns: var(--p) minmax(0, 1fr); column-gap: 13px; min-height: 0; }
   .pe-dato__punto { grid-column: 1; }
-  .pe-dato__tarjeta, .pe-dato:nth-child(odd) .pe-dato__tarjeta { grid-column: 2; justify-self: stretch; min-width: 0; padding: 28px 16px 22px; gap: 20px; border-radius: 28px; }
-  .pe-dato__n { font-size: 64px; }
-  .pe-dato__desc { font-size: 16px; }
+  .pe-dato__tarjeta, .pe-dato:nth-child(odd) .pe-dato__tarjeta { grid-column: 2; justify-self: stretch; min-width: 0; padding: 23px 14px 18px; gap: 16px; border-radius: 23px; }
+  .pe-dato__n { font-size: 52px; }
+  .pe-dato__desc { font-size: 14px; line-height: 16px; }
   .pe-secciones { margin-top: -96px; padding: 96px 0 112px; border-radius: 32px 32px 0 0; }
   .pe-filas { margin-top: 96px; padding: 0; gap: 0; }
   .pe-fila { display: block; }
@@ -377,7 +382,7 @@ h1, h2, h3, p, figure { margin: 0; }
       </div>
     </div>
     <div class="pe-datos">
-      <img class="pe-datos__foto" src="media/cifras-chica.webp" srcset="media/cifras-chica.webp 1200w, media/cifras.webp 2000w" sizes="100vw" alt="" loading="lazy">
+      <img class="pe-datos__foto" src="media/cifras-chica.webp" srcset="media/cifras-chica.webp 1400w, media/cifras.webp 2560w" sizes="100vw" alt="" loading="lazy">
       <ul class="pe-datos__lista">
         <li class="pe-linea" aria-hidden="true"><i class="pe-linea__trazo pe-vidrio"></i></li>
         <li class="pe-dato"><i class="pe-dato__punto pe-vidrio" aria-hidden="true"></i><div class="pe-dato__tarjeta pe-vidrio"><figure><strong class="pe-dato__n" data-cuenta>66%</strong></figure><p class="pe-dato__desc">de la producción con energía renovable</p></div></li>
@@ -591,7 +596,7 @@ h1, h2, h3, p, figure { margin: 0; }
   function enDatos(el) { var x = 0, y = 0; while (el && el !== datos) { x += el.offsetLeft; y += el.offsetTop; el = el.offsetParent; } return [x, y]; }
   function medirCifras() {
     var u = innerWidth / 1440, ult = filas[filas.length - 1].punto;
-    var cola = matchMedia("(max-width: 900px)").matches ? 72 : 192 * u;
+    var cola = matchMedia("(max-width: 900px)").matches ? 59 : 157 * u;
     var largo = enDatos(ult)[1] + ult.offsetHeight / 2 - enDatos(linea)[1] + cola;
     // Con el eje (?ancla=b / b2) la línea llega hasta el final de la foto, debajo del borde de las secciones.
     if (conEje()) largo = Math.max(largo, datos.offsetHeight - enDatos(linea)[1]);
