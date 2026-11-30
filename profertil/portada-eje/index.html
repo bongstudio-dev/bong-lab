@@ -176,29 +176,46 @@ h1, h2, h3, p, figure { margin: 0; }
 .pe-cifras__cab { background: var(--bg); padding: 236px 24px 239px; }
 .pe-cifras__cab .pe-h2 { color: var(--par-tinta); }
 .pe-cifras__cab p { color: var(--ink); }
-/* La foto de Cifras también va en hoja: arriba-izquierda y abajo-derecha redondeadas, 9,86% del ancho. */
-.pe-datos { position: relative; overflow: clip; border-radius: 9.86vw 0 9.86vw 0; padding: calc(252 * var(--u)) 0 calc(266 * var(--u)); }
+/* La foto de Cifras también va en hoja: arriba-izquierda y abajo-derecha redondeadas, 9,86% del ancho. Va a todo el
+   ancho, baja más lenta que la página (capa 0,65x) y lleva un filtro negro parejo para que el texto blanco se lea.
+   Abajo queda más alta que su contenido: la sección siguiente se monta encima (--solape) y la tapa sin dejar calle. */
+.pe-datos { --solape: max(160px, calc(220 * var(--u))); position: relative; overflow: clip; border-radius: 9.86vw 0 9.86vw 0;
+  padding: calc(166 * var(--u)) 0 calc(250 * var(--u) + var(--solape)); }
 .pe-datos__foto { position: absolute; left: 0; top: -30%; width: 100%; height: 160%; object-fit: cover; }
-.pe-datos__lista { position: relative; display: flex; flex-direction: column; list-style: none; margin: 0; padding: 0; }
-/* Patrón de columnas: ancho a la izquierda, angosto a la derecha, angosto al medio; al cuarto vuelve a empezar. */
-.pe-dato { --x: 103.29; --w: 456.86; display: flex; flex-direction: column; align-items: center; gap: calc(36 * var(--u));
-  width: calc(var(--w) * var(--u)); margin-left: calc(var(--x) * var(--u)); padding: calc(36 * var(--u)) 16px calc(28 * var(--u)); box-sizing: border-box;
-  border-radius: calc(36 * var(--u)); background: var(--bg); color: var(--par-tinta); text-align: center; }
-.pe-dato:nth-child(3n + 2) { --x: 958.65; --w: 339.74; margin-top: calc(80 * var(--u)); }
-.pe-dato:nth-child(3n + 3) { --x: 335.35; --w: 339.74; margin-top: calc(123 * var(--u)); }
-.pe-dato:nth-child(3n + 1):not(:first-child) { margin-top: calc(110 * var(--u)); }
+.pe-datos::after { content: ""; position: absolute; inset: 0; background: rgb(0 0 0 / .3); pointer-events: none; }
+/* Vidrio: el mismo de la cápsula del menú de la barra (Web/Sobre foto: fondo y borde, desenfoque de 14). */
+.pe-vidrio { background: var(--foto-fondo); border: 1px solid var(--foto-borde); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+/* Línea de tiempo: una línea vertical al centro y un punto por dato. Cada dato es una fila de tres columnas (tarjeta,
+   punto, tarjeta), así el punto queda siempre a la altura del centro de su tarjeta. Las tarjetas se alternan: las de la
+   izquierda alineadas a la izquierda, las de la derecha a la derecha, a 142 del borde (Figma). */
+.pe-datos__lista { --m: calc(142 * var(--u)); --p: max(28px, calc(40 * var(--u))); position: relative; z-index: 1; display: flex; flex-direction: column; gap: calc(26 * var(--u));
+  list-style: none; margin: 0; padding: 0 var(--m); }
+.pe-linea { position: absolute; z-index: 0; left: 50%; top: calc(-166 * var(--u)); width: 8px; height: var(--largo, 100%); margin-left: -4px; box-sizing: border-box; border-radius: 999px; }
+.pe-dato { display: grid; grid-template-columns: minmax(0, 1fr) var(--p) minmax(0, 1fr); align-items: center; min-height: calc(228 * var(--u)); }
+.pe-dato__punto { grid-column: 2; grid-row: 1; width: var(--p); height: var(--p); box-sizing: border-box; border-radius: 999px; }
+.pe-dato__tarjeta { grid-column: 1; grid-row: 1; justify-self: start; display: flex; flex-direction: column; align-items: center; gap: calc(30 * var(--u));
+  min-width: calc(340 * var(--u)); padding: calc(36 * var(--u)) calc(22 * var(--u)) calc(30 * var(--u)); box-sizing: border-box;
+  border-radius: calc(36 * var(--u)); color: var(--tiza); text-align: center; }
+/* El primer hijo de la lista es la línea: los datos pares (2.º, 4.º) son los hijos impares. */
+.pe-dato:nth-child(odd) .pe-dato__tarjeta { grid-column: 3; justify-self: end; }
 .pe-dato__n { font: 600 max(56px, calc(104 * var(--u)))/.78 var(--f-display); letter-spacing: -.03em; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.pe-dato__desc { font: 400 18px/20px var(--f-body); }
-/* Aparición atada al scroll: mientras la tarjeta entra sube 160 px y se vuelve opaca; después queda entera hasta salir.
-   Va en transform y opacity, aparte del translate de la capa. El número cuenta por tiempo (JS), una vez que se ve. */
-@keyframes pe-aparece { 0% { opacity: 0; transform: translateY(160px); } 50% { opacity: .78; } 100% { opacity: 1; transform: none; } }
+.pe-dato__desc { font: 400 18px/20px var(--f-body); color: var(--foto-texto); }
+/* Todo atado al scroll de la página y reversible: la línea se dibuja de arriba hacia abajo siguiendo una altura fija de
+   la pantalla (la punta va al 62% del alto), cada punto aparece cuando la punta lo alcanza y su tarjeta entra con él
+   (sube 64 px y se vuelve opaca en el tramo que termina en ese momento). El JS solo mide y pone animation-range en px. */
+@keyframes pe-dibuja { from { clip-path: inset(0 0 100% 0 round 999px); } to { clip-path: inset(0 0 0 0 round 999px); } }
+@keyframes pe-punto { from { opacity: 0; scale: .3; } to { opacity: 1; scale: 1; } }
+@keyframes pe-tarjeta { from { opacity: 0; translate: 0 64px; } to { opacity: 1; translate: 0 0; } }
 @media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .pe-dato[data-vel] { animation: pe-capa linear both, pe-aparece linear both; animation-timeline: view(), view(); animation-range: cover 0% cover 100%, cover 0% cover 40%; }
+  @supports (animation-timeline: scroll()) {
+    .pe-linea { animation: pe-dibuja linear both; animation-timeline: scroll(root); }
+    .pe-dato__punto { animation: pe-punto linear both; animation-timeline: scroll(root); }
+    .pe-dato__tarjeta { animation: pe-tarjeta linear both; animation-timeline: scroll(root); }
   }
 }
 /* ── Secciones del eje ── */
-.pe-secciones { position: relative; z-index: 1; margin-top: 2rem; padding: 128px 0 160px; border-radius: 51px 51px 0 0; background: var(--par-2); color: var(--par-2-texto); }
+/* Se monta sobre la foto de Cifras (margen negativo = --solape de .pe-datos): la foto sigue debajo a su velocidad. */
+.pe-secciones { position: relative; z-index: 2; margin-top: calc(max(160px, calc(220 * var(--u))) * -1); padding: 128px 0 160px; border-radius: 51px 51px 0 0; background: var(--par-2); color: var(--par-2-texto); }
 .pe-secciones .pe-cab { padding-inline: 24px; box-sizing: border-box; }
 /* Filas: grilla de 12 columnas con margen de página. Foto en 6 columnas, una vacía y texto en 5; se alternan.
    La foto sangra hasta el borde de la pantalla y solo redondea el lado que mira al texto. Cada fila ocupa casi todo
@@ -236,9 +253,16 @@ h1, h2, h3, p, figure { margin: 0; }
 
 /* ── Barra y selector de par ── */
 .pf-barra__menu > a { text-decoration: none; }
-.pe-pares { position: fixed; z-index: 60; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%); padding: 4px; border-radius: 999px;
+.pe-pares { position: fixed; z-index: 60; display: flex; align-items: center; gap: 4px; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%); padding: 4px; border-radius: 999px;
   background: var(--glass); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: var(--sombra-flotante); }
 .pe-pares .pf-selector { background: transparent; }
+.pe-pares .pe-nav { padding-left: 7px; border-left: 1px solid var(--line); border-radius: 0 999px 999px 0; }
+/* Barra de vidrio sobre fondo claro: logo y menú en tinta, la cápsula con un borde que se vea sobre el crema. */
+.pf-barra__logo, .pf-barra__menu > *, .pf-barra__menu-mobile, .pf-barra__lupa { transition: color 220ms ease, background 200ms ease; }
+.pe-barra--clara .pf-barra__logo, .pe-barra--clara .pf-barra__menu-mobile, .pe-barra--clara .pf-barra__busca:not(.pf-abierto) .pf-barra__lupa { color: var(--ink); }
+.pe-barra--clara .pf-barra__menu, .pe-barra--clara .pf-barra__menu-mobile { border-color: rgb(10 30 74 / .14); }
+.pe-barra--clara .pf-barra__menu > * { color: var(--ink); }
+.pe-barra--clara .pf-barra__menu > [aria-current] { background: var(--azul); color: var(--tiza); }
 .pe-pares button { gap: 8px; }
 .pe-pares i { width: 14px; height: 14px; border-radius: 999px; background: linear-gradient(90deg, var(--a) 50%, var(--b) 50%); }
 
@@ -257,14 +281,16 @@ h1, h2, h3, p, figure { margin: 0; }
   .pe-cab { gap: 16px; }
   .pe-cab p { font-size: 18px; line-height: 24px; }
   .pe-cifras__cab { padding: 112px 20px; }
-  .pe-datos { padding: 96px 20px 128px; }
-  .pe-dato, .pe-dato:nth-child(3n + 2), .pe-dato:nth-child(3n + 3) { width: 76%; margin-left: 0; padding: 28px 16px 22px; gap: 22px; border-radius: 28px; }
-  .pe-dato:nth-child(3n + 2) { align-self: flex-end; margin-top: 56px; }
-  .pe-dato:nth-child(3n + 3) { align-self: center; margin-top: 56px; }
-  .pe-dato:nth-child(3n + 1):not(:first-child) { margin-top: 56px; }
+  /* En columna la línea va a la izquierda y todas las tarjetas a su derecha, cada una a la altura de su punto. */
+  .pe-datos { --solape: 96px; padding: 96px 0 calc(128px + var(--solape)); border-radius: 9.86vw 0 9.86vw 0; }
+  .pe-datos__lista { --m: 20px; --p: 28px; gap: 28px; }
+  .pe-linea { left: calc(var(--m) + var(--p) / 2); top: -96px; }
+  .pe-dato { grid-template-columns: var(--p) minmax(0, 1fr); column-gap: 16px; min-height: 0; }
+  .pe-dato__punto { grid-column: 1; }
+  .pe-dato__tarjeta, .pe-dato:nth-child(odd) .pe-dato__tarjeta { grid-column: 2; justify-self: stretch; min-width: 0; padding: 28px 16px 22px; gap: 20px; border-radius: 28px; }
   .pe-dato__n { font-size: 64px; }
   .pe-dato__desc { font-size: 16px; }
-  .pe-secciones { padding: 96px 0 112px; border-radius: 32px 32px 0 0; }
+  .pe-secciones { margin-top: -96px; padding: 96px 0 112px; border-radius: 32px 32px 0 0; }
   .pe-filas { margin-top: 96px; padding: 0; gap: 0; }
   .pe-fila { display: block; }
   .pe-fila__foto, .pe-fila:nth-child(even) .pe-fila__foto { --r: calc(100cqw * .0986); width: 100%; height: auto; aspect-ratio: 390 / 610; margin: 0; }
@@ -322,10 +348,11 @@ h1, h2, h3, p, figure { margin: 0; }
     <div class="pe-datos">
       <img class="pe-datos__foto" src="media/cifras-chica.webp" srcset="media/cifras-chica.webp 1200w, media/cifras.webp 2000w" sizes="100vw" alt="" loading="lazy" data-vel=".65">
       <ul class="pe-datos__lista">
-        <li class="pe-dato"><figure><strong class="pe-dato__n" data-cuenta>66%</strong></figure><p class="pe-dato__desc">de la producción con energía renovable</p></li>
-        <li class="pe-dato"><figure><strong class="pe-dato__n" data-cuenta>9</strong></figure><p class="pe-dato__desc">Objetivos de Desarrollo Sostenible prioritarios</p></li>
-        <li class="pe-dato"><figure><strong class="pe-dato__n">2014</strong></figure><p class="pe-dato__desc">el año en que adherimos al Pacto Global</p></li>
-        <li class="pe-dato"><figure><strong class="pe-dato__n" data-cuenta>25</strong></figure><p class="pe-dato__desc">años produciendo en Bahía Blanca</p></li>
+        <li class="pe-linea pe-vidrio" aria-hidden="true"></li>
+        <li class="pe-dato"><i class="pe-dato__punto pe-vidrio" aria-hidden="true"></i><div class="pe-dato__tarjeta pe-vidrio"><figure><strong class="pe-dato__n" data-cuenta>66%</strong></figure><p class="pe-dato__desc">de la producción con energía renovable</p></div></li>
+        <li class="pe-dato"><i class="pe-dato__punto pe-vidrio" aria-hidden="true"></i><div class="pe-dato__tarjeta pe-vidrio"><figure><strong class="pe-dato__n" data-cuenta>9</strong></figure><p class="pe-dato__desc">Objetivos de Desarrollo Sostenible prioritarios</p></div></li>
+        <li class="pe-dato"><i class="pe-dato__punto pe-vidrio" aria-hidden="true"></i><div class="pe-dato__tarjeta pe-vidrio"><figure><strong class="pe-dato__n">2014</strong></figure><p class="pe-dato__desc">el año en que adherimos al Pacto Global</p></div></li>
+        <li class="pe-dato"><i class="pe-dato__punto pe-vidrio" aria-hidden="true"></i><div class="pe-dato__tarjeta pe-vidrio"><figure><strong class="pe-dato__n" data-cuenta>25</strong></figure><p class="pe-dato__desc">años produciendo en Bahía Blanca</p></div></li>
       </ul>
     </div>
   </section>
@@ -362,6 +389,11 @@ h1, h2, h3, p, figure { margin: 0; }
     <button type="button" data-par="azul" aria-pressed="false" aria-label="Par azul"><i style="--a: var(--azul); --b: var(--celeste)"></i><span>Azul</span></button>
     <button type="button" data-par="amarillo" aria-pressed="false" aria-label="Par amarillo"><i style="--a: var(--amarillo); --b: var(--naranja)"></i><span>Amarillo</span></button>
     <button type="button" data-par="naranja" aria-pressed="false" aria-label="Par naranja"><i style="--a: var(--naranja); --b: var(--terra)"></i><span>Naranja</span></button>
+  </div>
+  <div class="pf-selector pe-nav" role="group" aria-label="Barra de navegación">
+    <span class="pf-selector__ind" aria-hidden="true"></span>
+    <button type="button" data-nav="vidrio" aria-pressed="true" aria-label="Barra de vidrio">Vidrio</button>
+    <button type="button" data-nav="azul" aria-pressed="false" aria-label="Barra azul">Azul</button>
   </div>
 </div>
 
@@ -467,10 +499,6 @@ h1, h2, h3, p, figure { margin: 0; }
     setTimeout(function () { bajada.classList.remove("pe-espera"); }, 2000);
   }
 
-  // Tarjetas de cifras: cada columna a su velocidad (patrón de tres que se repite).
-  var VEL_DATO = [1.15, 1.35, 1.25];
-  [].forEach.call(document.querySelectorAll(".pe-dato"), function (d, i) { d.dataset.vel = VEL_DATO[i % 3]; });
-
   // ── Capas: un solo reloj, el scroll de la página ────────────────────────────────────────────────
   // El movimiento lo hace el navegador con animaciones atadas al scroll (ver "Capas" en el CSS). Acá solo se mide y se
   // deja en --d el recorrido de cada capa. Con Lenis (scroll suave en desktop) la página entera se desliza y las capas
@@ -493,12 +521,37 @@ h1, h2, h3, p, figure { margin: 0; }
     var columna = matchMedia("(max-width: 900px)").matches;
     capas.forEach(function (c) {
       var v = +c.dataset.vel;
-      if (columna && c.classList.contains("pe-dato")) v = 1 + (v - 1) * .35;
       // Arranca en -d (asoma por abajo) y termina en +d (sale por arriba): una capa lenta (v < 1) baja respecto de la página.
       var d = c.hasAttribute("data-arriba") ? (1 - v) * 2000 : (1 - v) * (H + c.offsetHeight) / 2;
       c.style.setProperty("--d", d.toFixed(1) + "px");
     });
     salidaH1();
+    lineaDeTiempo();
+    alScroll();
+  }
+
+  // ── Cifras: línea de tiempo ─────────────────────────────────────────────────────────────────────
+  // La punta de la línea va siempre a la misma altura de la pantalla (PUNTA, desde arriba): cuando la página baja 1 px,
+  // la línea crece 1 px. Cada punto aparece en el tramo en que la punta lo cruza y su tarjeta entra en los 200 px de
+  // scroll que terminan ahí. Los tramos van en px del scroll de la página (animation-range): lo corre el navegador.
+  // La línea termina 192 px de diseño (Figma) debajo del último punto.
+  var PUNTA = .62;
+  var linea = document.querySelector(".pe-linea"), lista = linea.parentNode;
+  var puntos = [].slice.call(document.querySelectorAll(".pe-dato__punto"));
+  var tramos = [];
+  function lineaDeTiempo() {
+    var u = innerWidth / 1440, ultimo = puntos[puntos.length - 1];
+    var cola = matchMedia("(max-width: 900px)").matches ? 72 : 192 * u;
+    linea.style.setProperty("--largo", (ultimo.offsetTop + ultimo.offsetHeight / 2 - linea.offsetTop + cola).toFixed(1) + "px");
+    var P = H * PUNTA, T = arriba(linea), L = linea.offsetHeight;
+    linea.style.animationRange = (T - P).toFixed(0) + "px " + (T + L - P).toFixed(0) + "px";
+    tramos = puntos.map(function (pt) {
+      var a = arriba(pt) - P, b = a + pt.offsetHeight, c = (a + b) / 2;
+      pt.style.animationRange = a.toFixed(0) + "px " + b.toFixed(0) + "px";
+      var t = pt.parentNode.querySelector(".pe-dato__tarjeta");
+      t.style.animationRange = (c - 200).toFixed(0) + "px " + c.toFixed(0) + "px";
+      return { n: t.querySelector("[data-cuenta]"), a: c - 200, b: c };
+    });
   }
 
   // h1: se desarma palabra por palabra cuando su borde de arriba pasa bajo la barra (12% de la pantalla) y termina cuando
@@ -517,30 +570,19 @@ h1, h2, h3, p, figure { margin: 0; }
     });
   }
 
-  // Cifras: el número cuenta por tiempo, una vez que la tarjeta se ve, desde 0 hasta su valor (1,4 s, curva de salida).
-  // Si la tarjeta sale de la pantalla vuelve a 0, para contar de nuevo la próxima vez: nunca queda a mitad de camino.
-  var nums = [].slice.call(document.querySelectorAll("[data-cuenta]"));
-  nums.forEach(function (n) { var t = n.textContent.trim(), m = t.match(/^(\d+)(.*)$/); n._fin = +m[1]; n._suf = m[2]; n._txt = t; });
-  function contar(n) {
-    if (n._va) return; n._va = true;
-    var t0 = performance.now();
-    (function cuadro(ahora) {
-      var x = Math.min(1, (ahora - t0) / 1400);
-      n.textContent = Math.round(n._fin * (1 - Math.pow(1 - x, 3))) + n._suf;
-      if (x < 1 && n._va) n._raf = requestAnimationFrame(cuadro);
-    })(t0);
-  }
-  if (quieto.matches || !window.IntersectionObserver) nums.forEach(function (n) { n.textContent = n._txt; });
-  else {
-    nums.forEach(function (n) { n.textContent = "0" + n._suf; });
-    var mira = new IntersectionObserver(function (es) {
-      es.forEach(function (e) {
-        var n = e.target.querySelector("[data-cuenta]");
-        if (e.intersectionRatio >= .6) contar(n);
-        else if (!e.isIntersecting) { cancelAnimationFrame(n._raf); n._va = false; n.textContent = "0" + n._suf; }
-      });
-    }, { threshold: [0, .6] });
-    nums.forEach(function (n) { mira.observe(n.closest(".pe-dato")); });
+  // Cifras: el número cuenta con el scroll, en el mismo tramo en que entra su tarjeta: de 0 a su valor, lineal y
+  // reversible (al volver para arriba descuenta). Sin animaciones atadas al scroll, o con movimiento reducido, queda fijo.
+  var cuenta = !quieto.matches && CSS.supports("animation-timeline: scroll()");
+  [].forEach.call(document.querySelectorAll("[data-cuenta]"), function (n) {
+    var t = n.textContent.trim(), m = t.match(/^(\d+)(.*)$/); n._fin = +m[1]; n._suf = m[2];
+  });
+  function contar() {
+    if (!cuenta) return;
+    tramos.forEach(function (t) {
+      if (!t.n) return;
+      var x = lim((scrollY - t.a) / (t.b - t.a)), v = Math.round(t.n._fin * x) + t.n._suf;
+      if (t.n.textContent !== v) t.n.textContent = v;
+    });
   }
 
   // Scroll suave de página completa (Lenis, en vendor/): con mouse y trackpad. Con el dedo y con movimiento reducido,
@@ -550,10 +592,30 @@ h1, h2, h3, p, figure { margin: 0; }
     lenis = new Lenis({ autoRaf: false });
     (function cuadro(t) { lenis.raf(t); requestAnimationFrame(cuadro); })(performance.now());
   }
+  // ── Barra: dos variantes para comparar (selector del dock o ?nav=vidrio / ?nav=azul) ─────────────
+  //  - vidrio (de entrada): nunca se pinta; queda transparente con su cápsula de vidrio. Sobre fondo claro (la banda
+  //    crema de Cifras, o el amarillo del par amarillo) el logo y el menú pasan a tinta para seguir leyéndose.
+  //  - azul: la de siempre, la franja azul baja al pasar el 60% de la primera pantalla.
+  var navModo = "vidrio";
+  try { navModo = new URLSearchParams(location.search).get("nav") === "azul" ? "azul" : "vidrio"; } catch (e) {}
+  var claros = [].slice.call(document.querySelectorAll(".pe-cifras__cab, .pe-hero, .pe-cierre"));
+  function barraClara() {
+    var y = barra.offsetHeight / 2, par = document.documentElement.dataset.par;
+    return claros.some(function (el) {
+      if (!el.classList.contains("pe-cifras__cab") && par !== "amarillo") return false;
+      var r = el.getBoundingClientRect(); return r.top <= y && r.bottom > y;
+    });
+  }
+  function alScroll() {
+    var vidrio = navModo === "vidrio";
+    barra.classList.toggle("pf-barra--solida", !vidrio && scrollY > H * .6);
+    barra.classList.toggle("pe-barra--clara", vidrio && barraClara());
+    contar();
+  }
   var pedido = false;
   addEventListener("scroll", function () {
     if (pedido) return; pedido = true;
-    requestAnimationFrame(function () { pedido = false; barra.classList.toggle("pf-barra--solida", scrollY > H * .6); });
+    requestAnimationFrame(function () { pedido = false; alScroll(); });
   }, { passive: true });
   addEventListener("resize", function () { if (innerWidth !== ancho) medir(); });
   if (document.fonts) document.fonts.ready.then(medir);
@@ -574,8 +636,28 @@ h1, h2, h3, p, figure { margin: 0; }
     document.documentElement.dataset.par = par;
     botones.forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.par === par); });
     ubicar(quieto);
-    try { history.replaceState(null, "", "#" + par); } catch (e) {}
+    alScroll();
+    try { history.replaceState(null, "", location.search + "#" + par); } catch (e) {}
   }
+  // Selector de barra: cambia la variante y la deja en el link (?nav=), sin tocar el par (#).
+  var selNav = document.querySelector(".pe-nav"), indNav = selNav.querySelector(".pf-selector__ind");
+  function ubicarNav(quieto) {
+    var b = selNav.querySelector('[aria-pressed="true"]');
+    indNav.classList.toggle("pf-quieto", !!quieto);
+    indNav.style.width = b.offsetWidth + "px";
+    indNav.style.transform = "translateX(" + b.offsetLeft + "px)";
+  }
+  function elegirNav(modo, quieto) {
+    navModo = modo;
+    selNav.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.nav === modo); });
+    ubicarNav(quieto); alScroll();
+    try { var q = new URLSearchParams(location.search); q.set("nav", modo); history.replaceState(null, "", "?" + q + location.hash); } catch (e) {}
+  }
+  selNav.querySelectorAll("button").forEach(function (b) { b.addEventListener("click", function () { elegirNav(b.dataset.nav); }); });
+  elegirNav(navModo, true);
+  if (document.fonts) document.fonts.ready.then(function () { ubicarNav(true); });
+  addEventListener("resize", function () { ubicarNav(true); });
+
   function cambiar(par, quieto) {
     elegir(par, quieto);
     bajada.innerHTML = bajadaHTML;
