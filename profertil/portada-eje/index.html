@@ -235,6 +235,11 @@ h1, h2, h3, p, figure { margin: 0; }
 
 /* ── Celular y tablet vertical ── */
 @media (max-width: 900px) {
+  /* Celular y tablet vertical: la composición escala con el alto grande de pantalla (100lvh, con la barra del navegador
+     escondida), así la foto recortada termina en el borde de abajo (su punto más bajo está a 800 de diseño) y su caja (hasta 981, un 23% más que la
+     pantalla) cubre toda la primera pantalla durante la entrada. La bajada queda debajo del pliegue. */
+  .pe-hero, .pe-cierre { --e: calc(max(100vw, 100lvh * 1440 / 800) / 1440); }
+  .pe-hero__enc { top: calc(500 * var(--e)); }
   .pe-hero { padding-inline: 20px; padding-bottom: 88px; }
   .pe-hero__eje { font-size: 16px; line-height: 16px; }
   .pe-h2 { font-size: 38px; line-height: 39px; }
