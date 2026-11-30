@@ -120,15 +120,17 @@
     bajada: "Grilla de puntos, Formas chicas o líneas. El cursor la ilumina y deja una estela de Formas que se apagan.",
     nota: "Cada celda tiene una energía que sube con el paso del cursor, un toque o la actividad al azar, y baja sola. Con energía, la celda muestra una Forma; recién encendida, en acento.",
     variantes: [
-      ["puntos", "Puntos", "Grilla de puntos. El foco los agranda y la estela deja Formas.", { base: "puntos", celda: 28 }],
-      ["formas", "Formas", "La grilla es de Formas chicas, que crecen con el foco y la estela.", { base: "formas", celda: 30, marca: 10 }],
-      ["lineas", "Líneas", "Una cuadrícula de líneas finas; la estela enciende las celdas.", { base: "lineas", celda: 34 }]
+      ["puntos", "Puntos", "Grilla de puntos. El foco los agranda y la estela deja Formas.", { base: "puntos", celda: 28, presencia: 100, tono: 100 }],
+      ["formas", "Formas", "La grilla es de Formas chicas, que crecen con el foco y la estela.", { base: "formas", celda: 30, marca: 10, presencia: 100, tono: 100 }],
+      ["lineas", "Líneas", "Una cuadrícula de líneas finas; la estela enciende las celdas.", { base: "lineas", celda: 34, presencia: 100, tono: 100 }],
+      ["sutil", "Sutil", "Para un fondo pleno con texto encima: la grilla casi no se ve y cada tanto una Forma crece despacio, en un tono apenas más claro que el fondo, y se va.", { base: "puntos", celda: 34, marca: 5, presencia: 35, tono: 34, apariciones: 18, entrada: 22, salida: 50, fuerzaFoco: 12, foco: 320, clic: false }]
     ],
     claves: [
       "Foco: alrededor del cursor la marca de base se agranda y toma más color, con un borde suave.",
       "Estela: las celdas que cruza el cursor encienden una Forma que se apaga sola. Recién encendida va en acento; al apagarse pasa a figura, sin fundido.",
       "Actividad: algunas celdas se encienden solas al azar, así el fondo vive también en el celular, sin cursor.",
-      "Clic o toque: enciende una mancha de celdas alrededor."
+      "Clic o toque: enciende una mancha de celdas alrededor.",
+      "Sutil: en vez de actividad hay apariciones contadas por minuto (en una pantalla de 1440 x 900; más pantalla, más apariciones). Cada Forma crece despacio hasta un tamaño propio, se achica igual de despacio y nunca sale en acento. La profundidad viene del tamaño distinto de cada una y del tono bajo, no de transparencias."
     ].concat(COMUN),
     accesibilidad: ACC,
     controles: [
@@ -137,8 +139,13 @@
       "---",
       celda(28, 16, 64),
       { id: "marca", tipo: "rango", etiqueta: "Marca de base", unidad: "%", min: 4, max: 20, def: 8, desc: "Tamaño del punto o de la Forma chica, en % de la celda." },
-      { id: "actividad", tipo: "rango", etiqueta: "Actividad", unidad: "%", min: 0, max: 100, def: 24, desc: "Cuántas celdas se encienden solas." },
-      { id: "estela", tipo: "rango", etiqueta: "Estela", unidad: "%", min: 0, max: 100, def: 56, desc: "Cuánto dura encendida una celda." },
+      { id: "presencia", tipo: "rango", etiqueta: "Presencia de la base", unidad: "%", min: 0, max: 100, def: 100, desc: "Cuánto se ve la grilla en reposo. En 0 desaparece y quedan solo las Formas que se encienden." },
+      { id: "tono", tipo: "rango", etiqueta: "Tono de las Formas", unidad: "%", min: 10, max: 100, def: 100, desc: "Color de las Formas encendidas, del fondo (0) a la figura plena (100). Bajo, se leen como relieve del fondo." },
+      { id: "actividad", tipo: "rango", etiqueta: "Actividad", unidad: "%", min: 0, max: 100, def: 24, solo: ["puntos", "formas", "lineas"], desc: "Cuántas celdas se encienden solas." },
+      { id: "apariciones", tipo: "rango", etiqueta: "Apariciones por minuto", min: 2, max: 120, def: 18, solo: ["sutil"], desc: "Cuántas Formas nacen por minuto en una pantalla de escritorio." },
+      { id: "entrada", tipo: "rango", etiqueta: "Entrada", unidad: "ds", min: 0, max: 60, def: 22, solo: ["sutil"], desc: "Cuánto tarda una Forma en crecer, en décimas de segundo." },
+      { id: "salida", tipo: "rango", etiqueta: "Salida", unidad: "ds", min: 5, max: 120, def: 50, solo: ["sutil"], desc: "Cuánto tarda la más grande en achicarse e irse." },
+      { id: "estela", tipo: "rango", etiqueta: "Estela", unidad: "%", min: 0, max: 100, def: 56, desc: "Cuánto dura encendida una celda que enciende el cursor." },
       { id: "foco", tipo: "rango", etiqueta: "Radio del foco", unidad: "px", min: 60, max: 600, def: 260, desc: "Alcance de la luz del cursor." },
       { id: "fuerzaFoco", tipo: "rango", etiqueta: "Fuerza del foco", unidad: "%", min: 0, max: 100, def: 30, desc: "Cuánto cambia la grilla debajo del cursor." },
       CURSOR, CLIC
@@ -149,7 +156,10 @@
       "Pasá el mouse por la cabecera: se enciende una estela de Formas que se apaga sola."
     ]),
     js: function (s) {
-      return js(extender(base(s), { modo: "grilla", base: s.base, marca: +s.marca, actividad: +s.actividad, estela: +s.estela, foco: +s.foco, fuerzaFoco: +s.fuerzaFoco, acento: 1 }));
+      var cfg = { modo: "grilla", base: s.base, marca: +s.marca, actividad: +s.actividad, estela: +s.estela, foco: +s.foco, fuerzaFoco: +s.fuerzaFoco, acento: 1,
+        presencia: s.presencia === undefined ? 100 : +s.presencia, tono: s.tono === undefined ? 100 : +s.tono };
+      if (s.variante === "sutil") extender(cfg, { apariciones: +s.apariciones, entrada: +s.entrada, salida: +s.salida, acento: 0 });
+      return js(extender(base(s), cfg));
     }
   });
 

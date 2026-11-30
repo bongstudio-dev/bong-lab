@@ -180,12 +180,13 @@ window.PFFondo = function PFFondo(cv, C) {
 
     // ---------- 1 · Grilla interactiva ----------
     // uA: base (0 puntos, 1 Formas, 2 líneas), radio del foco (px), fuerza del foco, tamaño de la marca de base
+    // uB: presencia de la base, tono de las Formas encendidas (1 = figura plena; menos, más cerca del fondo)
     "vec3 grilla(vec2 P){",
     "  vec3 col = uFondo;",
     "  vec2 c = floor(P / uCelda), centro = (c + .5) * uCelda;",
     "  float foco = uRaton.z > .5 ? (1. - smoothstep(0., uA.y, length(centro - uRaton.xy))) * uA.z : 0.;",
     "  float e = texelFetch(uEn, ivec2(c), 0).r;",
-    "  vec3 tenue = mix(uFondo, uFigura, .34 + .66 * foco);",
+    "  vec3 tenue = mix(uFondo, uFigura, (.34 + .66 * foco) * uB.x);",
     "  vec2 l = P - centro;",
     "  if (uA.x < .5){",
     "    float r = uCelda * uA.w * (1. + foco * .8);",
@@ -201,7 +202,7 @@ window.PFFondo = function PFFondo(cv, C) {
     "  if (e > .02){",
     "    float t = uCelda * .8 * suave(e * 1.6);",
     "    vec3 cc = (uHayAcento > .5 && e > .62) ? uAcento : uFigura;",
-    "    col = pinta(col, cc, forma(idForma(c), l / t, t));",
+    "    col = pinta(col, mix(uFondo, cc, uB.y), forma(idForma(c), l / t, t));",
     "  }",
     "  return col;",
     "}",
@@ -333,6 +334,7 @@ window.PFFondo = function PFFondo(cv, C) {
     gl.uniform4f(U.uD, num(C.velocidad, 50) / 100, num(C.angulo, 30) * RAD, num(C.semilla, 37), num(C.intensidad, 60) / 100);
   } else if (modo === 1) {
     gl.uniform4f(U.uA, { puntos: 0, formas: 1, lineas: 2 }[C.base] || 0, num(C.foco, 260), num(C.fuerzaFoco, 100) / 100, num(C.marca, 9) / 100);
+    gl.uniform4f(U.uB, num(C.presencia, 100) / 100, num(C.tono, 100) / 100, 0, 0);
   } else if (modo === 2) {
     gl.uniform4f(U.uA, { binario: 0, tres: 1, escalonado: 2 }[C.tonos] || 0, num(C.angulo, 11) * RAD, num(C.densidad, 15) / 100 * 2 + 0.05, num(C.degrade, 45) / 100);
     gl.uniform4f(U.uB, num(C.velocidad, 40) / 100, num(C.radioCursor, 160), num(C.contraste, 120) / 100, num(C.brillo, 0) / 100);
@@ -429,13 +431,14 @@ window.PFFondo = function PFFondo(cv, C) {
   // --- Grilla: energía por celda (estela, toques y actividad al azar)
   function prepararEnergia() {
     enCols = Math.ceil(W / CELDA) + 1; enFilas = Math.ceil(H / CELDA) + 1;
-    EN = new Float32Array(enCols * enFilas);
+    EN = new Float32Array(enCols * enFilas); SUBE = new Float32Array(EN.length);
     if (reducir) for (var i = 0; i < EN.length; i++) if (Math.random() < num(C.actividad, 24) / 100 * 0.25) EN[i] = azar(0.3, 1);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, energia);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
     subirEnergia(); gl.activeTexture(gl.TEXTURE0);
   }
-  var bytes = null;
+  // SUBE: el pico al que va una celda que nace despacio (Sutil); mientras sube, no se apaga.
+  var bytes = null, SUBE = null;
   function subirEnergia() {
     if (!bytes || bytes.length !== EN.length) bytes = new Uint8Array(EN.length);
     for (var i = 0; i < EN.length; i++) bytes[i] = Math.min(255, EN[i] * 255) | 0;
@@ -466,9 +469,23 @@ window.PFFondo = function PFFondo(cv, C) {
   function pasoEnergia(dt) {
     var vida = 0.12 + num(C.estela, 56) / 100 * 2.4;              // segundos hasta apagarse
     var baja = dt / vida, act = num(C.actividad, 24) / 100;
-    for (var i = 0; i < EN.length; i++) if (EN[i] > 0) EN[i] = Math.max(0, EN[i] - baja);
-    var nuevos = act * EN.length * dt * 0.35;
-    while (nuevos > 0) { if (Math.random() < nuevos) { var j = (Math.random() * EN.length) | 0; EN[j] = Math.max(EN[j], azar(0.45, 1)); } nuevos -= 1; }
+    if (C.apariciones !== undefined) baja = dt * 0.62 / Math.max(0.2, num(C.salida, 40) / 10); // Sutil: la más grande tarda Salida en irse
+    var sube = dt / Math.max(0.05, num(C.entrada, 0) / 10);       // Sutil: segundos que tarda en crecer
+    for (var i = 0; i < EN.length; i++) {
+      if (SUBE[i] > 0) { EN[i] = Math.min(SUBE[i], EN[i] + sube * SUBE[i]); if (EN[i] >= SUBE[i]) SUBE[i] = 0; }
+      else if (EN[i] > 0) EN[i] = Math.max(0, EN[i] - baja);
+    }
+    if (C.apariciones !== undefined) {
+      // Sutil: pocas por minuto en toda la pantalla, en celdas apagadas, cada una con su tamaño (pico entre .25 y .62).
+      var n = num(C.apariciones, 20) / 60 * dt * Math.max(1, W * H / (1440 * 900));
+      while (n > 0) {
+        if (Math.random() < n) { var k = (Math.random() * EN.length) | 0; if (EN[k] === 0 && SUBE[k] === 0) { if (num(C.entrada, 0) > 0) SUBE[k] = azar(0.25, 0.62); else EN[k] = azar(0.25, 0.62); } }
+        n -= 1;
+      }
+    } else {
+      var nuevos = act * EN.length * dt * 0.35;
+      while (nuevos > 0) { if (Math.random() < nuevos) { var j = (Math.random() * EN.length) | 0; EN[j] = Math.max(EN[j], azar(0.45, 1)); } nuevos -= 1; }
+    }
     subirEnergia();
   }
 
