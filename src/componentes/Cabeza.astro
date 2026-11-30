@@ -6,7 +6,7 @@ interface Props {
   titulo: string;
   descripcion: string;
   raiz: "../" | "../../";                 // de la página a profertil/
-  temaColor?: boolean;                    // barra del navegador en azul
+  temaColor?: boolean | string;           // barra del navegador: en azul, o en el color que se pase
   mono?: boolean;                         // DM Mono (cifras de las listas)
   barraVista?: boolean;                   // componentes/barra-vista.js: la barra de vista de las listas
   solapas?: boolean;                      // componentes/solapas.js: las solapas de sección (Inversores, Sala de prensa)
@@ -18,7 +18,7 @@ const fuentes = "https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@
 <title>{titulo}</title>
 <meta name="description" content={descripcion}>
 <meta name="color-scheme" content="only light">
-{temaColor && <meta name="theme-color" content="#003DA5">}
+{temaColor && <meta name="theme-color" content={typeof temaColor === "string" ? temaColor : "#003DA5"}>}
 <slot />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

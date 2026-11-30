@@ -1,6 +1,6 @@
 ---
 // Marco de las páginas de productos (catálogo y ficha): la misma estructura que la Biblioteca y la Sala de prensa. Detrás queda fijo un
-// fondo de Formas en dither (el motor de la librería, c/fondos-motor.js): catálogo y ficha usan el dither de tres tonos en azul;
+// fondo de Formas en dither (el motor de la librería, c/fondos-motor.js): catálogo y ficha usan el dither de tres tonos en verde (Comercial va en verde, el color del agro);
 // queda también el paisaje de cielo y campo (fondo="paisaje"). Con fondo="foto" vuelve la foto de campo. La cabecera es una tarjeta sobre el fondo y la hoja sube por
 // encima al bajar. Barra, buscador, solapas, pie y transición son los del sitio.
 import Pagina from "../../componentes/Pagina.astro";
@@ -23,7 +23,7 @@ interface Props {
 }
 const { titulo, descripcion, raiz, foto, imagen, saltar, lista = false, fondo = "foto" } = Astro.props;
 // Configuración del motor de fondos para cada caso (los mismos valores que la comparación del Lab).
-const COMUN = { modo: "dither", tonos: "tres", color: "azul", acento: 1, cursor: true, clic: false, radioCursor: 160, tapa: "pf-hoja",
+const COMUN = { modo: "dither", tonos: "tres", color: "verde", acento: 1, cursor: true, clic: false, radioCursor: 160, tapa: "pf-hoja",
   ignorar: "a, button, input, select, textarea, label, summary, [role=button], .pf-bh, .pf-hoja, #pf-top" };
 const FONDOS = {
   paisaje: { ...COMUN, imagen: sitio("productos/fondo-paisaje.jpg"), zonas: true, colorCampo: "verde", umbral: 8, celda: 12, contraste: 160,
@@ -34,7 +34,7 @@ const cfgFondo = fondo === "foto" ? null : FONDOS[fondo];
 const url = new URL(Astro.url.pathname, Astro.site);
 ---
 <Pagina firma={{ nombre: "PROFERTIL · PRODUCTOS", que: "Catálogo y fichas de productos de Profertil.", contexto: "Prototipo del catálogo de productos para la web de Profertil." }} transicion="biblioteca" css={CSS}>
-  <Cabeza slot="head" titulo={titulo + " · Profertil"} {descripcion} {raiz} temaColor solapas alcance={{ seccion: "productos", nombre: "Productos", previa: !lista }}>
+  <Cabeza slot="head" titulo={titulo + " · Profertil"} {descripcion} {raiz} temaColor="#2D8035" solapas alcance={{ seccion: "productos", nombre: "Productos", previa: !lista }}>
     <link rel="canonical" href={url} />
     <slot name="precarga" />
     {cfgFondo ? <link rel="preload" as="script" href={sitio("componentes/c/fondos-motor.js")} /> : <link rel="preload" as="image" href={sitio(foto)} fetchpriority="high" />}
@@ -58,7 +58,7 @@ const url = new URL(Astro.url.pathname, Astro.site);
   {cfgFondo && <script is:inline src={sitio("componentes/formas.js")}></script>}
   {cfgFondo && <script is:inline src={sitio("componentes/c/fondos-motor.js")}></script>}
   {cfgFondo && <script is:inline define:vars={{ cfgFondo }}>
-    // El fondo de Formas: sin WebGL 2 queda el azul liso de .pr-fondo; con movimiento reducido, un solo cuadro quieto.
+    // El fondo de Formas: sin WebGL 2 queda el verde liso de .pr-fondo; con movimiento reducido, un solo cuadro quieto.
     if (window.PFFondo) window.PF_FONDO = window.PFFondo(document.querySelector(".pr-fondo__lienzo"), cfgFondo);
   </script>}
   <script is:inline>

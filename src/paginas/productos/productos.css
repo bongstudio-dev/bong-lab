@@ -3,11 +3,31 @@
    Las piezas de la cabecera (.pf-campo-cab, .pf-bh, .pf-hoja) y del acordeón de filtros están copiadas de biblioteca/lista.css:
    si se repiten en otra página, van a base.css. */
 
-:root { --pf-papel: var(--bg); }
+:root { --pf-papel: var(--bg);
+  /* Color de la sección: Comercial va en verde, el color del agro y del campo (el azul queda para planta e institucional).
+     Toda la sección lee --pr-tinta y --pr-comp; los chips, pastillas y títulos del sistema se tiñen desde acá. */
+  --pr-tinta: var(--verde); --pr-comp: var(--verde-claro);
+  --titulo: var(--pr-tinta); --chip-fondo: color-mix(in srgb, var(--pr-tinta) 16%, #fff); --chip-texto: var(--pr-tinta); --chip-activo: var(--pr-tinta);
+  --barra: rgb(45 128 53 / .94); }
+/* Las piezas del sitio que en base.css van fijas en azul, acá en el verde de la sección. El pie queda en azul, como en todo el sitio. */
+.pf-barra__menu > [aria-current], .pf-barra__busca.pf-abierto .pf-barra__lupa, .pf-saltar, .pf-result-text b, .pf-f-clear,
+.pf-selector button[aria-pressed="true"], .pf-solapas__tinta { color: var(--pr-tinta); }
+@media (hover: hover) and (pointer: fine) { .pf-barra__cerrar:hover { color: var(--pr-tinta); } }
+.pf-barra__cerrar:active { color: var(--pr-tinta); }
+.pf-barra--solida::before { box-shadow: 0 10px 30px -18px rgb(10 40 15 / .7); }
+.pf-ancla-cuerpo { background: var(--pr-tinta); }
+.pf-pastilla { --pc: var(--pr-tinta); }
+@media (hover: hover) and (pointer: fine) { .pf-chip:hover { background: color-mix(in srgb, var(--pr-tinta) 28%, #fff); } }
+@media (hover: none) { .pf-chip:active { background: color-mix(in srgb, var(--pr-tinta) 28%, #fff); } }
+.pf-boton:not(.pf-boton--principal, .pf-boton--verde, .pf-boton--alerta)::before { background: var(--pr-tinta); }
+@media (hover: hover) and (pointer: fine) { .pf-boton:not(.pf-boton--principal, .pf-boton--verde, .pf-boton--alerta):hover { border-color: var(--pr-tinta); } }
+.pf-boton--principal { background: var(--pr-tinta); border-color: var(--pr-tinta); }
+:focus-visible { outline-color: var(--pr-comp); }
+::selection { background: color-mix(in srgb, var(--pr-comp) 32%, transparent); }
 html { scrollbar-gutter: stable; scroll-padding-block: 96px 96px; }
 
 /* --- Foto de campo: fija detrás de todo, a pantalla completa. La hoja la tapa al bajar. */
-.pr-fondo { position: fixed; inset: 0; height: 100lvh; z-index: 0; pointer-events: none; background: var(--azul); }
+.pr-fondo { position: fixed; inset: 0; height: 100lvh; z-index: 0; pointer-events: none; background: var(--pr-tinta); }
 .pr-fondo::after { content: ""; position: absolute; inset: 0; background: rgb(0 0 0 / .14); } /* filtro parejo: la barra se lee sobre el cielo */
 .pr-fondo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; }
 .pr-fondo__lienzo { display: block; width: 100%; height: 100%; }
@@ -17,7 +37,7 @@ html { scrollbar-gutter: stable; scroll-padding-block: 96px 96px; }
 .pf-campo-cab { position: relative; z-index: 1; min-height: 74svh; padding: calc(var(--pf-barra-h, 64px) + 12px) 12px 96px; display: flex; flex-direction: column; justify-content: flex-start; }
 .pf-bh { display: grid; gap: 16px; justify-items: start; width: min(100%, 760px); margin-inline: auto;
   background: var(--pf-papel); border-radius: var(--radio-tarjeta); padding: 22px 20px 26px; }
-.pf-bh h1 { margin: 0; font: 600 2.1rem/1.02 var(--f-display); letter-spacing: -0.035em; color: var(--azul); text-wrap: balance; }
+.pf-bh h1 { margin: 0; font: 600 2.1rem/1.02 var(--f-display); letter-spacing: -0.035em; color: var(--pr-tinta); text-wrap: balance; }
 .pf-bh p { margin: 0; max-width: 60ch; font-size: var(--texto-cuerpo); line-height: 1.5; color: var(--ink-2); text-wrap: pretty; }
 .pf-bh__acciones { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
 .pf-hoja { position: relative; z-index: 2; min-height: 100svh; padding-top: 8px; background: var(--pf-papel); border-radius: var(--radio-tarjeta) var(--radio-tarjeta) 0 0; }
@@ -36,8 +56,8 @@ html { scrollbar-gutter: stable; scroll-padding-block: 96px 96px; }
 .pf-activos { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .pf-activos .pf-chip { --h: 26px; gap: 6px; padding: 0 8px 0 10px; font-size: 12px; background: var(--chip-fondo); color: var(--chip-texto); }
 .pf-activos .pf-chip svg { width: 9px; height: 9px; opacity: .7; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
-.pf-activos__limpiar { border: 0; background: transparent; cursor: pointer; padding: 4px 6px; color: var(--azul); font-size: var(--texto-chico); text-decoration: underline; text-underline-offset: 3px; }
-@media (hover: hover) and (pointer: fine) { .pf-activos .pf-chip:hover { background: color-mix(in srgb, var(--azul) 26%, #fff); } }
+.pf-activos__limpiar { border: 0; background: transparent; cursor: pointer; padding: 4px 6px; color: var(--pr-tinta); font-size: var(--texto-chico); text-decoration: underline; text-underline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) { .pf-activos .pf-chip:hover { background: color-mix(in srgb, var(--pr-tinta) 26%, #fff); } }
 
 /* --- Tarjetas de producto: la foto del producto grande arriba, el grado, el nombre y la bajada. */
 .pr-grilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 20px; padding: 4px 0 0; margin: 0 0 120px; list-style: none; }
@@ -45,7 +65,7 @@ html { scrollbar-gutter: stable; scroll-padding-block: 96px 96px; }
 .pr-tarjeta > a { display: flex; flex-direction: column; height: 100%; border-radius: var(--radio-tarjeta); background: var(--card); color: inherit; text-decoration: none;
   transition: translate 320ms var(--ease); }
 .pr-tarjeta__arte { position: relative; display: block; aspect-ratio: 4 / 3; margin: 8px 8px 0; border-radius: var(--radio-media); overflow: hidden;
-  background: color-mix(in srgb, var(--celeste) 9%, var(--card)); }
+  background: color-mix(in srgb, var(--pr-comp) 9%, var(--card)); }
 .pr-tarjeta__arte img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 6% 8% 3%; transition: scale 520ms var(--ease); }
 .pr-tarjeta__arte--foto img { object-fit: cover; padding: 0; }
 .pr-tarjeta__txt { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; align-content: start; min-width: 0; padding: 18px 22px 24px; }
@@ -53,14 +73,14 @@ html { scrollbar-gutter: stable; scroll-padding-block: 96px 96px; }
 /* Las composiciones largas (Sulfato de Calcio) parten en dos líneas dentro de la pastilla en lugar de salirse de la tarjeta. */
 .pr-tarjeta__meta > span { display: inline-flex; align-items: center; max-width: 100%; min-height: 24px; padding: 5px 9px; border-radius: 8px; background: var(--chip-fondo); color: var(--chip-texto);
   font: 500 12px/1.2 var(--f-body); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.pr-tarjeta__t { min-width: 0; color: var(--azul); font: 600 clamp(22px, 2vw, 26px)/1.08 var(--f-display); letter-spacing: -.025em; text-wrap: balance; overflow-wrap: break-word; }
+.pr-tarjeta__t { min-width: 0; color: var(--pr-tinta); font: 600 clamp(22px, 2vw, 26px)/1.08 var(--f-display); letter-spacing: -.025em; text-wrap: balance; overflow-wrap: break-word; }
 .pr-tarjeta__b { color: var(--ink-2); font-size: var(--texto-chico); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 @media (hover: hover) and (pointer: fine) {
   .pr-tarjeta > a:hover { translate: 0 -5px; }
   .pr-tarjeta > a:hover .pr-tarjeta__arte img { scale: 1.04; }
 }
 .pr-tarjeta > a:active { translate: 0 -2px; }
-.pr-tarjeta > a:focus-visible { outline: 2px solid var(--azul); outline-offset: 3px; }
+.pr-tarjeta > a:focus-visible { outline: 2px solid var(--pr-tinta); outline-offset: 3px; }
 .pr-tarjeta.pr-entra { animation: pr-entra 480ms var(--ease) calc(var(--i, 0) * 35ms) backwards; }
 @keyframes pr-entra { from { opacity: 0; transform: translateY(14px); } }
 @media (max-width: 640px) {
@@ -111,9 +131,9 @@ html { scrollbar-gutter: stable; scroll-padding-block: 96px 96px; }
 .pr-migas a { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); text-decoration: none; }
 .pr-migas a + a::before { content: ""; width: 4px; height: 4px; margin-right: 10px; border-radius: 50%; background: var(--ink-2); opacity: .5; }
 .pr-migas svg, .pf-bh__acciones svg, .pr-otros__cab svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-@media (hover: hover) and (pointer: fine) { .pr-migas a:hover { color: var(--azul); } }
+@media (hover: hover) and (pointer: fine) { .pr-migas a:hover { color: var(--pr-tinta); } }
 .pr-archivo { font-size: var(--texto-chico) !important; }
-.pr-ficha-cab__arte { position: relative; margin: 0; aspect-ratio: 4 / 3; border-radius: var(--radio-media); overflow: hidden; background: color-mix(in srgb, var(--celeste) 9%, var(--card)); }
+.pr-ficha-cab__arte { position: relative; margin: 0; aspect-ratio: 4 / 3; border-radius: var(--radio-media); overflow: hidden; background: color-mix(in srgb, var(--pr-comp) 9%, var(--card)); }
 .pr-ficha-cab__arte img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 5% 6% 2%; }
 .pr-ficha-cab__arte--foto img { object-fit: cover; padding: 0; }
 /* Bolsa 3D: el lienzo tapa la figura y aparece de una cuando su primer cuadro está listo; la foto queda debajo hasta entonces.
@@ -137,7 +157,7 @@ html { scrollbar-gutter: stable; scroll-padding-block: 96px 96px; }
 /* --- Ficha: paneles de las solapas. */
 .pr-paneles { padding: 32px 0 72px; }
 .pr-panel.pr-entra { animation: pr-entra 420ms var(--ease) backwards; }
-.pr-paneles h2, .pr-otros h2 { margin: 0 0 18px; color: var(--azul); font: 600 clamp(24px, 2.4vw, 32px)/1.08 var(--f-display); letter-spacing: -.03em; text-wrap: balance; }
+.pr-paneles h2, .pr-otros h2 { margin: 0 0 18px; color: var(--pr-tinta); font: 600 clamp(24px, 2.4vw, 32px)/1.08 var(--f-display); letter-spacing: -.03em; text-wrap: balance; }
 /* Datos destacados: la etiqueta arriba y el valor apoyado abajo. El aire de adentro acompaña al radio (19): con menos, la etiqueta
    queda pegada a la curva de la esquina. */
 .pr-claves { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 12px; margin: 0 0 56px; }
@@ -146,19 +166,19 @@ html { scrollbar-gutter: stable; scroll-padding-block: 96px 96px; }
 /* Composiciones largas (las de Sulfato de Calcio o Superfosfato Simple): un cuerpo menor para que entren en dos líneas y no en cuatro. */
 .pr-claves .pr-largo dd { font-size: clamp(18px, 1.5vw, 21px); line-height: 1.2; letter-spacing: -.01em; }
 .pr-claves dt { color: var(--ink-2); font-size: var(--texto-chico); }
-.pr-claves dd { margin: 0; color: var(--azul); font: 600 clamp(22px, 2.2vw, 30px)/1.1 var(--f-display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.pr-claves dd { margin: 0; color: var(--pr-tinta); font: 600 clamp(22px, 2.2vw, 30px)/1.1 var(--f-display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .pr-dos { display: grid; gap: 48px; }
 @media (min-width: 860px) { .pr-dos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 64px; } .pr-dos > :only-child { grid-column: 1 / -1; max-width: 760px; } }
 .pr-texto p { margin: 0; font-size: var(--texto-cuerpo); line-height: 1.6; color: var(--ink); }
 .pr-texto p + p { margin-top: .85em; }
 /* Estructura de la descripción: subtítulo de sección, término en negrita y listas. */
-.pr-texto h3 { margin: 1.6em 0 .5em; color: var(--azul); font: 600 var(--texto-cuerpo)/1.3 var(--f-display); letter-spacing: -.02em; text-wrap: balance; }
+.pr-texto h3 { margin: 1.6em 0 .5em; color: var(--pr-tinta); font: 600 var(--texto-cuerpo)/1.3 var(--f-display); letter-spacing: -.02em; text-wrap: balance; }
 .pr-texto h2 + h3 { margin-top: 0; }
 .pr-texto strong { font-weight: 600; color: var(--ink); }
 .pr-texto :is(ul, ol) { margin: .85em 0 0; padding: 0 0 0 1.3em; font-size: var(--texto-cuerpo); line-height: 1.6; color: var(--ink); }
 .pr-texto h3 + :is(ul, ol), .pr-texto h3 + p { margin-top: 0; }
 .pr-texto li + li { margin-top: .4em; }
-.pr-texto li::marker { color: var(--azul); }
+.pr-texto li::marker { color: var(--pr-tinta); }
 .pr-texto ol li::marker { font-weight: 600; }
 .pr-datos { margin: 0; border-top: 1px solid var(--line); }
 .pr-datos div { display: grid; grid-template-columns: minmax(110px, .8fr) minmax(0, 1fr); gap: 16px; align-items: baseline; padding: 13px 0; border-bottom: 1px solid var(--line); }
@@ -171,8 +191,8 @@ html { scrollbar-gutter: stable; scroll-padding-block: 96px 96px; }
 .pr-pasos { display: grid; gap: 10px; padding: 0; margin: 0; list-style: none; counter-reset: paso; }
 .pr-pasos li { position: relative; padding: 16px 18px 16px 58px; border-radius: var(--radio-media); background: var(--card); line-height: 1.5; counter-increment: paso; }
 .pr-pasos li::before { content: counter(paso); position: absolute; left: 16px; top: 14px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
-  background: var(--azul); color: var(--tiza); font: 500 13px/1 var(--f-body); }
-.pr-pasos b { color: var(--azul); font-weight: 600; margin-right: .3em; }
+  background: var(--pr-tinta); color: var(--tiza); font: 500 13px/1 var(--f-body); }
+.pr-pasos b { color: var(--pr-tinta); font-weight: 600; margin-right: .3em; }
 .pr-pasos b::after { content: ":"; }
 .pr-nota { margin: -8px 0 16px; color: var(--ink-2); font-size: var(--texto-chico); }
 .pr-nota--fin { margin: 48px 0 0; }
@@ -182,16 +202,16 @@ html { scrollbar-gutter: stable; scroll-padding-block: 96px 96px; }
 /* Documentos: filas como las de la Biblioteca. Toda la fila es el enlace; la descarga queda por encima. */
 .pr-docs { padding: 0; margin: 0; list-style: none; border-top: 1px solid var(--line); max-width: 900px; }
 .pr-doc { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; gap: 16px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line); }
-.pr-doc__ico { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--chip-fondo); color: var(--azul); }
+.pr-doc__ico { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--chip-fondo); color: var(--pr-tinta); }
 .pr-doc__ico svg, .pr-doc__d svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .pr-doc__t { display: grid; gap: 3px; min-width: 0; }
-.pr-doc__t a { color: var(--azul); font: 600 var(--texto-destacado)/1.25 var(--f-display); text-decoration: none; }
+.pr-doc__t a { color: var(--pr-tinta); font: 600 var(--texto-destacado)/1.25 var(--f-display); text-decoration: none; }
 .pr-doc__t a::after { content: ""; position: absolute; inset: 0; }
 .pr-doc__t small { color: var(--ink-2); font-size: var(--texto-chico); }
 .pr-doc__d { position: relative; z-index: 1; display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 50%; color: var(--ink-2); }
 @media (hover: hover) and (pointer: fine) {
   .pr-doc:hover .pr-doc__t a { text-decoration: underline; text-underline-offset: .2em; }
-  a.pr-doc__d:hover { background: var(--azul); border-color: var(--azul); color: var(--tiza); }
+  a.pr-doc__d:hover { background: var(--pr-tinta); border-color: var(--pr-tinta); color: var(--tiza); }
 }
 
 /* --- Ficha: otros productos para seguir navegando. */
@@ -235,18 +255,18 @@ html { scrollbar-gutter: stable; scroll-padding-block: 96px 96px; }
 
 /* --- Tecnología y producción (Solución de urea): el relato de la norma armado con el sistema. Tres condiciones numeradas, cada una
    con su ícono en un cuadro con los colores de una familia de etiquetas (como las tarjetas compactas de Proveedores); qué hace el
-   producto en un plano azul; calidad y la cifra de producción al pie. */
+   producto en un plano verde; calidad y la cifra de producción al pie. */
 .pr-tec__intro { margin: -4px 0 20px; max-width: 640px; color: var(--ink-2); font-size: var(--texto-destacado); line-height: 1.5; }
-.pr-tec__ic { display: grid; place-items: center; flex: none; width: 56px; height: 56px; padding: 14px; border-radius: 16px; background: var(--eb, var(--chip-fondo)); color: var(--fo, var(--azul)); }
+.pr-tec__ic { display: grid; place-items: center; flex: none; width: 56px; height: 56px; padding: 14px; border-radius: 16px; background: var(--eb, var(--chip-fondo)); color: var(--fo, var(--pr-tinta)); }
 .pr-tec__ic svg { width: 100%; height: 100%; }
 .pr-tec__req { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 12px; padding: 0; margin: 0; list-style: none; }
 .pr-tec__req li { position: relative; display: grid; align-content: start; gap: 8px; padding: 22px 24px 24px; border-radius: var(--radio-media); background: var(--card); }
 .pr-tec__req .pr-tec__ic { margin-bottom: 14px; }
 .pr-tec__n { position: absolute; top: 18px; right: 24px; color: var(--eb); font: 600 clamp(40px, 4vw, 56px)/1 var(--f-display); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
-.pr-tec__t { color: var(--azul); font: 600 var(--texto-subtitulo, 22px)/1.15 var(--f-display); letter-spacing: -.02em; text-wrap: balance; }
+.pr-tec__t { color: var(--pr-tinta); font: 600 var(--texto-subtitulo, 22px)/1.15 var(--f-display); letter-spacing: -.02em; text-wrap: balance; }
 .pr-tec__b { margin: 0; color: var(--ink-2); font-size: var(--texto-chico); line-height: 1.5; }
-.pr-tec__res { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px 22px; margin-top: 12px; padding: 26px 28px; border-radius: var(--radio-media); background: var(--azul); color: var(--tiza); }
-.pr-tec__res .pr-tec__ic { grid-row: 1 / span 2; --eb: var(--celeste); --fo: var(--tiza); }
+.pr-tec__res { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px 22px; margin-top: 12px; padding: 26px 28px; border-radius: var(--radio-media); background: var(--pr-tinta); color: var(--tiza); }
+.pr-tec__res .pr-tec__ic { grid-row: 1 / span 2; --eb: var(--pr-comp); --fo: var(--tiza); }
 .pr-tec__formula { margin: 0; font: 600 clamp(24px, 2.6vw, 34px)/1.1 var(--f-display); letter-spacing: -.02em; }
 .pr-tec__formula sub { font-size: .55em; vertical-align: -.1em; }
 .pr-tec__formula svg { display: inline-block; width: 1.1em; height: 1.1em; margin: 0 .15em; vertical-align: -.2em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -259,7 +279,7 @@ html { scrollbar-gutter: stable; scroll-padding-block: 96px 96px; }
 .pr-tec__cal .pr-tec__ic { width: 44px; height: 44px; padding: 11px; border-radius: 12px; }
 .pr-tec__prod { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; align-content: start; gap: 6px 16px; padding: 22px 24px 24px; border-radius: var(--radio-media); background: var(--card); --eb: var(--verde); --fo: var(--verde-claro); }
 .pr-tec__prod .pr-tec__ic { width: 44px; height: 44px; padding: 11px; border-radius: 12px; }
-.pr-tec__cifra { grid-column: 1 / -1; margin: 14px 0 0; color: var(--azul); font: 600 clamp(48px, 5.5vw, 72px)/1 var(--f-display); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.pr-tec__cifra { grid-column: 1 / -1; margin: 14px 0 0; color: var(--pr-tinta); font: 600 clamp(48px, 5.5vw, 72px)/1 var(--f-display); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
 .pr-tec__cifra small { margin-left: .2em; font-size: .5em; letter-spacing: 0; }
 .pr-tec__prod .pr-tec__b { grid-column: 1 / -1; }
 @media (max-width: 640px) {
