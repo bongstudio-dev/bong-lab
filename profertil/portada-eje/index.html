@@ -58,7 +58,7 @@
 <script>
   // Ancla de las filas para comparar: ?ancla=a, ?ancla=b o ?ancla=b2. Sin el parámetro, la página de siempre.
   (function () { try { var a = new URLSearchParams(location.search).get("ancla"); if (/^(a|b|b2|c|c2|c3)$/.test(a || "")) document.documentElement.dataset.ancla = a; } catch (e) {} })();
-  // Forma que viaja por Cifras y se vuelve la sección de abajo. Apagada con ?forma=0, con las anclas b y b2 (su eje
+  // Brote que nace en el hero, viaja por Cifras y se vuelve la sección de abajo. Apagada con ?forma=0, con las anclas b y b2 (su eje
   // ocupa el mismo carril) y con movimiento reducido.
   (function () { try { var q = new URLSearchParams(location.search), a = q.get("ancla");
     if (q.get("forma") !== "0" && a !== "b" && a !== "b2" && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.dataset.forma = ""; } catch (e) {} })();
@@ -379,23 +379,25 @@ h1, h2, h3, p, figure { margin: 0; }
   .pe-fila__txt p { font-size: 19px; }
   .pe-cierre { padding-inline: 20px; }
 }
-/* ── Forma de paso (Cifras → secciones) ──
-   Una Forma chica (Master, tres capas) queda fija en pantalla sobre el carril de Cifras, aparece cuando la foto le pasa
-   por debajo y va de tiza al color de la sección. Cuando llega la sección, la sección se recorta con esa misma Forma y
-   la Forma crece hasta ser su borde de arriba. Parámetros:
-   --forma-alto: alto de la Forma chica · --forma-fija: altura fija en pantalla (0 arriba, 1 abajo) ·
+/* ── Forma de paso (hero → Cifras → secciones) ──
+   El brote del Master (gota arriba, dos hojas abajo). Nace debajo de la bajada del hero en --forma-desde, sube con la
+   página hasta --forma-fija de la pantalla y ahí queda (con un poco de inercia, ver RETRASO en el JS). Se ve sobre el
+   hero y sobre la foto de Cifras; la banda crema la tapa. Su color va de --forma-desde a --par-1 con el scroll. Cuando
+   llega la sección de las filas, la sección se recorta con el mismo brote y el brote crece hasta ser su borde.
+   --forma-alto: alto del brote chico · --forma-fija: altura fija en pantalla (0 arriba, 1 abajo) ·
    --forma-crece: tramo de scroll del crecimiento, en altos de pantalla.
    Mientras dura el paso, la foto de Cifras sigue una pantalla entera debajo de la sección (--solape = 100svh): así lo
-   que rodea a la Forma es siempre foto. */
-:root { --forma-alto: 64px; --forma-fija: .78; --forma-crece: .5; }
+   que rodea al brote es siempre foto. */
+:root { --forma-alto: 104px; --forma-fija: .84; --forma-crece: .5; --forma-desde: var(--amarillo); }
+[data-par="amarillo"] { --forma-desde: var(--azul); }
 .pe-forma { display: none; }
-[data-forma] .pe-forma { display: block; position: fixed; z-index: 3; left: 0; top: calc(var(--forma-fija) * 100svh - var(--forma-alto) / 2);
-  height: var(--forma-alto); aspect-ratio: 781 / 843; pointer-events: none; visibility: hidden; color: var(--tiza); }
+[data-forma] .pe-forma { display: block; position: fixed; z-index: 3; left: 0; top: 0; height: var(--forma-alto); aspect-ratio: 1684 / 1875;
+  pointer-events: none; visibility: hidden; color: var(--forma-desde); will-change: transform; }
 .pe-forma svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .pe-forma path { fill: currentColor; }
 [data-forma] .pe-datos { --solape: 100svh; }
 [data-forma] .pe-secciones { margin-top: -100svh; }
-@media (max-width: 900px) { :root { --forma-alto: 48px; } }
+@media (max-width: 900px) { :root { --forma-alto: 72px; } }
 @media (max-width: 640px) {
   .pe-pares button { padding: 6px 10px; }
   .pe-pares span { display: none; }
@@ -478,7 +480,7 @@ h1, h2, h3, p, figure { margin: 0; }
     </div>
   </section>
 </main>
-<div class="pe-forma" aria-hidden="true"><svg viewBox="0 0 781 843"><path d="M780.66 661.083C342.254 1069.68 0.404435 661.566 -0.000350326 661.083C50.7768 610.544 100.498 572.074 148.728 543.539C54.8267 490.578 -0.000329624 424.286 -0.000329624 424.286C50.8008 373.139 100.545 334.213 148.796 305.344C54.8532 252.982 -0.000308916 187.415 -0.000308916 187.415C376.596 -187.41 694.879 101.344 780.66 187.415C727.405 237.049 675.574 274.632 625.607 302.358C698.511 344.3 752.297 395.497 780.66 424.286C727.408 474.491 675.58 512.507 625.616 540.553C698.515 582.015 752.298 632.625 780.66 661.083Z"/></svg></div>
+<div class="pe-forma" aria-hidden="true"><svg viewBox="0 0 1684 1875"><path d="M0.736937 977.765C656.785 1016.67 809.691 1432.74 841.803 1684.09C873.96 1432.73 1026.94 1016.82 1682.85 977.922C1688.95 1169.89 1676.56 1846.88 846.619 1873.89C846.609 1873.97 846.606 1874.02 846.606 1874.02C845.888 1874 845.17 1873.97 844.453 1873.95C841.97 1874.03 839.479 1874.11 836.982 1874.18C836.982 1874.18 836.964 1874.02 836.931 1873.73C7.02417 1846.7 -5.36369 1169.73 0.736937 977.765Z M910.42 68.2394C1211.7 369.522 1211.7 858.002 910.42 1159.28L842.174 1227.52L773.935 1159.28C472.651 858.002 472.651 369.522 773.935 68.2394L842.174 0L910.42 68.2394Z"/></svg></div>
 
 <div class="pe-pares" hidden>
   <div class="pf-selector" role="group" aria-label="Par de color">
@@ -863,19 +865,29 @@ h1, h2, h3, p, figure { margin: 0; }
     });
   }
   // ── Forma de paso (con data-forma) ─────────────────────────────────────────────────────────────
-  // Medido al cargar y al cambiar el ancho; en cada cuadro solo se escriben clip-path y color, y solo si cambian.
-  //  1. Fija: la Forma chica queda en el carril (x de la línea de Cifras) a --forma-fija de la pantalla. La foto la
-  //     destapa al pasar (clip-path inset desde arriba = lo que le falta a la foto para llegar) y su color va de tiza
-  //     a --par-1, lineal, desde que la foto la alcanza hasta el empalme.
-  //  2. Empalme: cuando el borde de la sección queda EMP px arriba de la Forma, la Forma chica se esconde y la sección
-  //     pasa a recortarse con la misma Forma, mismo lugar y tamaño. Antes del empalme la sección no se ve.
-  //  3. Crece: en --forma-crece pantallas de scroll la Forma escala (exponencial, se percibe pareja) hasta que el tramo
-  //     [180, 600] de su ancho cubre la pantalla y su cúpula queda por arriba del borde de la sección: ahí el recorte
-  //     coincide con el borde redondeado de siempre y se quita.
+  // Medido al cargar y al cambiar el ancho; en cada cuadro solo se escriben transform, clip-path y color, y solo si
+  // cambian.
+  //  1. Brote chico: su lugar en la página es el medio entre la bajada y el final del hero, centrado. Sube con la página
+  //     hasta --forma-fija de la pantalla y ahí queda. La posición no salta al blanco: lo sigue con un suavizado
+  //     exponencial (RETRASO segundos, igual a cualquier cuadros por segundo), así lo arrastra un poco el scroll y vuelve.
+  //     Se ve solo sobre el hero (recorte por abajo en el final del hero) y sobre la foto de Cifras (recorte por arriba
+  //     en el borde de la foto). En el hero va al centro; sobre la foto, en el carril de la línea de Cifras.
+  //     Color: de --forma-desde a --par-1, lineal con el scroll, desde que se fija hasta el empalme.
+  //  2. Empalme: cuando el borde de la sección queda EMP px arriba del brote (medido contra la posición suavizada), el
+  //     brote se esconde y la sección pasa a recortarse con el mismo brote, mismo lugar y tamaño, en el mismo cuadro.
+  //     Antes del empalme la sección no se ve.
+  //  3. Crece: en --forma-crece pantallas de scroll el brote escala (exponencial, se percibe pareja) alrededor del
+  //     punto donde se juntan las hojas (AX, AY), que termina en el borde de la sección, al medio. Las hojas se abren a
+  //     todo el ancho; la gota y las puntas de las hojas quedan arriba del borde y se pierden. La escala final es la
+  //     justa para que la franja de las hojas debajo de ese punto cubra el ancho y el resto de la pantalla: ahí el
+  //     recorte coincide con el borde redondeado de siempre y se quita.
   var conForma = raiz.hasAttribute("data-forma") && mueve;
-  var formaEl = document.querySelector(".pe-forma");
+  var formaEl = document.querySelector(".pe-forma"), hero = document.querySelector(".pe-hero"), bajadaCaja = document.querySelector(".pe-bajada-caja");
   var FD = formaEl.querySelector("path").getAttribute("d"), FN = FD.match(/-?[\d.]+(e-?\d+)?/g).map(Number);
-  var FW = 781, FH = 843, AX = 390, AY = 53, CUBRE = 789.5 - AY, SPAN = 420, EMP = 12;
+  var FW = 1684, FH = 1875, AX = 841.8, AY = 1684.09, EMP = 12, RETRASO = .16;
+  // Alto de las hojas debajo de AY que cubre todo un tramo de ±h unidades alrededor de AX (cada 50 unidades).
+  var CUBRE = [190, 187.5, 183.4, 177.4, 169.2, 158.6, 145.4, 129.1, 109.3, 85.4, 56.7, 22.1];
+  function cubre(h) { var i = h / 50, k = Math.floor(i); if (k >= CUBRE.length - 1) return 0; return CUBRE[k] + (CUBRE[k + 1] - CUBRE[k]) * (i - k); }
   var FO = null;
   if (conForma) fotoC.sizes = "(max-width: 900px) 280vw, 150vw";   // la foto queda más alta: se recorta más de los lados
   function formaPath(ox, oy, s) {
@@ -885,37 +897,59 @@ h1, h2, h3, p, figure { margin: 0; }
   function medirForma() {
     FO = null;
     if (!conForma) { secciones.style.clipPath = "none"; return; }
-    var cs = getComputedStyle(raiz), fija = parseFloat(cs.getPropertyValue("--forma-fija")) || .78, crece = parseFloat(cs.getPropertyValue("--forma-crece")) || .5;
+    var cs = getComputedStyle(raiz), fija = parseFloat(cs.getPropertyValue("--forma-fija")) || .84, crece = parseFloat(cs.getPropertyValue("--forma-crece")) || .5;
     var S = formaEl.offsetHeight, s0 = S / FH, w = FW * s0;
-    var lin = enDatos(linea), cx = datos.getBoundingClientRect().left + lin[0] + linea.offsetWidth / 2;
-    var top0 = H * fija - S / 2, left0 = cx - w / 2;
-    formaEl.style.transform = "translateX(" + left0.toFixed(2) + "px)";
+    var lin = enDatos(linea), cxC = datos.getBoundingClientRect().left + lin[0] + linea.offsetWidth / 2;
+    cxC = Math.min(Math.max(cxC, w / 2 + 8), innerWidth - w / 2 - 8);
+    var hr = hero.getBoundingClientRect(), heroBot = arriba(hero) + hero.offsetHeight;
+    var bajBot = arriba(bajadaCaja) + bajadaCaja.offsetHeight;
+    var top0 = H * fija - S / 2, topH = (bajBot + heroBot) / 2 - S / 2;   // fijo en pantalla · en la página, bajo la bajada
     var sr = secciones.getBoundingClientRect(), Sy = arriba(secciones), W = secciones.offsetWidth;
     var stE = top0 - EMP, G = Math.min(H * crece, stE - 1), stF = stE - G;
-    var s1 = Math.max(W / SPAN, (H - stF + 4) / CUBRE, s0);
-    FO = { y: null, S: S, s0: s0, s1: s1, top0: top0, left0: left0, sx: sr.left, W: W, Sy: Sy, stE: stE, G: G,
-      yIn: arriba(datos) - top0, yE: Sy - stE, ax0: left0 + AX * s0, ax1: W / 2 + sr.left };
-    secciones._clipPath = undefined; formaEl._clipPath = formaEl._visibility = formaEl._color = undefined;
+    // Escala final: la menor que, con el tramo visible de las hojas (±W/2s), cubre desde el borde hasta abajo.
+    var need = H - stF + 4, lo = s0, hi = 200;
+    for (var k = 0; k < 40; k++) { var m = (lo + hi) / 2; if (m * cubre(W / (2 * m)) >= need) hi = m; else lo = m; }
+    var yFija = topH - top0;
+    FO = { y: null, S: S, s0: s0, s1: hi, top0: top0, topH: topH, w: w, cxH: hr.left + hr.width / 2 - w / 2, cxC: cxC - w / 2,
+      sx: sr.left, Sy: Sy, G: G, heroBot: heroBot, D: arriba(datos), yFija: yFija, yE: Sy - stE, ax1: W / 2 + sr.left, ds: null, t: 0 };
+    secciones._clipPath = undefined;
+    formaEl._clipPath = formaEl._visibility = formaEl._color = formaEl._transform = undefined;
   }
   function cuadroForma(forzar) {
     var F = FO; if (!F) return;
-    var y = scrollY; if (y === F.y && !forzar) return; F.y = y;
-    // 1. Forma chica
-    var falta = (F.yIn - y) , chica = y < F.yE && falta < F.S;
+    var y = scrollY, ahora = performance.now();
+    // Lugar del brote en la página (borde de arriba): quieto bajo la bajada hasta que llega a la altura fija, y desde
+    // ahí acompaña al scroll. ds lo sigue con retraso.
+    var meta = Math.max(F.topH, y + F.top0);
+    if (F.ds === null || forzar) F.ds = meta;
+    else F.ds += (meta - F.ds) * (1 - Math.exp(-Math.min(.1, (ahora - F.t) / 1000) / RETRASO));
+    F.t = ahora;
+    if (Math.abs(meta - F.ds) < .05) F.ds = meta;
+    if (y === F.y && F.ds === F._ds && !forzar) return;
+    F.y = y; F._ds = F.ds;
+    var tv = F.ds - y, st = F.Sy - y;
+    var g = (tv - EMP - st) / F.G;
+    // 1. Brote chico
+    var heroV = F.heroBot - y, enHero = tv < heroV, corte = enHero ? tv + F.S - heroV : F.D - y - tv;
+    var chica = g < 0 && corte < F.S;
     pon(formaEl, "visibility", chica ? "visible" : "hidden");
     if (chica) {
-      pon(formaEl, "clipPath", "inset(" + Math.max(0, falta).toFixed(1) + "px 0 0 0)");
-      var p = lim((y - F.yIn) / (F.yE - F.yIn));
-      pon(formaEl, "color", "color-mix(in srgb, var(--par-1) " + (p * 100).toFixed(1) + "%, var(--tiza))");
+      var x = enHero ? F.cxH : F.cxC;
+      pon(formaEl, "transform", "translate3d(" + x.toFixed(1) + "px," + tv.toFixed(1) + "px,0)");
+      pon(formaEl, "clipPath", enHero ? "inset(0 0 " + Math.max(0, corte).toFixed(1) + "px 0)" : "inset(" + Math.max(0, corte).toFixed(1) + "px 0 0 0)");
+      var p = lim((y - F.yFija) / (F.yE - F.yFija));
+      pon(formaEl, "color", "color-mix(in srgb, var(--par-1) " + (p * 100).toFixed(1) + "%, var(--forma-desde))");
     }
-    // 2 y 3. Sección
-    var g = (y - F.yE) / F.G;
+    // 2 y 3. Sección: arranca donde está el brote chico en este cuadro.
     if (g < 0) { pon(secciones, "clipPath", "polygon(0 0, 0 0, 0 0)"); return; }
     if (g >= 1) { pon(secciones, "clipPath", "none"); return; }
-    var s = F.s0 * Math.pow(F.s1 / F.s0, g), st = F.Sy - y;
-    var axV = F.ax0 + (F.ax1 - F.ax0) * g, ayV = st + (AY * s + EMP) * (1 - g);
+    var s = F.s0 * Math.pow(F.s1 / F.s0, g), ax0 = F.cxC + AX * F.s0;
+    var axV = ax0 + (F.ax1 - ax0) * g, ayV = st + (AY * s + tv - st) * (1 - g);
     pon(secciones, "clipPath", formaPath(axV - AX * s - F.sx, ayV - AY * s - st, s));
   }
+  // Sin Lenis (con el dedo) el brote igual necesita cuadros para terminar su retraso.
+  function cuadroFormaSuelto() { cuadroForma(); requestAnimationFrame(cuadroFormaSuelto); }
+
   function medirAncla() { medirSolapa(); medirEje(); }
 
   function cuadroCapas(forzar) { cuadroCifras(forzar); cuadroSolapa(forzar); cuadroEje(forzar); cuadroForma(forzar); }
@@ -955,6 +989,7 @@ h1, h2, h3, p, figure { margin: 0; }
     lenis = new Lenis({ autoRaf: false });
     (function cuadro(t) { lenis.raf(t); cuadroCapas(); requestAnimationFrame(cuadro); })(performance.now());
   }
+  else if (conForma) requestAnimationFrame(cuadroFormaSuelto);
   // ── Barra: dos variantes para comparar (selector del dock o ?nav=vidrio / ?nav=azul) ─────────────
   //  - vidrio (de entrada): nunca se pinta; queda transparente con su cápsula de vidrio. Sobre fondo claro (la banda
   //    crema de Cifras, o el amarillo del par amarillo en hero, secciones y cierre) el logo y el menú pasan a tinta para seguir leyéndose.
