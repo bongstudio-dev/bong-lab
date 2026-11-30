@@ -94,7 +94,11 @@ body { margin: 0; overflow-x: clip; background: var(--bg); color: var(--ink); fo
 h1, h2, h3, p, figure { margin: 0; }
 .pe-cab { display: flex; flex-direction: column; align-items: center; gap: 24px; width: min(720px, 100%); margin-inline: auto; text-align: center; }
 .pe-cab p { width: min(480px, 100%); font: 400 24px/28px var(--f-body); }
-.pe-h1 { font: 600 clamp(50px, 7.8vw, 124px)/.94 var(--f-display); letter-spacing: -.04em; text-wrap: balance; }
+/* Hero: el h1 escala con la pantalla. Su línea más larga ("de forma sostenible") mide 7,87 veces el cuerpo, así que
+   4,83vw la deja en el 38% del ancho en cualquier pantalla; 8,6vh la frena en pantallas bajas. El nombre del eje y la
+   bajada van atados al mismo valor (--h1). El ancho máximo en em mantiene el corte en dos líneas a cualquier tamaño. */
+.pe-hero { --h1: max(44px, min(4.83vw, 8.6vh)); }
+.pe-h1 { max-width: 8.6em; font: 600 var(--h1)/.94 var(--f-display); letter-spacing: -.04em; text-wrap: balance; }
 .pe-h2 { font: 600 60px/61px var(--f-display); letter-spacing: -.035em; text-wrap: balance; }
 .pe-h3 { font: 600 40px/40px var(--f-display); letter-spacing: -.035em; }
 /* Piezas que parte el Revelado con scroll de la librería. */
@@ -157,8 +161,8 @@ h1, h2, h3, p, figure { margin: 0; }
 /* Filtro negro parejo sobre la foto: da contraste al título sin degradado. */
 .pe-foto::after { content: ""; position: absolute; inset: 0; background: rgb(0 0 0 / .28); }
 .pe-hero__enc { position: absolute; left: 0; right: 0; top: calc(560 * var(--e)); transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; gap: 18px; width: min(1000px, 100% - 40px); margin-inline: auto; color: var(--tiza); }
-.pe-hero__eje { font: 600 24px/24px var(--f-body); }
-.pe-bajada { position: relative; width: min(980px, 100%); margin: 0 auto; font: 500 clamp(28px, 3.9vw, 58px)/1.04 var(--f-display); letter-spacing: -.02em; text-wrap: pretty; }
+.pe-hero__eje { font: 600 max(16px, calc(var(--h1) * .22))/1 var(--f-body); }
+.pe-bajada { position: relative; width: min(18em, 100%); margin: 0 auto; font: 500 max(26px, calc(var(--h1) * .5))/1.04 var(--f-display); letter-spacing: -.02em; text-wrap: pretty; }
 .pe-bajada .pe-fuerte { font-weight: 700; }
 /* Salida del h1: cada palabra sube y se apaga en su tramo de scroll (el JS le pone animation-range en px). */
 @keyframes pe-sale { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-40%); } }
@@ -244,7 +248,9 @@ h1, h2, h3, p, figure { margin: 0; }
      con la barra del navegador escondida). La máscara está anclada arriba, así que la Forma en reposo no cambia; lo que
      cambia es que al arrancar el zoom out, con la máscara agrandada, la foto cubre toda la primera pantalla. */
   .pe-foto { height: max(calc(1098.75 * var(--e)), calc(116.97 * var(--e) + 100lvh + 80px)); }
-  .pe-hero { padding-inline: 20px; padding-bottom: 88px; }
+  .pe-hero { --h1: clamp(50px, 7.8vw, 124px); padding-inline: 20px; padding-bottom: 88px; }
+  .pe-bajada { width: 100%; font-size: clamp(28px, 3.9vw, 58px); }
+  .pe-h1 { max-width: none; }
   .pe-hero__eje { font-size: 16px; line-height: 16px; }
   .pe-h2 { font-size: 38px; line-height: 39px; }
   .pe-h3 { font-size: 30px; line-height: 30px; }
