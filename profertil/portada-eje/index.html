@@ -433,8 +433,9 @@ h1, h2, h3, p, figure { margin: 0; }
     }
     // Filas: el marco (la máscara) va con la página; la foto se corre adentro en proporción directa al scroll.
     medF.forEach(function (m, i) {
+      // Siempre se calcula, con el valor limitado al sobrante: lejos de la pantalla la foto queda en su tope y al
+      // entrar sigue desde ahí, sin saltos.
       var rel = m.centro - (y + H / 2);
-      if (Math.abs(rel) > H + m.alto) return;
       var p = q ? 0 : Math.max(-m.tope, Math.min(m.tope, -m.k * rel));
       fotos[i].style.transform = "translate3d(0, calc(-50% + " + p.toFixed(2) + "px), 0)";
     });
