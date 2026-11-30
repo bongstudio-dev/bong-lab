@@ -113,19 +113,14 @@ h1, h2, h3, p, figure { margin: 0; }
 .pe-hero .pe-borde { top: calc(-663.51 * var(--e)); }
 .pe-hero .pe-borde--a { left: calc(318.98 * var(--e)); }
 .pe-hero .pe-borde--b { left: calc(-139.02 * var(--e)); }
-/* Foto revelada con la Forma: arranca a pantalla completa (--k grande) y se cierra a la Forma original con el scroll. */
-@property --k { syntax: "<number>"; inherits: false; initial-value: 1; }
+/* Foto recortada con la Forma, quieta. --k escala la máscara desde su centro (1 = la Forma del diseño). */
 .pe-foto { --k: 1; position: absolute; left: calc(-139.02 * var(--e)); top: calc(-116.97 * var(--e)); width: calc(1647.93 * var(--e)); height: calc(1098.75 * var(--e)); overflow: hidden;
   -webkit-mask-image: url(media/mascara.svg); mask-image: url(media/mascara.svg); -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
   -webkit-mask-size: calc(1283.85 * var(--e) * var(--k)) calc(1389.37 * var(--e) * var(--k)); mask-size: calc(1283.85 * var(--e) * var(--k)) calc(1389.37 * var(--e) * var(--k));
   -webkit-mask-position: calc((859.02 - 641.93 * var(--k)) * var(--e)) calc((264.1 - 694.69 * var(--k)) * var(--e)); mask-position: calc((859.02 - 641.93 * var(--k)) * var(--e)) calc((264.1 - 694.69 * var(--k)) * var(--e)); }
 .pe-foto img { display: block; width: 100%; height: 100%; object-fit: cover; }
-@keyframes pe-revela { from { --k: 3.4; } to { --k: 1; } }
-@supports (animation-timeline: scroll()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .pe-foto { animation: pe-revela linear both; animation-timeline: scroll(root); animation-range: 0 45vh; }
-  }
-}
+/* Filtro negro parejo sobre la foto: da contraste al título sin degradado. */
+.pe-foto::after { content: ""; position: absolute; inset: 0; background: rgb(0 0 0 / .28); }
 .pe-hero__enc { position: relative; display: flex; flex-direction: column; align-items: center; gap: 16px; width: min(720px, 100%); margin-inline: auto; color: var(--tiza); }
 .pe-hero__eje { font: 600 24px/24px var(--f-body); }
 .pe-bajada { position: relative; width: min(720px, 100%); margin: calc(381 * var(--u)) auto 0; font: 500 40px/38px var(--f-display); letter-spacing: -.01em; text-wrap: pretty; }
@@ -145,15 +140,17 @@ h1, h2, h3, p, figure { margin: 0; }
 .pe-dato:nth-child(3n + 2) { --x: 958.65; --w: 339.74; --v: 1.7; margin-top: calc(80 * var(--u)); }
 .pe-dato:nth-child(3n + 3) { --x: 335.35; --w: 339.74; --v: 1.3; margin-top: calc(123 * var(--u)); }
 .pe-dato:nth-child(3n + 1):not(:first-child) { margin-top: calc(110 * var(--u)); }
-.pe-dato__n { font: 600 calc(144 * var(--u))/.78 var(--f-display); letter-spacing: -.03em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pe-dato__n { font: 600 max(56px, calc(104 * var(--u)))/.78 var(--f-display); letter-spacing: -.03em; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .pe-dato__desc { font: 400 18px/20px var(--f-body); }
 /* Parallax: la foto va más lenta que la página y cada tarjeta más rápida, cada columna a su velocidad (--v). */
 @keyframes pe-fondo { from { transform: translateY(-11%); } to { transform: translateY(11%); } }
-@keyframes pe-tarjeta { from { transform: translateY(calc(var(--v) * 70px)); } to { transform: translateY(calc(var(--v) * -70px)); } }
+@keyframes pe-tarjeta { from { translate: 0 calc(var(--v) * 70px); } to { translate: 0 calc(var(--v) * -70px); } }
+/* Aparición: la tarjeta se descubre de abajo hacia arriba mientras entra en pantalla. */
+@keyframes pe-aparece { from { opacity: 0; scale: .94; clip-path: inset(40% 0 0 0 round calc(36 * var(--u))); } to { opacity: 1; scale: 1; clip-path: inset(0 0 0 0 round calc(36 * var(--u))); } }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .pe-datos__foto { animation: pe-fondo linear both; animation-timeline: view(); animation-range: cover; }
-    .pe-dato { animation: pe-tarjeta linear both; animation-timeline: view(); animation-range: cover; }
+    .pe-dato { animation: pe-tarjeta linear both, pe-aparece linear both; animation-timeline: view(), view(); animation-range: cover, entry 10% entry 90%; }
   }
 }
 
@@ -163,16 +160,11 @@ h1, h2, h3, p, figure { margin: 0; }
 .pe-filas { list-style: none; margin: 160px 0 0; padding: 0; }
 .pe-fila { display: grid; grid-template-columns: 1fr 1fr; height: calc(480 * var(--u)); }
 .pe-fila__foto { position: relative; overflow: hidden; border-bottom-left-radius: calc(117 * var(--u)); }
-.pe-fila__foto img { position: absolute; left: 0; top: -12%; width: 100%; height: 124%; object-fit: cover; }
+/* Como en el carrusel de fotos: la foto es más alta que su marco (132%) y ese sobrante es el parallax. La mueve el JS. */
+.pe-fila__foto img { position: absolute; left: 0; top: 50%; width: 100%; height: 132%; object-fit: cover; transform: translate3d(0, -50%, 0); will-change: transform; }
 .pe-fila__txt { display: flex; flex-direction: column; justify-content: center; gap: 16px; padding-left: calc(96 * var(--u)); }
-.pe-fila__txt p { font: 400 18px/20px var(--f-body); }
+.pe-fila__txt p { max-width: 34ch; font: 400 18px/24px var(--f-body); }
 .pe-fila:nth-child(even) .pe-fila__foto { order: 2; border-radius: 0 calc(116 * var(--u)) 0 0; }
-@keyframes pe-foto-fila { from { transform: translateY(-9%); } to { transform: translateY(9%); } }
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .pe-fila__foto img { animation: pe-foto-fila linear both; animation-timeline: view(); animation-range: cover; }
-  }
-}
 
 /* ── Cierre ── */
 .pe-cierre { position: relative; overflow: clip; height: calc(847 * var(--u)); min-height: 520px; box-sizing: border-box; padding: 128px 24px 0; background: var(--par-1); color: var(--par-2-texto); }
@@ -207,7 +199,7 @@ h1, h2, h3, p, figure { margin: 0; }
   .pe-dato:nth-child(3n + 2) { align-self: flex-end; margin-top: 56px; }
   .pe-dato:nth-child(3n + 3) { align-self: center; margin-top: 56px; }
   .pe-dato:nth-child(3n + 1):not(:first-child) { margin-top: 56px; }
-  .pe-dato__n { font-size: 88px; }
+  .pe-dato__n { font-size: 64px; }
   .pe-dato__desc { font-size: 16px; }
   .pe-secciones { padding: 96px 0 112px; border-radius: 32px 32px 0 0; }
   .pe-filas { margin-top: 96px; }
@@ -237,7 +229,6 @@ h1, h2, h3, p, figure { margin: 0; }
       </div>
     </nav>
   </div>
-  <div class="pf-progreso" aria-hidden="true"><i id="progreso"></i></div>
 </header>
 
 <main>
@@ -247,42 +238,42 @@ h1, h2, h3, p, figure { margin: 0; }
       <div class="pe-borde pe-borde--b"></div>
       <div class="pe-foto"><picture><source media="(max-width: 760px)" srcset="media/campo-chica.webp"><img src="media/campo.webp" alt="" fetchpriority="high"></picture></div>
     </div>
-    <div class="pe-hero__enc" data-revela="sube">
-      <p class="pe-hero__eje">Sección</p>
-      <h1 class="pe-h1" id="titulo">Este es un titular</h1>
+    <div class="pe-hero__enc">
+      <p class="pe-hero__eje">Sostenibilidad</p>
+      <h1 class="pe-h1" id="titulo" data-anim="sube" data-disparo="carga">Nutrir la tierra de forma sostenible</h1>
     </div>
     <div class="pe-bajada-caja" data-revela="resaltado">
-      <p class="pe-bajada">Esta es una bajada de texto que tiene <strong>poco texto,</strong> la idea es que no sea tan larga pero que igual tenga una longitud más o menos decente.</p>
+      <p class="pe-bajada">La sostenibilidad orienta nuestro trabajo. Nuestros productos apuntalan el cuidado de uno de los principales recursos del país, <strong>el suelo.</strong></p>
     </div>
   </section>
 
   <section class="pe-cifras" aria-labelledby="t-cifras">
     <div class="pe-cifras__cab">
       <div class="pe-cab" data-revela="sube">
-        <h2 class="pe-h2" id="t-cifras">Este es un titular</h2>
-        <p>Este texto es casi un llamado corto que invita a leer los datos</p>
+        <h2 class="pe-h2" id="t-cifras">Lo que medimos</h2>
+        <p>Algunos números que muestran hasta dónde llega nuestro compromiso</p>
       </div>
     </div>
     <div class="pe-datos">
       <img class="pe-datos__foto" src="media/campo-chica.webp" srcset="media/campo-chica.webp 1200w, media/campo.webp 2000w" sizes="100vw" alt="" loading="lazy">
       <ul class="pe-datos__lista">
-        <li class="pe-dato"><figure><strong class="pe-dato__n" data-anim="cifra">200tn</strong></figure><p class="pe-dato__desc">Descripción del dato</p></li>
-        <li class="pe-dato"><figure><strong class="pe-dato__n" data-anim="cifra">40k</strong></figure><p class="pe-dato__desc">Descripción del dato</p></li>
-        <li class="pe-dato"><figure><strong class="pe-dato__n" data-anim="cifra">20k</strong></figure><p class="pe-dato__desc">Descripción del dato</p></li>
+        <li class="pe-dato"><figure><strong class="pe-dato__n" data-anim="cifra">66%</strong></figure><p class="pe-dato__desc">de la producción con energía renovable</p></li>
+        <li class="pe-dato"><figure><strong class="pe-dato__n" data-anim="cifra">9</strong></figure><p class="pe-dato__desc">Objetivos de Desarrollo Sostenible prioritarios</p></li>
+        <li class="pe-dato"><figure><strong class="pe-dato__n">2014</strong></figure><p class="pe-dato__desc">el año en que adherimos al Pacto Global</p></li>
+        <li class="pe-dato"><figure><strong class="pe-dato__n" data-anim="cifra">25</strong></figure><p class="pe-dato__desc">años produciendo en Bahía Blanca</p></li>
       </ul>
     </div>
   </section>
 
   <section class="pe-secciones" aria-labelledby="t-secciones">
     <div class="pe-cab" data-revela="sube">
-      <h2 class="pe-h2" id="t-secciones">Este es un titular</h2>
-      <p>Un texto corto que presenta las partes de este eje</p>
+      <h2 class="pe-h2" id="t-secciones">Cómo lo hacemos</h2>
+      <p>Tres frentes ordenan nuestra gestión sostenible</p>
     </div>
     <ul class="pe-filas">
-      <li class="pe-fila"><div class="pe-fila__foto"><img src="../carrusel-fotos/fotos/demo-1.webp" alt="" loading="lazy"></div><article class="pe-fila__txt"><h3 class="pe-h3">Título</h3><p>Descripción de la sección</p></article></li>
-      <li class="pe-fila"><div class="pe-fila__foto"><img src="../carrusel-fotos/fotos/demo-2.webp" alt="" loading="lazy"></div><article class="pe-fila__txt"><h3 class="pe-h3">Título</h3><p>Descripción de la sección</p></article></li>
-      <li class="pe-fila"><div class="pe-fila__foto"><img src="../carrusel-fotos/fotos/demo-3.webp" alt="" loading="lazy"></div><article class="pe-fila__txt"><h3 class="pe-h3">Título</h3><p>Descripción de la sección</p></article></li>
-      <li class="pe-fila"><div class="pe-fila__foto"><img src="../carrusel-fotos/fotos/demo-4.webp" alt="" loading="lazy"></div><article class="pe-fila__txt"><h3 class="pe-h3">Título</h3><p>Descripción de la sección</p></article></li>
+      <li class="pe-fila"><div class="pe-fila__foto"><img src="../carrusel-fotos/fotos/demo-3.webp" alt="" loading="lazy"></div><article class="pe-fila__txt"><h3 class="pe-h3">Certificaciones</h3><p>Normas ISO 9001, 14001, 45001 y 50001, Cuidado Responsable, Protect &amp; Sustain y Carbono Neutro.</p></article></li>
+      <li class="pe-fila"><div class="pe-fila__foto"><img src="../carrusel-fotos/fotos/demo-2.webp" alt="" loading="lazy"></div><article class="pe-fila__txt"><h3 class="pe-h3">Cuidado ambiental</h3><p>Medimos y reducimos el impacto de nuestra operación en el aire, el agua y el suelo.</p></article></li>
+      <li class="pe-fila"><div class="pe-fila__foto"><img src="../carrusel-fotos/fotos/demo-1.webp" alt="" loading="lazy"></div><article class="pe-fila__txt"><h3 class="pe-h3">Comunidad</h3><p>Club de Huertas, Visitas a Planta, Creciendo en Comunidad y Mesa de Proyectos.</p></article></li>
     </ul>
   </section>
 
@@ -292,8 +283,8 @@ h1, h2, h3, p, figure { margin: 0; }
       <div class="pe-borde pe-borde--b"></div>
     </div>
     <div class="pe-cab">
-      <div data-revela="sube"><h2 class="pe-h2" id="t-cierre">Este es un titular</h2></div>
-      <a class="pf-boton-color" href="#">Leer la nota<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+      <div data-revela="sube"><h2 class="pe-h2" id="t-cierre">Reporte de Sostenibilidad</h2></div>
+      <a class="pf-boton-color" href="https://rs.profertil.com.ar" target="_blank" rel="noopener">Ver el reporte<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
     </div>
   </section>
 </main>
@@ -315,6 +306,7 @@ h1, h2, h3, p, figure { margin: 0; }
   window.Libreria = { piezas: {}, sumar: function (d) { this.piezas[d.id] = d; } };
 </script>
 <script src="../componentes/c/revela-scroll.js"></script>
+<script src="../componentes/c/carrusel.js"></script>
 <script src="../animadores-texto/animadores.js"></script>
 <script>
 (function () {
@@ -351,16 +343,59 @@ h1, h2, h3, p, figure { margin: 0; }
   var bajada = document.querySelector('[data-revela="resaltado"]'), bajadaHTML = bajada.innerHTML;
   document.querySelectorAll("[data-revela]").forEach(revelar);
 
-  // Barra: se vuelve sólida al bajar y marca el progreso de lectura.
-  var barra = document.getElementById("pf-top"), prog = document.getElementById("progreso"), pedido = false;
+  // Barra: se vuelve sólida al bajar.
+  var barra = document.getElementById("pf-top"), pedido = false;
   function tic() {
     pedido = false;
     barra.classList.toggle("pf-barra--solida", scrollY > innerHeight * .6);
-    var max = document.documentElement.scrollHeight - innerHeight;
-    prog.style.setProperty("--p", max > 0 ? Math.min(1, scrollY / max).toFixed(4) : 0);
   }
   addEventListener("scroll", function () { if (!pedido) { pedido = true; requestAnimationFrame(tic); } }, { passive: true });
   tic();
+
+  // Filas de secciones con la lógica del carrusel de fotos (componente carrusel-fotos), llevada al scroll:
+  // una sola posición suavizada persigue al scroll con el mismo suavizado por cuadro, y cada foto, más alta que su
+  // marco, se corre con la misma curva de parallax. El marco (la máscara) va con la página; la foto, a otra velocidad.
+  (function () {
+    var CR = Libreria.piezas["carrusel-fotos"], s = {};
+    CR.controles.forEach(function (c) { if (c && c.id) s[c.id] = c.def; });
+    var C = JSON.parse(CR.js(s).match(/var C = (\{[^}]*\});/)[1]);   // las constantes del carrusel, tal cual
+    var marcos = [].slice.call(document.querySelectorAll(".pe-fila__foto")), imgs = marcos.map(function (m) { return m.querySelector("img"); });
+    var reducido = matchMedia("(prefers-reduced-motion: reduce)"), tactil = matchMedia("(pointer: coarse)");
+    var objetivo = scrollY, actual = scrollY, ultimo = 0, corriendo = false, H = innerHeight, med = [];
+    function medir() {
+      H = innerHeight;
+      med = marcos.map(function (m, i) {
+        var r = m.getBoundingClientRect();
+        return { centro: r.top + scrollY + r.height / 2, alto: r.height, tope: Math.max(0, (imgs[i].offsetHeight - r.height) / 2) };
+      });
+    }
+    function pintar() {
+      med.forEach(function (m, i) {
+        var rel = m.centro - (actual + H / 2);             // del centro del marco al centro de la pantalla
+        if (Math.abs(rel) > H + m.alto) return;
+        var rango = (H + m.alto) / 2 * C.PARALAJE_RANGO;
+        var a = Math.max(-1, Math.min(1, -rel / rango));
+        var p = Math.sign(a) * Math.pow(Math.abs(a), C.PARALAJE_CURVA) * m.tope;
+        imgs[i].style.transform = "translate3d(0, calc(-50% + " + p.toFixed(2) + "px), 0)";
+      });
+    }
+    function tick(ahora) {
+      var f = Math.min(4, (ahora - ultimo) / 16.667); ultimo = ahora;     // cuadros de 60 fps transcurridos
+      var suave = tactil.matches ? C.SUAVIZADO_TACTIL : C.SUAVIZADO;
+      actual += (objetivo - actual) * (reducido.matches ? 1 : 1 - Math.pow(1 - suave, f));
+      var llego = Math.abs(objetivo - actual) < C.QUIETO;
+      if (llego) actual = objetivo;
+      pintar();
+      if (llego) corriendo = false; else requestAnimationFrame(tick);
+    }
+    function arrancar() { if (!corriendo) { corriendo = true; ultimo = performance.now(); requestAnimationFrame(tick); } }
+    addEventListener("scroll", function () { objetivo = scrollY; arrancar(); }, { passive: true });
+    function rehacer() { medir(); objetivo = actual = scrollY; pintar(); }
+    addEventListener("resize", rehacer);
+    imgs.forEach(function (im) { im.addEventListener("load", rehacer); });
+    if (document.fonts) document.fonts.ready.then(rehacer);
+    rehacer();
+  })();
 
   // Selector de par: cambia data-par en <html>. El resaltado toma su color al arrancar, así que la bajada se vuelve a montar.
   var sel = document.querySelector(".pe-pares .pf-selector"), ind = sel.querySelector(".pf-selector__ind"), botones = sel.querySelectorAll("button");
