@@ -262,16 +262,16 @@ h1, h2, h3, p, figure { margin: 0; }
   [data-ancla="a"] .pe-fila__foto, [data-ancla="a"] .pe-fila:nth-child(even) .pe-fila__foto { border-radius: 0; }
 }
 /* - c: giro. Cada foto entra girada sobre su eje vertical, con la bisagra en el borde de la pantalla: ese borde queda
-     adelante y el que mira al texto, atrás. Se endereza mientras la fila sube hacia el centro, queda plana en el tramo
-     del medio (del 40% al 60% del recorrido, en los keyframes) y al salir por arriba vuelve a girar igual. Lineal, atado al
+     adelante y el que mira al texto, atrás. Giro corto (--giro-max) que se endereza mientras la fila sube hacia el
+     centro (hasta el 40% del recorrido) y después queda plana: al salir por arriba no vuelve a girar. Lineal, atado al
      scroll de la fila (view-timeline del li, que no se mueve: así el giro no altera su propia línea de tiempo).
    - c2: recorte. La foto entra como una franja horizontal (le faltan --recorte arriba y abajo) y sus bordes de arriba
      y de abajo se abren hasta la foto entera en el mismo tramo del medio; al salir se vuelve a cerrar.
    En las dos se mantienen la máscara en hoja y el paralaje de la foto de adentro. */
-[data-ancla="c"], [data-ancla="c2"] { --giro-max: 40deg; --giro-perspectiva: 1800px; --recorte: 30%; }
+[data-ancla="c"], [data-ancla="c2"] { --giro-max: 16deg; --giro-perspectiva: 1800px; --recorte: 30%; }
 @keyframes pe-giro {
-  0%, 100% { transform: rotateY(calc(var(--giro-max) * var(--giro-signo))); }
-  40%, 60% { transform: rotateY(0deg); }
+  0% { transform: rotateY(calc(var(--giro-max) * var(--giro-signo))); }
+  40%, 100% { transform: rotateY(0deg); }
 }
 @keyframes pe-recorte {
   0%, 100% { clip-path: inset(var(--recorte) 0 var(--recorte) 0 round var(--hoja)); }
