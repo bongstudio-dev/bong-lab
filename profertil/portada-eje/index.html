@@ -384,20 +384,22 @@ h1, h2, h3, p, figure { margin: 0; }
    página hasta --forma-fija de la pantalla y ahí queda (con un poco de inercia, ver RETRASO en el JS). Se ve sobre el
    hero y sobre la foto de Cifras; la banda crema la tapa. Su color va de --forma-desde a --par-1 con el scroll. Cuando
    llega la sección de las filas, la sección se recorta con el mismo brote y el brote crece hasta ser su borde.
-   --forma-alto: alto del brote chico · --forma-fija: altura fija en pantalla (0 arriba, 1 abajo) ·
+   --forma-alto: alto del brote chico · --forma-aire: aire arriba y abajo del brote en el hero · --forma-fija: altura fija en pantalla (0 arriba, 1 abajo) ·
    --forma-crece: tramo de scroll del crecimiento, en altos de pantalla.
    Mientras dura el paso, la foto de Cifras sigue una pantalla entera debajo de la sección (--solape = 100svh): así lo
    que rodea al brote es siempre foto. */
-:root { --forma-alto: 104px; --forma-fija: .84; --forma-crece: .5; --forma-desde: var(--amarillo); }
+:root { --forma-alto: 104px; --forma-aire: 124px; --forma-fija: .84; --forma-crece: .5; --forma-desde: var(--amarillo); }
 [data-par="amarillo"] { --forma-desde: var(--azul); }
 .pe-forma { display: none; }
 [data-forma] .pe-forma { display: block; position: fixed; z-index: 3; left: 0; top: 0; height: var(--forma-alto); aspect-ratio: 1684 / 1875;
   pointer-events: none; visibility: hidden; color: var(--forma-desde); will-change: transform; }
 .pe-forma svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .pe-forma path { fill: currentColor; }
+/* El hero suma abajo el lugar del brote: --forma-aire arriba y abajo de él, debajo de la bajada. */
+[data-forma] .pe-hero { padding-bottom: calc(var(--forma-alto) + 2 * var(--forma-aire)); }
 [data-forma] .pe-datos { --solape: 100svh; }
 [data-forma] .pe-secciones { margin-top: -100svh; }
-@media (max-width: 900px) { :root { --forma-alto: 72px; } }
+@media (max-width: 900px) { :root { --forma-alto: 72px; --forma-aire: 72px; } }
 @media (max-width: 640px) {
   .pe-pares button { padding: 6px 10px; }
   .pe-pares span { display: none; }
@@ -867,7 +869,8 @@ h1, h2, h3, p, figure { margin: 0; }
   // ── Forma de paso (con data-forma) ─────────────────────────────────────────────────────────────
   // Medido al cargar y al cambiar el ancho; en cada cuadro solo se escriben transform, clip-path y color, y solo si
   // cambian.
-  //  1. Brote chico: su lugar en la página es el medio entre la bajada y el final del hero, centrado. Sube con la página
+  //  1. Brote chico: su lugar en la página es --forma-aire debajo del texto de la bajada, centrado (el hero suma ese
+  //     lugar abajo). La capa de la bajada solo sube, así que nunca se le encima. Sube con la página
   //     hasta --forma-fija de la pantalla y ahí queda. La posición no salta al blanco: lo sigue con un suavizado
   //     exponencial (RETRASO segundos, igual a cualquier cuadros por segundo), así lo arrastra un poco el scroll y vuelve.
   //     Se ve solo sobre el hero (recorte por abajo en el final del hero) y sobre la foto de Cifras (recorte por arriba
@@ -902,8 +905,11 @@ h1, h2, h3, p, figure { margin: 0; }
     var lin = enDatos(linea), cxC = datos.getBoundingClientRect().left + lin[0] + linea.offsetWidth / 2;
     cxC = Math.min(Math.max(cxC, w / 2 + 8), innerWidth - w / 2 - 8);
     var hr = hero.getBoundingClientRect(), heroBot = arriba(hero) + hero.offsetHeight;
-    var bajBot = arriba(bajadaCaja) + bajadaCaja.offsetHeight;
-    var top0 = H * fija - S / 2, topH = (bajBot + heroBot) / 2 - S / 2;   // fijo en pantalla · en la página, bajo la bajada
+    // Final del texto de la bajada, sin el alargue que le pone el revela-scroll (padding con margen negativo).
+    var bp = bajadaCaja.querySelector(".pe-bajada") || bajadaCaja;
+    var bajBot = arriba(bp) + bp.offsetHeight - (parseFloat(bp.style.paddingBottom) || 0);
+    var aire = parseFloat(cs.getPropertyValue("--forma-aire")) || 0;
+    var top0 = H * fija - S / 2, topH = bajBot + aire;   // fijo en pantalla · en la página, bajo la bajada
     var sr = secciones.getBoundingClientRect(), Sy = arriba(secciones), W = secciones.offsetWidth;
     var stE = top0 - EMP, G = Math.min(H * crece, stE - 1), stF = stE - G;
     // Escala final: la menor que, con el tramo visible de las hojas (±W/2s), cubre desde el borde hasta abajo.
