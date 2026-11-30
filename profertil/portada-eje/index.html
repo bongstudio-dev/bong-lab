@@ -51,7 +51,7 @@
 <link rel="icon" href="../../favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../componentes/tokens.css">
 <link rel="stylesheet" href="../componentes/base.css">
 <link rel="stylesheet" href="vendor/lenis-1.3.27.css">
@@ -195,22 +195,27 @@ h1, h2, h3, p, figure { margin: 0; }
 /* ── Secciones del eje ── */
 .pe-secciones { position: relative; z-index: 1; margin-top: -31px; padding: 128px 0 160px; border-radius: 51px 51px 0 0; background: var(--par-2); color: var(--par-2-texto); }
 .pe-secciones .pe-cab { padding-inline: 24px; box-sizing: border-box; }
-.pe-filas { list-style: none; margin: 160px 0 0; padding: 0; }
-.pe-fila { display: grid; grid-template-columns: 1fr 1fr; height: calc(480 * var(--u)); }
-.pe-fila__foto { position: relative; overflow: hidden; border-bottom-left-radius: calc(117 * var(--u)); }
-/* La foto es más alta que su marco (165%): ese sobrante se recorre entero, de un borde al otro, mientras el marco
-   cruza la pantalla. Lineal y atado al scroll del marco (view-timeline), igual en todas las filas. */
+/* Filas: grilla de 12 columnas con margen de página. Foto en 6 columnas, una vacía y texto en 5; se alternan.
+   La foto sangra hasta el borde de la pantalla y solo redondea el lado que mira al texto. Cada fila ocupa casi todo
+   el alto de la pantalla (menos la barra); entre filas, 2rem. El texto va centrado en alto respecto de la foto. */
+.pe-filas { --m: min(3.646vw, 93px); --g: min(1.042vw, 26.7px); display: flex; flex-direction: column; gap: 2rem; list-style: none; margin: 160px 0 0; padding: 0 var(--m); }
+.pe-fila { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--g); grid-template-areas: "b b b b b . a a a a a a"; align-items: center; }
+.pe-fila:nth-child(even) { grid-template-areas: "a a a a a a . b b b b b"; }
+.pe-fila__foto { grid-area: a; position: relative; overflow: hidden; width: calc(100% + var(--m)); height: clamp(460px, calc(100svh - 76px - 2rem), 1000px); border-radius: 1.25rem 0 0 1.25rem; }
+.pe-fila:nth-child(even) .pe-fila__foto { margin-left: calc(var(--m) * -1); border-radius: 0 1.25rem 1.25rem 0; }
+/* La foto es más alta que su marco (130%): ese sobrante se recorre entero, de un borde al otro, mientras el marco
+   cruza la pantalla. Lineal y atado al scroll del marco (view-timeline): máscara y foto a distinta velocidad. */
 .pe-fila__foto { view-timeline: --pe-fila block; }
-.pe-fila__foto img { position: absolute; left: 0; top: -32.5%; width: 100%; height: 165%; object-fit: cover; }
-@keyframes pe-foto-fila { from { translate: 0 -19.7%; } to { translate: 0 19.7%; } }
+.pe-fila__foto img { position: absolute; left: 0; top: -15%; width: 100%; height: 130%; object-fit: cover; }
+@keyframes pe-foto-fila { from { translate: 0 -11.54%; } to { translate: 0 11.54%; } }
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     .pe-fila__foto img { animation: pe-foto-fila linear both; animation-timeline: --pe-fila; animation-range: cover 0% cover 100%; }
   }
 }
-.pe-fila__txt { display: flex; flex-direction: column; justify-content: center; gap: 16px; padding-left: calc(96 * var(--u)); }
-.pe-fila__txt p { max-width: 34ch; font: 400 18px/24px var(--f-body); }
-.pe-fila:nth-child(even) .pe-fila__foto { order: 2; border-radius: 0 calc(116 * var(--u)) 0 0; }
+.pe-fila__txt { grid-area: b; display: flex; flex-direction: column; gap: 32px; }
+.pe-fila .pe-h3 { font: 400 clamp(40px, 2.8vw, 52px)/1.2 var(--f-display); letter-spacing: -.02em; text-wrap: balance; }
+.pe-fila__txt p { font: 400 23px/1.26 var(--f-body); color: color-mix(in srgb, var(--par-2-texto) 80%, transparent); text-wrap: pretty; }
 
 /* ── Cierre ── */
 .pe-cierre { position: relative; overflow: clip; height: calc(847 * var(--e)); min-height: 520px; box-sizing: border-box; padding: clamp(88px, 128 * var(--e), 140px) 24px 0; background: var(--par-1); color: var(--par-2-texto); }
@@ -245,12 +250,12 @@ h1, h2, h3, p, figure { margin: 0; }
   .pe-dato__n { font-size: 64px; }
   .pe-dato__desc { font-size: 16px; }
   .pe-secciones { padding: 96px 0 112px; border-radius: 32px 32px 0 0; }
-  .pe-filas { margin-top: 96px; }
-  .pe-fila { display: block; height: auto; }
-  .pe-fila__foto { height: min(68vw, 560px); border-bottom-left-radius: 64px; }
-  .pe-fila:nth-child(even) .pe-fila__foto { border-radius: 0 64px 0 0; }
-  .pe-fila__txt { gap: 10px; padding: 32px 20px 56px; }
-  .pe-fila__txt p { font-size: 16px; }
+  .pe-filas { margin-top: 96px; padding: 0; gap: 0; }
+  .pe-fila { display: block; }
+  .pe-fila__foto, .pe-fila:nth-child(even) .pe-fila__foto { width: 100%; height: auto; aspect-ratio: 390 / 610; margin: 0; border-radius: 0; }
+  .pe-fila__txt { gap: 20px; padding: 4rem 5.128vw 3.75rem; }
+  .pe-fila .pe-h3 { font-size: 34px; }
+  .pe-fila__txt p { font-size: 19px; }
   .pe-cierre { padding-inline: 20px; }
 }
 @media (max-width: 640px) {
@@ -313,12 +318,13 @@ h1, h2, h3, p, figure { margin: 0; }
   <section class="pe-secciones" aria-labelledby="t-secciones">
     <div class="pe-cab" data-vel="1.12">
       <h2 class="pe-h2" id="t-secciones">Cómo lo hacemos</h2>
-      <p>Tres frentes ordenan nuestra gestión sostenible</p>
+      <p>Cuatro frentes ordenan nuestra gestión sostenible</p>
     </div>
     <ul class="pe-filas">
-      <li class="pe-fila"><div class="pe-fila__foto"><img src="media/fila-certificaciones.webp" alt="" loading="lazy"></div><article class="pe-fila__txt" data-vel="1.16"><h3 class="pe-h3">Certificaciones</h3><p>Normas ISO 9001, 14001, 45001 y 50001, Cuidado Responsable, Protect &amp; Sustain y Carbono Neutro.</p></article></li>
-      <li class="pe-fila"><div class="pe-fila__foto"><img src="media/fila-ambiente.webp" alt="" loading="lazy"></div><article class="pe-fila__txt" data-vel="1.16"><h3 class="pe-h3">Cuidado ambiental</h3><p>Medimos y reducimos el impacto de nuestra operación en el aire, el agua y el suelo.</p></article></li>
-      <li class="pe-fila"><div class="pe-fila__foto"><img src="media/fila-comunidad.webp" alt="" loading="lazy"></div><article class="pe-fila__txt" data-vel="1.16"><h3 class="pe-h3">Comunidad</h3><p>Club de Huertas, Visitas a Planta, Creciendo en Comunidad y Mesa de Proyectos.</p></article></li>
+      <li class="pe-fila"><div class="pe-fila__foto"><img src="media/fila-reporte.webp" alt="" loading="lazy"></div><article class="pe-fila__txt" data-vel="1.16"><h3 class="pe-h3">Rendimos cuentas cada año</h3><p>Cada año publicamos nuestro Reporte de Sostenibilidad, donde contamos con datos cómo producimos, cuánta energía y agua usamos y qué hacemos junto a la comunidad. Lo elaboramos con estándares internacionales para que cualquiera pueda seguir nuestro avance.</p></article></li>
+      <li class="pe-fila"><div class="pe-fila__foto"><img src="media/fila-certificaciones.webp" alt="" loading="lazy"></div><article class="pe-fila__txt" data-vel="1.16"><h3 class="pe-h3">Normas que auditan cada proceso</h3><p>Trabajamos con sistemas de gestión certificados en calidad, ambiente, seguridad y salud ocupacional y energía, bajo las normas ISO 9001, 14001, 45001 y 50001. Además adherimos a Cuidado Responsable y a Protect &amp; Sustain, y somos Carbono Neutro.</p></article></li>
+      <li class="pe-fila"><div class="pe-fila__foto"><img src="media/fila-ambiente.webp" alt="" loading="lazy"></div><article class="pe-fila__txt" data-vel="1.16"><h3 class="pe-h3">Menos impacto en cada tonelada</h3><p>Medimos de forma continua las emisiones, el uso de agua y los residuos de la planta, y trabajamos para reducirlos año a año. Hoy el 66% de nuestra producción se abastece con energía renovable.</p></article></li>
+      <li class="pe-fila"><div class="pe-fila__foto"><img src="media/fila-comunidad.webp" alt="" loading="lazy"></div><article class="pe-fila__txt" data-vel="1.16"><h3 class="pe-h3">Crecemos junto a nuestra comunidad</h3><p>Sostenemos programas que nacen del diálogo con los vecinos de Bahía Blanca e Ingeniero White, como Club de Huertas, Visitas a Planta, Creciendo en Comunidad y Mesa de Proyectos. Así construimos la licencia social que nos permite operar.</p></article></li>
     </ul>
   </section>
 
