@@ -55,6 +55,10 @@
 <link rel="stylesheet" href="../componentes/tokens.css">
 <link rel="stylesheet" href="../componentes/base.css">
 <link rel="stylesheet" href="vendor/lenis-1.3.27.css">
+<script>
+  // Ancla de las filas para comparar: ?ancla=a, ?ancla=b o ?ancla=b2. Sin el parámetro, la página de siempre.
+  (function () { try { var a = new URLSearchParams(location.search).get("ancla"); if (a === "a" || a === "b" || a === "b2") document.documentElement.dataset.ancla = a; } catch (e) {} })();
+</script>
 <link rel="preload" as="image" href="media/hero.webp" media="(min-width: 761px)">
 <link rel="preload" as="image" href="media/hero-chica.webp" media="(max-width: 760px)">
 <style>
@@ -244,6 +248,26 @@ h1, h2, h3, p, figure { margin: 0; }
 /* Mismo peso que el h2 de la sección (600). */
 .pe-fila .pe-h3 { font: 600 clamp(40px, 2.8vw, 52px)/1.12 var(--f-display); letter-spacing: -.025em; text-wrap: balance; }
 .pe-fila__txt p { font: 400 23px/1.26 var(--f-body); text-wrap: pretty; }
+
+/* ── Ancla de las filas: variantes para comparar (?ancla=a, ?ancla=b, ?ancla=b2), solo en escritorio ──────────
+   Sin el parámetro no se aplica nada de esto. Las tres comparten el espaciado: cada fila mide el 73% del alto de
+   pantalla y entre filas quedan 32 px, con la foto a media pantalla sangrando al borde.
+   - a: solapa. El JS recorta cada foto con un trazado (clip-path: path()) que se recalcula con el scroll.
+   - b y b2: eje. La línea de Cifras sigue dentro de las filas (capa .pe-eje que arma el JS). */
+@media (min-width: 901px) {
+  [data-ancla] .pe-filas { gap: 32px; }
+  [data-ancla] .pe-fila__foto { height: max(460px, 73svh); }
+  [data-ancla="a"] .pe-fila__foto, [data-ancla="a"] .pe-fila:nth-child(even) .pe-fila__foto { border-radius: 0; }
+}
+/* Material del eje sobre marfil. En Cifras la línea es vidrio: una película de tiza al 14% sobre la foto oscurecida.
+   Sobre marfil no hay foto que desenfocar, así que la misma película se resuelve como el color del par diluido en el
+   marfil (30%), opaco: las uniones entre tramos no se oscurecen al superponerse. */
+[data-ancla] { --eje-color: color-mix(in srgb, var(--par-tinta) 30%, var(--tiza)); }
+.pe-eje { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.pe-eje svg { position: absolute; overflow: visible; visibility: hidden; }
+.pe-eje path { fill: none; stroke: var(--eje-color); stroke-width: 8; stroke-linecap: round; }
+.pe-eje__punto { position: absolute; width: var(--p); height: var(--p); margin: calc(var(--p) / -2) 0 0 calc(var(--p) / -2); border-radius: 999px; background: var(--eje-color); }
+.pe-eje__n { position: absolute; margin-top: -.5em; font: 600 max(20px, calc(26 * var(--u)))/1 var(--f-display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--par-tinta); }
 
 /* ── Cierre ── */
 .pe-cierre { position: relative; overflow: clip; height: calc(847 * var(--e)); min-height: 520px; box-sizing: border-box; padding: clamp(88px, 128 * var(--e), 140px) 24px 0; background: var(--par-2); color: var(--par-1-texto); }
@@ -534,6 +558,7 @@ h1, h2, h3, p, figure { margin: 0; }
     });
     salidaH1();
     medirCifras();
+    medirAncla();
     alScroll();
     cuadroCapas(true);
   }
@@ -567,7 +592,10 @@ h1, h2, h3, p, figure { margin: 0; }
   function medirCifras() {
     var u = innerWidth / 1440, ult = filas[filas.length - 1].punto;
     var cola = matchMedia("(max-width: 900px)").matches ? 72 : 192 * u;
-    linea.style.setProperty("--largo", (enDatos(ult)[1] + ult.offsetHeight / 2 - enDatos(linea)[1] + cola).toFixed(1) + "px");
+    var largo = enDatos(ult)[1] + ult.offsetHeight / 2 - enDatos(linea)[1] + cola;
+    // Con el eje (?ancla=b / b2) la línea llega hasta el final de la foto, debajo del borde de las secciones.
+    if (conEje()) largo = Math.max(largo, datos.offsetHeight - enDatos(linea)[1]);
+    linea.style.setProperty("--largo", largo.toFixed(1) + "px");
     var D = arriba(datos), P = H * PUNTA, fo = enDatos(fotoC), fh = fotoC.offsetHeight, fw = fotoC.offsetWidth;
     var L = linea.offsetHeight, T = D + enDatos(linea)[1];
     M = { y: null,
@@ -618,7 +646,157 @@ h1, h2, h3, p, figure { margin: 0; }
     });
   }
 
-  function cuadroCapas(forzar) { cuadroCifras(forzar); }
+  // ── Ancla de las filas (solo con ?ancla= y en escritorio) ───────────────────────────────────────────
+  var ancla = raiz.dataset.ancla || "", escritorio = matchMedia("(min-width: 901px)");
+  var secciones = document.querySelector(".pe-secciones");
+  var fotosFila = [].slice.call(secciones.querySelectorAll(".pe-fila__foto"));
+  function conEje() { return (ancla === "b" || ancla === "b2") && escritorio.matches; }
+
+  // Variante a, solapa. Cada foto se recorta con un trazado en px de su caja, medido al cargar y al cambiar el ancho:
+  //  - Hoja: se conservan sus dos esquinas redondeadas (la de adentro arriba y la de afuera abajo), radio R = 9,86%
+  //    del ancho. Las otras dos esquinas, que eran rectas, son las que ahora trabajan.
+  //  - Muesca: en el borde que mira al texto, entra D px hacia la foto con dos curvas en S hechas con arcos de radio R
+  //    (el mismo de la hoja), un tramo recto y otras dos curvas de vuelta. Baja por el borde de la foto, lineal, mientras
+  //    la fila cruza la pantalla: marca por dónde va la lectura.
+  //  - Pestaña: arriba, del lado de afuera, el borde baja D px desde el borde de la pantalla y sube con la misma S.
+  //    Todas las fotos llevan la misma pestaña: se leen como fichas de un mismo archivo.
+  // El trazado se vuelve a escribir solo cuando la muesca cambia de lugar (medio píxel).
+  var SOL = null;
+  function medirSolapa() {
+    SOL = null;
+    fotosFila.forEach(function (f) { f.style.clipPath = ""; });
+    if (ancla !== "a" || !escritorio.matches) return;
+    SOL = { y: null, fotos: fotosFila.map(function (f, i) {
+      var W = f.offsetWidth, A = f.offsetHeight, R = W * .0986, D = Math.max(24, Math.round(R * .42));
+      var e = R * Math.sin(Math.acos(1 - D / (2 * R))), S = A * .18, N = 4 * e + S;
+      var lo = R + N / 2 + 8, hi = Math.max(lo, A - N / 2 - 24);
+      return { el: f, W: W, A: A, R: R, D: D, e: e, S: S, N: N, lo: lo, hi: hi, T: W * .4, flip: i % 2 === 1, top: arriba(f), yc: null };
+    }) };
+  }
+  // Trazado con la foto a la derecha (borde de adentro en x = 0); con la foto a la izquierda se espeja.
+  function solapa(s, yc) {
+    var W = s.W, A = s.A, R = s.R, D = s.D, e = s.e, fl = s.flip, r = R.toFixed(1);
+    function P(x, y) { return (fl ? W - x : x).toFixed(1) + "," + y.toFixed(1); }
+    function sw(k) { return fl ? 1 - k : k; }
+    // Curva en S desde (px, py) con dirección (tx, ty), que se corre D px hacia (nx, ny): dos arcos de radio R.
+    function ese(px, py, tx, ty, nx, ny) {
+      var s1 = tx * ny - ty * nx > 0 ? 1 : 0;
+      return " A" + r + " " + r + " 0 0 " + sw(s1) + " " + P(px + e * tx + D / 2 * nx, py + e * ty + D / 2 * ny) +
+             " A" + r + " " + r + " 0 0 " + sw(1 - s1) + " " + P(px + 2 * e * tx + D * nx, py + 2 * e * ty + D * ny);
+    }
+    var y0 = yc - s.N / 2, y1 = y0 + 2 * e + s.S;
+    return 'path("M' + P(R, 0) + " A" + r + " " + r + " 0 0 " + sw(0) + " " + P(0, R) +
+      " L" + P(0, y0) + ese(0, y0, 0, 1, 1, 0) + " L" + P(D, y1) + ese(D, y1, 0, 1, -1, 0) +
+      " L" + P(0, A) + " L" + P(W - R, A) + " A" + r + " " + r + " 0 0 " + sw(0) + " " + P(W, A - R) +
+      " L" + P(W, D) + " L" + P(W - s.T, D) + ese(W - s.T, D, -1, 0, 0, -1) + ' Z")';
+  }
+  function cuadroSolapa(forzar) {
+    if (!SOL) return;
+    var y = scrollY;
+    if (y === SOL.y && !forzar) return;
+    SOL.y = y;
+    SOL.fotos.forEach(function (s) {
+      var p = mueve ? lim((y + H - s.top) / (H + s.A)) : .5;
+      var yc = Math.round((s.lo + (s.hi - s.lo) * p) * 2) / 2;
+      if (yc === s.yc) return;
+      s.yc = yc; s.el.style.clipPath = solapa(s, yc);
+    });
+  }
+
+  // Variantes b y b2, eje. La línea de Cifras sigue de largo por debajo del borde redondeado (medirCifras la estira
+  // hasta el final de la foto) y del otro lado del borde la continúa esta capa, a la misma x y con la punta a la misma
+  // altura de pantalla (PUNTA): es un solo hilo que cambia de material al pasar de la foto al marfil.
+  //  - Al llegar al título de la sección, el hilo hace un punto y se retoma debajo del texto (no lo atraviesa).
+  //  - Un punto por fila, a la altura del titular, con su número del lado del texto.
+  //  - b: va por la canaleta de cada fila (la columna libre entre texto y foto) y cambia de canaleta en los 32 px entre
+  //    filas con dos arcos. b2: baja recta por el centro de la pantalla.
+  // Cada tramo es un svg chico con un trazo que se dibuja con stroke-dashoffset; solo cambia el tramo que se está
+  // dibujando. Cada tramo se dibuja mientras la punta recorre su alto: la punta queda siempre a la altura de PUNTA.
+  var EJE = null, capaEje = null;
+  function enSec(el) { var x = 0, y = 0; while (el && el !== secciones) { x += el.offsetLeft; y += el.offsetTop; el = el.offsetParent; } return [x, y]; }
+  function medirEje() {
+    if (capaEje) { capaEje.remove(); capaEje = null; }
+    EJE = null;
+    if (!conEje()) return;
+    var zig = ancla === "b", u = innerWidth / 1440, p = Math.max(28, 40 * u), R0 = 16;
+    var anchoSec = secciones.clientWidth, cx = anchoSec / 2, x = cx, y = 0, tramos = [], nodos = [];
+    function baja(hasta) { if (hasta - y >= 1) tramos.push({ d: "M" + x + "," + y + " L" + x + "," + hasta, x0: x, x1: x, y0: y, y1: hasta }); y = Math.max(y, hasta); }
+    function cruza(hx) {
+      var dx = hx - x, sg = dx > 0 ? 1 : -1, r = Math.min(R0, Math.abs(dx) / 2), s1 = sg > 0 ? 0 : 1;
+      tramos.push({ d: "M" + x + "," + y + " A" + r + "," + r + " 0 0 " + s1 + " " + (x + sg * r) + "," + (y + r) +
+        " L" + (hx - sg * r) + "," + (y + r) + " A" + r + "," + r + " 0 0 " + (1 - s1) + " " + hx + "," + (y + 2 * r),
+        x0: Math.min(x, hx), x1: Math.max(x, hx), y0: y, y1: y + 2 * r });
+      x = hx; y += 2 * r;
+    }
+    // Título de la sección: tiene paralaje (data-vel), así que el punto y el retome quedan fuera de su recorrido.
+    var cab = secciones.querySelector(".pe-cab"), dc = Math.abs(parseFloat(cab.style.getPropertyValue("--d")) || 0);
+    var cabY = enSec(cab)[1], margen = dc + 40;
+    baja(Math.max(p / 2 + 8, cabY - margen));
+    nodos.push({ x: x, y: y });
+    y = cabY + cab.offsetHeight + margen;
+    fotosFila.forEach(function (f, i) {
+      var art = f.parentNode.querySelector(".pe-fila__txt"), h3 = art.querySelector(".pe-h3");
+      var fp = enSec(f), ap = enSec(art), fTop = fp[1], fBot = fTop + f.offsetHeight, derecha = i % 2 === 0;
+      var hx = !zig ? cx : derecha ? (ap[0] + art.offsetWidth + fp[0]) / 2 : (fp[0] + f.offsetWidth + ap[0]) / 2;
+      if (Math.abs(hx - x) >= 1) {
+        var r = Math.min(R0, Math.abs(hx - x) / 2);
+        baja(y + Math.max(0, (fTop - y - 2 * r) / 2));
+        cruza(hx);
+      }
+      var lh = parseFloat(getComputedStyle(h3).lineHeight) || 40, ny = enSec(h3)[1] + lh / 2;
+      nodos.push({ x: hx, y: ny, n: (i < 9 ? "0" : "") + (i + 1), izq: derecha });
+      baja(i < fotosFila.length - 1 ? fBot : ny);
+    });
+    // Piezas
+    capaEje = document.createElement("div");
+    capaEje.className = "pe-eje"; capaEje.setAttribute("aria-hidden", "true"); capaEje.style.setProperty("--p", p + "px");
+    secciones.appendChild(capaEje);
+    var NS = "http://www.w3.org/2000/svg";
+    tramos.forEach(function (t) {
+      var sv = document.createElementNS(NS, "svg"), pa = document.createElementNS(NS, "path");
+      var vx = t.x0 - 6, vy = t.y0 - 6, vw = t.x1 - t.x0 + 12, vh = t.y1 - t.y0 + 12;
+      sv.setAttribute("viewBox", vx + " " + vy + " " + vw + " " + vh);
+      sv.setAttribute("width", vw); sv.setAttribute("height", vh);
+      sv.style.left = vx + "px"; sv.style.top = vy + "px";
+      pa.setAttribute("d", t.d); sv.appendChild(pa); capaEje.appendChild(sv);
+      var L = 0; try { L = pa.getTotalLength(); } catch (e) {}
+      t.L = L || t.y1 - t.y0; t.sv = sv; t.pa = pa;
+      pa.style.strokeDasharray = t.L.toFixed(1) + " " + (t.L + 20).toFixed(1);
+    });
+    nodos.forEach(function (n) {
+      n.el = document.createElement("i"); n.el.className = "pe-eje__punto";
+      n.el.style.left = n.x + "px"; n.el.style.top = n.y + "px"; capaEje.appendChild(n.el);
+      if (!n.n) return;
+      n.num = document.createElement("span"); n.num.className = "pe-eje__n"; n.num.textContent = n.n; n.num.style.top = n.y + "px";
+      if (n.izq) n.num.style.right = (anchoSec - (n.x - p / 2 - 12)) + "px"; else n.num.style.left = (n.x + p / 2 + 12) + "px";
+      capaEje.appendChild(n.num);
+    });
+    EJE = { y: null, base: arriba(secciones), punta: H * PUNTA, p: p, tramos: tramos, nodos: nodos };
+  }
+  function cuadroEje(forzar) {
+    if (!EJE) return;
+    var y = scrollY;
+    if (y === EJE.y && !forzar) return;
+    EJE.y = y;
+    var t = y + EJE.punta - EJE.base;   // dónde está la punta, en coordenadas de la sección
+    EJE.tramos.forEach(function (s) {
+      var k = mueve ? lim((t - s.y0) / (s.y1 - s.y0)) : 1;
+      pon(s.sv, "visibility", k > 0 ? "visible" : "hidden");
+      pon(s.pa, "strokeDashoffset", (s.L * (1 - k)).toFixed(1));
+    });
+    EJE.nodos.forEach(function (n) {
+      var k = mueve ? lim((t - n.y + EJE.p / 2) / EJE.p) : 1;
+      pon(n.el, "opacity", k.toFixed(3));
+      pon(n.el, "transform", "scale(" + (.3 + .7 * k).toFixed(3) + ")");
+      if (!n.num) return;
+      var q = mueve ? lim((t - n.y + 60) / 180) : 1;
+      pon(n.num, "opacity", q.toFixed(3));
+      pon(n.num, "transform", ty(16 * (1 - q)));
+    });
+  }
+  function medirAncla() { medirSolapa(); medirEje(); }
+
+  function cuadroCapas(forzar) { cuadroCifras(forzar); cuadroSolapa(forzar); cuadroEje(forzar); }
 
   // h1: se desarma palabra por palabra cuando su borde de arriba pasa bajo la barra (12% de la pantalla) y termina cuando
   // sale entero por arriba. Cada palabra tiene su tramo de scroll (animation-range en px): lo corre el navegador.
