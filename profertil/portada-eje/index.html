@@ -388,18 +388,21 @@ h1, h2, h3, p, figure { margin: 0; }
    --forma-crece: tramo de scroll del crecimiento, en altos de pantalla.
    Mientras dura el paso, la foto de Cifras sigue una pantalla entera debajo de la sección (--solape = 100svh): así lo
    que rodea al brote es siempre foto. */
-:root { --forma-alto: 104px; --forma-aire: 124px; --forma-fija: .84; --forma-crece: .5; --forma-desde: var(--amarillo); }
+:root { --forma-alto: 104px; --forma-aire: 96px; --forma-fija: .84; --forma-crece: .5; --forma-desde: var(--amarillo); }
 [data-par="amarillo"] { --forma-desde: var(--azul); }
 .pe-forma { display: none; }
 [data-forma] .pe-forma { display: block; position: fixed; z-index: 3; left: 0; top: 0; height: var(--forma-alto); aspect-ratio: 1684 / 1875;
   pointer-events: none; visibility: hidden; color: var(--forma-desde); will-change: transform; }
 .pe-forma svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .pe-forma path { fill: currentColor; }
-/* El hero suma abajo el lugar del brote: --forma-aire arriba y abajo de él, debajo de la bajada. */
-[data-forma] .pe-hero { padding-bottom: calc(var(--forma-alto) + 2 * var(--forma-aire)); }
+/* Lugar del brote en el hero: un hueco real en el flujo, debajo de la bajada, con --forma-aire arriba y abajo.
+   Con padding y no margen: los márgenes se juntarían con el margen negativo que el revela-scroll le pone a la bajada. */
+.pe-forma-lugar { display: none; }
+[data-forma] .pe-forma-lugar { display: block; box-sizing: content-box; height: var(--forma-alto); padding-top: var(--forma-aire); }
+[data-forma] .pe-hero { padding-bottom: var(--forma-aire); }
 [data-forma] .pe-datos { --solape: 100svh; }
 [data-forma] .pe-secciones { margin-top: -100svh; }
-@media (max-width: 900px) { :root { --forma-alto: 72px; --forma-aire: 72px; } }
+@media (max-width: 900px) { :root { --forma-alto: 72px; --forma-aire: 64px; } }
 @media (max-width: 640px) {
   .pe-pares button { padding: 6px 10px; }
   .pe-pares span { display: none; }
@@ -437,6 +440,7 @@ h1, h2, h3, p, figure { margin: 0; }
     <div class="pe-bajada-caja pe-espera" data-revela="resaltado" data-vel="1.1" data-arriba>
       <p class="pe-bajada">La sostenibilidad orienta nuestro trabajo. Nuestros productos apuntalan el cuidado de uno de los principales recursos del país, <strong>el suelo.</strong></p>
     </div>
+    <div class="pe-forma-lugar" aria-hidden="true"></div>
   </section>
 
   <section class="pe-cifras" aria-labelledby="t-cifras">
@@ -869,8 +873,8 @@ h1, h2, h3, p, figure { margin: 0; }
   // ── Forma de paso (con data-forma) ─────────────────────────────────────────────────────────────
   // Medido al cargar y al cambiar el ancho; en cada cuadro solo se escriben transform, clip-path y color, y solo si
   // cambian.
-  //  1. Brote chico: su lugar en la página es --forma-aire debajo del texto de la bajada, centrado (el hero suma ese
-  //     lugar abajo). La capa de la bajada solo sube, así que nunca se le encima. Sube con la página
+  //  1. Brote chico: su lugar en la página es el hueco .pe-forma-lugar del hero, debajo de la bajada (la capa de la
+  //     bajada solo sube, así que nunca se le encima). Sube con la página
   //     hasta --forma-fija de la pantalla y ahí queda. La posición no salta al blanco: lo sigue con un suavizado
   //     exponencial (RETRASO segundos, igual a cualquier cuadros por segundo), así lo arrastra un poco el scroll y vuelve.
   //     Se ve solo sobre el hero (recorte por abajo en el final del hero) y sobre la foto de Cifras (recorte por arriba
@@ -885,7 +889,7 @@ h1, h2, h3, p, figure { margin: 0; }
   //     justa para que la franja de las hojas debajo de ese punto cubra el ancho y el resto de la pantalla: ahí el
   //     recorte coincide con el borde redondeado de siempre y se quita.
   var conForma = raiz.hasAttribute("data-forma") && mueve;
-  var formaEl = document.querySelector(".pe-forma"), hero = document.querySelector(".pe-hero"), bajadaCaja = document.querySelector(".pe-bajada-caja");
+  var formaEl = document.querySelector(".pe-forma"), hero = document.querySelector(".pe-hero"), lugar = document.querySelector(".pe-forma-lugar");
   var FD = formaEl.querySelector("path").getAttribute("d"), FN = FD.match(/-?[\d.]+(e-?\d+)?/g).map(Number);
   var FW = 1684, FH = 1875, AX = 841.8, AY = 1684.09, EMP = 12, RETRASO = .16;
   // Alto de las hojas debajo de AY que cubre todo un tramo de ±h unidades alrededor de AX (cada 50 unidades).
@@ -905,11 +909,7 @@ h1, h2, h3, p, figure { margin: 0; }
     var lin = enDatos(linea), cxC = datos.getBoundingClientRect().left + lin[0] + linea.offsetWidth / 2;
     cxC = Math.min(Math.max(cxC, w / 2 + 8), innerWidth - w / 2 - 8);
     var hr = hero.getBoundingClientRect(), heroBot = arriba(hero) + hero.offsetHeight;
-    // Final del texto de la bajada, sin el alargue que le pone el revela-scroll (padding con margen negativo).
-    var bp = bajadaCaja.querySelector(".pe-bajada") || bajadaCaja;
-    var bajBot = arriba(bp) + bp.offsetHeight - (parseFloat(bp.style.paddingBottom) || 0);
-    var aire = parseFloat(cs.getPropertyValue("--forma-aire")) || 0;
-    var top0 = H * fija - S / 2, topH = bajBot + aire;   // fijo en pantalla · en la página, bajo la bajada
+    var top0 = H * fija - S / 2, topH = arriba(lugar) + (parseFloat(getComputedStyle(lugar).paddingTop) || 0);   // fijo en pantalla · en la página, el hueco del hero
     var sr = secciones.getBoundingClientRect(), Sy = arriba(secciones), W = secciones.offsetWidth;
     var stE = top0 - EMP, G = Math.min(H * crece, stE - 1), stF = stE - G;
     // Escala final: la menor que, con el tramo visible de las hojas (±W/2s), cubre desde el borde hasta abajo.
