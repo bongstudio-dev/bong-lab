@@ -190,7 +190,10 @@ h1, h2, h3, p, figure { margin: 0; }
    izquierda alineadas a la izquierda, las de la derecha a la derecha, a 142 del borde (Figma). */
 .pe-datos__lista { --m: calc(142 * var(--u)); --p: max(28px, calc(40 * var(--u))); position: relative; z-index: 1; display: flex; flex-direction: column; gap: calc(26 * var(--u));
   list-style: none; margin: 0; padding: 0 var(--m); }
-.pe-linea { position: absolute; z-index: 0; left: 50%; top: calc(-166 * var(--u)); width: 8px; height: var(--largo, 100%); margin-left: -4px; box-sizing: border-box; border-radius: 999px; }
+.pe-linea { position: absolute; z-index: 0; left: 50%; top: calc(-166 * var(--u)); width: 8px; height: var(--largo, 100%); margin-left: -4px; border-radius: 999px; overflow: hidden; }
+/* El trazo de vidrio ocupa todo el largo y baja desde arriba dentro de su carril: la punta redondeada es la que avanza.
+   Se mueve con translate (lo compone la placa de video) en vez de recortarlo: el desenfoque no se vuelve a calcular. */
+.pe-linea__trazo { position: absolute; inset: 0; box-sizing: border-box; border-radius: 999px; }
 .pe-dato { display: grid; grid-template-columns: minmax(0, 1fr) var(--p) minmax(0, 1fr); align-items: center; min-height: calc(228 * var(--u)); }
 .pe-dato__punto { grid-column: 2; grid-row: 1; width: var(--p); height: var(--p); box-sizing: border-box; border-radius: 999px; }
 .pe-dato__tarjeta { grid-column: 1; grid-row: 1; justify-self: start; display: flex; flex-direction: column; align-items: center; gap: calc(30 * var(--u));
@@ -202,13 +205,15 @@ h1, h2, h3, p, figure { margin: 0; }
 .pe-dato__desc { font: 400 18px/20px var(--f-body); color: var(--foto-texto); }
 /* Todo atado al scroll de la página y reversible: la línea se dibuja de arriba hacia abajo siguiendo una altura fija de
    la pantalla (la punta va al 62% del alto), cada punto aparece cuando la punta lo alcanza y su tarjeta entra con él
-   (sube 64 px y se vuelve opaca en el tramo que termina en ese momento). El JS solo mide y pone animation-range en px. */
-@keyframes pe-dibuja { from { clip-path: inset(0 0 100% 0 round 999px); } to { clip-path: inset(0 0 0 0 round 999px); } }
+   (sube 40 px y se vuelve opaca en un tramo largo alrededor de ese momento: empieza un poco antes de que la punta llegue y
+   termina después, así se lee junto a su punto y el número llega a contarse). El JS solo mide y pone animation-range en px. */
+.pe-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@keyframes pe-dibuja { from { translate: 0 -100%; } to { translate: 0 0; } }
 @keyframes pe-punto { from { opacity: 0; scale: .3; } to { opacity: 1; scale: 1; } }
-@keyframes pe-tarjeta { from { opacity: 0; translate: 0 64px; } to { opacity: 1; translate: 0 0; } }
+@keyframes pe-tarjeta { from { opacity: 0; translate: 0 40px; } to { opacity: 1; translate: 0 0; } }
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: scroll()) {
-    .pe-linea { animation: pe-dibuja linear both; animation-timeline: scroll(root); }
+    .pe-linea__trazo { animation: pe-dibuja linear both; animation-timeline: scroll(root); }
     .pe-dato__punto { animation: pe-punto linear both; animation-timeline: scroll(root); }
     .pe-dato__tarjeta { animation: pe-tarjeta linear both; animation-timeline: scroll(root); }
   }
@@ -352,7 +357,7 @@ h1, h2, h3, p, figure { margin: 0; }
     <div class="pe-datos">
       <img class="pe-datos__foto" src="media/cifras-chica.webp" srcset="media/cifras-chica.webp 1200w, media/cifras.webp 2000w" sizes="100vw" alt="" loading="lazy" data-vel=".65">
       <ul class="pe-datos__lista">
-        <li class="pe-linea pe-vidrio" aria-hidden="true"></li>
+        <li class="pe-linea" aria-hidden="true"><i class="pe-linea__trazo pe-vidrio"></i></li>
         <li class="pe-dato"><i class="pe-dato__punto pe-vidrio" aria-hidden="true"></i><div class="pe-dato__tarjeta pe-vidrio"><figure><strong class="pe-dato__n" data-cuenta>66%</strong></figure><p class="pe-dato__desc">de la producción con energía renovable</p></div></li>
         <li class="pe-dato"><i class="pe-dato__punto pe-vidrio" aria-hidden="true"></i><div class="pe-dato__tarjeta pe-vidrio"><figure><strong class="pe-dato__n" data-cuenta>9</strong></figure><p class="pe-dato__desc">Objetivos de Desarrollo Sostenible prioritarios</p></div></li>
         <li class="pe-dato"><i class="pe-dato__punto pe-vidrio" aria-hidden="true"></i><div class="pe-dato__tarjeta pe-vidrio"><figure><strong class="pe-dato__n">2014</strong></figure><p class="pe-dato__desc">el año en que adherimos al Pacto Global</p></div></li>
@@ -536,10 +541,11 @@ h1, h2, h3, p, figure { margin: 0; }
 
   // ── Cifras: línea de tiempo ─────────────────────────────────────────────────────────────────────
   // La punta de la línea va siempre a la misma altura de la pantalla (PUNTA, desde arriba): cuando la página baja 1 px,
-  // la línea crece 1 px. Cada punto aparece en el tramo en que la punta lo cruza y su tarjeta entra en los 200 px de
+  // la línea crece 1 px. Cada punto aparece en el tramo en que la punta lo cruza y su tarjeta entra en un tramo que empieza
+  // ANTES px antes de ese cruce y termina DESPUES px después (el número cuenta en ese mismo tramo).
   // scroll que terminan ahí. Los tramos van en px del scroll de la página (animation-range): lo corre el navegador.
   // La línea termina 192 px de diseño (Figma) debajo del último punto.
-  var PUNTA = .62;
+  var PUNTA = .62, ANTES = 140, DESPUES = 180;
   var linea = document.querySelector(".pe-linea"), lista = linea.parentNode;
   var puntos = [].slice.call(document.querySelectorAll(".pe-dato__punto"));
   var tramos = [];
@@ -548,13 +554,13 @@ h1, h2, h3, p, figure { margin: 0; }
     var cola = matchMedia("(max-width: 900px)").matches ? 72 : 192 * u;
     linea.style.setProperty("--largo", (ultimo.offsetTop + ultimo.offsetHeight / 2 - linea.offsetTop + cola).toFixed(1) + "px");
     var P = H * PUNTA, T = arriba(linea), L = linea.offsetHeight;
-    linea.style.animationRange = (T - P).toFixed(0) + "px " + (T + L - P).toFixed(0) + "px";
+    linea.firstElementChild.style.animationRange = (T - P).toFixed(0) + "px " + (T + L - P).toFixed(0) + "px";
     tramos = puntos.map(function (pt) {
       var a = arriba(pt) - P, b = a + pt.offsetHeight, c = (a + b) / 2;
       pt.style.animationRange = a.toFixed(0) + "px " + b.toFixed(0) + "px";
       var t = pt.parentNode.querySelector(".pe-dato__tarjeta");
-      t.style.animationRange = (c - 200).toFixed(0) + "px " + c.toFixed(0) + "px";
-      return { n: t.querySelector("[data-cuenta]"), a: c - 200, b: c };
+      t.style.animationRange = (c - ANTES).toFixed(0) + "px " + (c + DESPUES).toFixed(0) + "px";
+      return { n: t.querySelector("[data-cuenta]"), a: c - ANTES, b: c + DESPUES };
     });
   }
 
@@ -579,6 +585,10 @@ h1, h2, h3, p, figure { margin: 0; }
   var cuenta = !quieto.matches && CSS.supports("animation-timeline: scroll()");
   [].forEach.call(document.querySelectorAll("[data-cuenta]"), function (n) {
     var t = n.textContent.trim(), m = t.match(/^(\d+)(.*)$/); n._fin = +m[1]; n._suf = m[2];
+    if (!cuenta) return;
+    // El lector de pantalla y el buscador leen el valor final; el número que cuenta es solo para la vista.
+    var real = document.createElement("span"); real.className = "pe-oculto"; real.textContent = t;
+    n.setAttribute("aria-hidden", "true"); n.parentNode.insertBefore(real, n.nextSibling);
   });
   function contar() {
     if (!cuenta) return;
