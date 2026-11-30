@@ -56,15 +56,20 @@ window.PFSolapas = (function () {
       ubicar(animar);
       if (!animar) { void nav.offsetWidth; nav.classList.remove("pf-quieto"); }
     }
+    /* Si la página tiene un fondo generativo (PF_FONDO, el de Productos), el cambio de solapa le lanza una onda que sale del botón. */
+    function onda(b) {
+      var f = window.PF_FONDO; if (!f || !f.onda) return;
+      f.onda(b.getBoundingClientRect(), parseFloat(getComputedStyle(b).borderTopLeftRadius) || 0);
+    }
     nav.addEventListener("click", function (e) {
       var b = e.target.closest("[data-solapa]");
-      if (b && b !== elegida()) alElegir(b.dataset.solapa);
+      if (b && b !== elegida()) { onda(b); alElegir(b.dataset.solapa); }
     });
     if (tabs) nav.addEventListener("keydown", function (e) {
       if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
       var bs = botones(), i = bs.indexOf(elegida()) + (e.key === "ArrowRight" ? 1 : -1);
       var b = bs[(i + bs.length) % bs.length];
-      alElegir(b.dataset.solapa); b.focus();
+      onda(b); alElegir(b.dataset.solapa); b.focus();
     });
     window.addEventListener("resize", function () { ubicar(false); });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { ubicar(false); });
