@@ -219,9 +219,9 @@ h1, h2, h3, p, figure { margin: 0; }
 .pe-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* ── Secciones del eje ── */
 /* Se monta sobre la foto de Cifras (margen negativo = --solape de .pe-datos): la foto sigue debajo a su velocidad. */
-/* Fondo marfil (tiza) en todos los pares: titulares en la tinta del par y bajadas en gris. */
-.pe-secciones { position: relative; z-index: 2; margin-top: calc(max(160px, calc(220 * var(--u))) * -1); padding: 128px 0 160px; border-radius: 51px 51px 0 0; background: var(--tiza); color: var(--par-tinta); }
-.pe-secciones .pe-cab p, .pe-fila__txt p { color: var(--color-gris-slogan); }
+/* Fondo en el color dominante del par, con el texto del par; las bajadas, ese texto al 80%. */
+.pe-secciones { position: relative; z-index: 2; margin-top: calc(max(160px, calc(220 * var(--u))) * -1); padding: 128px 0 160px; border-radius: 51px 51px 0 0; background: var(--par-1); color: var(--par-1-texto); }
+.pe-secciones .pe-cab p, .pe-fila__txt p { color: color-mix(in srgb, var(--par-1-texto) 80%, transparent); }
 .pe-secciones .pe-cab { padding-inline: 24px; box-sizing: border-box; }
 .pe-secciones > .pe-cab, .pe-filas { position: relative; z-index: 1; }
 /* Filas: grilla de 12 columnas con margen de página. Foto en 6 columnas, una vacía y texto en 5; se alternan.
@@ -234,7 +234,7 @@ h1, h2, h3, p, figure { margin: 0; }
    el 9,86% del ancho de la máscara (71 en 720) y la diagonal se espeja según el lado de la foto: a la derecha,
    arriba-izquierda y abajo-derecha; a la izquierda, arriba-derecha y abajo-izquierda.
    Ancho de la máscara: 6 columnas + 5 separaciones + el margen que sangra = 50cqw - g/2 + m (cqw de la fila). */
-.pe-fila__foto { --r: calc((50cqw - var(--g) / 2 + var(--m)) * .0986); grid-area: a; position: relative; overflow: hidden; width: calc(100% + var(--m)); height: clamp(460px, calc(100svh - 76px - 2rem), 1000px); border-radius: var(--r) 0 var(--r) 0; }
+.pe-fila__foto { --r: calc((50cqw - var(--g) / 2 + var(--m)) * .0986); grid-area: a; position: relative; overflow: hidden; width: calc(100% + var(--m)); height: clamp(460px, 85svh, 1000px); border-radius: var(--r) 0 var(--r) 0; }
 .pe-fila:nth-child(even) .pe-fila__foto { margin-left: calc(var(--m) * -1); border-radius: 0 var(--r) 0 var(--r); }
 /* La foto es más alta que su marco (130%): ese sobrante se recorre entero, de un borde al otro, mientras el marco
    cruza la pantalla. Lineal y atado al scroll del marco (view-timeline): máscara y foto a distinta velocidad. */
@@ -252,13 +252,13 @@ h1, h2, h3, p, figure { margin: 0; }
 .pe-fila__txt p { font: 400 23px/1.26 var(--f-body); text-wrap: pretty; }
 
 /* ── Ancla de las filas: variantes para comparar (?ancla=a, b, b2, c y c2), solo en escritorio ──────────
-   Sin el parámetro no se aplica nada de esto. Todas comparten el espaciado: cada fila mide el 73% del alto de
+   Sin el parámetro no se aplica nada de esto. Todas comparten el espaciado: cada foto mide el 85% del alto de
    pantalla y entre filas quedan 32 px, con la foto a media pantalla sangrando al borde.
    - a: solapa. El JS recorta cada foto con un trazado (clip-path: path()) que se recalcula con el scroll.
    - b y b2: eje. La línea de Cifras sigue dentro de las filas (capa .pe-eje que arma el JS). */
 @media (min-width: 901px) {
   [data-ancla] .pe-filas { gap: 32px; }
-  [data-ancla] .pe-fila__foto { height: max(460px, 73svh); }
+  [data-ancla] .pe-fila__foto { height: max(460px, 85svh); }
   [data-ancla="a"] .pe-fila__foto, [data-ancla="a"] .pe-fila:nth-child(even) .pe-fila__foto { border-radius: 0; }
 }
 /* - c: giro. Cada foto entra girada sobre su eje vertical, con la bisagra en el borde de la pantalla: ese borde queda
@@ -291,22 +291,21 @@ h1, h2, h3, p, figure { margin: 0; }
   }
 }
 
-/* Material del eje sobre marfil. En Cifras la línea es vidrio: una película de tiza al 14% sobre la foto oscurecida.
-   Sobre marfil no hay foto que desenfocar, así que la misma película se resuelve como el color del par diluido en el
-   marfil (30%), opaco: las uniones entre tramos no se oscurecen al superponerse. */
-[data-ancla] { --eje-color: color-mix(in srgb, var(--par-tinta) 30%, var(--tiza)); }
+/* Material del eje sobre el color del par. En Cifras la línea es vidrio: una película de tiza al 14% sobre la foto
+   oscurecida. Acá no hay foto que desenfocar, así que la misma película se resuelve como tiza diluida en el color del
+   par (30%), opaca: las uniones entre tramos no se oscurecen al superponerse. */
+[data-ancla] { --eje-color: color-mix(in srgb, var(--tiza) 30%, var(--par-1)); }
 .pe-eje { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
 .pe-eje svg { position: absolute; overflow: visible; visibility: hidden; }
 .pe-eje path { fill: none; stroke: var(--eje-color); stroke-width: 8; stroke-linecap: round; }
 .pe-eje__punto { position: absolute; width: var(--p); height: var(--p); margin: calc(var(--p) / -2) 0 0 calc(var(--p) / -2); border-radius: 999px; background: var(--eje-color); }
-.pe-eje__n { position: absolute; margin-top: -.5em; font: 600 max(20px, calc(26 * var(--u)))/1 var(--f-display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--par-tinta); }
+.pe-eje__n { position: absolute; margin-top: -.5em; font: 600 max(20px, calc(26 * var(--u)))/1 var(--f-display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--par-1-texto); }
 
 /* ── Cierre ── */
 .pe-cierre { position: relative; overflow: clip; height: calc(847 * var(--e)); min-height: 520px; box-sizing: border-box; padding: clamp(88px, 128 * var(--e), 140px) 24px 0; background: var(--par-2); color: var(--par-1-texto); }
-/* Las Formas del empalme siguen el marfil de las secciones y el fondo del cierre va en el claro del par. El título
-   queda sobre las Formas: va en la tinta del par, como los titulares de las secciones. */
-.pe-cierre .pe-borde { background: var(--tiza); }
-.pe-cierre .pe-h2 { color: var(--par-tinta); }
+/* Las Formas del empalme siguen el color dominante de las secciones y el fondo del cierre va en el claro del par.
+   El título y el botón quedan sobre las Formas: van con el texto de --par-1. */
+.pe-cierre .pe-borde { background: var(--par-1); }
 .pe-cierre .pe-borde { top: calc(-841.05 * var(--e)); }
 .pe-cierre .pe-borde--a { left: calc(367.52 * var(--e)); }
 .pe-cierre .pe-borde--b { left: calc(-120.52 * var(--e)); }
@@ -740,7 +739,7 @@ h1, h2, h3, p, figure { margin: 0; }
 
   // Variantes b y b2, eje. La línea de Cifras sigue de largo por debajo del borde redondeado (medirCifras la estira
   // hasta el final de la foto) y del otro lado del borde la continúa esta capa, a la misma x y con la punta a la misma
-  // altura de pantalla (PUNTA): es un solo hilo que cambia de material al pasar de la foto al marfil.
+  // altura de pantalla (PUNTA): es un solo hilo que cambia de material al pasar de la foto al fondo de las secciones.
   //  - Al llegar al título de la sección, el hilo hace un punto y se retoma debajo del texto (no lo atraviesa).
   //  - Un punto por fila, a la altura del titular, con su número del lado del texto.
   //  - b: va por la canaleta de cada fila (la columna libre entre texto y foto) y cambia de canaleta en los 32 px entre
