@@ -244,18 +244,6 @@ h1, h2, h3, p, figure { margin: 0; }
 /* Mismo peso que el h2 de la sección (600). */
 .pe-fila .pe-h3 { font: 600 clamp(40px, 2.8vw, 52px)/1.12 var(--f-display); letter-spacing: -.025em; text-wrap: balance; }
 .pe-fila__txt p { font: 400 23px/1.26 var(--f-body); text-wrap: pretty; }
-/* Variante sticky (?sticky en el link, solo desktop): cada fila se alarga (--alto-fila veces el alto de la pantalla) y
-   el texto queda quieto en el centro de la pantalla mientras su foto lo pasa de largo. El texto deja de ser capa rápida:
-   lo que se mueve es la foto. */
-@media (min-width: 901px) {
-  .pe-sticky .pe-fila { align-items: start; min-height: calc(var(--alto-fila, 1.7) * 100svh); }
-  .pe-sticky .pe-fila__foto { align-self: center; }
-  .pe-sticky .pe-fila__txt { position: sticky; top: 0; height: 100svh; justify-content: center; animation: none !important; translate: none !important; }
-}
-.pe-ajuste { position: fixed; z-index: 70; top: 88px; right: 16px; display: grid; gap: 4px; width: 220px; box-sizing: border-box; padding: 10px 12px; border-radius: 14px; background: var(--tiza); color: var(--ink); font: 500 13px/1.3 var(--f-body); border: 1px solid rgb(10 30 74 / .14); }
-.pe-ajuste span { display: flex; justify-content: space-between; }
-.pe-ajuste output { font-variant-numeric: tabular-nums; }
-.pe-ajuste input { width: 100%; accent-color: var(--azul); }
 
 /* ── Cierre ── */
 .pe-cierre { position: relative; overflow: clip; height: calc(847 * var(--e)); min-height: 520px; box-sizing: border-box; padding: clamp(88px, 128 * var(--e), 140px) 24px 0; background: var(--par-2); color: var(--par-1-texto); }
@@ -697,26 +685,6 @@ h1, h2, h3, p, figure { margin: 0; }
   quieto.addEventListener("change", function () { location.reload(); });
   medir();
   window.peMotor = { medir: medir, lenis: lenis };
-
-  // Variante sticky de las filas (?sticky, o ?sticky=1.7 con el alto de cada fila en pantallas). Trae un control para
-  // ajustar ese alto; el valor queda en el link.
-  var qS = new URLSearchParams(location.search);
-  if (qS.has("sticky")) {
-    var altoFila = parseFloat(qS.get("sticky")); if (!(altoFila >= 1 && altoFila <= 3)) altoFila = 1.7;
-    raiz.classList.add("pe-sticky");
-    var aj = document.createElement("label"); aj.className = "pe-ajuste";
-    aj.innerHTML = '<span>Alto de cada fila<output></output></span><input type="range" min="1" max="3" step="0.05">';
-    document.body.appendChild(aj);
-    var rango = aj.querySelector("input"), sal = aj.querySelector("output");
-    function ponerAlto() {
-      raiz.style.setProperty("--alto-fila", altoFila); rango.value = altoFila; sal.textContent = altoFila.toFixed(2) + " pantallas";
-      var q = new URLSearchParams(location.search); q.set("sticky", altoFila.toFixed(2));
-      try { history.replaceState(null, "", "?" + q.toString().replace(/=(?=&|$)/g, "") + location.hash); } catch (e) {}
-      medir();
-    }
-    rango.addEventListener("input", function () { altoFila = +rango.value; ponerAlto(); });
-    ponerAlto();
-  }
 
   // El dock de colores (par y barra) aparece solo con ?colores en el link; sin él la página queda limpia.
   var dock = document.querySelector(".pe-pares");
