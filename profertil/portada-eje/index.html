@@ -42,7 +42,7 @@
 
       BONG STUDIO · 2026 — Brutally Clear Branding — bongstudio.ar
 -->
-<html lang="es" data-par="verde">
+<html lang="es" data-par="verde" data-vl="falso" data-vc="falso">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -177,50 +177,68 @@ h1, h2, h3, p, figure { margin: 0; }
 .pe-cifras__cab .pe-h2 { color: var(--par-tinta); }
 .pe-cifras__cab p { color: var(--ink); }
 /* La foto de Cifras también va en hoja: arriba-izquierda y abajo-derecha redondeadas, 9,86% del ancho. Va a todo el
-   ancho, baja más lenta que la página (capa 0,65x) y lleva un filtro negro parejo para que el texto blanco se lea.
+   ancho, baja más lenta que la página (0,65x) y lleva un filtro negro parejo para que el texto blanco se lea.
    Abajo queda más alta que su contenido: la sección siguiente se monta encima (--solape) y la tapa sin dejar calle. */
 .pe-datos { --solape: max(160px, calc(220 * var(--u))); position: relative; overflow: clip; border-radius: 9.86vw 0 9.86vw 0;
   padding: calc(166 * var(--u)) 0 calc(250 * var(--u) + var(--solape)); }
-.pe-datos__foto { position: absolute; left: 0; top: -30%; width: 100%; height: 160%; object-fit: cover; }
+.pe-sin-solape .pe-datos { --solape: 0px; }
+/* La foto es la única capa propia de la sección: se mueve en cada cuadro y así no se vuelve a pintar. */
+.pe-datos__foto { position: absolute; left: 0; top: -30%; width: 100%; height: 160%; object-fit: cover; will-change: transform; }
 .pe-datos::after { content: ""; position: absolute; inset: 0; background: rgb(0 0 0 / .3); pointer-events: none; }
-/* Vidrio: el mismo de la cápsula del menú de la barra (Web/Sobre foto: fondo y borde, desenfoque de 14). */
-.pe-vidrio { background: var(--foto-fondo); border: 1px solid var(--foto-borde); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+/* Vidrio: el de la cápsula del menú de la barra (Web/Sobre foto: fondo y borde, desenfoque de 14). Tres maneras de
+   hacerlo, una para la línea y los puntos (data-vl en <html>) y otra para las tarjetas (data-vc):
+   - real: desenfoca lo que tiene detrás (backdrop-filter). Fiel, pero se recalcula en cada cuadro mientras la foto se mueve.
+   - falso: adentro lleva una copia de la foto ya desenfocada y oscurecida (cifras-vidrio.webp, 480 px), recortada por el
+     elemento y movida con la misma posición que la foto. Se ve igual y no se recalcula nada.
+   - plano: solo el fondo y el borde, sin desenfoque. */
+.pe-vidrio { position: relative; overflow: hidden; box-sizing: border-box; border: 1px solid var(--foto-borde); background: var(--foto-fondo); }
+[data-vl="real"] .pe-vl, [data-vc="real"] .pe-vc { backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.pe-vf { display: none; position: absolute; left: 0; top: 0; pointer-events: none; background: url(media/cifras-vidrio.webp) 50% 50% / cover no-repeat; }
+.pe-vf::after { content: ""; position: absolute; inset: 0; background: var(--foto-fondo); }
+[data-vl="falso"] .pe-vl, [data-vc="falso"] .pe-vc { background: none; }
+[data-vl="falso"] .pe-vl > .pe-vf, [data-vc="falso"] .pe-vc > .pe-vf { display: block; }
 /* Línea de tiempo: una línea vertical al centro y un punto por dato. Cada dato es una fila de tres columnas (tarjeta,
    punto, tarjeta), así el punto queda siempre a la altura del centro de su tarjeta. Las tarjetas se alternan: las de la
    izquierda alineadas a la izquierda, las de la derecha a la derecha, a 142 del borde (Figma). */
 .pe-datos__lista { --m: calc(142 * var(--u)); --p: max(28px, calc(40 * var(--u))); position: relative; z-index: 1; display: flex; flex-direction: column; gap: calc(26 * var(--u));
   list-style: none; margin: 0; padding: 0 var(--m); }
+/* La línea es un carril redondeado; el trazo ocupa todo el largo y baja desde arriba con translate (solo transform),
+   así la punta redondeada es la que avanza. */
 .pe-linea { position: absolute; z-index: 0; left: 50%; top: calc(-166 * var(--u)); width: 8px; height: var(--largo, 100%); margin-left: -4px; border-radius: 999px; overflow: hidden; }
-/* El trazo de vidrio ocupa todo el largo y baja desde arriba dentro de su carril: la punta redondeada es la que avanza.
-   Se mueve con translate (lo compone la placa de video) en vez de recortarlo: el desenfoque no se vuelve a calcular. */
-.pe-linea__trazo { position: absolute; inset: 0; box-sizing: border-box; border-radius: 999px; }
+.pe-linea__trazo { position: absolute; inset: 0; border-radius: 999px; }
 .pe-dato { display: grid; grid-template-columns: minmax(0, 1fr) var(--p) minmax(0, 1fr); align-items: center; min-height: calc(228 * var(--u)); }
-.pe-dato__punto { grid-column: 2; grid-row: 1; width: var(--p); height: var(--p); box-sizing: border-box; border-radius: 999px; }
+.pe-dato__punto { grid-column: 2; grid-row: 1; width: var(--p); height: var(--p); border-radius: 999px; }
 .pe-dato__tarjeta { grid-column: 1; grid-row: 1; justify-self: start; display: flex; flex-direction: column; align-items: center; gap: calc(30 * var(--u));
-  min-width: calc(340 * var(--u)); padding: calc(36 * var(--u)) calc(22 * var(--u)) calc(30 * var(--u)); box-sizing: border-box;
+  min-width: calc(340 * var(--u)); padding: calc(36 * var(--u)) calc(22 * var(--u)) calc(30 * var(--u));
   border-radius: calc(36 * var(--u)); color: var(--tiza); text-align: center; }
+.pe-dato__tarjeta > figure, .pe-dato__tarjeta > p { position: relative; }
 /* El primer hijo de la lista es la línea: los datos pares (2.º, 4.º) son los hijos impares. */
 .pe-dato:nth-child(odd) .pe-dato__tarjeta { grid-column: 3; justify-self: end; }
 .pe-dato__n { font: 600 max(56px, calc(104 * var(--u)))/.78 var(--f-display); letter-spacing: -.03em; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .pe-dato__desc { font: 400 18px/20px var(--f-body); color: var(--foto-texto); }
-/* Todo atado al scroll de la página y reversible: la línea se dibuja de arriba hacia abajo siguiendo una altura fija de
-   la pantalla (la punta va al 62% del alto), cada punto aparece cuando la punta lo alcanza y su tarjeta entra con él
-   (sube 40 px y se vuelve opaca en un tramo largo alrededor de ese momento: empieza un poco antes de que la punta llegue y
-   termina después, así se lee junto a su punto y el número llega a contarse). El JS solo mide y pone animation-range en px. */
 .pe-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-@keyframes pe-dibuja { from { translate: 0 -100%; } to { translate: 0 0; } }
-@keyframes pe-punto { from { opacity: 0; scale: .3; } to { opacity: 1; scale: 1; } }
-@keyframes pe-tarjeta { from { opacity: 0; translate: 0 40px; } to { opacity: 1; translate: 0 0; } }
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: scroll()) {
-    .pe-linea__trazo { animation: pe-dibuja linear both; animation-timeline: scroll(root); }
-    .pe-dato__punto { animation: pe-punto linear both; animation-timeline: scroll(root); }
-    .pe-dato__tarjeta { animation: pe-tarjeta linear both; animation-timeline: scroll(root); }
-  }
-}
+/* Piezas apagadas desde el panel de ajustes: dejan de verse y de moverse, pero conservan su lugar. */
+.pe-sin-linea .pe-linea, .pe-sin-puntos .pe-dato__punto, .pe-sin-tarjetas .pe-dato__tarjeta { visibility: hidden; }
+
+/* ── Panel de ajustes (solo con ?tweaker) ── Fondo opaco y sin desenfoque: no suma costo a lo que mide. */
+.pe-aj { position: fixed; z-index: 70; top: 88px; right: 16px; width: 248px; max-height: calc(100svh - 104px); overflow: auto; box-sizing: border-box; padding: 10px 12px 12px;
+  border-radius: 16px; background: var(--tiza); border: 1px solid rgb(10 30 74 / .14); color: var(--ink); font: 400 13px/1.3 var(--f-body); }
+.pe-aj__cab { display: flex; align-items: center; gap: 8px; }
+.pe-aj__cab b { flex: 1; font-weight: 600; }
+.pe-aj__fps { min-width: 52px; padding: 3px 8px; border-radius: 999px; background: var(--azul); color: var(--tiza); font: 600 12px/1.2 var(--f-body); text-align: center; font-variant-numeric: tabular-nums; }
+.pe-aj button { font: inherit; color: inherit; cursor: pointer; border: 1px solid rgb(10 30 74 / .18); background: transparent; border-radius: 999px; padding: 3px 9px; }
+.pe-aj button[aria-pressed="true"] { background: var(--azul); border-color: var(--azul); color: var(--tiza); }
+.pe-aj__pliega { padding: 3px 8px !important; }
+.pe-aj__cuerpo { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.pe-aj--plegado .pe-aj__cuerpo { display: none; }
+.pe-aj__fila { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pe-aj__fila > span { flex: 1; }
+.pe-aj__fila > div { display: flex; gap: 3px; }
+.pe-aj__pie { display: flex; justify-content: flex-end; margin-top: 4px; }
 /* ── Secciones del eje ── */
 /* Se monta sobre la foto de Cifras (margen negativo = --solape de .pe-datos): la foto sigue debajo a su velocidad. */
 .pe-secciones { position: relative; z-index: 2; margin-top: calc(max(160px, calc(220 * var(--u))) * -1); padding: 128px 0 160px; border-radius: 51px 51px 0 0; background: var(--par-1); color: var(--par-1-texto); }
+.pe-sin-solape .pe-secciones { margin-top: 0; }
 .pe-secciones .pe-cab { padding-inline: 24px; box-sizing: border-box; }
 /* Filas: grilla de 12 columnas con margen de página. Foto en 6 columnas, una vacía y texto en 5; se alternan.
    La foto sangra hasta el borde de la pantalla y solo redondea el lado que mira al texto. Cada fila ocupa casi todo
@@ -355,13 +373,13 @@ h1, h2, h3, p, figure { margin: 0; }
       </div>
     </div>
     <div class="pe-datos">
-      <img class="pe-datos__foto" src="media/cifras-chica.webp" srcset="media/cifras-chica.webp 1200w, media/cifras.webp 2000w" sizes="100vw" alt="" loading="lazy" data-vel=".65">
+      <img class="pe-datos__foto" src="media/cifras-chica.webp" srcset="media/cifras-chica.webp 1200w, media/cifras.webp 2000w" sizes="100vw" alt="" loading="lazy">
       <ul class="pe-datos__lista">
-        <li class="pe-linea" aria-hidden="true"><i class="pe-linea__trazo pe-vidrio"></i></li>
-        <li class="pe-dato"><i class="pe-dato__punto pe-vidrio" aria-hidden="true"></i><div class="pe-dato__tarjeta pe-vidrio"><figure><strong class="pe-dato__n" data-cuenta>66%</strong></figure><p class="pe-dato__desc">de la producción con energía renovable</p></div></li>
-        <li class="pe-dato"><i class="pe-dato__punto pe-vidrio" aria-hidden="true"></i><div class="pe-dato__tarjeta pe-vidrio"><figure><strong class="pe-dato__n" data-cuenta>9</strong></figure><p class="pe-dato__desc">Objetivos de Desarrollo Sostenible prioritarios</p></div></li>
-        <li class="pe-dato"><i class="pe-dato__punto pe-vidrio" aria-hidden="true"></i><div class="pe-dato__tarjeta pe-vidrio"><figure><strong class="pe-dato__n">2014</strong></figure><p class="pe-dato__desc">el año en que adherimos al Pacto Global</p></div></li>
-        <li class="pe-dato"><i class="pe-dato__punto pe-vidrio" aria-hidden="true"></i><div class="pe-dato__tarjeta pe-vidrio"><figure><strong class="pe-dato__n" data-cuenta>25</strong></figure><p class="pe-dato__desc">años produciendo en Bahía Blanca</p></div></li>
+        <li class="pe-linea" aria-hidden="true"><i class="pe-linea__trazo pe-vidrio pe-vl"></i></li>
+        <li class="pe-dato"><i class="pe-dato__punto pe-vidrio pe-vl" aria-hidden="true"></i><div class="pe-dato__tarjeta pe-vidrio pe-vc"><figure><strong class="pe-dato__n" data-cuenta>66%</strong></figure><p class="pe-dato__desc">de la producción con energía renovable</p></div></li>
+        <li class="pe-dato"><i class="pe-dato__punto pe-vidrio pe-vl" aria-hidden="true"></i><div class="pe-dato__tarjeta pe-vidrio pe-vc"><figure><strong class="pe-dato__n" data-cuenta>9</strong></figure><p class="pe-dato__desc">Objetivos de Desarrollo Sostenible prioritarios</p></div></li>
+        <li class="pe-dato"><i class="pe-dato__punto pe-vidrio pe-vl" aria-hidden="true"></i><div class="pe-dato__tarjeta pe-vidrio pe-vc"><figure><strong class="pe-dato__n">2014</strong></figure><p class="pe-dato__desc">el año en que adherimos al Pacto Global</p></div></li>
+        <li class="pe-dato"><i class="pe-dato__punto pe-vidrio pe-vl" aria-hidden="true"></i><div class="pe-dato__tarjeta pe-vidrio pe-vc"><figure><strong class="pe-dato__n" data-cuenta>25</strong></figure><p class="pe-dato__desc">años produciendo en Bahía Blanca</p></div></li>
       </ul>
     </div>
   </section>
@@ -535,32 +553,99 @@ h1, h2, h3, p, figure { margin: 0; }
       c.style.setProperty("--d", d.toFixed(1) + "px");
     });
     salidaH1();
-    lineaDeTiempo();
+    medirCifras();
     alScroll();
+    cuadroCifras(true);
   }
 
-  // ── Cifras: línea de tiempo ─────────────────────────────────────────────────────────────────────
-  // La punta de la línea va siempre a la misma altura de la pantalla (PUNTA, desde arriba): cuando la página baja 1 px,
-  // la línea crece 1 px. Cada punto aparece en el tramo en que la punta lo cruza y su tarjeta entra en un tramo que empieza
-  // ANTES px antes de ese cruce y termina DESPUES px después (el número cuenta en ese mismo tramo).
-  // scroll que terminan ahí. Los tramos van en px del scroll de la página (animation-range): lo corre el navegador.
-  // La línea termina 192 px de diseño (Figma) debajo del último punto.
-  var PUNTA = .62, ANTES = 140, DESPUES = 180;
-  var linea = document.querySelector(".pe-linea"), lista = linea.parentNode;
-  var puntos = [].slice.call(document.querySelectorAll(".pe-dato__punto"));
-  var tramos = [];
-  function lineaDeTiempo() {
-    var u = innerWidth / 1440, ultimo = puntos[puntos.length - 1];
+  // ── Cifras ──────────────────────────────────────────────────────────────────────────────────────
+  // Todo atado al scroll de la página, lineal y reversible, y movido por un solo reloj: el cuadro de Lenis (o, sin Lenis,
+  // el evento de scroll). Las posiciones se miden una vez (al cargar y al cambiar el ancho) y en cada cuadro solo se
+  // escriben transform y opacity, y únicamente cuando cambian.
+  //  - Foto: baja más lenta que la página (0,65x), de un borde al otro mientras cruza la pantalla.
+  //  - Línea: su punta va siempre a la misma altura de la pantalla (PUNTA, desde arriba): la página baja 1 px, la línea
+  //    crece 1 px. Termina 192 px de diseño (Figma) debajo del último punto.
+  //  - Puntos: cada uno aparece en el tramo en que la punta lo cruza.
+  //  - Tarjetas: entran (suben 40 px y se vuelven opacas) en un tramo que empieza ANTES px antes de ese cruce y termina
+  //    DESPUES px después; el número cuenta de 0 a su valor en ese mismo tramo.
+  //  - Vidrio falso: la copia desenfocada de la foto, dentro de cada pieza, se corre lo mismo que la foto menos lo que se
+  //    corre la pieza, así queda siempre alineada con la foto de atrás.
+  // Ajustes: qué piezas están prendidas y cómo se hace el vidrio. Los cambia el panel (?tweaker).
+  var AJ = { linea: 1, "vidrio-linea": "falso", "vidrio-tarjetas": "falso", puntos: 1, tarjetas: 1, contadores: 1, paralaje: 1, solape: 1, lenis: 1 };
+  var raiz = document.documentElement, mueve = !quieto.matches;
+  var PUNTA = .62, ANTES = 140, DESPUES = 180, VEL_FOTO = .65;
+  var datos = document.querySelector(".pe-datos"), fotoC = datos.querySelector(".pe-datos__foto");
+  var linea = datos.querySelector(".pe-linea"), trazo = linea.querySelector(".pe-linea__trazo");
+  var filas = [].slice.call(datos.querySelectorAll(".pe-dato")).map(function (li) {
+    var t = li.querySelector(".pe-dato__tarjeta"), n = t.querySelector("[data-cuenta]");
+    return { punto: li.querySelector(".pe-dato__punto"), tarjeta: t, n: n };
+  });
+  var vidrios = [].slice.call(datos.querySelectorAll(".pe-vidrio")).map(function (el) {
+    var f = document.createElement("i"); f.className = "pe-vf"; el.insertBefore(f, el.firstChild);
+    return { el: el, f: f, linea: el.classList.contains("pe-vl"), fila: filas.filter(function (r) { return r.tarjeta === el; })[0] };
+  });
+  var M = null;   // medidas
+  function enDatos(el) { var x = 0, y = 0; while (el && el !== datos) { x += el.offsetLeft; y += el.offsetTop; el = el.offsetParent; } return [x, y]; }
+  function medirCifras() {
+    var u = innerWidth / 1440, ult = filas[filas.length - 1].punto;
     var cola = matchMedia("(max-width: 900px)").matches ? 72 : 192 * u;
-    linea.style.setProperty("--largo", (ultimo.offsetTop + ultimo.offsetHeight / 2 - linea.offsetTop + cola).toFixed(1) + "px");
-    var P = H * PUNTA, T = arriba(linea), L = linea.offsetHeight;
-    linea.firstElementChild.style.animationRange = (T - P).toFixed(0) + "px " + (T + L - P).toFixed(0) + "px";
-    tramos = puntos.map(function (pt) {
-      var a = arriba(pt) - P, b = a + pt.offsetHeight, c = (a + b) / 2;
-      pt.style.animationRange = a.toFixed(0) + "px " + b.toFixed(0) + "px";
-      var t = pt.parentNode.querySelector(".pe-dato__tarjeta");
-      t.style.animationRange = (c - ANTES).toFixed(0) + "px " + (c + DESPUES).toFixed(0) + "px";
-      return { n: t.querySelector("[data-cuenta]"), a: c - ANTES, b: c + DESPUES };
+    linea.style.setProperty("--largo", (enDatos(ult)[1] + ult.offsetHeight / 2 - enDatos(linea)[1] + cola).toFixed(1) + "px");
+    var D = arriba(datos), P = H * PUNTA, fo = enDatos(fotoC), fh = fotoC.offsetHeight, fw = fotoC.offsetWidth;
+    var L = linea.offsetHeight, T = D + enDatos(linea)[1];
+    M = { y: null,
+      foto: { ini: D + fo[1] - H, largo: H + fh, d: (1 - VEL_FOTO) * (H + fh) / 2 },
+      linea: { ini: T - P, largo: L } };
+    filas.forEach(function (r) {
+      var a = D + enDatos(r.punto)[1] - P, b = a + r.punto.offsetHeight, c = (a + b) / 2;
+      r.a = a; r.b = b; r.ca = c - ANTES; r.cb = c + DESPUES;
+    });
+    // La copia de la foto, del tamaño de la foto y ubicada donde está la foto respecto de cada pieza (sin bordes).
+    vidrios.forEach(function (v) {
+      var p = enDatos(v.el), s = v.f.style;
+      s.width = fw + "px"; s.height = fh + "px";
+      s.left = (fo[0] - p[0] - v.el.clientLeft) + "px"; s.top = (fo[1] - p[1] - v.el.clientTop) + "px";
+    });
+  }
+  function pon(el, k, v) { if (el["_" + k] !== v) { el["_" + k] = v; el.style[k] = v; } }
+  function ty(px) { return "translateY(" + px.toFixed(1) + "px)"; }
+  function cuadroCifras(forzar) {
+    if (!M) return;
+    var y = scrollY;
+    if (y === M.y && !forzar) return;
+    M.y = y;
+    var F = M.foto, yF = 0, yL = 0;
+    if (AJ.paralaje && mueve) yF = -F.d + 2 * F.d * lim((y - F.ini) / F.largo);
+    pon(fotoC, "transform", ty(yF));
+    if (AJ.linea) {
+      if (mueve) yL = -M.linea.largo * (1 - lim((y - M.linea.ini) / M.linea.largo));
+      pon(trazo, "transform", ty(yL));
+    }
+    filas.forEach(function (r) {
+      if (AJ.puntos) {
+        var p = mueve ? lim((y - r.a) / (r.b - r.a)) : 1;
+        pon(r.punto, "opacity", p.toFixed(3));
+        pon(r.punto, "transform", "scale(" + (.3 + .7 * p).toFixed(3) + ")");
+      }
+      var q = mueve ? lim((y - r.ca) / (r.cb - r.ca)) : 1;
+      r.y = 40 * (1 - q);
+      if (AJ.tarjetas) {
+        pon(r.tarjeta, "opacity", q.toFixed(3));
+        pon(r.tarjeta, "transform", ty(r.y));
+      }
+      if (r.n && cuenta && AJ.contadores) {
+        var n = Math.round(r.n._fin * q);
+        if (r.n._v !== n) { r.n._v = n; r.n.textContent = n + r.n._suf; }
+      }
+    });
+    // Vidrio falso: la copia se corre como la foto, menos lo que se corre su pieza.
+    var vl = AJ["vidrio-linea"] === "falso", vc = AJ["vidrio-tarjetas"] === "falso";
+    vidrios.forEach(function (v) {
+      if (v.linea ? !vl : !vc) return;
+      var propio = 0;
+      if (v.el === trazo) { if (!AJ.linea) return; propio = yL; }
+      else if (v.linea) { if (!AJ.puntos) return; }
+      else { if (!AJ.tarjetas) return; propio = v.fila.y; }
+      pon(v.f, "transform", ty(yF - propio));
     });
   }
 
@@ -580,32 +665,33 @@ h1, h2, h3, p, figure { margin: 0; }
     });
   }
 
-  // Cifras: el número cuenta con el scroll, en el mismo tramo en que entra su tarjeta: de 0 a su valor, lineal y
-  // reversible (al volver para arriba descuenta). Sin animaciones atadas al scroll, o con movimiento reducido, queda fijo.
-  var cuenta = !quieto.matches && CSS.supports("animation-timeline: scroll()");
+  // Cifras: el número cuenta con el scroll, en el mismo tramo en que entra su tarjeta (ver cuadroCifras): de 0 a su
+  // valor, lineal y reversible. Con movimiento reducido queda fijo.
+  var cuenta = mueve;
   [].forEach.call(document.querySelectorAll("[data-cuenta]"), function (n) {
-    var t = n.textContent.trim(), m = t.match(/^(\d+)(.*)$/); n._fin = +m[1]; n._suf = m[2];
+    var t = n.textContent.trim(), m = t.match(/^(\d+)(.*)$/); n._fin = +m[1]; n._suf = m[2]; n._v = n._fin;
     if (!cuenta) return;
     // El lector de pantalla y el buscador leen el valor final; el número que cuenta es solo para la vista.
     var real = document.createElement("span"); real.className = "pe-oculto"; real.textContent = t;
     n.setAttribute("aria-hidden", "true"); n.parentNode.insertBefore(real, n.nextSibling);
   });
-  function contar() {
-    if (!cuenta) return;
-    tramos.forEach(function (t) {
-      if (!t.n) return;
-      var x = lim((scrollY - t.a) / (t.b - t.a)), v = Math.round(t.n._fin * x) + t.n._suf;
-      if (t.n.textContent !== v) t.n.textContent = v;
-    });
-  }
 
   // Scroll suave de página completa (Lenis, en vendor/): con mouse y trackpad. Con el dedo y con movimiento reducido,
-  // el scroll nativo.
-  var lenis = null;
-  if (!quieto.matches && window.Lenis) {
-    lenis = new Lenis({ autoRaf: false });
-    (function cuadro(t) { lenis.raf(t); requestAnimationFrame(cuadro); })(performance.now());
+  // el scroll nativo. Su cuadro es el reloj de Cifras: primero mueve la página y en el mismo cuadro ubica las piezas.
+  var lenis = null, corre = false;
+  function cuadro(t) {
+    if (!lenis) { corre = false; return; }
+    lenis.raf(t); cuadroCifras();
+    requestAnimationFrame(cuadro);
   }
+  function scrollSuave(si) {
+    if (si && !lenis && mueve && window.Lenis) {
+      lenis = new Lenis({ autoRaf: false });
+      if (!corre) { corre = true; requestAnimationFrame(cuadro); }
+    } else if (!si && lenis) { lenis.destroy(); lenis = null; }
+    if (window.peMotor) peMotor.lenis = lenis;
+  }
+  scrollSuave(true);
   // ── Barra: dos variantes para comparar (selector del dock o ?nav=vidrio / ?nav=azul) ─────────────
   //  - vidrio (de entrada): nunca se pinta; queda transparente con su cápsula de vidrio. Sobre fondo claro (la banda
   //    crema de Cifras, o el amarillo del par amarillo en hero, secciones y cierre) el logo y el menú pasan a tinta para seguir leyéndose.
@@ -624,12 +710,11 @@ h1, h2, h3, p, figure { margin: 0; }
     var vidrio = navModo === "vidrio";
     barra.classList.toggle("pf-barra--solida", !vidrio && scrollY > H * .6);
     barra.classList.toggle("pe-barra--clara", vidrio && barraClara());
-    contar();
   }
   var pedido = false;
   addEventListener("scroll", function () {
     if (pedido) return; pedido = true;
-    requestAnimationFrame(function () { pedido = false; alScroll(); });
+    requestAnimationFrame(function () { pedido = false; if (!lenis) cuadroCifras(); alScroll(); });
   }, { passive: true });
   addEventListener("resize", function () { if (innerWidth !== ancho) medir(); });
   if (document.fonts) document.fonts.ready.then(medir);
@@ -637,6 +722,84 @@ h1, h2, h3, p, figure { margin: 0; }
   quieto.addEventListener("change", function () { location.reload(); });
   medir();
   window.peMotor = { medir: medir, lenis: lenis };
+
+  // ── Panel de ajustes (solo con ?tweaker en el link) ─────────────────────────────────────────────
+  // Prende y apaga cada pieza de Cifras por separado y elige cómo se hace el vidrio, para ver cuál pesa. El estado
+  // queda en el link (por ejemplo ?tweaker&linea=0&vidrio-linea=real), así una combinación se puede compartir.
+  var q0 = new URLSearchParams(location.search);
+  var DEF = Object.assign({}, AJ);
+  function aplicar(re) {
+    raiz.dataset.vl = AJ["vidrio-linea"]; raiz.dataset.vc = AJ["vidrio-tarjetas"];
+    raiz.classList.toggle("pe-sin-linea", !AJ.linea);
+    raiz.classList.toggle("pe-sin-puntos", !AJ.puntos);
+    raiz.classList.toggle("pe-sin-tarjetas", !AJ.tarjetas);
+    raiz.classList.toggle("pe-sin-solape", !AJ.solape);
+    if (!AJ.contadores) filas.forEach(function (r) { if (r.n && r.n._v !== r.n._fin) { r.n._v = r.n._fin; r.n.textContent = r.n._fin + r.n._suf; } });
+    scrollSuave(!!AJ.lenis);
+    if (re) medir(); else cuadroCifras(true);
+  }
+  if (q0.has("tweaker")) {
+    Object.keys(AJ).forEach(function (k) {
+      var v = q0.get(k); if (v === null) return;
+      if (typeof DEF[k] === "number") AJ[k] = v === "0" ? 0 : 1;
+      else if (/^(real|falso|plano)$/.test(v)) AJ[k] = v;
+    });
+    aplicar(true);
+
+    var FILAS = [
+      ["linea", "Línea del medio"],
+      ["vidrio-linea", "Vidrio de línea y puntos"],
+      ["vidrio-tarjetas", "Vidrio de las tarjetas"],
+      ["puntos", "Puntos"],
+      ["tarjetas", "Tarjetas"],
+      ["contadores", "Contadores"],
+      ["paralaje", "Paralaje de la foto"],
+      ["solape", "Solape de la sección siguiente"],
+      ["lenis", "Scroll suave"]
+    ];
+    var OPC = { vidrio: [["real", "Real"], ["falso", "Falso"], ["plano", "Sin"]], onoff: [[1, "Sí"], [0, "No"]] };
+    var panel = document.createElement("aside");
+    panel.className = "pe-aj"; panel.setAttribute("aria-label", "Ajustes de Cifras");
+    panel.innerHTML = '<div class="pe-aj__cab"><b>Cifras</b><span class="pe-aj__fps" title="Cuadros por segundo">-- fps</span>' +
+      '<button type="button" class="pe-aj__pliega" aria-expanded="true" aria-label="Plegar">–</button></div>' +
+      '<div class="pe-aj__cuerpo">' + FILAS.map(function (f) {
+        var ops = typeof DEF[f[0]] === "number" ? OPC.onoff : OPC.vidrio;
+        return '<div class="pe-aj__fila"><span>' + f[1] + '</span><div>' + ops.map(function (o) {
+          return '<button type="button" data-k="' + f[0] + '" data-v="' + o[0] + '">' + o[1] + '</button>';
+        }).join("") + '</div></div>';
+      }).join("") + '<div class="pe-aj__pie"><button type="button" data-reset>Restablecer</button></div></div>';
+    document.body.appendChild(panel);
+
+    function pintar() {
+      panel.querySelectorAll("[data-k]").forEach(function (b) { b.setAttribute("aria-pressed", String(AJ[b.dataset.k]) === b.dataset.v); });
+    }
+    function guardar() {
+      var q = new URLSearchParams(location.search); q.delete("tweaker");
+      Object.keys(AJ).forEach(function (k) { q.set(k, AJ[k]); });
+      try { history.replaceState(null, "", "?tweaker&" + q + location.hash); } catch (e) {}
+    }
+    panel.addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      if (b.classList.contains("pe-aj__pliega")) {
+        var pleg = panel.classList.toggle("pe-aj--plegado");
+        b.textContent = pleg ? "+" : "–"; b.setAttribute("aria-expanded", String(!pleg)); b.setAttribute("aria-label", pleg ? "Desplegar" : "Plegar");
+        return;
+      }
+      var antes = AJ.solape;
+      if (b.hasAttribute("data-reset")) AJ = Object.assign(AJ, DEF);
+      else AJ[b.dataset.k] = typeof DEF[b.dataset.k] === "number" ? +b.dataset.v : b.dataset.v;
+      aplicar(AJ.solape !== antes); pintar(); guardar();
+    });
+    pintar(); guardar();
+
+    // Cuadros por segundo, contados con requestAnimationFrame cada medio segundo.
+    var fpsEl = panel.querySelector(".pe-aj__fps"), nC = 0, t0 = performance.now();
+    (function fps(t) {
+      nC++;
+      if (t - t0 >= 500) { fpsEl.textContent = Math.round(nC * 1000 / (t - t0)) + " fps"; nC = 0; t0 = t; }
+      requestAnimationFrame(fps);
+    })(t0);
+  }
 
   // Selector de par: cambia data-par en <html>. El resaltado toma su color al arrancar, así que la bajada se vuelve a montar.
   var sel = document.querySelector(".pe-pares .pf-selector"), ind = sel.querySelector(".pf-selector__ind"), botones = sel.querySelectorAll("button");
