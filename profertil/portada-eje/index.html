@@ -58,6 +58,10 @@
 <script>
   // Ancla de las filas para comparar: ?ancla=a, ?ancla=b o ?ancla=b2. Sin el parámetro, la página de siempre.
   (function () { try { var a = new URLSearchParams(location.search).get("ancla"); if (/^(a|b|b2|c|c2)$/.test(a || "")) document.documentElement.dataset.ancla = a; } catch (e) {} })();
+  // Forma que viaja por Cifras y se vuelve la sección de abajo. Apagada con ?forma=0, con las anclas b y b2 (su eje
+  // ocupa el mismo carril) y con movimiento reducido.
+  (function () { try { var q = new URLSearchParams(location.search), a = q.get("ancla");
+    if (q.get("forma") !== "0" && a !== "b" && a !== "b2" && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.dataset.forma = ""; } catch (e) {} })();
 </script>
 <link rel="preload" as="image" href="media/hero.webp" media="(min-width: 761px)">
 <link rel="preload" as="image" href="media/hero-chica.webp" media="(max-width: 760px)">
@@ -366,6 +370,23 @@ h1, h2, h3, p, figure { margin: 0; }
   .pe-fila__txt p { font-size: 19px; }
   .pe-cierre { padding-inline: 20px; }
 }
+/* ── Forma de paso (Cifras → secciones) ──
+   Una Forma chica (Master, tres capas) queda fija en pantalla sobre el carril de Cifras, aparece cuando la foto le pasa
+   por debajo y va de tiza al color de la sección. Cuando llega la sección, la sección se recorta con esa misma Forma y
+   la Forma crece hasta ser su borde de arriba. Parámetros:
+   --forma-alto: alto de la Forma chica · --forma-fija: altura fija en pantalla (0 arriba, 1 abajo) ·
+   --forma-crece: tramo de scroll del crecimiento, en altos de pantalla.
+   Mientras dura el paso, la foto de Cifras sigue una pantalla entera debajo de la sección (--solape = 100svh): así lo
+   que rodea a la Forma es siempre foto. */
+:root { --forma-alto: 64px; --forma-fija: .78; --forma-crece: .5; }
+.pe-forma { display: none; }
+[data-forma] .pe-forma { display: block; position: fixed; z-index: 3; left: 0; top: calc(var(--forma-fija) * 100svh - var(--forma-alto) / 2);
+  height: var(--forma-alto); aspect-ratio: 781 / 843; pointer-events: none; visibility: hidden; color: var(--tiza); }
+.pe-forma svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.pe-forma path { fill: currentColor; }
+[data-forma] .pe-datos { --solape: 100svh; }
+[data-forma] .pe-secciones { margin-top: -100svh; }
+@media (max-width: 900px) { :root { --forma-alto: 48px; } }
 @media (max-width: 640px) {
   .pe-pares button { padding: 6px 10px; }
   .pe-pares span { display: none; }
@@ -448,6 +469,7 @@ h1, h2, h3, p, figure { margin: 0; }
     </div>
   </section>
 </main>
+<div class="pe-forma" aria-hidden="true"><svg viewBox="0 0 781 843"><path d="M780.66 661.083C342.254 1069.68 0.404435 661.566 -0.000350326 661.083C50.7768 610.544 100.498 572.074 148.728 543.539C54.8267 490.578 -0.000329624 424.286 -0.000329624 424.286C50.8008 373.139 100.545 334.213 148.796 305.344C54.8532 252.982 -0.000308916 187.415 -0.000308916 187.415C376.596 -187.41 694.879 101.344 780.66 187.415C727.405 237.049 675.574 274.632 625.607 302.358C698.511 344.3 752.297 395.497 780.66 424.286C727.408 474.491 675.58 512.507 625.616 540.553C698.515 582.015 752.298 632.625 780.66 661.083Z"/></svg></div>
 
 <div class="pe-pares" hidden>
   <div class="pf-selector" role="group" aria-label="Par de color">
@@ -595,6 +617,7 @@ h1, h2, h3, p, figure { margin: 0; }
     salidaH1();
     medirCifras();
     medirAncla();
+    medirForma();
     alScroll();
     cuadroCapas(true);
   }
@@ -830,9 +853,63 @@ h1, h2, h3, p, figure { margin: 0; }
       pon(n.num, "transform", ty(16 * (1 - q)));
     });
   }
+  // ── Forma de paso (con data-forma) ─────────────────────────────────────────────────────────────
+  // Medido al cargar y al cambiar el ancho; en cada cuadro solo se escriben clip-path y color, y solo si cambian.
+  //  1. Fija: la Forma chica queda en el carril (x de la línea de Cifras) a --forma-fija de la pantalla. La foto la
+  //     destapa al pasar (clip-path inset desde arriba = lo que le falta a la foto para llegar) y su color va de tiza
+  //     a --par-1, lineal, desde que la foto la alcanza hasta el empalme.
+  //  2. Empalme: cuando el borde de la sección queda EMP px arriba de la Forma, la Forma chica se esconde y la sección
+  //     pasa a recortarse con la misma Forma, mismo lugar y tamaño. Antes del empalme la sección no se ve.
+  //  3. Crece: en --forma-crece pantallas de scroll la Forma escala (exponencial, se percibe pareja) hasta que el tramo
+  //     [180, 600] de su ancho cubre la pantalla y su cúpula queda por arriba del borde de la sección: ahí el recorte
+  //     coincide con el borde redondeado de siempre y se quita.
+  var conForma = raiz.hasAttribute("data-forma") && mueve;
+  var formaEl = document.querySelector(".pe-forma");
+  var FD = formaEl.querySelector("path").getAttribute("d"), FN = FD.match(/-?[\d.]+(e-?\d+)?/g).map(Number);
+  var FW = 781, FH = 843, AX = 390, AY = 53, CUBRE = 789.5 - AY, SPAN = 420, EMP = 12;
+  var FO = null;
+  if (conForma) fotoC.sizes = "(max-width: 900px) 280vw, 150vw";   // la foto queda más alta: se recorta más de los lados
+  function formaPath(ox, oy, s) {
+    var i = 0;
+    return "path('" + FD.replace(/-?[\d.]+(e-?\d+)?/g, function () { var v = FN[i], par = i % 2; i++; return (par ? oy + v * s : ox + v * s).toFixed(2); }) + "')";
+  }
+  function medirForma() {
+    FO = null;
+    if (!conForma) { secciones.style.clipPath = "none"; return; }
+    var cs = getComputedStyle(raiz), fija = parseFloat(cs.getPropertyValue("--forma-fija")) || .78, crece = parseFloat(cs.getPropertyValue("--forma-crece")) || .5;
+    var S = formaEl.offsetHeight, s0 = S / FH, w = FW * s0;
+    var lin = enDatos(linea), cx = datos.getBoundingClientRect().left + lin[0] + linea.offsetWidth / 2;
+    var top0 = H * fija - S / 2, left0 = cx - w / 2;
+    formaEl.style.transform = "translateX(" + left0.toFixed(2) + "px)";
+    var sr = secciones.getBoundingClientRect(), Sy = arriba(secciones), W = secciones.offsetWidth;
+    var stE = top0 - EMP, G = Math.min(H * crece, stE - 1), stF = stE - G;
+    var s1 = Math.max(W / SPAN, (H - stF + 4) / CUBRE, s0);
+    FO = { y: null, S: S, s0: s0, s1: s1, top0: top0, left0: left0, sx: sr.left, W: W, Sy: Sy, stE: stE, G: G,
+      yIn: arriba(datos) - top0, yE: Sy - stE, ax0: left0 + AX * s0, ax1: W / 2 + sr.left };
+    secciones._clipPath = undefined; formaEl._clipPath = formaEl._visibility = formaEl._color = undefined;
+  }
+  function cuadroForma(forzar) {
+    var F = FO; if (!F) return;
+    var y = scrollY; if (y === F.y && !forzar) return; F.y = y;
+    // 1. Forma chica
+    var falta = (F.yIn - y) , chica = y < F.yE && falta < F.S;
+    pon(formaEl, "visibility", chica ? "visible" : "hidden");
+    if (chica) {
+      pon(formaEl, "clipPath", "inset(" + Math.max(0, falta).toFixed(1) + "px 0 0 0)");
+      var p = lim((y - F.yIn) / (F.yE - F.yIn));
+      pon(formaEl, "color", "color-mix(in srgb, var(--par-1) " + (p * 100).toFixed(1) + "%, var(--tiza))");
+    }
+    // 2 y 3. Sección
+    var g = (y - F.yE) / F.G;
+    if (g < 0) { pon(secciones, "clipPath", "polygon(0 0, 0 0, 0 0)"); return; }
+    if (g >= 1) { pon(secciones, "clipPath", "none"); return; }
+    var s = F.s0 * Math.pow(F.s1 / F.s0, g), st = F.Sy - y;
+    var axV = F.ax0 + (F.ax1 - F.ax0) * g, ayV = st + (AY * s + EMP) * (1 - g);
+    pon(secciones, "clipPath", formaPath(axV - AX * s - F.sx, ayV - AY * s - st, s));
+  }
   function medirAncla() { medirSolapa(); medirEje(); }
 
-  function cuadroCapas(forzar) { cuadroCifras(forzar); cuadroSolapa(forzar); cuadroEje(forzar); }
+  function cuadroCapas(forzar) { cuadroCifras(forzar); cuadroSolapa(forzar); cuadroEje(forzar); cuadroForma(forzar); }
 
   // h1: se desarma palabra por palabra cuando su borde de arriba pasa bajo la barra (12% de la pantalla) y termina cuando
   // sale entero por arriba. Cada palabra tiene su tramo de scroll (animation-range en px): lo corre el navegador.
