@@ -961,7 +961,8 @@ h1, h2, h3, p, figure { margin: 0; }
     for (var n = 0; n <= PASOS; n++) cuadros += ((1 + G * n / PASOS) / total * 100).toFixed(3) + "% { clip-path: " + cuadroG(n / PASOS) + "; }";
     function porJS() {
       estiloForma.textContent = "";
-      FC = { yE: yE, G: G, cuadroG: cuadroG, cero: formaPath(ax0 - sr.left, EMP, 0) };
+      // Antes del empalme, un recorte de tres puntos en la esquina: WebKit no recorta con un path() de tamaño cero.
+      FC = { yE: yE, G: G, cuadroG: cuadroG, cero: "polygon(0 0, 0 0, 0 0)" };
       secciones._clipPath = formaB._visibility = cabS._opacity = undefined;
       cuadroForma();
     }
