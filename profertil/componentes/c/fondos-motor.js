@@ -79,7 +79,7 @@ window.PFFondo = function PFFondo(cv, C) {
     "uniform vec3 uFondo2, uFigura2, uAcento2;",  // la combinación del campo (dither de paisaje por zonas)
     "uniform vec4 uG[" + GRUPOS_MAX + "], uG2[" + GRUPOS_MAX + "];",
     "uniform float uNG;",
-    "uniform vec4 uOnda, uOndaT;",  // onda que sale de un botón: centro (px), inicio (s), activa · medio ancho y medio alto del botón (px), radio de las esquinas
+    "uniform vec4 uOnda, uOndaT, uDesp;",  // onda que sale de un botón: centro (px), inicio (s), activa · medio ancho y medio alto del botón (px), radio de las esquinas, alcance (px) · posición del ruido: la nueva (xy) y la de antes (zw)
     "out vec4 o;",
     "const float AC = 6., AF = 3., AJ = " + AJUSTE.toFixed(2) + ";",
     "float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }",
@@ -230,7 +230,19 @@ window.PFFondo = function PFFondo(cv, C) {
     "  vec2 dir = vec2(cos(uA.y), sin(uA.y));",
     "  vec2 uv = centro / max(res.x, res.y);",
     "  float g = dot(centro / res - .5, dir) + .5;",
-    "  float n = fbm(uv * uA.z * 10. + dir * uT * uB.x * .12 + vec2(0., uT * uB.x * .03));",
+    "  vec2 pn = uv * uA.z * 10. + dir * uT * uB.x * .12 + vec2(0., uT * uB.x * .03);",
+    // onda expansiva: el frente crece desde el borde del botón (rectángulo redondeado) hasta la esquina más lejana y frena;
+    // detrás del frente el ruido ya está en su posición nueva y ahí se queda; delante sigue la de antes
+    "  float n, oa = -1., odb = 0., orad = 0., oan = 1.;",
+    "  if (uOnda.w > .5){",
+    "    oa = clamp((uT - uOnda.z) / 1.5, 0., 1.);",
+    "    vec2 q = abs(centro - uOnda.xy) - uOndaT.xy + uOndaT.z;",
+    "    odb = length(max(q, 0.)) + min(max(q.x, q.y), 0.) - uOndaT.z;",
+    "    orad = uOndaT.w * (1. - pow(1. - oa, 2.4));",
+    "    oan = 24. + 90. * oa;",
+    "    float m = 1. - smoothstep(orad - oan * .5, orad + oan * .5, odb);",
+    "    n = m > .999 ? fbm(pn + uDesp.xy) : m < .001 ? fbm(pn + uDesp.zw) : mix(fbm(pn + uDesp.zw), fbm(pn + uDesp.xy), m);",
+    "  } else n = fbm(pn + uDesp.xy);",
     "  float v = mix(n, g, uA.w);",
     "  if (uI.x > .5){",
     // la foto cubre el fondo (como object-fit: cover) y se lee con el mipmap del tamaño de la celda: el promedio de la celda
@@ -249,18 +261,11 @@ window.PFFondo = function PFFondo(cv, C) {
     "  }",
     "  v = (v - .5) * uB.z + .5;",
     "  if (uRaton.z > .5){ float d = length(centro - uRaton.xy) / uB.y; v += .55 * exp(-d * d); }",
-    // onda: un anillo con la forma del botón (rectángulo redondeado) que crece desde su borde, se ensancha y se apaga;
-    // adentro del botón y justo al lado queda un resplandor que se va primero
-    "  if (uOnda.w > .5){",
-    "    float a = uT - uOnda.z;",
-    "    if (a >= 0. && a < 1.6){",
-    "      vec2 q = abs(centro - uOnda.xy) - uOndaT.xy + uOndaT.z;",
-    "      float db = length(max(q, 0.)) + min(max(q.x, q.y), 0.) - uOndaT.z;",
-    "      float r = 620. * a * (1. - .28 * a), ancho = 26. + 70. * a, fin = pow(1. - a / 1.6, 1.4);",
-    "      float x = (db - r) / ancho;",
-    "      v += 1.1 * exp(-x * x) * fin;",
-    "      v += .8 * exp(-max(db, 0.) / 60.) * pow(max(0., 1. - a / .5), 2.);",
-    "    }",
+    // el frente lleva carga: una franja que enciende las Formas a su paso y se apaga al llegar lejos; el botón destella al salir
+    "  if (oa >= 0.){",
+    "    float x = (odb - orad) / oan;",
+    "    v += 1.1 * exp(-x * x) * pow(1. - oa, 1.3);",
+    "    v += .8 * exp(-max(odb, 0.) / 60.) * pow(max(0., 1. - oa * 3.), 2.);",
     "  }",
     "  vec3 col = fon;",
     "  float th = bayer(c);",
@@ -330,7 +335,7 @@ window.PFFondo = function PFFondo(cv, C) {
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   var lp = gl.getAttribLocation(prog, "p"); gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp, 2, gl.FLOAT, false, 0, 0);
   var U = {};
-  ["uAtlas", "uEn", "uImg", "uRes", "uDpr", "uT", "uCelda", "uModo", "uForma", "uVarias", "uN", "uAcentoP", "uHayAcento", "uFondo", "uFigura", "uAcento", "uRaton", "uA", "uB", "uD", "uI", "uZ", "uFondo2", "uFigura2", "uAcento2", "uG", "uG2", "uNG", "uOnda", "uOndaT"]
+  ["uAtlas", "uEn", "uImg", "uRes", "uDpr", "uT", "uCelda", "uModo", "uForma", "uVarias", "uN", "uAcentoP", "uHayAcento", "uFondo", "uFigura", "uAcento", "uRaton", "uA", "uB", "uD", "uI", "uZ", "uFondo2", "uFigura2", "uAcento2", "uG", "uG2", "uNG", "uOnda", "uOndaT", "uDesp"]
     .forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
   gl.uniform1i(U.uAtlas, 0); gl.uniform1i(U.uEn, 1); gl.uniform1i(U.uImg, 2);
   gl.uniform3fv(U.uFondo, hex(pal[0])); gl.uniform3fv(U.uFigura, hex(pal[1])); gl.uniform3fv(U.uAcento, hex(pal[2]));
@@ -568,8 +573,10 @@ window.PFFondo = function PFFondo(cv, C) {
     if (modo === 0 && movP === 4) { pasoGrupos(t); tu = t; }
     if (modo === 3) tu = pasoPixeles(t);
     gl.uniform1f(U.uT, tu);
-    gl.uniform4f(U.uOnda, onda.x, onda.y, onda.t, onda.activa && t - onda.t < 1.7 ? 1 : 0);
-    gl.uniform4f(U.uOndaT, onda.w, onda.h, onda.r, 0);
+    if (onda.activa && t - onda.t >= 1.5) { onda.activa = false; desp.antes = desp.nueva; } // la onda llegó a todo el fondo: queda cargado
+    gl.uniform4f(U.uOnda, onda.x, onda.y, onda.t, onda.activa ? 1 : 0);
+    gl.uniform4f(U.uOndaT, onda.w, onda.h, onda.r, onda.alcance);
+    gl.uniform4f(U.uDesp, desp.nueva[0], desp.nueva[1], desp.antes[0], desp.antes[1]);
     gl.uniform3f(U.uRaton, raton ? raton.x : -1e4, raton ? raton.y : -1e4, raton ? 1 : 0);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, atlas);
     if (atlasListo && !esperaFoto) gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -578,14 +585,22 @@ window.PFFondo = function PFFondo(cv, C) {
   }
   var ro = new ResizeObserver(medir); ro.observe(cv);
   if (tapa) addEventListener("scroll", pedir, { passive: true });
-  // --- Onda: la página la lanza desde un botón (las solapas del catálogo): sale del borde del botón y cruza el fondo.
+  // --- Onda expansiva: la página la lanza desde un botón (las solapas del catálogo). Sale del borde del botón, cruza todo el
+  // fondo hasta la esquina más lejana y deja el dibujo en una posición nueva, que se queda: no vuelve a la de antes.
   // Solo en el dither y con movimiento; el rect es el del botón en la pantalla (getBoundingClientRect).
-  var onda = { x: 0, y: 0, w: 0, h: 0, r: 0, t: -10, activa: false };
+  var onda = { x: 0, y: 0, w: 0, h: 0, r: 0, alcance: 0, t: -10, activa: false };
+  var desp = { antes: [0, 0], nueva: [0, 0] };
   function lanzarOnda(rect, radio) {
     if (reducir || modo !== 2 || !rect) return;
     var rc = cv.getBoundingClientRect();
-    onda = { x: rect.left - rc.left + rect.width / 2, y: rect.top - rc.top + rect.height / 2, w: rect.width / 2, h: rect.height / 2,
-      r: Math.min(radio || 0, rect.width / 2, rect.height / 2), t: ahora(), activa: true };
+    var x = rect.left - rc.left + rect.width / 2, y = rect.top - rc.top + rect.height / 2;
+    // Si llega otra antes de que termine la anterior, la anterior se da por completa.
+    if (onda.activa) desp.antes = desp.nueva;
+    var ang = Math.random() * Math.PI * 2, paso = azar(1.4, 2.4);
+    desp.nueva = [desp.antes[0] + Math.cos(ang) * paso, desp.antes[1] + Math.sin(ang) * paso];
+    onda = { x: x, y: y, w: rect.width / 2, h: rect.height / 2, r: Math.min(radio || 0, rect.width / 2, rect.height / 2),
+      alcance: Math.max(Math.hypot(x, y), Math.hypot(W - x, y), Math.hypot(x, H - y), Math.hypot(W - x, H - y)) + 80,
+      t: ahora(), activa: true };
     pedir();
   }
   medir();
