@@ -454,12 +454,13 @@ h1, h2, h3, p, figure { margin: 0; }
 [data-cierre="formas"] .pe-cierre { display: none; }
 [data-cierre="formas"] .pe-cf { --cf-alto: 34svh; --cf-ancho: 17vw; display: block; overflow: clip; background: var(--par-2); color: var(--par-2-texto); }
 /* Contracción: lo inverso de la Forma de paso. Al terminar la última fila, el color dominante cubre toda la pantalla y
-   se junta en la Forma capas (ahora con el lado recto abajo), que queda apoyada sobre la frase; detrás, el claro del par.
+   se junta en la Forma capas (como en la Forma de paso: lado recto arriba, panzas abajo), que queda apoyada sobre la frase; detrás, el claro del par.
    La pista da el recorrido de scroll; el cuadro queda pegado (sticky) mientras dura. La Forma es un dibujo propio que
    el navegador escala con transform atado al scroll de la pista (view-timeline): el JS solo mide y escribe los cuadros
-   clave (la misma curva de escala que el crecimiento, al revés). --cf-recorrido: scroll de la contracción, que ocupa
-   el 80% de la pista pegada; el resto la Forma queda quieta sobre la frase. --cf-forma: alto final de la Forma. */
-.pe-cf { --cf-recorrido: 110svh; --cf-forma: clamp(88px, 14svh, 140px); }
+   clave (la misma curva de escala que el crecimiento, al revés). Empieza antes de que el cuadro llegue arriba, con las
+   secciones todavía a la vista. --cf-recorrido: scroll con el cuadro pegado; la contracción termina al 75% y el resto
+   la Forma queda quieta sobre la frase. --cf-forma: alto final de la Forma. */
+.pe-cf { --cf-recorrido: 90svh; --cf-forma: clamp(88px, 14svh, 140px); }
 .pe-cf__pista { position: relative; height: calc(100svh + var(--cf-recorrido)); view-timeline: --pe-cf-pista block; }
 .pe-cf__cuadro { position: sticky; top: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(28px, 4svh, 48px); height: 100svh; box-sizing: border-box; padding: 96px 24px 48px; }
 .pe-cf__lugar { flex: none; height: var(--cf-forma); aspect-ratio: 222.26 / 284.13; }
@@ -971,6 +972,20 @@ main + .pf-pie { position: relative; z-index: 3; margin-top: -26px; }
       return { top: top, bottom: top + h, height: h, left: r.left, right: r.right, width: r.width, x: r.left, y: top };
     };
   });
+  // Lo mismo con la frase del cierre con Formas: se revela a la par de la contracción (REV_CF, lo mide medirCierre) y
+  // queda completa justo cuando la Forma llega chica a su lugar.
+  var REV_CF = null;
+  (function () {
+    var el = document.querySelector(".pe-cf__frase"); if (!el) return;
+    var real = Element.prototype.getBoundingClientRect;
+    el.getBoundingClientRect = function () {
+      var r = real.call(this); if (!REV_CF) return r;
+      var V = innerHeight, h = r.height, ini = V - .2 * Math.min(h, V), fin = V - h;
+      var q = Math.min(1, Math.max(0, (scrollY - REV_CF.desde) / REV_CF.largo));
+      var top = ini - (ini - fin) * q;
+      return { top: top, bottom: top + h, height: h, left: r.left, right: r.right, width: r.width, x: r.left, y: top };
+    };
+  })();
 
   // ── Entrada del hero ───────────────────────────────────────────────────────────────────────────
   // Lo único que corre por tiempo: la entrada de la página. La Forma arranca agrandada, como si la cámara estuviera
@@ -1342,32 +1357,47 @@ main + .pf-pie { position: relative; z-index: 3; margin-top: -26px; }
     return "path('" + FD.replace(/-?[\d.]+(e-?\d+)?/g, function () { var v = FN[i], par = i % 2; i++; return (par ? oy + v * s : ox + v * s).toFixed(2); }) + "')";
   }
   // ── Cierre con Formas: contracción ──
-  // Lo inverso del crecimiento: la Forma capas dada vuelta otra vez (lado recto abajo, se dibuja con escala vertical
-  // negativa) arranca con la escala justa para cubrir el cuadro con su lado recto en el borde de abajo de la pantalla
-  // grande (HL), y se achica hasta el lugar que le deja el diseño sobre la frase. Misma curva que el crecimiento
-  // (escala geométrica, ancla lineal), en 16 cuadros clave, atados al scroll de la pista.
+  // Lo inverso del crecimiento: la misma Forma capas de la Forma de paso (lado recto arriba, panzas abajo) arranca con
+  // su lado recto en el borde de arriba del cuadro, que es el borde de abajo de las secciones, y con la escala justa
+  // para cubrir hasta abajo de la pantalla grande (HL). Se achica hasta el lugar que le deja el diseño sobre la frase.
+  // Misma curva que el crecimiento (escala geométrica, ancla lineal), en 16 cuadros clave, atados al scroll de la pista.
+  // Arranca antes de que el cuadro llegue arriba (entry 45%): las panzas se despegan mientras las secciones todavía se
+  // ven, así se lee que el verde viene de ahí.
   var cfPista = document.querySelector(".pe-cf__pista"), cfCapa = document.querySelector(".pe-cf__capa"), estiloCierre = document.createElement("style");
   if (cfCapa) { cfCapa.querySelector("path").setAttribute("d", FD); document.head.appendChild(estiloCierre); }
   function medirCierre() {
+    REV_CF = null;
     if (!cfCapa || raiz.dataset.cierre !== "formas") return;
     var cuadro = cfCapa.parentNode, lugar = cuadro.querySelector(".pe-cf__lugar");
     var cr = cuadro.getBoundingClientRect(), lr = lugar.getBoundingClientRect(), W = cuadro.offsetWidth;
     cfCapa.setAttribute("width", W); cfCapa.setAttribute("height", Math.ceil(HL + 8));
-    var s0 = lr.height / FH, ax0 = lr.left - cr.left + lr.width / 2, ay0 = lr.bottom - cr.top;
+    var s0 = lr.height / FH, ax0 = lr.left - cr.left + lr.width / 2, ay0 = lr.top - cr.top;
     var need = HL + 4, lo = s0, hi = 400;
     for (var k = 0; k < 40; k++) { var m = (lo + hi) / 2; if (m * cubre(W / (2 * m)) >= need) hi = m; else lo = m; }
-    var s1 = hi, ax1 = W / 2, ay1 = HL + 2;
+    var s1 = hi, ax1 = W / 2, ay1 = -1;
+    // El lado recto queda colgado del borde de las secciones mientras el cuadro todavía sube con la página (y mientras
+    // la Forma sea más ancha que la pantalla): si bajara antes, dejaría una franja del claro entre las dos. Recién con el
+    // cuadro pegado arriba (gw), el ancla baja hasta su lugar sobre la frase.
+    var P = cfPista.offsetHeight, entra = H * .55, pegado = (P - H) * .75;
+    var gw = Math.min(.9, Math.max(entra / (entra + pegado), Math.log(W / (FW * s1)) / Math.log(s0 / s1)));
     function t(g) {
-      var sc = s1 * Math.pow(s0 / s1, g), ax = ax1 + (ax0 - ax1) * g, ay = ay1 + (ay0 - ay1) * g;
-      return "translate(" + (ax - AX * sc).toFixed(2) + "px, " + ay.toFixed(2) + "px) scale(" + sc.toFixed(5) + ", " + (-sc).toFixed(5) + ")";
+      var sc = s1 * Math.pow(s0 / s1, g), b = Math.max(0, (g - gw) / (1 - gw));
+      var ax = ax1 + (ax0 - ax1) * b, ay = ay1 + (ay0 - ay1) * b;
+      return "translate(" + (ax - AX * sc).toFixed(2) + "px, " + ay.toFixed(2) + "px) scale(" + sc.toFixed(5) + ")";
     }
     var cuadros = "";
     for (var n = 0; n <= PASOS; n++) cuadros += (n / PASOS * 100).toFixed(3) + "% { transform: " + t(n / PASOS) + "; }";
+    // El mismo tramo en px de scroll (entry 45% a contain 75% de la pista), para el revelado de la frase. Con
+    // movimiento reducido o sin animaciones atadas al scroll, la frase se revela como las demás.
+    if (mueve && window.CSS && CSS.supports("animation-timeline: view()")) {
+      var Y = arriba(cfPista), desde = Y - entra, hasta = Y + pegado;
+      REV_CF = { desde: desde, largo: hasta - desde };
+    }
     // Sin contracción (movimiento reducido o sin animaciones atadas al scroll), la Forma queda en su lugar final.
     estiloCierre.textContent = ".pe-cf__capa path { transform: " + t(1) + "; }" +
       "@keyframes pe-cf-junta {" + cuadros + "}" +
       "@media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {" +
-      ".pe-cf__capa path { animation: pe-cf-junta linear both; animation-timeline: --pe-cf-pista; animation-range: contain 0% contain 80%; }}}";
+      ".pe-cf__capa path { animation: pe-cf-junta linear both; animation-timeline: --pe-cf-pista; animation-range: entry 45% contain 75%; }}}";
   }
 
   function medirForma() {
