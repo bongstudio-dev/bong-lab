@@ -161,7 +161,7 @@ h1, h2, h3, p, figure { margin: 0; }
 /* Entrada: la Forma arranca agrandada (la cámara adentro de la foto) y se aleja hasta su tamaño, una sola vez al cargar.
    La foto acompaña con un leve zoom out. Curva larga y suave, sin rebote. */
 @property --k { syntax: "<number>"; inherits: false; initial-value: 1; }
-@keyframes pe-acerca { from { --k: var(--k0, 2.6); } to { --k: 1; } }
+@keyframes pe-acerca { from { --k: var(--k0, 2.6); } to { --k: var(--k1, 1); } }
 @keyframes pe-aleja { from { scale: 1.12; } to { scale: 1; } }
 @media (prefers-reduced-motion: no-preference) {
   .pe-foto { animation: pe-acerca 2.2s cubic-bezier(.45, 0, .15, 1) both; }
@@ -179,11 +179,17 @@ h1, h2, h3, p, figure { margin: 0; }
    arco queda cerca de la mitad de la pantalla; la caja de la foto se estira hacia arriba (--sube) para que el domo de
    la Forma no se corte en recto, y la imagen queda donde estaba respecto de su caja original (--h0). La entrada arranca
    más agrandada (--k0) para cubrir toda la primera pantalla antes de alejarse. */
-:root { --escena-ancho: 1150; --escena-baja: 500; }
+:root { --escena-ancho: 1150; --escena-baja: 500; --foto-esc: 1; --formas-esc: 1; }
 @media (max-width: 900px) {
   .pe-hero { --e: calc(100vw / var(--escena-ancho)); --baja: calc(var(--escena-baja) * var(--e));
     padding-top: calc(842 * var(--e) + var(--baja) + clamp(48px, 142 * var(--e), 160px)); }
   .pe-hero .pe-escena { top: var(--baja); }
+  /* Tamaño final de la entrada (en ?tweaker): --foto-esc agranda o achica la Forma que recorta la foto (desde su centro);
+     --formas-esc, las dos Formas acento, desde el pie del centro de la escena, así siguen simétricas. 1 = el diseño. */
+  .pe-hero .pe-foto { --k1: var(--foto-esc); }
+  .pe-hero .pe-borde { scale: var(--formas-esc); }
+  .pe-hero .pe-borde--a { transform-origin: calc(333.98 * var(--e)) 100%; }
+  .pe-hero .pe-borde--b { transform-origin: calc(859.02 * var(--e)) 100%; }
   /* El título va en el lóbulo de abajo de la foto, entre la cintura de la Forma y el arco (591 = centro de ese tramo),
      y en el teléfono baja de cuerpo para entrar ahí; en tablet queda como estaba (7,8vw). */
   .pe-hero .pe-hero__enc { top: calc(591 * var(--e) + var(--baja)); }
@@ -1219,7 +1225,9 @@ h1, h2, h3, p, figure { margin: 0; }
       ["alto", "--forma-alto", "Tamaño de la Forma chica", 40, 240, 1, "px"],
       ["titulo", "--forma-titulo", "Título aparece desde", 0, .99, .01, ""],
       ["escena", "--escena-ancho", "Hero celular, ancho de la escena", 700, 1440, 10, ""],
-      ["subehero", "--escena-baja", "Hero celular, cuánto baja la escena", 0, 900, 10, ""]
+      ["subehero", "--escena-baja", "Hero celular, cuánto baja la escena", 0, 900, 10, ""],
+      ["foto", "--foto-esc", "Hero celular, tamaño de la Forma de la foto", .6, 1.6, .01, ""],
+      ["formas", "--formas-esc", "Hero celular, tamaño de las Formas verde claro", .4, 2, .01, ""]
     ];
     var csAJ = getComputedStyle(raiz), VAL = {}, DEF = {};
     AJ.forEach(function (c) {
