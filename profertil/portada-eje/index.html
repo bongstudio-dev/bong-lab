@@ -559,6 +559,19 @@ h1, h2, h3, p, figure { margin: 0; }
    aparece en el último tramo del crecimiento. Los tramos de scroll en px los escribe el JS (medirForma). */
 @keyframes pe-forma-se-va { to { visibility: hidden; } }
 @keyframes pe-forma-titulo { from { opacity: 0; } to { opacity: 1; } }
+/* En WebKit (Safari y todo navegador de iPhone) la sección no se recorta: Safari no aplica un recorte path() atado al
+   scroll y moverlo con el JS va un paso atrás del scroll (tironea). Ahí la Forma que crece es un dibujo propio, al fondo
+   de la sección (.pe-crece), que el navegador escala con transform atado al scroll; la sección queda sin fondo hasta
+   que la Forma termina de cubrir la pantalla y ahí toma su color. Los cuadros y tramos los escribe medirForma. */
+.pe-crece { display: none; }
+.pe-secciones.pe-capa { isolation: isolate; }
+.pe-secciones.pe-capa > .pe-crece { display: block; position: absolute; left: 0; top: 0; z-index: -1; overflow: hidden; pointer-events: none; color: var(--par-1); }
+.pe-crece path { fill: currentColor; transform-box: view-box; transform-origin: 0 0; will-change: transform; }
+@keyframes pe-secciones-fondo { from { background-color: transparent; } to { background-color: var(--par-1); } }
+/* La primera foto de las filas aparece cuando ya se armaron el título y el texto de la sección: arranca transparente
+   y un poco agrandada (la cámara adentro de la foto, como la entrada del hero) y se aleja hasta su tamaño. Su tramo de
+   scroll lo escribe medirForma, a continuación del revelado de la cabecera. */
+@keyframes pe-foto-aparece { from { opacity: 0; scale: 1.18; } to { opacity: 1; scale: 1; } }
 .pe-forma svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .pe-forma path { fill: currentColor; }
 /* Lugar de la Forma en el hero: un hueco real en el flujo, debajo de la bajada, con --forma-aire arriba y abajo.
@@ -1153,17 +1166,24 @@ h1, h2, h3, p, figure { margin: 0; }
   // título los mueve el JS en cada cuadro (cuadroForma), con las mismas cuentas.
   // En WebKit (Safari, y todo navegador de iPhone) va siempre por JS: dice soportarlas pero no aplica este recorte.
   var webkit = /AppleWebKit/.test(navigator.userAgent) && !/Chrome\/|Edg\//.test(navigator.userAgent);
-  var lineaCSS = !webkit && window.CSS && CSS.supports && CSS.supports("animation-timeline: scroll()");
+  var conLinea = !!(window.CSS && CSS.supports && CSS.supports("animation-timeline: scroll()"));
+  var lineaCSS = !webkit && conLinea, capaWK = webkit && conLinea;   // capaWK: la Forma crece en su propia capa (ver el CSS)
+  var capaCrece = null;
+  if (capaWK && conForma) {
+    secciones.classList.add("pe-capa");
+    secciones.insertAdjacentHTML("afterbegin", '<svg class="pe-crece" aria-hidden="true"><path d="' + FD + '"/></svg>');
+    capaCrece = secciones.firstChild;
+  }
   var cabS = document.querySelector(".pe-secciones > .pe-cab"), FC = null, TIT = .86;
-  var estiloForma = document.createElement("style");
-  document.head.appendChild(estiloForma);
+  var estiloForma = document.createElement("style"), estiloAparece = document.createElement("style");
+  document.head.appendChild(estiloForma); document.head.appendChild(estiloAparece);
   if (conForma) fotoC.sizes = "(max-width: 900px) 280vw, 150vw";   // la foto queda más alta: se recorta más de los lados
   function formaPath(ox, oy, s) {
     var i = 0;
     return "path('" + FD.replace(/-?[\d.]+(e-?\d+)?/g, function () { var v = FN[i], par = i % 2; i++; return (par ? oy + v * s : ox + v * s).toFixed(2); }) + "')";
   }
   function medirForma() {
-    estiloForma.textContent = ""; FC = null; REV_CAB = null;
+    estiloForma.textContent = estiloAparece.textContent = ""; FC = null; REV_CAB = null;
     if (!conForma) return;
     var cs = getComputedStyle(raiz), fija = parseFloat(cs.getPropertyValue("--forma-fija")) || .84, crece = parseFloat(cs.getPropertyValue("--forma-crece")) || .5;
     TIT = parseFloat(cs.getPropertyValue("--forma-titulo")); if (isNaN(TIT)) TIT = .86;
@@ -1191,6 +1211,14 @@ h1, h2, h3, p, figure { margin: 0; }
     // Un px antes del empalme la Forma de la sección mide cero (todos sus puntos en el ancla): antes no se ve nada.
     var total = G + 1, cuadros = "0% { clip-path: " + formaPath(ax0 - sr.left, EMP, 0) + "; }";
     for (var n = 0; n <= PASOS; n++) cuadros += ((1 + G * n / PASOS) / total * 100).toFixed(3) + "% { clip-path: " + cuadroG(n / PASOS) + "; }";
+    // Lo mismo como transform del dibujo propio (WebKit): mismo lugar y escala en cada paso, origen en la esquina de la sección.
+    function transG(g) {
+      var s = s0 * Math.pow(s1 / s0, g), axV = ax0 + (ax1 - ax0) * g;
+      var dy = B.drop * suave(lim((yE + g * G - B.ini) / B.largo));
+      return "translate(" + (axV - AX * s - sr.left).toFixed(2) + "px, " + ((EMP + g * G + dy) * (1 - g) - AY * s).toFixed(2) + "px) scale(" + s.toFixed(5) + ")";
+    }
+    var cuadrosT = "0% { transform: translate(" + (ax0 - sr.left).toFixed(2) + "px, " + EMP + "px) scale(0); }";
+    for (n = 0; n <= PASOS; n++) cuadrosT += ((1 + G * n / PASOS) / total * 100).toFixed(3) + "% { transform: " + transG(n / PASOS) + "; }";
     function porJS() {
       estiloForma.textContent = "";
       // Antes del empalme, un recorte de tres puntos en la esquina: WebKit no recorta con un path() de tamaño cero.
@@ -1198,13 +1226,23 @@ h1, h2, h3, p, figure { margin: 0; }
       secciones._clipPath = formaB._visibility = formaB._transform = cabS._opacity = undefined;
       cuadroForma();
     }
-    if (!lineaCSS) { porJS(); return; }
     var px = function (v) { return v.toFixed(1) + "px"; };
+    // Aparición de la primera foto: desde que termina el título (desde + largo) hasta 0,4 pantallas después. En su
+    // propia hoja, así vale también cuando el crecimiento lo mueve el JS.
+    var fa = REV_CAB.desde + REV_CAB.largo, fb = fa + H * .4;
+    estiloAparece.textContent = "@media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: scroll()) {" +
+      "[data-forma] .pe-filas > .pe-fila:first-child .pe-fila__foto img { animation: pe-foto-fila linear both, pe-foto-aparece cubic-bezier(.33, 1, .68, 1) both;" +
+      " animation-timeline: --pe-fila, scroll(root); animation-range: cover 0% cover 100%, " + px(fa) + " " + px(fb) + "; }}}";
+    if (!lineaCSS && !capaWK) { porJS(); return; }
+    var paso = capaWK
+      ? "[data-forma] .pe-crece path { animation: pe-crece linear both; animation-timeline: scroll(root); animation-range: " + px(yE - 1) + " " + px(yE + G) + "; }" +
+        "[data-forma] .pe-secciones.pe-capa { animation: pe-secciones-fondo steps(1, end) both; animation-timeline: scroll(root); animation-range: " + px(yE + G - 1) + " " + px(yE + G) + "; }"
+      : "[data-forma] .pe-secciones { animation: pe-forma-crece linear backwards; animation-timeline: scroll(root); animation-range: " + px(yE - 1) + " " + px(yE + G) + "; }";
+    if (capaCrece) { capaCrece.setAttribute("width", W); capaCrece.setAttribute("height", Math.ceil(H - stF + 8)); }
     var baja = "";
     for (n = 0; n <= PASOS; n++) baja += (n / PASOS * 100).toFixed(3) + "% { translate: 0 " + px(B.drop * suave(n / PASOS)) + "; }";
-    estiloForma.textContent = "@keyframes pe-forma-crece {" + cuadros + "}" + "@keyframes pe-forma-baja {" + baja + "}" +
-      "@media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: scroll()) {" +
-      "[data-forma] .pe-secciones { animation: pe-forma-crece linear backwards; animation-timeline: scroll(root); animation-range: " + px(yE - 1) + " " + px(yE + G) + "; }" +
+    estiloForma.textContent = "@keyframes pe-forma-crece {" + cuadros + "}" + "@keyframes pe-crece {" + cuadrosT + "}" + "@keyframes pe-forma-baja {" + baja + "}" +
+      "@media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: scroll()) {" + paso +
       "[data-forma] .pe-forma-b .pe-forma { animation: pe-forma-baja linear both, pe-forma-se-va linear forwards; animation-timeline: scroll(root), scroll(root);" +
       " animation-range: " + px(B.ini) + " " + px(B.ini + B.largo) + ", " + px(yE) + " " + px(yE + 1) + "; }" +
       "[data-forma] .pe-secciones > .pe-cab { animation: pe-capa linear both, pe-forma-titulo cubic-bezier(.33, 1, .68, 1) both; animation-timeline: view(), scroll(root);" +
@@ -1212,7 +1250,7 @@ h1, h2, h3, p, figure { margin: 0; }
       "}}";
     // WebKit (Safari y Chrome en iPhone) dice que tiene animaciones atadas al scroll pero no aplica esta: antes del
     // empalme la sección tendría que estar recortada a cero. Si no lo está, el JS se hace cargo.
-    if (scrollY < yE - 1 && getComputedStyle(secciones).clipPath.indexOf("path") < 0) porJS();
+    if (!capaWK && scrollY < yE - 1 && getComputedStyle(secciones).clipPath.indexOf("path") < 0) porJS();
   }
 
   function cuadroForma() {
