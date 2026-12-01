@@ -222,6 +222,14 @@ h1, h2, h3, p, figure { margin: 0; }
     mask-position: calc((859.02 - 641.93 * var(--k)) * var(--e)) calc((264.1 - 694.69 * var(--k)) * var(--e) + var(--sube)); }
   .pe-hero .pe-foto img { top: calc(var(--sube) - .22 * var(--h0)); height: calc(1.44 * var(--h0)); }
 }
+/* Teléfono: la escena se ancla al pie de la pantalla visible (100svh), no a una bajada fija. Así el arco termina siempre
+   a la misma distancia del borde de abajo y deja ver la franja verde, aunque el navegador tape más o menos alto con sus
+   barras (Chrome en iPhone muestra 30 pt menos que Safari). --alto-ref es el alto de pantalla, en píxeles del diseño,
+   con el que la bajada vale exactamente --escena-baja (calibrado en Safari de iPhone: 695 pt de alto, 393 de ancho). */
+:root { --alto-ref: 1432; }
+@media (max-width: 600px) {
+  .pe-hero { --baja: max(0px, calc((var(--escena-baja) - var(--alto-ref)) * var(--e) + 100svh)); }
+}
 @media (max-width: 900px) and (prefers-reduced-motion: no-preference) {
   .pe-espera-celu { opacity: 0; }
   .pe-forma-lugar { transition: opacity .9s ease; }
