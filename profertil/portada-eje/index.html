@@ -583,12 +583,12 @@ h1, h2, h3, p, figure { margin: 0; }
 /* --forma-cola: foto de más debajo de la última tarjeta, la justa para que la Forma baje antes del empalme (la mide el JS). */
 /* La esquina de abajo de la foto va recta: siempre queda tapada por la sección, y redondeada se asomaba un instante
    al final del crecimiento, con el fondo de la página detrás. */
-[data-forma] .pe-datos { --solape: calc(100lvh + var(--forma-cola, 0px)); border-bottom-right-radius: 0; }
+[data-forma] .pe-datos { --solape: calc(100lvh + var(--forma-extra, 0px) + var(--forma-cola, 0px)); border-bottom-right-radius: 0; }
 /* --forma-verde: aire de color arriba del contenido de la sección. Mientras la Forma crece, el título y la primera foto
    quedan más abajo y no se ven cortados por las panzas. --forma-titulo: en qué punto del crecimiento (0 a 1) empieza a
    aparecer el título. */
 :root { --forma-verde: 40svh; --forma-titulo: .86; }
-[data-forma] .pe-secciones { margin-top: -100lvh; padding-top: var(--forma-verde); }
+[data-forma] .pe-secciones { margin-top: calc(-100lvh - var(--forma-extra, 0px)); padding-top: var(--forma-verde); }
 @media (max-width: 900px) { :root { --forma-alto: 72px; --forma-aire: 64px; } }
 /* Filas en celular: alto de la foto en fracción de pantalla y pausa entre cards en pantallas (ver Filas en el bloque de celular). */
 :root { --fila-foto: .6; --fila-pausa: .4; --fila-escala: .92; }
@@ -861,10 +861,17 @@ h1, h2, h3, p, figure { margin: 0; }
   // Y el alto grande (100lvh, con la barra escondida): hasta ahí tiene que cubrir la Forma de paso al terminar de crecer.
   var sondaL = sonda.cloneNode(); sondaL.style.height = "100lvh"; document.body.appendChild(sondaL);
   var H = 0, HL = 0, ancho = 0;
+  var safariTel = /iP(hone|od)/.test(navigator.userAgent) && /Safari\//.test(navigator.userAgent) && !/CriOS|FxiOS|EdgiOS|OPiOS|GSA\//.test(navigator.userAgent);
+  if (/[?&]safaritel\b/.test(location.search)) safariTel = true;   // para probarlo fuera del iPhone
   function arriba(el) { var t = 0; while (el) { t += el.offsetTop; el = el.offsetParent; } return t; }   // posición sin translate
 
   function medir() {
     H = sonda.offsetHeight || innerHeight; HL = Math.max(H, sondaL.offsetHeight || 0); ancho = innerWidth;
+    // Safari de iPhone (iOS 26, barra flotante) muestra la página incluso por debajo de 100lvh, hasta el borde de la
+    // pantalla: la foto de Cifras y la Forma de paso siguen esa diferencia más (--forma-extra). Chrome y los demás no.
+    var extra = 0;
+    if (safariTel && innerWidth < innerHeight && screen.height > HL) extra = Math.min(240, screen.height - HL);
+    document.documentElement.style.setProperty("--forma-extra", extra + "px"); HL += extra;
     medirFilas();
     alargados.forEach(alargar);
     // En columna (celular y tablet vertical) las tarjetas van más juntas: sus velocidades se acercan a 1 para no encimarse.
