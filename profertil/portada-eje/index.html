@@ -527,7 +527,7 @@ h1, h2, h3, p, figure { margin: 0; }
 /* ── Panel de ajustes de la transición (solo con ?tweaker) ── Fondo opaco y sin desenfoque: no suma costo al scroll. */
 .pe-aj { position: fixed; z-index: 70; top: 88px; right: 16px; width: 264px; max-height: calc(100svh - 104px); overflow: auto; box-sizing: border-box; padding: 10px 12px 12px;
   border-radius: 16px; background: var(--tiza); border: 1px solid rgb(10 30 74 / .14); color: var(--ink); font: 400 13px/1.3 var(--f-body); }
-.pe-aj__cab { display: flex; align-items: center; gap: 8px; }
+.pe-aj__cab { display: flex; align-items: center; gap: 8px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
 .pe-aj__cab b { flex: 1; font-weight: 600; }
 .pe-aj button { font: inherit; color: inherit; cursor: pointer; border: 1px solid rgb(10 30 74 / .18); background: transparent; border-radius: 999px; padding: 3px 9px; }
 .pe-aj__cuerpo { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
@@ -1224,11 +1224,15 @@ h1, h2, h3, p, figure { margin: 0; }
       ["baja", "--forma-baja", "Largo de la bajada", .5, 4, .05, ""],
       ["alto", "--forma-alto", "Tamaño de la Forma chica", 40, 240, 1, "px"],
       ["titulo", "--forma-titulo", "Título aparece desde", 0, .99, .01, ""],
-      ["escena", "--escena-ancho", "Hero celular, ancho de la escena", 700, 1440, 10, ""],
-      ["subehero", "--escena-baja", "Hero celular, cuánto baja la escena", 0, 900, 10, ""],
-      ["foto", "--foto-esc", "Hero celular, tamaño de la Forma de la foto", .6, 1.6, .01, ""],
-      ["formas", "--formas-esc", "Hero celular, tamaño de las Formas verde claro", .4, 2, .01, ""]
+      ["escena", "--escena-ancho", "Ancho de la escena", 700, 1440, 10, "", 1],
+      ["subehero", "--escena-baja", "Cuánto baja la escena", 0, 900, 10, "", 1],
+      ["foto", "--foto-esc", "Tamaño de la Forma de la foto", .6, 1.6, .01, "", 1],
+      ["formas", "--formas-esc", "Tamaño de las Formas verde claro", .4, 2, .01, "", 1]
     ];
+    // Por defecto el panel muestra solo los ajustes del hero en celular (los marcados con 1 al final); con ?tweaker=todo
+    // aparecen también los de la transición de la Forma.
+    var todoAJ = q0.get("tweaker") === "todo";
+    if (!todoAJ) AJ = AJ.filter(function (c) { return c[7]; });
     var csAJ = getComputedStyle(raiz), VAL = {}, DEF = {};
     AJ.forEach(function (c) {
       var crudo = csAJ.getPropertyValue(c[1]).trim(), v = parseFloat(crudo);
@@ -1239,13 +1243,14 @@ h1, h2, h3, p, figure { margin: 0; }
     });
     var panel = document.createElement("aside");
     panel.className = "pe-aj"; panel.setAttribute("aria-label", "Ajustes de la transición");
-    panel.innerHTML = '<div class="pe-aj__cab"><b>Transición</b>' +
+    panel.innerHTML = '<div class="pe-aj__cab" title="Arrastrar para mover"><b>' + (todoAJ ? "Transición" : "Hero celular") + '</b>' +
       '<button type="button" class="pe-aj__pliega" aria-expanded="true" aria-label="Plegar">–</button></div>' +
       '<div class="pe-aj__cuerpo">' + AJ.map(function (c) {
         return '<label class="pe-aj__ctl"><span class="pe-aj__fila"><span>' + c[2] + '</span><output data-o="' + c[0] + '"></output></span>' +
           '<span class="pe-aj__fila"><input type="range" data-k="' + c[0] + '" min="' + c[3] + '" max="' + c[4] + '" step="' + c[5] + '"></span></label>';
       }).join("") +
-      '<p class="pe-aj__nota">Aire verde en alto de pantalla. Largo del crecimiento en pantallas de scroll. Alturas: 0 arriba, 1 abajo. Bajada en px de scroll por px que baja la Forma.</p>' +
+      '<p class="pe-aj__nota">' + (todoAJ ? "Aire verde en alto de pantalla. Largo del crecimiento en pantallas de scroll. Alturas: 0 arriba, 1 abajo. Bajada en px de scroll por px que baja la Forma." :
+        "Cómo termina la entrada del hero. Ancho y bajada en píxeles del diseño; tamaños, 1 = el diseño. Se mueve arrastrando la cabecera.") + '</p>' +
       '<div class="pe-aj__pie"><button type="button" data-reset>Restablecer</button><button type="button" data-copiar>Copiar valores</button></div></div>';
     document.body.appendChild(panel);
     var fmtAJ = function (c) { var v = VAL[c[0]]; return (c[5] >= 1 ? String(Math.round(v)) : v.toFixed(2)) + c[6]; };
@@ -1258,7 +1263,7 @@ h1, h2, h3, p, figure { margin: 0; }
     var linkAJ = function () {
       var q = new URLSearchParams(location.search); q.delete("tweaker");
       AJ.forEach(function (c) { q.set(c[0], c[5] >= 1 ? Math.round(VAL[c[0]]) : VAL[c[0]].toFixed(2)); });
-      return location.pathname + "?tweaker&" + q + location.hash;
+      return location.pathname + "?tweaker" + (todoAJ ? "=todo" : "") + "&" + q + location.hash;
     };
     var aplicarAJ = function () {
       AJ.forEach(function (c) { raiz.style.setProperty(c[1], (c[5] >= 1 ? Math.round(VAL[c[0]]) : VAL[c[0]]) + c[6]); });
@@ -1292,6 +1297,26 @@ h1, h2, h3, p, figure { margin: 0; }
       }
     });
     aplicarAJ();
+    // El panel se mueve arrastrando la cabecera; la posición queda guardada para la recarga que sigue a cada ajuste.
+    var cabAJ = panel.querySelector(".pe-aj__cab");
+    var ponerAJ = function (x, y) {
+      var w = panel.offsetWidth;
+      x = Math.max(0, Math.min(innerWidth - w, x)); y = Math.max(0, Math.min(innerHeight - cabAJ.offsetHeight - 8, y));
+      panel.style.width = w + "px"; panel.style.left = x + "px"; panel.style.top = y + "px"; panel.style.right = "auto"; panel.style.bottom = "auto";
+      return [x, y];
+    };
+    try { var posAJ = JSON.parse(sessionStorage.getItem("peAjPos")); if (posAJ) ponerAJ(posAJ[0], posAJ[1]); } catch (e) {}
+    cabAJ.addEventListener("pointerdown", function (e) {
+      if (e.target.closest("button")) return;
+      var r = panel.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top, ult = null;
+      cabAJ.setPointerCapture(e.pointerId); e.preventDefault();
+      var mover = function (ev) { ult = ponerAJ(ev.clientX - dx, ev.clientY - dy); };
+      var soltar = function () {
+        cabAJ.removeEventListener("pointermove", mover); cabAJ.removeEventListener("pointerup", soltar); cabAJ.removeEventListener("pointercancel", soltar);
+        if (ult) try { sessionStorage.setItem("peAjPos", JSON.stringify(ult)); } catch (e2) {}
+      };
+      cabAJ.addEventListener("pointermove", mover); cabAJ.addEventListener("pointerup", soltar); cabAJ.addEventListener("pointercancel", soltar);
+    });
     var volverAJ = null;
     try { volverAJ = sessionStorage.getItem("peAjScroll"); sessionStorage.removeItem("peAjScroll"); } catch (e) {}
     if (volverAJ !== null) {
