@@ -463,21 +463,28 @@ h1, h2, h3, p, figure { margin: 0; }
      lo que queda quieto es la anterior, nunca una foto separada de su texto. Todo lo mueve el navegador con el scroll.
      - Todas miden lo mismo (--fila-alto, la más alta y al menos una pantalla; lo mide medirFilas en el JS): al soltarse
        juntas al final de la lista, ninguna asoma detrás de la última. --fila-top es la pantalla menos ese alto.
-     - Cada card tiene el fondo del par: la que entra tapa del todo a la de abajo, y en la esquina redondeada de su
-       foto se ve su propio fondo, nunca la foto de abajo.
+     - El fondo del par va solo en el texto, que estira hasta el pie de la card: la card que entra tapa del todo a la
+       de abajo, y en la esquina redondeada de su foto se ve lo que hay detrás (la foto anterior), como una hoja que
+       pasa por encima, sin un pedazo de fondo verde en la esquina. El fondo del texto sube un radio por debajo de la
+       foto: en la esquina redondeada de abajo se ve el fondo de su propia card y no la card que quedó debajo.
+     - La card que se va se achica un poco hacia su pie (hasta --fila-escala) mientras la siguiente sube y la tapa:
+       empieza cuando la nueva asoma por abajo y termina cuando la tapa entera. Todas las que quedan abajo terminan del
+       mismo tamaño y en el mismo lugar, así que alrededor de la que se achica se ve el fondo de la sección y nunca una
+       card más vieja. Tramos de scroll en px que escribe medirFilas en el JS.
      - Máscara en hoja con clip-path y no con border-radius (WebKit no recorta con el radio una foto que se mueve en su
        propia capa). La diagonal se alterna de una card a la otra.
      - Entre card y card hay un tramo vacío (--fila-pausa) del color del fondo: con la card ya pegada y entera en
        pantalla, ese tramo es scroll en que no se mueve nada y el texto se lee quieto antes de que suba la siguiente.
      - El texto no tiene paralaje: va pegado a su foto.
-     --fila-foto: alto de la foto, en fracción de pantalla · --fila-pausa: la pausa, en pantallas de scroll. */
+     --fila-foto: alto de la foto, en fracción de pantalla · --fila-pausa: la pausa, en pantallas de scroll ·
+     --fila-escala: tamaño final de la card que se va (1 = no se achica). */
   .pe-filas { margin-top: 96px; padding: 0; gap: calc(var(--fila-pausa) * 100svh); }
-  .pe-fila { position: sticky; top: var(--fila-top, 0px); display: flex; flex-direction: column; box-sizing: border-box; min-height: var(--fila-alto, 100svh);
-    background: var(--par-1); }
+  .pe-fila { position: sticky; top: var(--fila-top, 0px); display: flex; flex-direction: column; box-sizing: border-box; min-height: var(--fila-alto, 100svh); }
   .pe-fila__foto, .pe-fila:nth-child(even) .pe-fila__foto { --r: calc(100cqw * .0986); flex: none; width: 100%; height: calc(var(--fila-foto) * 100svh); margin: 0;
     border-radius: 0; clip-path: inset(0 round var(--r) 0 var(--r) 0); }
   .pe-fila:nth-child(even) .pe-fila__foto { clip-path: inset(0 round 0 var(--r) 0 var(--r)); }
-  .pe-fila__txt { gap: 20px; padding: 32px 5.128vw 40px; }
+  .pe-fila { transform-origin: 50% 100%; }
+  .pe-fila__txt { --r: calc(100cqw * .0986); flex: 1 0 auto; gap: 20px; margin-top: calc(var(--r) * -1); padding: calc(32px + var(--r)) 5.128vw 40px; background: var(--par-1); }
   .pe-fila .pe-h3 { font-size: 34px; }
   .pe-fila__txt p { font-size: 19px; }
   .pe-filas .pe-fila__txt[data-vel] { animation: none; translate: none; }
@@ -530,7 +537,8 @@ h1, h2, h3, p, figure { margin: 0; }
 [data-forma] .pe-secciones { margin-top: -100svh; padding-top: var(--forma-verde); }
 @media (max-width: 900px) { :root { --forma-alto: 72px; --forma-aire: 64px; } }
 /* Filas en celular: alto de la foto en fracción de pantalla y pausa entre cards en pantallas (ver Filas en el bloque de celular). */
-:root { --fila-foto: .6; --fila-pausa: .4; }
+:root { --fila-foto: .6; --fila-pausa: .4; --fila-escala: .92; }
+@keyframes pe-fila-atras { to { scale: var(--fila-escala); } }
 /* ── Panel de ajustes de la transición (solo con ?tweaker) ── Fondo opaco y sin desenfoque: no suma costo al scroll. */
 .pe-aj { position: fixed; z-index: 70; top: 88px; right: 16px; width: 264px; max-height: calc(100svh - 104px); overflow: auto; box-sizing: border-box; padding: 10px 12px 12px;
   border-radius: 16px; background: var(--tiza); border: 1px solid rgb(10 30 74 / .14); color: var(--ink); font: 400 13px/1.3 var(--f-body); }
@@ -1151,17 +1159,45 @@ h1, h2, h3, p, figure { margin: 0; }
   var listaFilas = document.querySelector(".pe-filas"), cardsFila = [].slice.call(listaFilas.children);
   function medirFilas() {
     listaFilas.style.removeProperty("--fila-alto"); listaFilas.style.removeProperty("--fila-top");
+    estiloFilas.textContent = ""; ATRAS = null; cardsFila.forEach(function (c) { c.style.scale = ""; c._scale = undefined; });
     if (!matchMedia("(max-width: 900px)").matches) return;
     var h = H;
     cardsFila.forEach(function (c) { h = Math.max(h, c.offsetHeight); });
     h = Math.ceil(h);
     listaFilas.style.setProperty("--fila-alto", h + "px");
     listaFilas.style.setProperty("--fila-top", (H - h) + "px");
+    // La card que se va se achica mientras la siguiente pasa de asomar por abajo (T - H) a tapar la pantalla (T), con
+    // T el lugar de la siguiente en la página (sin pegar: todas miden h y entre una y otra va la pausa).
+    var g = parseFloat(getComputedStyle(listaFilas).rowGap) || 0, T0 = arriba(listaFilas);
+    ATRAS = { y: null, tramos: cardsFila.slice(0, -1).map(function (c, i) { var T = T0 + (i + 1) * (h + g); return { el: c, a: T - H, b: T }; }),
+      fin: parseFloat(getComputedStyle(raiz).getPropertyValue("--fila-escala")) || 1 };
+    if (!mueve) { ATRAS = null; return; }
+    if (!webkit && window.CSS && CSS.supports && CSS.supports("animation-timeline: scroll()")) {
+      estiloFilas.textContent = "@media (max-width: 900px) {" + ATRAS.tramos.map(function (t, i) {
+        return ".pe-fila:nth-child(" + (i + 1) + ") { animation: pe-fila-atras linear both; animation-timeline: scroll(root); animation-range: " +
+          t.a.toFixed(1) + "px " + t.b.toFixed(1) + "px; }";
+      }).join("") + "}";
+      ATRAS = null;
+    } else cuadroAtras(true);
+  }
+  // Sin animaciones atadas al scroll (o en WebKit, que dice tenerlas pero no siempre las aplica) la escala la pone el
+  // JS en cada cuadro, con las mismas cuentas.
+  var ATRAS = null, estiloFilas = document.createElement("style");
+  document.head.appendChild(estiloFilas);
+  function cuadroAtras(forzar) {
+    if (!ATRAS) return;
+    var y = scrollY;
+    if (y === ATRAS.y && !forzar) return;
+    ATRAS.y = y;
+    ATRAS.tramos.forEach(function (t) {
+      var k = lim((y - t.a) / (t.b - t.a));
+      pon(t.el, "scale", k > 0 ? (1 + (ATRAS.fin - 1) * k).toFixed(4) : "");
+    });
   }
 
   function medirAncla() { medirSolapa(); medirEje(); }
 
-  function cuadroCapas(forzar) { cuadroCifras(forzar); cuadroSolapa(forzar); cuadroEje(forzar); cuadroForma(); }
+  function cuadroCapas(forzar) { cuadroCifras(forzar); cuadroSolapa(forzar); cuadroEje(forzar); cuadroForma(); cuadroAtras(forzar); }
 
   // h1: se desarma palabra por palabra cuando su borde de arriba pasa bajo la barra (12% de la pantalla) y termina cuando
   // sale entero por arriba. Cada palabra tiene su tramo de scroll (animation-range en px): lo corre el navegador.
@@ -1249,7 +1285,8 @@ h1, h2, h3, p, figure { margin: 0; }
       ["bajaformas", "--formas-baja", "Cuánto bajan las Formas verde claro", -300, 600, 5, "", 1],
       ["airebajada", "--bajada-aire", "Aire extra antes de la bajada (px)", -40, 300, 1, "", 1],
       ["filafoto", "--fila-foto", "Filas, alto de la foto", .4, .8, .01, "", 1],
-      ["pausa", "--fila-pausa", "Filas, pausa entre cards", 0, 1.2, .01, "", 1]
+      ["pausa", "--fila-pausa", "Filas, pausa entre cards", 0, 1.2, .01, "", 1],
+      ["escala", "--fila-escala", "Filas, tamaño de la card que se va", .7, 1, .01, "", 1]
     ];
     // Por defecto el panel muestra solo los ajustes del hero en celular (los marcados con 1 al final); con ?tweaker=todo
     // aparecen también los de la transición de la Forma.
@@ -1272,7 +1309,7 @@ h1, h2, h3, p, figure { margin: 0; }
           '<span class="pe-aj__fila"><input type="range" data-k="' + c[0] + '" min="' + c[3] + '" max="' + c[4] + '" step="' + c[5] + '"></span></label>';
       }).join("") +
       '<p class="pe-aj__nota">' + (todoAJ ? "Aire verde en alto de pantalla. Largo del crecimiento en pantallas de scroll. Alturas: 0 arriba, 1 abajo. Bajada en px de scroll por px que baja la Forma." :
-        "Cómo termina la entrada del hero. Ancho y bajada en píxeles del diseño; tamaños, 1 = el diseño. Filas: alto de la foto en fracción de pantalla y pausa en pantallas de scroll. Se mueve arrastrando la cabecera.") + '</p>' +
+        "Cómo termina la entrada del hero. Ancho y bajada en píxeles del diseño; tamaños, 1 = el diseño. Filas: alto de la foto en fracción de pantalla, pausa en pantallas de scroll y tamaño final de la card que se va (1 = igual). Se mueve arrastrando la cabecera.") + '</p>' +
       '<div class="pe-aj__pie"><button type="button" data-reset>Restablecer</button><button type="button" data-copiar>Copiar valores</button></div></div>';
     document.body.appendChild(panel);
     var fmtAJ = function (c) { var v = VAL[c[0]]; return (c[5] >= 1 ? String(Math.round(v)) : v.toFixed(2)) + c[6]; };
