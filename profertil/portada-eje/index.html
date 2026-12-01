@@ -911,7 +911,7 @@ h1, h2, h3, p, figure { margin: 0; }
   //     su lado recto, que sube hasta el borde de la sección. Las panzas bajan y se abren; la escala final es la justa
   //     para que cubran el ancho y el resto de la pantalla, y ahí el recorte se quita. Es una animación de CSS atada al
   //     scroll: el JS escribe sus cuadros clave (16 pasos de la curva) y su tramo en px.
-  //     El título de la sección aparece del 55% al 95% de ese tramo.
+  //     El título de la sección aparece del 86% al 100% de ese tramo, cuando la Forma ya lo cubre entero (antes la cortaba su borde).
   var conForma = raiz.hasAttribute("data-forma") && mueve;
   var formaB = document.querySelector(".pe-forma-b .pe-forma"), cajaB = document.querySelector(".pe-forma-b");
   var FD = formaB.querySelector("path").getAttribute("d"), FN = FD.match(/-?[\d.]+(e-?\d+)?/g).map(Number);
@@ -972,7 +972,7 @@ h1, h2, h3, p, figure { margin: 0; }
       "[data-forma] .pe-secciones { animation: pe-forma-crece linear backwards; animation-timeline: scroll(root); animation-range: " + px(yE - 1) + " " + px(yE + G) + "; }" +
       "[data-forma] .pe-forma-b .pe-forma { animation: pe-forma-se-va linear forwards; animation-timeline: scroll(root); animation-range: " + px(yE) + " " + px(yE + 1) + "; }" +
       "[data-forma] .pe-secciones > .pe-cab { animation: pe-capa linear both, pe-forma-titulo cubic-bezier(.33, 1, .68, 1) both; animation-timeline: view(), scroll(root);" +
-      " animation-range: cover 0% cover 100%, " + px(yE + G * .55) + " " + px(yE + G * .95) + "; }" +
+      " animation-range: cover 0% cover 100%, " + px(yE + G * .86) + " " + px(yE + G) + "; }" +
       "}}";
     // WebKit (Safari y Chrome en iPhone) dice que tiene animaciones atadas al scroll pero no aplica esta: antes del
     // empalme la sección tendría que estar recortada a cero. Si no lo está, el JS se hace cargo.
@@ -983,7 +983,7 @@ h1, h2, h3, p, figure { margin: 0; }
     var F = FC; if (!F) return;
     var g = (scrollY - F.yE) / F.G;
     pon(formaB, "visibility", g < 0 ? "" : "hidden");
-    pon(cabS, "opacity", g >= 1 ? "" : sale(lim((g - .55) / .4)).toFixed(3));
+    pon(cabS, "opacity", g >= 1 ? "" : sale(lim((g - .86) / .14)).toFixed(3));
     pon(secciones, "clipPath", g < 0 ? F.cero : g >= 1 ? "" : F.cuadroG(g));
   }
 
