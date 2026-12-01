@@ -28,7 +28,7 @@ const COMUN = { modo: "dither", tonos: "tres", color: "verde", acento: 1, cursor
 const FONDOS = {
   paisaje: { ...COMUN, imagen: sitio("productos/fondo-paisaje.jpg"), zonas: true, colorCampo: "verde", umbral: 8, celda: 12, contraste: 160,
     brillo: 0, encuadre: 50, viento: 22, angulo: 0, densidad: 20, velocidad: 25, forma: "trigo" },
-  dither: { ...COMUN, celda: 18, angulo: 11, densidad: 15, degrade: 45, contraste: 130, velocidad: 40, forma: "urea" },
+  dither: { ...COMUN, celda: 18, angulo: 11, densidad: 15, degrade: 45, contraste: 130, velocidad: 40, forma: "urea", ondaEscritorio: .45 },
 };
 const cfgFondo = fondo === "foto" ? null : FONDOS[fondo];
 const url = new URL(Astro.url.pathname, Astro.site);

@@ -234,7 +234,7 @@ window.PFFondo = function PFFondo(cv, C) {
     // onda expansiva: el frente crece desde el borde del botón (rectángulo redondeado) hasta la esquina más lejana y frena;
     // detrás del frente el ruido ya está en su posición nueva y ahí se queda; delante sigue la de antes
     "  float n, oa = -1., odb = 0., orad = 0., oan = 1.;",
-    "  if (uOnda.w > .5){",
+    "  if (uOnda.w > 0.){",
     "    oa = clamp((uT - uOnda.z) / 1.5, 0., 1.);",
     "    vec2 q = abs(centro - uOnda.xy) - uOndaT.xy + uOndaT.z;",
     "    odb = length(max(q, 0.)) + min(max(q.x, q.y), 0.) - uOndaT.z;",
@@ -264,8 +264,8 @@ window.PFFondo = function PFFondo(cv, C) {
     // el frente lleva carga: una franja que enciende las Formas a su paso y se apaga al llegar lejos; el botón destella al salir
     "  if (oa >= 0.){",
     "    float x = (odb - orad) / oan;",
-    "    v += 1.1 * exp(-x * x) * pow(1. - oa, 1.3);",
-    "    v += .8 * exp(-max(odb, 0.) / 60.) * pow(max(0., 1. - oa * 3.), 2.);",
+    "    v += uOnda.w * 1.1 * exp(-x * x) * pow(1. - oa, 1.3);",
+    "    v += uOnda.w * .8 * exp(-max(odb, 0.) / 60.) * pow(max(0., 1. - oa * 3.), 2.);",
     "  }",
     "  vec3 col = fon;",
     "  float th = bayer(c);",
@@ -574,7 +574,7 @@ window.PFFondo = function PFFondo(cv, C) {
     if (modo === 3) tu = pasoPixeles(t);
     gl.uniform1f(U.uT, tu);
     if (onda.activa && t - onda.t >= 1.5) { onda.activa = false; desp.antes = desp.nueva; } // la onda llegó a todo el fondo: queda cargado
-    gl.uniform4f(U.uOnda, onda.x, onda.y, onda.t, onda.activa ? 1 : 0);
+    gl.uniform4f(U.uOnda, onda.x, onda.y, onda.t, onda.activa ? onda.fuerza : 0);
     gl.uniform4f(U.uOndaT, onda.w, onda.h, onda.r, onda.alcance);
     gl.uniform4f(U.uDesp, desp.nueva[0], desp.nueva[1], desp.antes[0], desp.antes[1]);
     gl.uniform3f(U.uRaton, raton ? raton.x : -1e4, raton ? raton.y : -1e4, raton ? 1 : 0);
@@ -588,7 +588,7 @@ window.PFFondo = function PFFondo(cv, C) {
   // --- Onda expansiva: la página la lanza desde un botón (las solapas del catálogo). Sale del borde del botón, cruza todo el
   // fondo hasta la esquina más lejana y deja el dibujo en una posición nueva, que se queda: no vuelve a la de antes.
   // Solo en el dither y con movimiento; el rect es el del botón en la pantalla (getBoundingClientRect).
-  var onda = { x: 0, y: 0, w: 0, h: 0, r: 0, alcance: 0, t: -10, activa: false };
+  var onda = { x: 0, y: 0, w: 0, h: 0, r: 0, alcance: 0, t: -10, activa: false, fuerza: 1 };
   var desp = { antes: [0, 0], nueva: [0, 0] };
   function lanzarOnda(rect, radio) {
     if (reducir || modo !== 2 || !rect) return;
@@ -596,11 +596,13 @@ window.PFFondo = function PFFondo(cv, C) {
     var x = rect.left - rc.left + rect.width / 2, y = rect.top - rc.top + rect.height / 2;
     // Si llega otra antes de que termine la anterior, la anterior se da por completa.
     if (onda.activa) desp.antes = desp.nueva;
-    var ang = Math.random() * Math.PI * 2, paso = azar(1.4, 2.4);
+    // En pantallas anchas la onda cruza mucho más campo y se nota de más: ondaEscritorio (0 a 1) baja la carga del frente y cuánto cambia el dibujo.
+    var fuerza = matchMedia("(min-width: 761px)").matches ? Math.max(.05, Math.min(1, num(C.ondaEscritorio, 1))) : 1;
+    var ang = Math.random() * Math.PI * 2, paso = azar(1.4, 2.4) * fuerza;
     desp.nueva = [desp.antes[0] + Math.cos(ang) * paso, desp.antes[1] + Math.sin(ang) * paso];
     onda = { x: x, y: y, w: rect.width / 2, h: rect.height / 2, r: Math.min(radio || 0, rect.width / 2, rect.height / 2),
       alcance: Math.max(Math.hypot(x, y), Math.hypot(W - x, y), Math.hypot(x, H - y), Math.hypot(W - x, H - y)) + 80,
-      t: ahora(), activa: true };
+      t: ahora(), activa: true, fuerza: fuerza };
     pedir();
   }
   medir();
