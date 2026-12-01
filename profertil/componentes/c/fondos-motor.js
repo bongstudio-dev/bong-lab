@@ -620,9 +620,6 @@ window.PFFondo = function PFFondo(cv, C) {
   medir();
   return {
     onda: lanzarOnda,
-    // El tweaker de la onda: cambia los valores de desktop en vivo (los toma la próxima onda).
-    ajustarOnda: function (v) { C.ondaDesktop = Object.assign({}, C.ondaDesktop || {}, v); },
-    ondaBase: ONDA_BASE,
     destruir: function () {
       vivo = false; ro.disconnect();
       removeEventListener("pointermove", mueve); removeEventListener("pointerdown", mueve); removeEventListener("click", toca);

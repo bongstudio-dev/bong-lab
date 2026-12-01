@@ -29,8 +29,8 @@ const FONDOS = {
   paisaje: { ...COMUN, imagen: sitio("productos/fondo-paisaje.jpg"), zonas: true, colorCampo: "verde", umbral: 8, celda: 12, contraste: 160,
     brillo: 0, encuadre: 50, viento: 22, angulo: 0, densidad: 20, velocidad: 25, forma: "trigo" },
   dither: { ...COMUN, celda: 18, angulo: 11, densidad: 15, degrade: 45, contraste: 130, velocidad: 40, forma: "urea",
-    // La onda de las solapas en desktop (761 px o más); lo que no está acá queda como en mobile. Se ajusta con ?tweaker.
-    ondaDesktop: { carga: .5, destello: .36, cambio: .45 } },
+    // La onda de las solapas en desktop (761 px o más): más corta, ancha y suave que la de mobile, con destello fuerte en el botón.
+    ondaDesktop: { carga: .19, apagado: 1.7, grosor: 80, ensancha: 400, duracion: .7, frenado: .55, destello: 1.76, halo: 42, cambio: .71 } },
 };
 const cfgFondo = fondo === "foto" ? null : FONDOS[fondo];
 const url = new URL(Astro.url.pathname, Astro.site);
@@ -61,84 +61,7 @@ const url = new URL(Astro.url.pathname, Astro.site);
   {cfgFondo && <script is:inline src={sitio("componentes/c/fondos-motor.js")}></script>}
   {cfgFondo && <script is:inline define:vars={{ cfgFondo }}>
     // El fondo de Formas: sin WebGL 2 queda el verde liso de .pr-fondo; con movimiento reducido, un solo cuadro quieto.
-    window.PF_FONDO_CFG_ONDA = cfgFondo.ondaDesktop;
     if (window.PFFondo) window.PF_FONDO = window.PFFondo(document.querySelector(".pr-fondo__lienzo"), cfgFondo);
-  </script>}
-  {cfgFondo && <script is:inline>
-    // ── Panel de ajustes de la onda expansiva de desktop (solo con ?tweaker en el link) ──────────────
-    // Cambia los valores de la onda en vivo; el estado queda en el link (?tweaker&carga=0.5&grosor=24...) y "Copiar valores" lo copia.
-    // "Probar" lanza la onda desde la solapa elegida. En pantallas de menos de 761 px la onda es la de mobile y el panel no cambia nada.
-    (function () {
-      var q0 = new URLSearchParams(location.search), F = window.PF_FONDO;
-      if (!q0.has("tweaker") || !F || !F.ajustarOnda) return;
-      var AJ = [
-        ["carga", "Vida del frente", 0, 2, .01, ""],
-        ["apagado", "Se apaga al viajar", .2, 5, .05, ""],
-        ["grosor", "Grosor al salir", 4, 200, 1, "px"],
-        ["ensancha", "Cuánto se ensancha", 0, 400, 1, "px"],
-        ["duracion", "Duración", .3, 5, .05, "s"],
-        ["frenado", "Frenado", .5, 6, .05, ""],
-        ["destello", "Destello del botón", 0, 2, .01, ""],
-        ["halo", "Alcance del destello", 5, 300, 1, "px"],
-        ["cambio", "Cuánto cambia el dibujo", 0, 2, .01, ""]
-      ];
-      var DEF = Object.assign({}, F.ondaBase, window.PF_FONDO_CFG_ONDA || {}), VAL = {};
-      AJ.forEach(function (c) { var u = parseFloat(q0.get(c[0])); VAL[c[0]] = isNaN(u) ? DEF[c[0]] : Math.min(c[3], Math.max(c[2], u)); });
-      var st = document.createElement("style");
-      st.textContent = ".pr-aj{position:fixed;z-index:90;top:88px;right:16px;width:272px;max-height:calc(100svh - 104px);overflow:auto;box-sizing:border-box;padding:10px 12px 12px;border-radius:16px;background:#fff;border:1px solid rgb(10 30 74/.14);color:#0a1e4a;font:400 13px/1.3 'DM Sans',system-ui,sans-serif}" +
-        ".pr-aj__cab{display:flex;align-items:center;gap:8px}.pr-aj__cab b{flex:1;font-weight:600}" +
-        ".pr-aj button{font:inherit;color:inherit;cursor:pointer;border:1px solid rgb(10 30 74/.18);background:transparent;border-radius:999px;padding:3px 9px}" +
-        ".pr-aj__cuerpo{display:flex;flex-direction:column;gap:8px;margin-top:10px}.pr-aj--plegado .pr-aj__cuerpo{display:none}" +
-        ".pr-aj__ctl{display:grid;gap:2px}.pr-aj__fila{display:flex;align-items:center;justify-content:space-between;gap:8px}.pr-aj__fila>span{flex:1}" +
-        ".pr-aj__fila input{width:100%;accent-color:#2D8035}.pr-aj__fila output{min-width:48px;text-align:right;font-variant-numeric:tabular-nums}" +
-        ".pr-aj__nota{margin:0;opacity:.7}.pr-aj__pie{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;margin-top:4px}";
-      document.head.appendChild(st);
-      var panel = document.createElement("aside");
-      panel.className = "pr-aj"; panel.setAttribute("aria-label", "Ajustes de la onda");
-      panel.innerHTML = '<div class="pr-aj__cab"><b>Onda · desktop</b><button type="button" data-probar>Probar</button>' +
-        '<button type="button" class="pr-aj__pliega" aria-expanded="true" aria-label="Plegar">–</button></div>' +
-        '<div class="pr-aj__cuerpo">' + AJ.map(function (c) {
-          return '<label class="pr-aj__ctl"><span class="pr-aj__fila"><span>' + c[1] + '</span><output data-o="' + c[0] + '"></output></span>' +
-            '<span class="pr-aj__fila"><input type="range" data-k="' + c[0] + '" min="' + c[2] + '" max="' + c[3] + '" step="' + c[4] + '"></span></label>';
-        }).join("") +
-        '<p class="pr-aj__nota">Frenado alto: sale rápido y frena antes. Apagado alto: la carga se apaga cerca del botón. Cada solapa (o Probar) lanza una onda con estos valores.</p>' +
-        '<div class="pr-aj__pie"><button type="button" data-reset>Restablecer</button><button type="button" data-copiar>Copiar valores</button></div></div>';
-      document.body.appendChild(panel);
-      function fmt(c) { var v = VAL[c[0]]; return (c[4] >= 1 ? String(Math.round(v)) : v.toFixed(2)) + c[5]; }
-      function link() {
-        var q = new URLSearchParams(location.search); q.delete("tweaker");
-        AJ.forEach(function (c) { q.set(c[0], c[4] >= 1 ? Math.round(VAL[c[0]]) : VAL[c[0]].toFixed(2)); });
-        return location.pathname + "?tweaker&" + q + location.hash;
-      }
-      function pintar() {
-        AJ.forEach(function (c) {
-          panel.querySelector('[data-k="' + c[0] + '"]').value = VAL[c[0]];
-          panel.querySelector('[data-o="' + c[0] + '"]').textContent = fmt(c);
-        });
-      }
-      function aplicar() { F.ajustarOnda(VAL); pintar(); try { history.replaceState(null, "", link()); } catch (e) {} }
-      function probar() {
-        var b = document.querySelector('#pf-solapas [aria-pressed="true"]') || document.querySelector("#pf-solapas [data-solapa]");
-        if (b) F.onda(b.getBoundingClientRect(), parseFloat(getComputedStyle(b).borderTopLeftRadius) || 0);
-      }
-      panel.addEventListener("input", function (e) { var k = e.target.dataset && e.target.dataset.k; if (!k) return; VAL[k] = +e.target.value; aplicar(); });
-      panel.addEventListener("change", function (e) { if (e.target.dataset && e.target.dataset.k) probar(); });
-      panel.addEventListener("click", function (e) {
-        var b = e.target.closest("button"); if (!b) return;
-        if (b.classList.contains("pr-aj__pliega")) {
-          var pleg = panel.classList.toggle("pr-aj--plegado");
-          b.textContent = pleg ? "+" : "–"; b.setAttribute("aria-expanded", String(!pleg)); b.setAttribute("aria-label", pleg ? "Desplegar" : "Plegar");
-        } else if (b.hasAttribute("data-probar")) probar();
-        else if (b.hasAttribute("data-reset")) { Object.assign(VAL, DEF); aplicar(); probar(); }
-        else if (b.hasAttribute("data-copiar")) {
-          var txt = "ondaDesktop: { " + AJ.map(function (c) { return c[0] + ": " + (c[4] >= 1 ? Math.round(VAL[c[0]]) : +VAL[c[0]].toFixed(2)); }).join(", ") + " }\n" + location.origin + link();
-          var listo = function () { b.textContent = "Copiado"; setTimeout(function () { b.textContent = "Copiar valores"; }, 1400); };
-          if (navigator.clipboard) navigator.clipboard.writeText(txt).then(listo, function () { prompt("Valores", txt); });
-          else prompt("Valores", txt);
-        }
-      });
-      aplicar();
-    })();
   </script>}
   <script is:inline>
     // Barra sólida cuando la tarjeta de la cabecera llega a ella (igual que en la Biblioteca) y el alto de la barra para el CSS.
