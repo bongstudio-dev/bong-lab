@@ -69,11 +69,14 @@ export function transicion(variante) {
 export const CAMPO = { css: compartido("campo/campo.css"), js: compartido("campo/campo.js") };
 
 // --- Pie del sitio: el componente "Pie de página" de la librería (c/pie.js), Institucional sobre azul con la línea ética ---
+// Variante y links salen de profertil/componentes/pie-sitio.js, que comparten las páginas estáticas.
 const PIE_COMP = componente(["formas.js", "c/pie.js"]);
-const PIE_S = { variante: "institucional", fondo: "azul", etica: true };
+const PIE_SITIO = (() => { const ctx = {}; ctx.window = ctx; vm.createContext(ctx);
+  vm.runInContext(fs.readFileSync(path.join(COMP, "pie-sitio.js"), "utf8"), ctx); return ctx.PIE_SITIO; })();
 export const PIE = {
-  html: PIE_COMP.html(PIE_S).replace('<footer class="pf-pie"', '<footer class="pf-pie" data-variante="institucional" data-fondo="azul"'),
-  css: PIE_COMP.css(PIE_S),
+  // raiz: la URL de /profertil/ en el sitio publicado; actual: la de la página, para marcar su link.
+  html: (raiz, actual) => PIE_SITIO.html(PIE_COMP, raiz, actual),
+  css: PIE_COMP.css(PIE_SITIO.estado),
 };
 
 // Arma el script de una página: su archivo de src/paginas con los datos puestos en sus marcas (/*__NOMBRE__*/...).

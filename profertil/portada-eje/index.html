@@ -443,26 +443,30 @@ h1, h2, h3, p, figure { margin: 0; }
 .pe-cierre .pf-boton-color { color: var(--par-boton); }
 
 /* ── Cierre con Formas (?cierre=formas) ──
-   Una columna por página interna del eje, a pantalla completa, separadas por un filete. Cada foto va recortada con una
-   Forma del sistema (máscara armada desde formas.js). Entrada: la Forma crece desde el 50% de su tamaño cuando la
-   columna entra en pantalla, una vez, con una curva que sale rápido y frena largo. La foto, más alta que la Forma, se
-   corre atada al scroll (animation-timeline: la mueve el navegador, sin JS por cuadro). Toda la columna es el link. */
+   Va antes del cierre de siempre, sobre el mismo color dominante de las secciones (--par-1): las Formas del empalme del
+   cierre cuelgan de este fondo. Una columna por página interna del eje, a pantalla completa, separadas por filetes que
+   se dibujan atados al scroll. Cada foto va recortada con una Forma del sistema (máscara armada desde formas.js) que
+   crece del 50% a su tamaño cuando entra en pantalla, una vez, con una curva que sale rápido y frena largo. La foto, más
+   alta que la Forma, se corre atada al scroll mientras cruza la pantalla. Todo lo atado al scroll lo mueve el navegador (animation-timeline), sin JS
+   por cuadro. Toda la columna es el link. --cf-alto: alto del escenario de la Forma; --cf-ancho: ancho máximo. */
 .pe-cf { display: none; }
-[data-cierre="formas"] .pe-cierre { display: none; }
-[data-cierre="formas"] .pe-cf { display: grid; overflow: clip; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); min-height: 100svh; background: var(--par-2); color: var(--par-2-texto); }
+[data-cierre="formas"] .pe-cf { --cf-alto: 40svh; --cf-ancho: 20vw; display: grid; overflow: clip; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); min-height: 100svh; background: var(--par-1); color: var(--par-1-texto); }
 /* Arriba y no centrado: así las Formas y los títulos de todas las columnas arrancan a la misma altura. */
-.pe-cf__item { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: clamp(28px, 4svh, 48px); padding: clamp(112px, 15svh, 170px) clamp(20px, 3vw, 48px) clamp(56px, 8svh, 96px);
-  color: inherit; text-decoration: none; text-align: center; -webkit-tap-highlight-color: transparent; }
-.pe-cf__item + .pe-cf__item { border-left: 1px solid color-mix(in srgb, var(--par-2-texto) 45%, transparent); }
-/* La Forma va centrada en un escenario de alto fijo: así los títulos de las columnas quedan a la misma altura
-   aunque cada Forma tenga otra proporción. */
-.pe-cf__escena { display: flex; align-items: center; justify-content: center; width: 100%; height: var(--cf-alto, 50svh); }
-.pe-cf__forma { --t: 50%; position: relative; overflow: hidden; width: min(100%, 26vw, calc(var(--cf-alto, 50svh) * var(--ar))); aspect-ratio: var(--ar);
+.pe-cf__item { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: clamp(24px, 3.4svh, 40px); padding: clamp(120px, 18svh, 200px) clamp(20px, 3vw, 48px) clamp(72px, 10svh, 120px);
+  color: inherit; text-decoration: none; text-align: center; -webkit-tap-highlight-color: transparent; view-timeline: --pe-cf-item block; }
+/* La Forma va centrada en un escenario de alto fijo: los títulos quedan alineados aunque cada Forma tenga otra proporción. */
+.pe-cf__escena { display: flex; align-items: center; justify-content: center; width: 100%; height: var(--cf-alto); }
+.pe-cf__forma { --t: 50%; position: relative; overflow: hidden; width: min(100%, var(--cf-ancho), calc(var(--cf-alto) * var(--ar))); aspect-ratio: var(--ar);
   -webkit-mask: var(--mascara) center / var(--t) auto no-repeat; mask: var(--mascara) center / var(--t) auto no-repeat; }
 .pe-cf__forma img { position: absolute; left: 0; top: -12%; width: 100%; height: 124%; object-fit: cover; }
-.pe-cf .pe-h2 { font-size: clamp(36px, 3.6vw, 60px); line-height: 1.02; }
+.pe-cf .pe-h2 { font-size: clamp(32px, 3.2vw, 52px); line-height: 1.02; }
 .pe-cf .pf-boton-color { color: var(--par-boton); pointer-events: none; }
-.pe-cf__item:focus-visible { outline: 2px solid var(--par-2-texto); outline-offset: -8px; }
+.pe-cf__item:focus-visible { outline: 2px solid var(--par-1-texto); outline-offset: -8px; }
+/* Filetes: uno a la izquierda de cada columna salvo la primera. Se dibujan de arriba hacia abajo mientras la sección
+   entra, el segundo un poco después que el primero. Sin soporte de animaciones atadas al scroll, quedan dibujados. */
+.pe-cf__item + .pe-cf__item::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 1px; background: color-mix(in srgb, var(--par-1-texto) 40%, transparent); transform-origin: 50% 0; }
+@keyframes pe-cf-linea { from { scale: 1 0; } to { scale: 1 1; } }
+@keyframes pe-cf-linea-x { from { scale: 0 1; } to { scale: 1 1; } }
 @keyframes pe-cf-foto { from { translate: 0 -9.5%; } to { translate: 0 9.5%; } }
 @media (prefers-reduced-motion: no-preference) {
   .pe-cf__forma { transition: -webkit-mask-size 2s cubic-bezier(.19, 1, .22, 1), mask-size 2s cubic-bezier(.19, 1, .22, 1); }
@@ -470,7 +474,9 @@ h1, h2, h3, p, figure { margin: 0; }
   .pe-cf__item:nth-child(3) .pe-cf__forma { transition-delay: .24s; }
   .pe-cf__forma img { transition: scale 3s cubic-bezier(.19, 1, .22, 1); }
   @supports (animation-timeline: view()) {
-    .pe-cf__forma img { animation: pe-cf-foto linear both; animation-timeline: view(); animation-range: cover 0% cover 50%; }
+    .pe-cf__forma img { animation: pe-cf-foto linear both; animation-timeline: view(); animation-range: cover 0% cover 100%; }
+    .pe-cf__item + .pe-cf__item::before { animation: pe-cf-linea linear both; animation-timeline: --pe-cf-item; animation-range: entry 0% entry 80%; }
+    .pe-cf__item:nth-child(3)::before { animation-range: entry 15% entry 100%; }
   }
 }
 @media (prefers-reduced-motion: reduce) { .pe-cf__forma { --t: 100%; } }
@@ -481,16 +487,21 @@ h1, h2, h3, p, figure { margin: 0; }
   .pe-cf__item:hover .pf-boton-color { background: var(--color-blanco); }
   .pe-cf__item:hover .pf-boton-color svg { transform: translateX(3px); }
 }
-/* Celular y tablet vertical: las columnas se apilan, cada una casi una pantalla, con el filete arriba. */
+/* Celular y tablet vertical: las columnas se apilan, cada una casi una pantalla; el filete va arriba y se dibuja de
+   izquierda a derecha cuando la columna entra. */
 @media (max-width: 760px) {
-  [data-cierre="formas"] .pe-cf { grid-auto-flow: row; }
-  .pe-cf__item { min-height: 86svh; box-sizing: border-box; padding: 72px 20px; }
-  .pe-cf__item:first-child { padding-top: 112px; }
-  .pe-cf__item + .pe-cf__item { border-left: 0; border-top: 1px solid color-mix(in srgb, var(--par-2-texto) 45%, transparent); }
-  .pe-cf { --cf-alto: 46svh; }
-  .pe-cf__forma { width: min(78vw, calc(var(--cf-alto) * var(--ar))); }
+  [data-cierre="formas"] .pe-cf { --cf-alto: 38svh; --cf-ancho: 64vw; grid-auto-flow: row; }
+  .pe-cf__item { min-height: 86svh; box-sizing: border-box; padding: 80px 20px; justify-content: center; }
+  .pe-cf__item + .pe-cf__item::before { top: 0; right: 0; bottom: auto; width: auto; height: 1px; transform-origin: 0 50%; }
+  @media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
+    .pe-cf__item + .pe-cf__item::before, .pe-cf__item:nth-child(3)::before { animation-name: pe-cf-linea-x; animation-range: entry 0% entry 60%; }
+  } }
 }
 
+/* ── Pie del sitio ── el componente de la librería con la variante del sitio (pie-sitio.js), armado en el navegador. */
+/* La página termina en el color del cierre: el pie se monta sobre él (sin el aire de marfil de las demás páginas)
+   y sus esquinas redondeadas de arriba quedan sobre ese color. 26px: el radio de arriba del pie. */
+main + .pf-pie { position: relative; z-index: 3; margin-top: -26px; }
 /* ── Barra y selector de par ── */
 .pf-barra__menu > a { text-decoration: none; }
 .pe-pares { position: fixed; z-index: 60; display: flex; align-items: center; gap: 4px; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%); padding: 4px; border-radius: 999px;
@@ -734,17 +745,6 @@ h1, h2, h3, p, figure { margin: 0; }
     </ul>
   </section>
 
-  <section class="pe-cierre" aria-labelledby="t-cierre">
-    <div class="pe-escena" aria-hidden="true">
-      <div class="pe-borde pe-borde--a"></div>
-      <div class="pe-borde pe-borde--b"></div>
-    </div>
-    <div class="pe-cab" data-vel="1.12">
-      <div><h2 class="pe-h2" id="t-cierre">Reporte de Sostenibilidad</h2></div>
-      <a class="pf-boton-color" href="https://rs.profertil.com.ar" target="_blank" rel="noopener">Ver el reporte<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
-    </div>
-  </section>
-
   <nav class="pe-cf" aria-label="Más de Sostenibilidad">
     <a class="pe-cf__item" href="#certificaciones">
       <div class="pe-cf__escena"><div class="pe-cf__forma" data-forma-cierre="industria"><img src="media/fila-certificaciones.webp" alt="" loading="lazy"></div></div>
@@ -757,12 +757,24 @@ h1, h2, h3, p, figure { margin: 0; }
       <span class="pf-boton-color">Ver más<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
     </a>
     <a class="pe-cf__item" href="#comunidad">
-      <div class="pe-cf__escena"><div class="pe-cf__forma" data-forma-cierre="flor"><img src="media/fila-comunidad.webp" alt="" loading="lazy"></div></div>
+      <div class="pe-cf__escena"><div class="pe-cf__forma" data-forma-cierre="plantas"><img src="media/fila-comunidad.webp" alt="" loading="lazy"></div></div>
       <h2 class="pe-h2">Comunidad</h2>
       <span class="pf-boton-color">Ver más<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
     </a>
   </nav>
+
+  <section class="pe-cierre" aria-labelledby="t-cierre">
+    <div class="pe-escena" aria-hidden="true">
+      <div class="pe-borde pe-borde--a"></div>
+      <div class="pe-borde pe-borde--b"></div>
+    </div>
+    <div class="pe-cab" data-vel="1.12">
+      <div><h2 class="pe-h2" id="t-cierre">Reporte de Sostenibilidad</h2></div>
+      <a class="pf-boton-color" href="https://rs.profertil.com.ar" target="_blank" rel="noopener">Ver el reporte<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+    </div>
+  </section>
 </main>
+<div id="pie-sitio"></div>
 
 
 <div class="pe-pares" hidden>
@@ -787,10 +799,21 @@ h1, h2, h3, p, figure { margin: 0; }
   window.Libreria = { piezas: {}, sumar: function (d) { this.piezas[d.id] = d; } };
 </script>
 <script src="../componentes/c/revela-scroll.js"></script>
+<script src="../componentes/c/pie.js"></script>
+<script src="../componentes/pie-sitio.js"></script>
 <script src="vendor/lenis-1.3.27.min.js"></script>
 <script>
 (function () {
   document.getElementById("logo").innerHTML = window.LOGO_BLANCO;
+
+  // Pie del sitio: el mismo componente y la misma variante que todas las páginas (pie-sitio.js). Sus links van a las
+  // páginas del sitio, que están un nivel arriba.
+  (function () {
+    var pieza = window.Libreria.piezas.footer, P = window.PIE_SITIO, lugar = document.getElementById("pie-sitio");
+    if (!pieza || !P || !lugar) return;
+    var estilo = document.createElement("style"); estilo.id = "pf-pie-css"; estilo.textContent = pieza.css(P.estado); document.head.appendChild(estilo);
+    lugar.outerHTML = P.html(pieza, new URL("../", location.href).pathname, location.pathname);
+  })();
 
   // Cierre con Formas: cada caja toma la Forma del sistema como máscara y su proporción. La Forma crece al entrar.
   if (document.documentElement.dataset.cierre === "formas") {
