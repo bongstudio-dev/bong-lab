@@ -379,7 +379,8 @@ h1, h2, h3, p, figure { margin: 0; }
   .pe-fila__txt p { font-size: 19px; }
   .pe-cierre { padding-inline: 20px; }
   /* Pila de tarjetas. Cada foto queda fija con su borde de abajo a --pila-foto de la pantalla; su texto sube y pasa
-     por debajo de ella, y la foto siguiente entra por abajo y se apila encima. Las filas se disuelven (display:
+     por encima de ella con el fondo sólido de la sección, y la foto siguiente entra por abajo y se apila encima. Fotos y
+     textos comparten z-index: se pintan en el orden del documento (foto 1, texto 1, foto 2, texto 2…). Las filas se disuelven (display:
      contents) para que todas las fotos se peguen dentro de la misma lista: así la nueva tapa a la anterior en vez de
      empujarla. El texto ocupa justo el resto de la pantalla y va centrado, con el mismo aire arriba y abajo: en el
      cuadro en que la foto siguiente asoma por abajo, el texto queda entero entre las dos. Sin paralaje en el texto,
@@ -387,8 +388,8 @@ h1, h2, h3, p, figure { margin: 0; }
      texto sigue con la página. */
   .pe-filas { --pila-foto: 46svh; }
   .pe-fila { display: contents; }
-  .pe-fila__foto, .pe-fila:nth-child(even) .pe-fila__foto { position: sticky; z-index: 2; top: calc(var(--pila-foto) - 100vw * 610 / 390); }
-  .pe-fila__txt { position: relative; z-index: 1; box-sizing: border-box; min-height: calc(100svh - var(--pila-foto)); justify-content: center; padding: 40px 5.128vw; }
+  .pe-fila__foto, .pe-fila:nth-child(even) .pe-fila__foto { position: sticky; z-index: 1; top: calc(var(--pila-foto) - 100vw * 610 / 390); }
+  .pe-fila__txt { position: relative; z-index: 1; background: var(--par-1); box-sizing: border-box; min-height: calc(100svh - var(--pila-foto)); justify-content: center; padding: 40px 5.128vw; }
   .pe-filas .pe-fila__txt[data-vel] { animation: none; translate: none; }
 }
 /* ── Forma de paso (hero → Cifras → secciones) ──
