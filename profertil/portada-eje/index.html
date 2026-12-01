@@ -926,7 +926,9 @@ h1, h2, h3, p, figure { margin: 0; }
   }
   // Sin animaciones atadas al scroll (Safari anterior al 26), el crecimiento, el apagado de la copia de la foto y el
   // título los mueve el JS en cada cuadro (cuadroForma), con las mismas cuentas.
-  var lineaCSS = window.CSS && CSS.supports && CSS.supports("animation-timeline: scroll()");
+  // En WebKit (Safari, y todo navegador de iPhone) va siempre por JS: dice soportarlas pero no aplica este recorte.
+  var webkit = /AppleWebKit/.test(navigator.userAgent) && !/Chrome\/|Edg\//.test(navigator.userAgent);
+  var lineaCSS = !webkit && window.CSS && CSS.supports && CSS.supports("animation-timeline: scroll()");
   var cabS = document.querySelector(".pe-secciones > .pe-cab"), FC = null;
   var estiloForma = document.createElement("style");
   document.head.appendChild(estiloForma);
@@ -957,12 +959,13 @@ h1, h2, h3, p, figure { margin: 0; }
     // Un px antes del empalme la Forma de la sección mide cero (todos sus puntos en el ancla): antes no se ve nada.
     var total = G + 1, cuadros = "0% { clip-path: " + formaPath(ax0 - sr.left, EMP, 0) + "; }";
     for (var n = 0; n <= PASOS; n++) cuadros += ((1 + G * n / PASOS) / total * 100).toFixed(3) + "% { clip-path: " + cuadroG(n / PASOS) + "; }";
-    if (!lineaCSS) {
+    function porJS() {
+      estiloForma.textContent = "";
       FC = { yE: yE, G: G, cuadroG: cuadroG, cero: formaPath(ax0 - sr.left, EMP, 0) };
       secciones._clipPath = formaB._visibility = cabS._opacity = undefined;
-      cuadroForma(true);
-      return;
+      cuadroForma();
     }
+    if (!lineaCSS) { porJS(); return; }
     var px = function (v) { return v.toFixed(1) + "px"; };
     estiloForma.textContent = "@keyframes pe-forma-crece {" + cuadros + "}" +
       "@media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: scroll()) {" +
@@ -971,6 +974,9 @@ h1, h2, h3, p, figure { margin: 0; }
       "[data-forma] .pe-secciones > .pe-cab { animation: pe-capa linear both, pe-forma-titulo cubic-bezier(.33, 1, .68, 1) both; animation-timeline: view(), scroll(root);" +
       " animation-range: cover 0% cover 100%, " + px(yE + G * .55) + " " + px(yE + G * .95) + "; }" +
       "}}";
+    // WebKit (Safari y Chrome en iPhone) dice que tiene animaciones atadas al scroll pero no aplica esta: antes del
+    // empalme la sección tendría que estar recortada a cero. Si no lo está, el JS se hace cargo.
+    if (scrollY < yE - 1 && getComputedStyle(secciones).clipPath.indexOf("path") < 0) porJS();
   }
 
   function cuadroForma() {
