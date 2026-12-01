@@ -9,13 +9,12 @@
   --pr-tinta: var(--verde); --pr-comp: var(--verde-claro);
   --titulo: var(--pr-tinta); --chip-fondo: color-mix(in srgb, var(--pr-tinta) 16%, #fff); --chip-texto: var(--pr-tinta); --chip-activo: var(--pr-tinta);
   --barra: rgb(45 128 53 / .94); }
-/* Las piezas del sitio que en base.css van fijas en azul, acá en el verde de la sección. El pie queda en azul, como en todo el sitio. */
+/* Las piezas del sitio que en base.css van fijas en azul, acá en el verde de la sección. El pie y el ancla para volver arriba quedan en azul, como en todo el sitio. */
 .pf-barra__menu > [aria-current], .pf-barra__busca.pf-abierto .pf-barra__lupa, .pf-saltar, .pf-result-text b, .pf-f-clear,
 .pf-selector button[aria-pressed="true"], .pf-solapas__tinta { color: var(--pr-tinta); }
 @media (hover: hover) and (pointer: fine) { .pf-barra__cerrar:hover { color: var(--pr-tinta); } }
 .pf-barra__cerrar:active { color: var(--pr-tinta); }
 .pf-barra--solida::before { box-shadow: 0 10px 30px -18px rgb(10 40 15 / .7); }
-.pf-ancla-cuerpo { background: var(--pr-tinta); }
 .pf-pastilla { --pc: var(--pr-tinta); }
 @media (hover: hover) and (pointer: fine) { .pf-chip:hover { background: color-mix(in srgb, var(--pr-tinta) 28%, #fff); } }
 @media (hover: none) { .pf-chip:active { background: color-mix(in srgb, var(--pr-tinta) 28%, #fff); } }
