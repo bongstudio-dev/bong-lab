@@ -56,16 +56,19 @@
 <link rel="stylesheet" href="../componentes/base.css">
 <link rel="stylesheet" href="vendor/lenis-1.3.27.css">
 <script>
-  // Ancla de las filas para comparar: ?ancla=a, ?ancla=b o ?ancla=b2. Sin el parámetro, la página de siempre.
-  (function () { try { var a = new URLSearchParams(location.search).get("ancla"); if (/^(a|b|b2|c|c2|c3)$/.test(a || "")) document.documentElement.dataset.ancla = a; } catch (e) {} })();
+  // Ancla de las filas. Por defecto c (la foto entra con un giro leve y se endereza). Para comparar: ?ancla=a, b, b2,
+  // c2 o c3; ?ancla=0 deja las filas sueltas sin ancla. Con ?pila= no se aplica ninguna (ver abajo).
+  (function () { try { var q = new URLSearchParams(location.search), a = q.get("ancla");
+    if (a === null && !/^(alterna|uno)$/.test(q.get("pila") || "")) a = "c";
+    if (/^(a|b|b2|c|c2|c3)$/.test(a || "")) document.documentElement.dataset.ancla = a; } catch (e) {} })();
   // Forma capas que nace en el hero, viaja por Cifras y se vuelve la sección de abajo. Apagada con ?forma=0, con las anclas b y b2 (su eje
   // ocupa el mismo carril) y con movimiento reducido.
   (function () { try { var q = new URLSearchParams(location.search), a = q.get("ancla");
     if (q.get("forma") !== "0" && a !== "b" && a !== "b2" && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.dataset.forma = ""; } catch (e) {} })();
-  // Filas como cards apiladas en escritorio, con fondo oscuro y claro alternado. ?pila=0 vuelve a las filas sueltas,
-  // ?pila=uno apila con todas las cards del mismo color. Sin efecto con un ancla de comparación.
-  (function () { try { var q = new URLSearchParams(location.search), p = q.get("pila");
-    if (p !== "0" && !q.get("ancla")) document.documentElement.dataset.pila = p === "uno" ? "uno" : "alterna"; } catch (e) {} })();
+  // Filas como cards apiladas en escritorio, guardadas para comparar: ?pila=alterna (fondo oscuro y claro alternado)
+  // o ?pila=uno (todas las cards del mismo color).
+  (function () { try { var p = new URLSearchParams(location.search).get("pila");
+    if (/^(alterna|uno)$/.test(p || "")) document.documentElement.dataset.pila = p; } catch (e) {} })();
 </script>
 <link rel="preload" as="image" href="media/hero.webp" media="(min-width: 761px)">
 <link rel="preload" as="image" href="media/hero-chica.webp" media="(max-width: 760px)">
@@ -297,8 +300,8 @@ h1, h2, h3, p, figure { margin: 0; }
     [data-pila] .pe-fila:nth-child(5), [data-pila] .pe-fila:nth-child(5)::after { animation-timeline: --pe-c6; }
   }
 }
-/* ── Ancla de las filas: variantes para comparar (?ancla=a, b, b2, c, c2 y c3), solo en escritorio ──────────
-   Sin el parámetro no se aplica nada de esto. Todas comparten el espaciado: cada foto mide el 85% del alto de
+/* ── Ancla de las filas: c por defecto, y variantes para comparar (?ancla=a, b, b2, c2 y c3), solo en escritorio ─
+   Con ?ancla=0 o ?pila= no se aplica nada de esto. Todas comparten el espaciado: cada foto mide el 85% del alto de
    pantalla y entre filas quedan 32 px, con la foto a media pantalla sangrando al borde.
    - a: solapa. El JS recorta cada foto con un trazado (clip-path: path()) que se recalcula con el scroll.
    - b y b2: eje. La línea de Cifras sigue dentro de las filas (capa .pe-eje que arma el JS). */
@@ -811,7 +814,7 @@ h1, h2, h3, p, figure { margin: 0; }
     });
   }
 
-  // ── Ancla de las filas (solo con ?ancla= y en escritorio) ───────────────────────────────────────────
+  // ── Ancla de las filas (c por defecto, solo en escritorio) ───────────────────────────────────────────
   var ancla = raiz.dataset.ancla || "", escritorio = matchMedia("(min-width: 901px)");
   var secciones = document.querySelector(".pe-secciones");
   var fotosFila = [].slice.call(secciones.querySelectorAll(".pe-fila__foto"));
