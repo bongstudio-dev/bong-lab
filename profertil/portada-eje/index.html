@@ -1143,18 +1143,23 @@ h1, h2, h3, p, figure { margin: 0; }
       cuadroCapas(true); pintarAJ();
       try { history.replaceState(null, "", linkAJ()); } catch (e) {}
     };
-    var esperaAJ = 0;
+    // Al soltar un control la página se recarga con los valores nuevos en el link y vuelve al mismo lugar del scroll:
+    // así cada prueba arranca de cero, con todo medido como en una carga normal.
+    var recargarAJ = function () {
+      try { sessionStorage.setItem("peAjScroll", String(scrollY)); } catch (e) {}
+      location.replace(linkAJ());
+    };
     panel.addEventListener("input", function (e) {
       var k = e.target.dataset && e.target.dataset.k; if (!k) return;
       VAL[k] = +e.target.value; pintarAJ();
-      cancelAnimationFrame(esperaAJ); esperaAJ = requestAnimationFrame(aplicarAJ);
     });
+    panel.addEventListener("change", function (e) { if (e.target.dataset && e.target.dataset.k) recargarAJ(); });
     panel.addEventListener("click", function (e) {
       var b = e.target.closest("button"); if (!b) return;
       if (b.classList.contains("pe-aj__pliega")) {
         var pleg = panel.classList.toggle("pe-aj--plegado");
         b.textContent = pleg ? "+" : "–"; b.setAttribute("aria-expanded", String(!pleg)); b.setAttribute("aria-label", pleg ? "Desplegar" : "Plegar");
-      } else if (b.hasAttribute("data-reset")) { Object.assign(VAL, DEF); aplicarAJ(); }
+      } else if (b.hasAttribute("data-reset")) { Object.assign(VAL, DEF); recargarAJ(); }
       else if (b.hasAttribute("data-copiar")) {
         var txt = AJ.map(function (c) { return c[2].toLowerCase() + " " + fmtAJ(c); }).join(", ") + "\n" + location.origin + linkAJ();
         var listo = function () { b.textContent = "Copiado"; setTimeout(function () { b.textContent = "Copiar valores"; }, 1400); };
@@ -1163,6 +1168,13 @@ h1, h2, h3, p, figure { margin: 0; }
       }
     });
     aplicarAJ();
+    var volverAJ = null;
+    try { volverAJ = sessionStorage.getItem("peAjScroll"); sessionStorage.removeItem("peAjScroll"); } catch (e) {}
+    if (volverAJ !== null) {
+      if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+      var irAJ = function () { var y = +volverAJ; if (lenis && lenis.scrollTo) lenis.scrollTo(y, { immediate: true, force: true }); else scrollTo(0, y); };
+      irAJ(); addEventListener("load", function () { medir(); irAJ(); cuadroCapas(true); });
+    }
   }
 
   // El dock de colores (par y barra) aparece solo con ?colores en el link; sin él la página queda limpia.
