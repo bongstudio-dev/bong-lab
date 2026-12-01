@@ -179,7 +179,7 @@ h1, h2, h3, p, figure { margin: 0; }
    arco queda cerca de la mitad de la pantalla; la caja de la foto se estira hacia arriba (--sube) para que el domo de
    la Forma no se corte en recto, y la imagen queda donde estaba respecto de su caja original (--h0). La entrada arranca
    más agrandada (--k0) para cubrir toda la primera pantalla antes de alejarse. */
-:root { --escena-ancho: 1150; --escena-baja: 300; --foto-esc: 1.24; --formas-esc: .83; --formas-baja: 340; --bajada-aire: 231; }
+:root { --escena-ancho: 810; --escena-baja: 340; --foto-esc: 1.24; --formas-esc: .81; --formas-baja: 340; --bajada-aire: 231; }
 @media (max-width: 900px) {
   .pe-hero { --e: calc(100vw / var(--escena-ancho)); --baja: calc(var(--escena-baja) * var(--e));
     padding-top: calc(842 * var(--e) + var(--baja) + clamp(48px, 142 * var(--e), 160px) + var(--bajada-aire) * 1px); }   /* --bajada-aire: aire extra antes de la bajada, en px */
