@@ -527,9 +527,9 @@ h1, h2, h3, p, figure { margin: 0; }
    color intermedio. Cuando llega la sección de las filas, la sección se recorta con la misma Forma, colgada de su
    borde, y las panzas crecen hasta cubrir la pantalla. El título de la sección aparece en el último tramo.
    La Forma pasa por Cifras a --forma-cifras de la pantalla y prende cada tarjeta a su paso (ver medirBajada en el JS).
-   Cuando ya no quedan tarjetas baja hasta --forma-fija, la altura del empalme, y ahí empieza el crecimiento.
+   Cuando ya no quedan tarjetas, en el mismo scroll baja hacia --forma-fija y crece: el empalme es donde estaba fija.
    --forma-alto: alto de la Forma chica · --forma-aire: aire arriba y abajo de la Forma en el hero ·
-   --forma-cifras: altura en pantalla en el hero y en Cifras (0 arriba, 1 abajo) · --forma-fija: altura del empalme ·
+   --forma-cifras: altura en pantalla en el hero y en Cifras (0 arriba, 1 abajo) · --forma-fija: hacia dónde baja mientras crece ·
    --forma-baja: px de scroll por cada px que baja la Forma · --forma-crece: tramo de scroll del crecimiento, en altos de pantalla.
    Mientras dura el paso, la foto de Cifras sigue una pantalla entera debajo de la sección (--solape = 100svh): así lo
    que rodea a la Forma es siempre foto. */
@@ -923,7 +923,10 @@ h1, h2, h3, p, figure { margin: 0; }
       r.fa = t - Fc - S / 2; r.fb = Math.max(r.fa + 1, t + h / 2 - Fc);
     });
     var drop = (fija - alta) * H, ini = filas[filas.length - 1].fb, largo = Math.max(1, Math.abs(drop) * ritmo);
-    var yE = arriba(secciones) - (H * fija - S / 2 - EMP), cola = Math.max(0, ini + largo - yE);
+    // La bajada y el crecimiento van juntos: el empalme cae justo cuando la Forma deja de estar fija (ini), con la
+    // Forma todavía a --forma-cifras. La foto se estira o se acorta lo justo para que la sección llegue ahí (--forma-cola
+    // puede ser negativa: la sección se monta antes sobre la foto, que sigue debajo).
+    var yE = arriba(secciones) - (Fc - S / 2 - EMP), cola = Math.max(-H * .9, ini - yE);
     if (cola) datos.style.setProperty("--forma-cola", cola.toFixed(1) + "px");
     BAJA = { ini: ini, largo: largo, drop: drop };
   }
@@ -1158,7 +1161,9 @@ h1, h2, h3, p, figure { margin: 0; }
     var dr = datos.getBoundingClientRect(), lin = enDatos(linea), cxC = dr.left + lin[0] + linea.offsetWidth / 2;
     cxC = Math.min(Math.max(cxC, w / 2 + 8), innerWidth - w / 2 - 8);
     cajaB.style.setProperty("--forma-x", (cxC - w / 2 - dr.left).toFixed(1) + "px");
-    var top0 = H * fija - S / 2;   // la misma altura que el top del sticky (H es 100svh)
+    // El empalme es en el lugar donde la Forma está fija en Cifras (--forma-cifras): desde ahí baja y crece a la vez.
+    var alta = parseFloat(cs.getPropertyValue("--forma-cifras")); if (isNaN(alta)) alta = .62;
+    var top0 = H * alta - S / 2;   // la misma altura que el top del sticky (H es 100svh)
     var sr = secciones.getBoundingClientRect(), Sy = arriba(secciones), W = secciones.offsetWidth;
     var stE = top0 - EMP, G = Math.min(H * crece, stE - 1), stF = stE - G, yE = Sy - stE;
     REV_CAB = { desde: yE + G * TIT, largo: H * .35 };
@@ -1166,9 +1171,12 @@ h1, h2, h3, p, figure { margin: 0; }
     var need = H - stF + 4, lo = s0, hi = 400;
     for (var k = 0; k < 40; k++) { var m = (lo + hi) / 2; if (m * cubre(W / (2 * m)) >= need) hi = m; else lo = m; }
     var s1 = hi, ax0 = cxC - w / 2 + AX * s0, ax1 = W / 2 + sr.left, B = BAJA || { ini: 0, largo: 1, drop: 0 };
+    // Mientras crece, la Forma sigue bajando con su curva (B): su ancla va de donde estaría la Forma chica al borde de
+    // la sección, con el mismo avance g que la escala.
     function cuadroG(g) {
       var s = s0 * Math.pow(s1 / s0, g), axV = ax0 + (ax1 - ax0) * g;
-      return formaPath(axV - AX * s - sr.left, (EMP + g * G) * (1 - g) - AY * s, s);
+      var dy = B.drop * suave(lim((yE + g * G - B.ini) / B.largo));
+      return formaPath(axV - AX * s - sr.left, (EMP + g * G + dy) * (1 - g) - AY * s, s);
     }
     // Un px antes del empalme la Forma de la sección mide cero (todos sus puntos en el ancla): antes no se ve nada.
     var total = G + 1, cuadros = "0% { clip-path: " + formaPath(ax0 - sr.left, EMP, 0) + "; }";
@@ -1326,7 +1334,7 @@ h1, h2, h3, p, figure { margin: 0; }
       ["verde", "--forma-verde", "Aire verde arriba", 0, 120, 1, "svh"],
       ["crece", "--forma-crece", "Largo del crecimiento", .2, 2, .01, ""],
       ["cifras", "--forma-cifras", "Altura en Cifras", .3, .95, .01, ""],
-      ["fija", "--forma-fija", "Altura antes de crecer", .3, .95, .01, ""],
+      ["fija", "--forma-fija", "Altura a la que baja al crecer", .3, .95, .01, ""],
       ["baja", "--forma-baja", "Largo de la bajada", .5, 4, .05, ""],
       ["alto", "--forma-alto", "Tamaño de la Forma chica", 40, 240, 1, "px"],
       ["titulo", "--forma-titulo", "Título aparece desde", 0, .99, .01, ""],
