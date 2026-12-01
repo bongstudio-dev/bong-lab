@@ -79,6 +79,9 @@
   // ocupa el mismo carril) y con movimiento reducido.
   (function () { try { var q = new URLSearchParams(location.search), a = q.get("ancla");
     if (q.get("forma") !== "0" && a !== "b" && a !== "b2" && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.dataset.forma = ""; } catch (e) {} })();
+  // Cierre: por defecto un solo link (el Reporte). ?cierre=formas cambia a una columna por página interna del eje,
+  // cada foto recortada con una Forma del sistema.
+  (function () { try { if (new URLSearchParams(location.search).get("cierre") === "formas") document.documentElement.dataset.cierre = "formas"; } catch (e) {} })();
   // Filas como cards apiladas en escritorio, guardadas para comparar: ?pila=alterna (fondo oscuro y claro alternado)
   // o ?pila=uno (todas las cards del mismo color).
   (function () { try { var p = new URLSearchParams(location.search).get("pila");
@@ -439,6 +442,55 @@ h1, h2, h3, p, figure { margin: 0; }
 .pe-cierre .pe-cab { position: relative; gap: 32px; }
 .pe-cierre .pf-boton-color { color: var(--par-boton); }
 
+/* ── Cierre con Formas (?cierre=formas) ──
+   Una columna por página interna del eje, a pantalla completa, separadas por un filete. Cada foto va recortada con una
+   Forma del sistema (máscara armada desde formas.js). Entrada: la Forma crece desde el 50% de su tamaño cuando la
+   columna entra en pantalla, una vez, con una curva que sale rápido y frena largo. La foto, más alta que la Forma, se
+   corre atada al scroll (animation-timeline: la mueve el navegador, sin JS por cuadro). Toda la columna es el link. */
+.pe-cf { display: none; }
+[data-cierre="formas"] .pe-cierre { display: none; }
+[data-cierre="formas"] .pe-cf { display: grid; overflow: clip; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); min-height: 100svh; background: var(--par-2); color: var(--par-2-texto); }
+/* Arriba y no centrado: así las Formas y los títulos de todas las columnas arrancan a la misma altura. */
+.pe-cf__item { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: clamp(28px, 4svh, 48px); padding: clamp(112px, 15svh, 170px) clamp(20px, 3vw, 48px) clamp(56px, 8svh, 96px);
+  color: inherit; text-decoration: none; text-align: center; -webkit-tap-highlight-color: transparent; }
+.pe-cf__item + .pe-cf__item { border-left: 1px solid color-mix(in srgb, var(--par-2-texto) 45%, transparent); }
+/* La Forma va centrada en un escenario de alto fijo: así los títulos de las columnas quedan a la misma altura
+   aunque cada Forma tenga otra proporción. */
+.pe-cf__escena { display: flex; align-items: center; justify-content: center; width: 100%; height: var(--cf-alto, 50svh); }
+.pe-cf__forma { --t: 50%; position: relative; overflow: hidden; width: min(100%, 26vw, calc(var(--cf-alto, 50svh) * var(--ar))); aspect-ratio: var(--ar);
+  -webkit-mask: var(--mascara) center / var(--t) auto no-repeat; mask: var(--mascara) center / var(--t) auto no-repeat; }
+.pe-cf__forma img { position: absolute; left: 0; top: -12%; width: 100%; height: 124%; object-fit: cover; }
+.pe-cf .pe-h2 { font-size: clamp(36px, 3.6vw, 60px); line-height: 1.02; }
+.pe-cf .pf-boton-color { color: var(--par-boton); pointer-events: none; }
+.pe-cf__item:focus-visible { outline: 2px solid var(--par-2-texto); outline-offset: -8px; }
+@keyframes pe-cf-foto { from { translate: 0 -9.5%; } to { translate: 0 9.5%; } }
+@media (prefers-reduced-motion: no-preference) {
+  .pe-cf__forma { transition: -webkit-mask-size 2s cubic-bezier(.19, 1, .22, 1), mask-size 2s cubic-bezier(.19, 1, .22, 1); }
+  .pe-cf__item:nth-child(2) .pe-cf__forma { transition-delay: .12s; }
+  .pe-cf__item:nth-child(3) .pe-cf__forma { transition-delay: .24s; }
+  .pe-cf__forma img { transition: scale 3s cubic-bezier(.19, 1, .22, 1); }
+  @supports (animation-timeline: view()) {
+    .pe-cf__forma img { animation: pe-cf-foto linear both; animation-timeline: view(); animation-range: cover 0% cover 50%; }
+  }
+}
+@media (prefers-reduced-motion: reduce) { .pe-cf__forma { --t: 100%; } }
+.pe-cf__forma.is-dentro { --t: 100%; }
+@media (hover: hover) and (pointer: fine) {
+  .pe-cf__item:hover .pe-cf__forma.is-dentro { --t: 92%; transition-delay: 0s; }
+  .pe-cf__item:hover .pe-cf__forma img { scale: 1.08; }
+  .pe-cf__item:hover .pf-boton-color { background: var(--color-blanco); }
+  .pe-cf__item:hover .pf-boton-color svg { transform: translateX(3px); }
+}
+/* Celular y tablet vertical: las columnas se apilan, cada una casi una pantalla, con el filete arriba. */
+@media (max-width: 760px) {
+  [data-cierre="formas"] .pe-cf { grid-auto-flow: row; }
+  .pe-cf__item { min-height: 86svh; box-sizing: border-box; padding: 72px 20px; }
+  .pe-cf__item:first-child { padding-top: 112px; }
+  .pe-cf__item + .pe-cf__item { border-left: 0; border-top: 1px solid color-mix(in srgb, var(--par-2-texto) 45%, transparent); }
+  .pe-cf { --cf-alto: 46svh; }
+  .pe-cf__forma { width: min(78vw, calc(var(--cf-alto) * var(--ar))); }
+}
+
 /* ── Barra y selector de par ── */
 .pf-barra__menu > a { text-decoration: none; }
 .pe-pares { position: fixed; z-index: 60; display: flex; align-items: center; gap: 4px; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%); padding: 4px; border-radius: 999px;
@@ -692,6 +744,24 @@ h1, h2, h3, p, figure { margin: 0; }
       <a class="pf-boton-color" href="https://rs.profertil.com.ar" target="_blank" rel="noopener">Ver el reporte<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
     </div>
   </section>
+
+  <nav class="pe-cf" aria-label="Más de Sostenibilidad">
+    <a class="pe-cf__item" href="#certificaciones">
+      <div class="pe-cf__escena"><div class="pe-cf__forma" data-forma-cierre="escudo"><img src="media/fila-certificaciones.webp" alt="" loading="lazy"></div></div>
+      <h2 class="pe-h2">Certificaciones</h2>
+      <span class="pf-boton-color">Ver más<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
+    </a>
+    <a class="pe-cf__item" href="#cuidado-ambiental">
+      <div class="pe-cf__escena"><div class="pe-cf__forma" data-forma-cierre="hoja"><img src="media/fila-ambiente.webp" alt="" loading="lazy"></div></div>
+      <h2 class="pe-h2">Cuidado ambiental</h2>
+      <span class="pf-boton-color">Ver más<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
+    </a>
+    <a class="pe-cf__item" href="#comunidad">
+      <div class="pe-cf__escena"><div class="pe-cf__forma" data-forma-cierre="flor"><img src="media/fila-comunidad.webp" alt="" loading="lazy"></div></div>
+      <h2 class="pe-h2">Comunidad</h2>
+      <span class="pf-boton-color">Ver más<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
+    </a>
+  </nav>
 </main>
 
 
@@ -721,6 +791,22 @@ h1, h2, h3, p, figure { margin: 0; }
 <script>
 (function () {
   document.getElementById("logo").innerHTML = window.LOGO_BLANCO;
+
+  // Cierre con Formas: cada caja toma la Forma del sistema como máscara y su proporción. La Forma crece al entrar.
+  if (document.documentElement.dataset.cierre === "formas") {
+    var cfFormas = [].slice.call(document.querySelectorAll("[data-forma-cierre]"));
+    cfFormas.forEach(function (el) {
+      var F = window.FORMAS[el.dataset.formaCierre]; if (!F) return;
+      var vb = F.vb.split(" ").map(Number);
+      var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + F.vb + '">' + F.d + "</svg>";
+      el.style.setProperty("--ar", vb[2] / vb[3]);
+      el.style.setProperty("--mascara", 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")');
+    });
+    var cfVer = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("is-dentro"); cfVer.unobserve(e.target); } });
+    }, { threshold: .35 });
+    cfFormas.forEach(function (el) { cfVer.observe(el); });
+  }
 
   var quieto = matchMedia("(prefers-reduced-motion: reduce)");
   // Fin de la entrada del hero: la foto deja el zoom out (por tiempo) y queda solo con su capa atada al scroll.
@@ -807,7 +893,7 @@ h1, h2, h3, p, figure { margin: 0; }
   var bajada = document.querySelector('[data-revela="resaltado"]'), bajadaHTML = bajada.innerHTML;
   function revelarBajada() { revelar(bajada.querySelector(".pe-bajada"), "resaltado", bajada); }
   revelarBajada();
-  document.querySelectorAll(".pe-cifras .pe-h2, .pe-secciones .pe-h2, .pe-h3, .pe-cierre .pe-h2").forEach(function (el) { revelar(el, "titulo"); });
+  document.querySelectorAll(".pe-cifras .pe-h2, .pe-secciones .pe-h2, .pe-h3, .pe-cierre .pe-h2, .pe-cf .pe-h2").forEach(function (el) { revelar(el, "titulo"); });
   document.querySelectorAll(".pe-cab p, .pe-fila__txt p").forEach(function (el) { revelar(el, "texto"); });
   // El título de la sección de abajo y su texto están tapados por la Forma de paso hasta que termina de crecer: su
   // revelado se ata a ese tramo y no a su lugar en pantalla (si no, se arma tapado y aparece ya completo). Se le pasa
@@ -1361,7 +1447,7 @@ h1, h2, h3, p, figure { margin: 0; }
   //  - azul: la de siempre, la franja azul baja al pasar el 60% de la primera pantalla.
   var navModo = "vidrio";
   try { navModo = new URLSearchParams(location.search).get("nav") === "azul" ? "azul" : "vidrio"; } catch (e) {}
-  var claros = [].slice.call(document.querySelectorAll(".pe-cifras__cab, .pe-hero, .pe-secciones, .pe-cierre"));
+  var claros = [].slice.call(document.querySelectorAll(".pe-cifras__cab, .pe-hero, .pe-secciones, .pe-cierre, .pe-cf"));
   function barraClara() {
     var y = barra.offsetHeight / 2, par = document.documentElement.dataset.par;
     return claros.some(function (el) {
