@@ -172,6 +172,14 @@ h1, h2, h3, p, figure { margin: 0; }
   }
   .pe-espera { opacity: 0; }
   .pe-bajada-caja { transition: opacity .9s ease; }
+  /* Terminada la entrada (clase que pone el JS), la Forma queda en su tamaño final sin animación y la foto solo con la
+     del scroll. Las dos van en capa propia: así Safari mueve la foto debajo de la máscara sin repintarla en cada
+     cuadro (si no, la foto del hero tironea al scrollear, solo en Safari). */
+  .pe-hero--quieta .pe-foto { animation: none; --k: var(--k1, 1); will-change: transform; }
+  .pe-hero--quieta .pe-foto img { animation: none; will-change: translate; }
+  @supports (animation-timeline: view()) {
+    .pe-hero--quieta .pe-foto img[data-vel] { animation: pe-capa-arriba linear both; animation-timeline: scroll(root); animation-range: 0px 2000px; }
+  }
 }
 /* Celular y tablet vertical: la entrada termina en la misma composición que en escritorio (foto en arco al centro,
    Formas acento a los costados, puntitas al pie). Para eso la escena se dimensiona por ancho: entran --escena-ancho
@@ -669,6 +677,11 @@ h1, h2, h3, p, figure { margin: 0; }
   document.getElementById("logo").innerHTML = window.LOGO_BLANCO;
 
   var quieto = matchMedia("(prefers-reduced-motion: reduce)");
+  // Fin de la entrada del hero: la foto deja el zoom out (por tiempo) y queda solo con su capa atada al scroll.
+  var fotoHero = document.querySelector(".pe-hero .pe-foto img");
+  if (fotoHero) fotoHero.addEventListener("animationend", function (e) {
+    if (e.animationName === "pe-aleja") fotoHero.closest(".pe-hero").classList.add("pe-hero--quieta");
+  });
   function lim(x) { return Math.min(1, Math.max(0, x)); }
   function sale(x) { return 1 - Math.pow(1 - x, 3); }
 
@@ -750,6 +763,22 @@ h1, h2, h3, p, figure { margin: 0; }
   revelarBajada();
   document.querySelectorAll(".pe-cifras .pe-h2, .pe-secciones .pe-h2, .pe-h3, .pe-cierre .pe-h2").forEach(function (el) { revelar(el, "titulo"); });
   document.querySelectorAll(".pe-cab p, .pe-fila__txt p").forEach(function (el) { revelar(el, "texto"); });
+  // El título de la sección de abajo y su texto están tapados por la Forma de paso hasta que termina de crecer: su
+  // revelado se ata a ese tramo y no a su lugar en pantalla (si no, se arma tapado y aparece ya completo). Se le pasa
+  // al componente una posición que avanza con el scroll desde que la sección asoma (REV_CAB.desde) a lo largo de
+  // REV_CAB.largo; el texto arranca un cuarto de tramo después que el título, como en el resto de la página.
+  var REV_CAB = null;
+  [[".pe-secciones > .pe-cab .pe-h2", 0], [".pe-secciones > .pe-cab p", .25]].forEach(function (a) {
+    var el = document.querySelector(a[0]); if (!el) return;
+    var real = Element.prototype.getBoundingClientRect;
+    el.getBoundingClientRect = function () {
+      var r = real.call(this); if (!REV_CAB) return r;
+      var V = innerHeight, h = r.height, ini = V - .2 * Math.min(h, V), fin = V - h;
+      var q = Math.min(1, Math.max(0, (scrollY - REV_CAB.desde) / REV_CAB.largo - a[1]));
+      var top = ini - (ini - fin) * q;
+      return { top: top, bottom: top + h, height: h, left: r.left, right: r.right, width: r.width, x: r.left, y: top };
+    };
+  });
 
   // ── Entrada del hero ───────────────────────────────────────────────────────────────────────────
   // Lo único que corre por tiempo: la entrada de la página. La Forma arranca agrandada, como si la cámara estuviera
@@ -1099,7 +1128,7 @@ h1, h2, h3, p, figure { margin: 0; }
     return "path('" + FD.replace(/-?[\d.]+(e-?\d+)?/g, function () { var v = FN[i], par = i % 2; i++; return (par ? oy + v * s : ox + v * s).toFixed(2); }) + "')";
   }
   function medirForma() {
-    estiloForma.textContent = ""; FC = null;
+    estiloForma.textContent = ""; FC = null; REV_CAB = null;
     if (!conForma) return;
     var cs = getComputedStyle(raiz), fija = parseFloat(cs.getPropertyValue("--forma-fija")) || .84, crece = parseFloat(cs.getPropertyValue("--forma-crece")) || .5;
     TIT = parseFloat(cs.getPropertyValue("--forma-titulo")); if (isNaN(TIT)) TIT = .86;
@@ -1110,6 +1139,7 @@ h1, h2, h3, p, figure { margin: 0; }
     var top0 = H * fija - S / 2;   // la misma altura que el top del sticky (H es 100svh)
     var sr = secciones.getBoundingClientRect(), Sy = arriba(secciones), W = secciones.offsetWidth;
     var stE = top0 - EMP, G = Math.min(H * crece, stE - 1), stF = stE - G, yE = Sy - stE;
+    REV_CAB = { desde: yE + G * TIT, largo: H * .35 };
     // Escala final: la menor que, con el tramo visible de las panzas (±W/2s), cubre desde el borde hasta abajo.
     var need = H - stF + 4, lo = s0, hi = 400;
     for (var k = 0; k < 40; k++) { var m = (lo + hi) / 2; if (m * cubre(W / (2 * m)) >= need) hi = m; else lo = m; }
