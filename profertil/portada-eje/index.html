@@ -179,10 +179,10 @@ h1, h2, h3, p, figure { margin: 0; }
    arco queda cerca de la mitad de la pantalla; la caja de la foto se estira hacia arriba (--sube) para que el domo de
    la Forma no se corte en recto, y la imagen queda donde estaba respecto de su caja original (--h0). La entrada arranca
    más agrandada (--k0) para cubrir toda la primera pantalla antes de alejarse. */
-:root { --escena-ancho: 1150; --escena-baja: 500; --foto-esc: 1; --formas-esc: 1; --formas-baja: 0; }
+:root { --escena-ancho: 1150; --escena-baja: 500; --foto-esc: 1; --formas-esc: 1; --formas-baja: 0; --bajada-aire: 0; }
 @media (max-width: 900px) {
   .pe-hero { --e: calc(100vw / var(--escena-ancho)); --baja: calc(var(--escena-baja) * var(--e));
-    padding-top: calc(842 * var(--e) + var(--baja) + clamp(48px, 142 * var(--e), 160px)); }
+    padding-top: calc(842 * var(--e) + var(--baja) + clamp(48px, 142 * var(--e), 160px) + var(--bajada-aire) * 1px); }   /* --bajada-aire: aire extra antes de la bajada, en px */
   .pe-hero .pe-escena { top: var(--baja); }
   /* Tamaño final de la entrada (en ?tweaker): --foto-esc agranda o achica la Forma que recorta la foto (desde su centro);
      --formas-esc, las dos Formas acento, desde el pie del centro de la escena, así siguen simétricas. 1 = el diseño. */
@@ -1228,7 +1228,8 @@ h1, h2, h3, p, figure { margin: 0; }
       ["subehero", "--escena-baja", "Cuánto baja la escena", 0, 900, 10, "", 1],
       ["foto", "--foto-esc", "Tamaño de la Forma de la foto", .6, 1.6, .01, "", 1],
       ["formas", "--formas-esc", "Tamaño de las Formas verde claro", .4, 2, .01, "", 1],
-      ["bajaformas", "--formas-baja", "Cuánto bajan las Formas verde claro", -300, 600, 5, "", 1]
+      ["bajaformas", "--formas-baja", "Cuánto bajan las Formas verde claro", -300, 600, 5, "", 1],
+      ["airebajada", "--bajada-aire", "Aire extra antes de la bajada (px)", -40, 300, 1, "", 1]
     ];
     // Por defecto el panel muestra solo los ajustes del hero en celular (los marcados con 1 al final); con ?tweaker=todo
     // aparecen también los de la transición de la Forma.
