@@ -62,6 +62,10 @@
   // ocupa el mismo carril) y con movimiento reducido.
   (function () { try { var q = new URLSearchParams(location.search), a = q.get("ancla");
     if (q.get("forma") !== "0" && a !== "b" && a !== "b2" && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.dataset.forma = ""; } catch (e) {} })();
+  // Filas como cards apiladas en escritorio, con fondo oscuro y claro alternado. ?pila=0 vuelve a las filas sueltas,
+  // ?pila=uno apila con todas las cards del mismo color. Sin efecto con un ancla de comparación.
+  (function () { try { var q = new URLSearchParams(location.search), p = q.get("pila");
+    if (p !== "0" && !q.get("ancla")) document.documentElement.dataset.pila = p === "uno" ? "uno" : "alterna"; } catch (e) {} })();
 </script>
 <link rel="preload" as="image" href="media/hero.webp" media="(min-width: 761px)">
 <link rel="preload" as="image" href="media/hero-chica.webp" media="(max-width: 760px)">
@@ -257,6 +261,42 @@ h1, h2, h3, p, figure { margin: 0; }
 .pe-fila .pe-h3 { font: 600 clamp(40px, 2.8vw, 52px)/1.12 var(--f-display); letter-spacing: -.025em; text-wrap: balance; }
 .pe-fila__txt p { font: 400 23px/1.26 var(--f-body); text-wrap: pretty; }
 
+/* ── Pila de cards en escritorio (data-pila) ──
+   Cada fila es una card de una pantalla de alto, pegada arriba con sticky: la mueve el navegador junto con el scroll
+   (Lenis lo suaviza), sin JS por cuadro. Todas se pegan dentro de la misma lista, así la siguiente sube y tapa a la
+   anterior en vez de empujarla; al terminar la lista se sueltan juntas. La card que queda debajo se aleja apenas
+   (escala y sombra de color) mientras la de arriba entra: lo marca la línea de tiempo de la card que entra
+   (timeline-scope en la lista). El margen de página pasa de la lista a cada card, así el ancho que mide la máscara
+   (cqw de la fila) no cambia. Con data-pila="alterna" las pares van en fondo claro con títulos en la tinta del par. */
+@media (min-width: 901px) {
+  [data-pila] .pe-filas { gap: 0; padding: 0; timeline-scope: --pe-c2, --pe-c3, --pe-c4, --pe-c5, --pe-c6; }
+  [data-pila] .pe-fila { position: sticky; top: 0; box-sizing: border-box; height: 100svh; padding: 0 var(--m); overflow: clip;
+    border-radius: 51px 51px 0 0; background: var(--par-1); color: var(--par-1-texto); transform-origin: 50% 0; }
+  [data-pila] .pe-fila::after { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: inherit; background: var(--ink); opacity: 0; }
+  [data-pila] .pe-fila:first-child { border-radius: 0; }
+  [data-pila="alterna"] .pe-fila:nth-child(even) { background: var(--bg); color: var(--ink); }
+  [data-pila="alterna"] .pe-fila:nth-child(even) .pe-h3 { color: var(--par-tinta); }
+  [data-pila="alterna"] .pe-fila:nth-child(even) .pe-fila__txt p { color: color-mix(in srgb, var(--ink) 78%, transparent); }
+}
+@keyframes pe-card-atras { to { scale: .94; } }
+@keyframes pe-card-sombra { to { opacity: .28; } }
+@media (min-width: 901px) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) and (timeline-scope: --a) {
+    [data-pila] .pe-fila:nth-child(2) { view-timeline: --pe-c2 block; }
+    [data-pila] .pe-fila:nth-child(3) { view-timeline: --pe-c3 block; }
+    [data-pila] .pe-fila:nth-child(4) { view-timeline: --pe-c4 block; }
+    [data-pila] .pe-fila:nth-child(5) { view-timeline: --pe-c5 block; }
+    [data-pila] .pe-fila:nth-child(6) { view-timeline: --pe-c6 block; }
+    [data-pila] .pe-fila:not(:last-child), [data-pila] .pe-fila:not(:last-child)::after { animation-timing-function: linear; animation-fill-mode: both; animation-range: entry 0% entry 100%; }
+    [data-pila] .pe-fila:not(:last-child) { animation-name: pe-card-atras; }
+    [data-pila] .pe-fila:not(:last-child)::after { animation-name: pe-card-sombra; }
+    [data-pila] .pe-fila:nth-child(1), [data-pila] .pe-fila:nth-child(1)::after { animation-timeline: --pe-c2; }
+    [data-pila] .pe-fila:nth-child(2), [data-pila] .pe-fila:nth-child(2)::after { animation-timeline: --pe-c3; }
+    [data-pila] .pe-fila:nth-child(3), [data-pila] .pe-fila:nth-child(3)::after { animation-timeline: --pe-c4; }
+    [data-pila] .pe-fila:nth-child(4), [data-pila] .pe-fila:nth-child(4)::after { animation-timeline: --pe-c5; }
+    [data-pila] .pe-fila:nth-child(5), [data-pila] .pe-fila:nth-child(5)::after { animation-timeline: --pe-c6; }
+  }
+}
 /* ── Ancla de las filas: variantes para comparar (?ancla=a, b, b2, c, c2 y c3), solo en escritorio ──────────
    Sin el parámetro no se aplica nada de esto. Todas comparten el espaciado: cada foto mide el 85% del alto de
    pantalla y entre filas quedan 32 px, con la foto a media pantalla sangrando al borde.
