@@ -429,8 +429,28 @@ h1, h2, h3, p, figure { margin: 0; }
 [data-forma] .pe-forma-lugar { position: relative; display: block; box-sizing: content-box; height: var(--forma-alto); padding-top: var(--forma-aire); }
 [data-forma] .pe-hero { padding-bottom: var(--forma-aire); }
 [data-forma] .pe-datos { --solape: 100svh; }
-[data-forma] .pe-secciones { margin-top: -100svh; }
+/* --forma-verde: aire de color arriba del contenido de la sección. Mientras la Forma crece, el título y la primera foto
+   quedan más abajo y no se ven cortados por las panzas. --forma-titulo: en qué punto del crecimiento (0 a 1) empieza a
+   aparecer el título. */
+:root { --forma-verde: 40svh; --forma-titulo: .86; }
+[data-forma] .pe-secciones { margin-top: -100svh; padding-top: var(--forma-verde); }
 @media (max-width: 900px) { :root { --forma-alto: 72px; --forma-aire: 64px; } }
+/* ── Panel de ajustes de la transición (solo con ?tweaker) ── Fondo opaco y sin desenfoque: no suma costo al scroll. */
+.pe-aj { position: fixed; z-index: 70; top: 88px; right: 16px; width: 264px; max-height: calc(100svh - 104px); overflow: auto; box-sizing: border-box; padding: 10px 12px 12px;
+  border-radius: 16px; background: var(--tiza); border: 1px solid rgb(10 30 74 / .14); color: var(--ink); font: 400 13px/1.3 var(--f-body); }
+.pe-aj__cab { display: flex; align-items: center; gap: 8px; }
+.pe-aj__cab b { flex: 1; font-weight: 600; }
+.pe-aj button { font: inherit; color: inherit; cursor: pointer; border: 1px solid rgb(10 30 74 / .18); background: transparent; border-radius: 999px; padding: 3px 9px; }
+.pe-aj__cuerpo { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.pe-aj--plegado .pe-aj__cuerpo { display: none; }
+.pe-aj__fila { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pe-aj__fila > span { flex: 1; }
+.pe-aj__fila input { width: 100%; accent-color: var(--azul); }
+.pe-aj__fila output { min-width: 48px; text-align: right; font-variant-numeric: tabular-nums; }
+.pe-aj__ctl { display: grid; gap: 2px; }
+.pe-aj__nota { margin: 0; opacity: .7; }
+.pe-aj__pie { display: flex; justify-content: flex-end; gap: 6px; margin-top: 4px; }
+@media (max-width: 640px) { .pe-aj { top: auto; bottom: 12px; right: 12px; left: 12px; width: auto; max-height: 46svh; } }
 @media (max-width: 640px) {
   .pe-pares button { padding: 6px 10px; }
   .pe-pares span { display: none; }
@@ -929,7 +949,7 @@ h1, h2, h3, p, figure { margin: 0; }
   // En WebKit (Safari, y todo navegador de iPhone) va siempre por JS: dice soportarlas pero no aplica este recorte.
   var webkit = /AppleWebKit/.test(navigator.userAgent) && !/Chrome\/|Edg\//.test(navigator.userAgent);
   var lineaCSS = !webkit && window.CSS && CSS.supports && CSS.supports("animation-timeline: scroll()");
-  var cabS = document.querySelector(".pe-secciones > .pe-cab"), FC = null;
+  var cabS = document.querySelector(".pe-secciones > .pe-cab"), FC = null, TIT = .86;
   var estiloForma = document.createElement("style");
   document.head.appendChild(estiloForma);
   if (conForma) fotoC.sizes = "(max-width: 900px) 280vw, 150vw";   // la foto queda más alta: se recorta más de los lados
@@ -941,6 +961,7 @@ h1, h2, h3, p, figure { margin: 0; }
     estiloForma.textContent = ""; FC = null;
     if (!conForma) return;
     var cs = getComputedStyle(raiz), fija = parseFloat(cs.getPropertyValue("--forma-fija")) || .84, crece = parseFloat(cs.getPropertyValue("--forma-crece")) || .5;
+    TIT = parseFloat(cs.getPropertyValue("--forma-titulo")); if (isNaN(TIT)) TIT = .86;
     var S = formaB.offsetHeight, s0 = S / FH, w = FW * s0;
     var dr = datos.getBoundingClientRect(), lin = enDatos(linea), cxC = dr.left + lin[0] + linea.offsetWidth / 2;
     cxC = Math.min(Math.max(cxC, w / 2 + 8), innerWidth - w / 2 - 8);
@@ -973,7 +994,7 @@ h1, h2, h3, p, figure { margin: 0; }
       "[data-forma] .pe-secciones { animation: pe-forma-crece linear backwards; animation-timeline: scroll(root); animation-range: " + px(yE - 1) + " " + px(yE + G) + "; }" +
       "[data-forma] .pe-forma-b .pe-forma { animation: pe-forma-se-va linear forwards; animation-timeline: scroll(root); animation-range: " + px(yE) + " " + px(yE + 1) + "; }" +
       "[data-forma] .pe-secciones > .pe-cab { animation: pe-capa linear both, pe-forma-titulo cubic-bezier(.33, 1, .68, 1) both; animation-timeline: view(), scroll(root);" +
-      " animation-range: cover 0% cover 100%, " + px(yE + G * .86) + " " + px(yE + G) + "; }" +
+      " animation-range: cover 0% cover 100%, " + px(yE + G * TIT) + " " + px(yE + G) + "; }" +
       "}}";
     // WebKit (Safari y Chrome en iPhone) dice que tiene animaciones atadas al scroll pero no aplica esta: antes del
     // empalme la sección tendría que estar recortada a cero. Si no lo está, el JS se hace cargo.
@@ -984,7 +1005,7 @@ h1, h2, h3, p, figure { margin: 0; }
     var F = FC; if (!F) return;
     var g = (scrollY - F.yE) / F.G;
     pon(formaB, "visibility", g < 0 ? "" : "hidden");
-    pon(cabS, "opacity", g >= 1 ? "" : sale(lim((g - .86) / .14)).toFixed(3));
+    pon(cabS, "opacity", g >= 1 ? "" : sale(lim((g - TIT) / Math.max(.001, 1 - TIT))).toFixed(3));
     pon(secciones, "clipPath", g < 0 ? F.cero : g >= 1 ? "" : F.cuadroG(g));
   }
 
@@ -1071,6 +1092,78 @@ h1, h2, h3, p, figure { margin: 0; }
   quieto.addEventListener("change", function () { location.reload(); });
   medir();
   window.peMotor = { medir: medir, lenis: lenis };
+
+  // ── Panel de ajustes de la transición de la Forma (solo con ?tweaker en el link) ──────────────
+  // Cada control es una variable de CSS en <html>; al moverlo se vuelve a medir todo. El estado queda en el link
+  // (por ejemplo ?tweaker&verde=40&crece=0.75) y "Copiar valores" lo copia.
+  var q0 = new URLSearchParams(location.search);
+  if (q0.has("tweaker") && conForma) {
+    var AJ = [
+      ["verde", "--forma-verde", "Aire verde arriba", 0, 120, 1, "svh"],
+      ["crece", "--forma-crece", "Largo del crecimiento", .2, 2, .01, ""],
+      ["fija", "--forma-fija", "Altura de la Forma chica", .3, .95, .01, ""],
+      ["alto", "--forma-alto", "Tamaño de la Forma chica", 40, 240, 1, "px"],
+      ["titulo", "--forma-titulo", "Título aparece desde", 0, .99, .01, ""]
+    ];
+    var csAJ = getComputedStyle(raiz), VAL = {}, DEF = {};
+    AJ.forEach(function (c) {
+      var crudo = csAJ.getPropertyValue(c[1]).trim(), v = parseFloat(crudo);
+      if (c[6] === "svh" && /px$/.test(crudo)) v = v / H * 100;
+      DEF[c[0]] = v;
+      var u = parseFloat(q0.get(c[0]));
+      VAL[c[0]] = isNaN(u) ? v : Math.min(c[4], Math.max(c[3], u));
+    });
+    var panel = document.createElement("aside");
+    panel.className = "pe-aj"; panel.setAttribute("aria-label", "Ajustes de la transición");
+    panel.innerHTML = '<div class="pe-aj__cab"><b>Transición</b>' +
+      '<button type="button" class="pe-aj__pliega" aria-expanded="true" aria-label="Plegar">–</button></div>' +
+      '<div class="pe-aj__cuerpo">' + AJ.map(function (c) {
+        return '<label class="pe-aj__ctl"><span class="pe-aj__fila"><span>' + c[2] + '</span><output data-o="' + c[0] + '"></output></span>' +
+          '<span class="pe-aj__fila"><input type="range" data-k="' + c[0] + '" min="' + c[3] + '" max="' + c[4] + '" step="' + c[5] + '"></span></label>';
+      }).join("") +
+      '<p class="pe-aj__nota">Aire verde en alto de pantalla. Largo del crecimiento en pantallas de scroll. Altura de la Forma chica: 0 arriba, 1 abajo.</p>' +
+      '<div class="pe-aj__pie"><button type="button" data-reset>Restablecer</button><button type="button" data-copiar>Copiar valores</button></div></div>';
+    document.body.appendChild(panel);
+    var fmtAJ = function (c) { var v = VAL[c[0]]; return (c[5] >= 1 ? String(Math.round(v)) : v.toFixed(2)) + c[6]; };
+    var pintarAJ = function () {
+      AJ.forEach(function (c) {
+        panel.querySelector('[data-k="' + c[0] + '"]').value = VAL[c[0]];
+        panel.querySelector('[data-o="' + c[0] + '"]').textContent = fmtAJ(c);
+      });
+    };
+    var linkAJ = function () {
+      var q = new URLSearchParams(location.search); q.delete("tweaker");
+      AJ.forEach(function (c) { q.set(c[0], c[5] >= 1 ? Math.round(VAL[c[0]]) : VAL[c[0]].toFixed(2)); });
+      return location.pathname + "?tweaker&" + q + location.hash;
+    };
+    var aplicarAJ = function () {
+      AJ.forEach(function (c) { raiz.style.setProperty(c[1], (c[5] >= 1 ? Math.round(VAL[c[0]]) : VAL[c[0]]) + c[6]); });
+      medir();
+      if (lenis && lenis.resize) lenis.resize();
+      cuadroCapas(true); pintarAJ();
+      try { history.replaceState(null, "", linkAJ()); } catch (e) {}
+    };
+    var esperaAJ = 0;
+    panel.addEventListener("input", function (e) {
+      var k = e.target.dataset && e.target.dataset.k; if (!k) return;
+      VAL[k] = +e.target.value; pintarAJ();
+      cancelAnimationFrame(esperaAJ); esperaAJ = requestAnimationFrame(aplicarAJ);
+    });
+    panel.addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      if (b.classList.contains("pe-aj__pliega")) {
+        var pleg = panel.classList.toggle("pe-aj--plegado");
+        b.textContent = pleg ? "+" : "–"; b.setAttribute("aria-expanded", String(!pleg)); b.setAttribute("aria-label", pleg ? "Desplegar" : "Plegar");
+      } else if (b.hasAttribute("data-reset")) { Object.assign(VAL, DEF); aplicarAJ(); }
+      else if (b.hasAttribute("data-copiar")) {
+        var txt = AJ.map(function (c) { return c[2].toLowerCase() + " " + fmtAJ(c); }).join(", ") + "\n" + location.origin + linkAJ();
+        var listo = function () { b.textContent = "Copiado"; setTimeout(function () { b.textContent = "Copiar valores"; }, 1400); };
+        if (navigator.clipboard) navigator.clipboard.writeText(txt).then(listo, function () { prompt("Valores", txt); });
+        else prompt("Valores", txt);
+      }
+    });
+    aplicarAJ();
+  }
 
   // El dock de colores (par y barra) aparece solo con ?colores en el link; sin él la página queda limpia.
   var dock = document.querySelector(".pe-pares");
