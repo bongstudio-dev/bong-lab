@@ -442,11 +442,14 @@ h1, h2, h3, p, figure { margin: 0; }
    esa banda cambia de color de una vez: sobre el hero va en --forma-desde y sobre la foto en --par-1, nunca en un
    color intermedio. Cuando llega la sección de las filas, la sección se recorta con la misma Forma, colgada de su
    borde, y las panzas crecen hasta cubrir la pantalla. El título de la sección aparece en el último tramo.
-   --forma-alto: alto de la Forma chica · --forma-aire: aire arriba y abajo de la Forma en el hero · --forma-fija: altura fija en pantalla (0 arriba, 1 abajo) ·
-   --forma-crece: tramo de scroll del crecimiento, en altos de pantalla.
+   La Forma pasa por Cifras a --forma-cifras de la pantalla y prende cada tarjeta a su paso (ver medirBajada en el JS).
+   Cuando ya no quedan tarjetas baja hasta --forma-fija, la altura del empalme, y ahí empieza el crecimiento.
+   --forma-alto: alto de la Forma chica · --forma-aire: aire arriba y abajo de la Forma en el hero ·
+   --forma-cifras: altura en pantalla en el hero y en Cifras (0 arriba, 1 abajo) · --forma-fija: altura del empalme ·
+   --forma-baja: px de scroll por cada px que baja la Forma · --forma-crece: tramo de scroll del crecimiento, en altos de pantalla.
    Mientras dura el paso, la foto de Cifras sigue una pantalla entera debajo de la sección (--solape = 100svh): así lo
    que rodea a la Forma es siempre foto. */
-:root { --forma-alto: 113px; --forma-aire: 96px; --forma-fija: .84; --forma-crece: .75; --forma-desde: var(--amarillo); }
+:root { --forma-alto: 113px; --forma-aire: 96px; --forma-cifras: .62; --forma-fija: .84; --forma-baja: 1.5; --forma-crece: .75; --forma-desde: var(--amarillo); }
 [data-par="amarillo"] { --forma-desde: var(--azul); }
 .pe-forma-a, .pe-forma-b { display: none; }
 /* Dos copias de la Forma, cada una pegada con sticky (la mueve el navegador junto con el scroll, sin JS por cuadro):
@@ -457,7 +460,7 @@ h1, h2, h3, p, figure { margin: 0; }
 [data-forma] .pe-forma-a, [data-forma] .pe-forma-b { display: block; position: absolute; left: 0; right: 0; pointer-events: none; }
 [data-forma] .pe-forma-a { top: var(--forma-aire); height: calc(var(--forma-alto) * 2 + var(--forma-aire) + 32px); }
 [data-forma] .pe-forma-b { z-index: 1; top: calc(var(--forma-alto) * -1 - 40px); bottom: 0; }
-.pe-forma { position: sticky; top: calc(var(--forma-fija) * 100svh - var(--forma-alto) / 2); height: var(--forma-alto); aspect-ratio: 222.26 / 284.13; }
+.pe-forma { position: sticky; top: calc(var(--forma-cifras) * 100svh - var(--forma-alto) / 2); height: var(--forma-alto); aspect-ratio: 222.26 / 284.13; }
 .pe-forma-a .pe-forma { margin-inline: auto; color: var(--forma-desde); }
 .pe-forma-b .pe-forma { margin-left: var(--forma-x, calc(50% - var(--forma-alto) * .391)); color: var(--par-1); }
 /* La copia de la foto se apaga en el empalme (la sección ya la tapa con la misma Forma) y el título de la sección
@@ -471,7 +474,8 @@ h1, h2, h3, p, figure { margin: 0; }
 .pe-forma-lugar { display: none; }
 [data-forma] .pe-forma-lugar { position: relative; display: block; box-sizing: content-box; height: var(--forma-alto); padding-top: var(--forma-aire); }
 [data-forma] .pe-hero { padding-bottom: var(--forma-aire); }
-[data-forma] .pe-datos { --solape: 100svh; }
+/* --forma-cola: foto de más debajo de la última tarjeta, la justa para que la Forma baje antes del empalme (la mide el JS). */
+[data-forma] .pe-datos { --solape: calc(100svh + var(--forma-cola, 0px)); }
 /* --forma-verde: aire de color arriba del contenido de la sección. Mientras la Forma crece, el título y la primera foto
    quedan más abajo y no se ven cortados por las panzas. --forma-titulo: en qué punto del crecimiento (0 a 1) empieza a
    aparecer el título. */
@@ -758,6 +762,7 @@ h1, h2, h3, p, figure { margin: 0; }
   var M = null;   // medidas
   function enDatos(el) { var x = 0, y = 0; while (el && el !== datos) { x += el.offsetLeft; y += el.offsetTop; el = el.offsetParent; } return [x, y]; }
   function medirCifras() {
+    medirBajada();
     var u = innerWidth / 1440, ult = filas[filas.length - 1].punto;
     var cola = matchMedia("(max-width: 900px)").matches ? 59 : 157 * u;
     var largo = enDatos(ult)[1] + ult.offsetHeight / 2 - enDatos(linea)[1] + cola;
@@ -771,7 +776,7 @@ h1, h2, h3, p, figure { margin: 0; }
       linea: { ini: T - P, largo: L } };
     filas.forEach(function (r) {
       var a = D + enDatos(r.punto)[1] - P, b = a + r.punto.offsetHeight, c = (a + b) / 2;
-      r.a = a; r.b = b; r.ca = c - ANTES; r.cb = c + DESPUES;
+      r.a = a; r.b = b; r.ca = BAJA ? r.fa : c - ANTES; r.cb = BAJA ? r.fb : c + DESPUES;
     });
     // La copia de la foto, del tamaño de la foto y ubicada donde está la foto respecto de cada pieza (sin bordes).
     vidrios.forEach(function (v) {
@@ -780,6 +785,28 @@ h1, h2, h3, p, figure { margin: 0; }
       s.left = (fo[0] - p[0] - v.el.clientLeft) + "px"; s.top = (fo[1] - p[1] - v.el.clientTop) + "px";
     });
   }
+  // Con la Forma de paso, la Forma es la que prende las tarjetas: cada una entra desde que su borde de arriba toca el pie
+  // de la Forma hasta que su centro llega al centro de la Forma (la Forma queda a --forma-cifras de la pantalla). Con la
+  // última ya prendida, la Forma baja hasta --forma-fija (la altura del empalme) en --forma-baja px de scroll por px. Si
+  // la sección de abajo llegaría antes de que termine de bajar, la foto se estira lo justo (--forma-cola).
+  var BAJA = null;
+  function medirBajada() {
+    BAJA = null; datos.style.removeProperty("--forma-cola");
+    if (!conForma) return;
+    var cs = getComputedStyle(raiz), num = function (k, d) { var v = parseFloat(cs.getPropertyValue(k)); return isNaN(v) ? d : v; };
+    var alta = num("--forma-cifras", .62), fija = num("--forma-fija", .84), ritmo = Math.max(.1, num("--forma-baja", 1.5));
+    var S = formaB.offsetHeight, Fc = H * alta, D = arriba(datos);
+    filas.forEach(function (r) {
+      var t = D + enDatos(r.tarjeta)[1], h = r.tarjeta.offsetHeight;
+      r.fa = t - Fc - S / 2; r.fb = Math.max(r.fa + 1, t + h / 2 - Fc);
+    });
+    var drop = (fija - alta) * H, ini = filas[filas.length - 1].fb, largo = Math.max(1, Math.abs(drop) * ritmo);
+    var yE = arriba(secciones) - (H * fija - S / 2 - EMP), cola = Math.max(0, ini + largo - yE);
+    if (cola) datos.style.setProperty("--forma-cola", cola.toFixed(1) + "px");
+    BAJA = { ini: ini, largo: largo, drop: drop };
+  }
+  // Curva de la bajada (lenta al salir y al llegar), la misma en CSS y en JS.
+  function suave(t) { return t < .5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t); }
   function pon(el, k, v) { if (el["_" + k] !== v) { el["_" + k] = v; el.style[k] = v; } }
   function ty(px) { return "translateY(" + px.toFixed(1) + "px)"; }
   function cuadroCifras(forzar) {
@@ -1015,7 +1042,7 @@ h1, h2, h3, p, figure { margin: 0; }
     // Escala final: la menor que, con el tramo visible de las panzas (±W/2s), cubre desde el borde hasta abajo.
     var need = H - stF + 4, lo = s0, hi = 400;
     for (var k = 0; k < 40; k++) { var m = (lo + hi) / 2; if (m * cubre(W / (2 * m)) >= need) hi = m; else lo = m; }
-    var s1 = hi, ax0 = cxC - w / 2 + AX * s0, ax1 = W / 2 + sr.left;
+    var s1 = hi, ax0 = cxC - w / 2 + AX * s0, ax1 = W / 2 + sr.left, B = BAJA || { ini: 0, largo: 1, drop: 0 };
     function cuadroG(g) {
       var s = s0 * Math.pow(s1 / s0, g), axV = ax0 + (ax1 - ax0) * g;
       return formaPath(axV - AX * s - sr.left, (EMP + g * G) * (1 - g) - AY * s, s);
@@ -1026,16 +1053,19 @@ h1, h2, h3, p, figure { margin: 0; }
     function porJS() {
       estiloForma.textContent = "";
       // Antes del empalme, un recorte de tres puntos en la esquina: WebKit no recorta con un path() de tamaño cero.
-      FC = { yE: yE, G: G, cuadroG: cuadroG, cero: "polygon(0 0, 0 0, 0 0)" };
-      secciones._clipPath = formaB._visibility = cabS._opacity = undefined;
+      FC = { yE: yE, G: G, cuadroG: cuadroG, cero: "polygon(0 0, 0 0, 0 0)", B: B };
+      secciones._clipPath = formaB._visibility = formaB._transform = cabS._opacity = undefined;
       cuadroForma();
     }
     if (!lineaCSS) { porJS(); return; }
     var px = function (v) { return v.toFixed(1) + "px"; };
-    estiloForma.textContent = "@keyframes pe-forma-crece {" + cuadros + "}" +
+    var baja = "";
+    for (n = 0; n <= PASOS; n++) baja += (n / PASOS * 100).toFixed(3) + "% { translate: 0 " + px(B.drop * suave(n / PASOS)) + "; }";
+    estiloForma.textContent = "@keyframes pe-forma-crece {" + cuadros + "}" + "@keyframes pe-forma-baja {" + baja + "}" +
       "@media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: scroll()) {" +
       "[data-forma] .pe-secciones { animation: pe-forma-crece linear backwards; animation-timeline: scroll(root); animation-range: " + px(yE - 1) + " " + px(yE + G) + "; }" +
-      "[data-forma] .pe-forma-b .pe-forma { animation: pe-forma-se-va linear forwards; animation-timeline: scroll(root); animation-range: " + px(yE) + " " + px(yE + 1) + "; }" +
+      "[data-forma] .pe-forma-b .pe-forma { animation: pe-forma-baja linear both, pe-forma-se-va linear forwards; animation-timeline: scroll(root), scroll(root);" +
+      " animation-range: " + px(B.ini) + " " + px(B.ini + B.largo) + ", " + px(yE) + " " + px(yE + 1) + "; }" +
       "[data-forma] .pe-secciones > .pe-cab { animation: pe-capa linear both, pe-forma-titulo cubic-bezier(.33, 1, .68, 1) both; animation-timeline: view(), scroll(root);" +
       " animation-range: cover 0% cover 100%, " + px(yE + G * TIT) + " " + px(yE + G) + "; }" +
       "}}";
@@ -1048,6 +1078,7 @@ h1, h2, h3, p, figure { margin: 0; }
     var F = FC; if (!F) return;
     var g = (scrollY - F.yE) / F.G;
     pon(formaB, "visibility", g < 0 ? "" : "hidden");
+    pon(formaB, "transform", ty(F.B.drop * suave(lim((scrollY - F.B.ini) / F.B.largo))));
     pon(cabS, "opacity", g >= 1 ? "" : sale(lim((g - TIT) / Math.max(.001, 1 - TIT))).toFixed(3));
     pon(secciones, "clipPath", g < 0 ? F.cero : g >= 1 ? "" : F.cuadroG(g));
   }
@@ -1144,7 +1175,9 @@ h1, h2, h3, p, figure { margin: 0; }
     var AJ = [
       ["verde", "--forma-verde", "Aire verde arriba", 0, 120, 1, "svh"],
       ["crece", "--forma-crece", "Largo del crecimiento", .2, 2, .01, ""],
-      ["fija", "--forma-fija", "Altura de la Forma chica", .3, .95, .01, ""],
+      ["cifras", "--forma-cifras", "Altura en Cifras", .3, .95, .01, ""],
+      ["fija", "--forma-fija", "Altura antes de crecer", .3, .95, .01, ""],
+      ["baja", "--forma-baja", "Largo de la bajada", .5, 4, .05, ""],
       ["alto", "--forma-alto", "Tamaño de la Forma chica", 40, 240, 1, "px"],
       ["titulo", "--forma-titulo", "Título aparece desde", 0, .99, .01, ""]
     ];
@@ -1164,7 +1197,7 @@ h1, h2, h3, p, figure { margin: 0; }
         return '<label class="pe-aj__ctl"><span class="pe-aj__fila"><span>' + c[2] + '</span><output data-o="' + c[0] + '"></output></span>' +
           '<span class="pe-aj__fila"><input type="range" data-k="' + c[0] + '" min="' + c[3] + '" max="' + c[4] + '" step="' + c[5] + '"></span></label>';
       }).join("") +
-      '<p class="pe-aj__nota">Aire verde en alto de pantalla. Largo del crecimiento en pantallas de scroll. Altura de la Forma chica: 0 arriba, 1 abajo.</p>' +
+      '<p class="pe-aj__nota">Aire verde en alto de pantalla. Largo del crecimiento en pantallas de scroll. Alturas: 0 arriba, 1 abajo. Bajada en px de scroll por px que baja la Forma.</p>' +
       '<div class="pe-aj__pie"><button type="button" data-reset>Restablecer</button><button type="button" data-copiar>Copiar valores</button></div></div>';
     document.body.appendChild(panel);
     var fmtAJ = function (c) { var v = VAL[c[0]]; return (c[5] >= 1 ? String(Math.round(v)) : v.toFixed(2)) + c[6]; };
