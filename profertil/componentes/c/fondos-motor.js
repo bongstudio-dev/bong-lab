@@ -79,7 +79,7 @@ window.PFFondo = function PFFondo(cv, C) {
     "uniform vec3 uFondo2, uFigura2, uAcento2;",  // la combinación del campo (dither de paisaje por zonas)
     "uniform vec4 uG[" + GRUPOS_MAX + "], uG2[" + GRUPOS_MAX + "];",
     "uniform float uNG;",
-    "uniform vec4 uOnda, uOndaT, uDesp;",  // onda que sale de un botón: centro (px), inicio (s), activa · medio ancho y medio alto del botón (px), radio de las esquinas, alcance (px) · posición del ruido: la nueva (xy) y la de antes (zw)
+    "uniform vec4 uOnda, uOndaT, uDesp, uOndaP, uOndaQ;",  // onda que sale de un botón: centro (px), inicio (s), activa · uOndaP: duración (s), grosor inicial y cuánto se ensancha (px), frenado · uOndaQ: carga del frente, apagado, destello del botón y su alcance (px) · medio ancho y medio alto del botón (px), radio de las esquinas, alcance (px) · posición del ruido: la nueva (xy) y la de antes (zw)
     "out vec4 o;",
     "const float AC = 6., AF = 3., AJ = " + AJUSTE.toFixed(2) + ";",
     "float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }",
@@ -235,11 +235,11 @@ window.PFFondo = function PFFondo(cv, C) {
     // detrás del frente el ruido ya está en su posición nueva y ahí se queda; delante sigue la de antes
     "  float n, oa = -1., odb = 0., orad = 0., oan = 1.;",
     "  if (uOnda.w > 0.){",
-    "    oa = clamp((uT - uOnda.z) / 1.5, 0., 1.);",
+    "    oa = clamp((uT - uOnda.z) / uOndaP.x, 0., 1.);",
     "    vec2 q = abs(centro - uOnda.xy) - uOndaT.xy + uOndaT.z;",
     "    odb = length(max(q, 0.)) + min(max(q.x, q.y), 0.) - uOndaT.z;",
-    "    orad = uOndaT.w * (1. - pow(1. - oa, 2.4));",
-    "    oan = 24. + 90. * oa;",
+    "    orad = uOndaT.w * (1. - pow(1. - oa, uOndaP.w));",
+    "    oan = uOndaP.y + uOndaP.z * oa;",
     "    float m = 1. - smoothstep(orad - oan * .5, orad + oan * .5, odb);",
     "    n = m > .999 ? fbm(pn + uDesp.xy) : m < .001 ? fbm(pn + uDesp.zw) : mix(fbm(pn + uDesp.zw), fbm(pn + uDesp.xy), m);",
     "  } else n = fbm(pn + uDesp.xy);",
@@ -264,8 +264,8 @@ window.PFFondo = function PFFondo(cv, C) {
     // el frente lleva carga: una franja que enciende las Formas a su paso y se apaga al llegar lejos; el botón destella al salir
     "  if (oa >= 0.){",
     "    float x = (odb - orad) / oan;",
-    "    v += uOnda.w * 1.1 * exp(-x * x) * pow(1. - oa, 1.3);",
-    "    v += uOnda.w * .8 * exp(-max(odb, 0.) / 60.) * pow(max(0., 1. - oa * 3.), 2.);",
+    "    v += uOndaQ.x * exp(-x * x) * pow(1. - oa, uOndaQ.y);",
+    "    v += uOndaQ.z * exp(-max(odb, 0.) / uOndaQ.w) * pow(max(0., 1. - oa * 3.), 2.);",
     "  }",
     "  vec3 col = fon;",
     "  float th = bayer(c);",
@@ -335,7 +335,7 @@ window.PFFondo = function PFFondo(cv, C) {
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   var lp = gl.getAttribLocation(prog, "p"); gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp, 2, gl.FLOAT, false, 0, 0);
   var U = {};
-  ["uAtlas", "uEn", "uImg", "uRes", "uDpr", "uT", "uCelda", "uModo", "uForma", "uVarias", "uN", "uAcentoP", "uHayAcento", "uFondo", "uFigura", "uAcento", "uRaton", "uA", "uB", "uD", "uI", "uZ", "uFondo2", "uFigura2", "uAcento2", "uG", "uG2", "uNG", "uOnda", "uOndaT", "uDesp"]
+  ["uAtlas", "uEn", "uImg", "uRes", "uDpr", "uT", "uCelda", "uModo", "uForma", "uVarias", "uN", "uAcentoP", "uHayAcento", "uFondo", "uFigura", "uAcento", "uRaton", "uA", "uB", "uD", "uI", "uZ", "uFondo2", "uFigura2", "uAcento2", "uG", "uG2", "uNG", "uOnda", "uOndaT", "uDesp", "uOndaP", "uOndaQ"]
     .forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
   gl.uniform1i(U.uAtlas, 0); gl.uniform1i(U.uEn, 1); gl.uniform1i(U.uImg, 2);
   gl.uniform3fv(U.uFondo, hex(pal[0])); gl.uniform3fv(U.uFigura, hex(pal[1])); gl.uniform3fv(U.uAcento, hex(pal[2]));
@@ -573,8 +573,10 @@ window.PFFondo = function PFFondo(cv, C) {
     if (modo === 0 && movP === 4) { pasoGrupos(t); tu = t; }
     if (modo === 3) tu = pasoPixeles(t);
     gl.uniform1f(U.uT, tu);
-    if (onda.activa && t - onda.t >= 1.5) { onda.activa = false; desp.antes = desp.nueva; } // la onda llegó a todo el fondo: queda cargado
-    gl.uniform4f(U.uOnda, onda.x, onda.y, onda.t, onda.activa ? onda.fuerza : 0);
+    if (onda.activa && t - onda.t >= onda.p.duracion) { onda.activa = false; desp.antes = desp.nueva; } // la onda llegó a todo el fondo: queda cargado
+    gl.uniform4f(U.uOnda, onda.x, onda.y, onda.t, onda.activa ? 1 : 0);
+    gl.uniform4f(U.uOndaP, onda.p.duracion, onda.p.grosor, onda.p.ensancha, onda.p.frenado);
+    gl.uniform4f(U.uOndaQ, onda.p.carga, onda.p.apagado, onda.p.destello, onda.p.halo);
     gl.uniform4f(U.uOndaT, onda.w, onda.h, onda.r, onda.alcance);
     gl.uniform4f(U.uDesp, desp.nueva[0], desp.nueva[1], desp.antes[0], desp.antes[1]);
     gl.uniform3f(U.uRaton, raton ? raton.x : -1e4, raton ? raton.y : -1e4, raton ? 1 : 0);
@@ -588,7 +590,18 @@ window.PFFondo = function PFFondo(cv, C) {
   // --- Onda expansiva: la página la lanza desde un botón (las solapas del catálogo). Sale del borde del botón, cruza todo el
   // fondo hasta la esquina más lejana y deja el dibujo en una posición nueva, que se queda: no vuelve a la de antes.
   // Solo en el dither y con movimiento; el rect es el del botón en la pantalla (getBoundingClientRect).
-  var onda = { x: 0, y: 0, w: 0, h: 0, r: 0, alcance: 0, t: -10, activa: false, fuerza: 1 };
+  // Cómo es la onda. ONDA_BASE es la de siempre (la de mobile); C.ondaDesktop pisa lo que quiera en pantallas de 761 px o más.
+  // duracion (s) · grosor del frente al salir y cuánto se ensancha al llegar (px) · frenado (exponente de la curva, más alto frena antes)
+  // carga (cuánto enciende el frente) · apagado (qué tan rápido se apaga la carga) · destello del botón y halo (su alcance, px) · cambio (cuánto se mueve el dibujo)
+  var ONDA_BASE = { duracion: 1.5, grosor: 24, ensancha: 90, frenado: 2.4, carga: 1.1, apagado: 1.3, destello: .8, halo: 60, cambio: 1 };
+  var ondaAncha = matchMedia("(min-width: 761px)");
+  function paramsOnda() {
+    var p = Object.assign({}, ONDA_BASE, ondaAncha.matches ? C.ondaDesktop || {} : {});
+    for (var k in ONDA_BASE) p[k] = num(p[k], ONDA_BASE[k]);
+    p.duracion = Math.max(.1, p.duracion); p.halo = Math.max(1, p.halo); p.frenado = Math.max(.1, p.frenado);
+    return p;
+  }
+  var onda = { x: 0, y: 0, w: 0, h: 0, r: 0, alcance: 0, t: -10, activa: false, p: paramsOnda() };
   var desp = { antes: [0, 0], nueva: [0, 0] };
   function lanzarOnda(rect, radio) {
     if (reducir || modo !== 2 || !rect) return;
@@ -596,18 +609,20 @@ window.PFFondo = function PFFondo(cv, C) {
     var x = rect.left - rc.left + rect.width / 2, y = rect.top - rc.top + rect.height / 2;
     // Si llega otra antes de que termine la anterior, la anterior se da por completa.
     if (onda.activa) desp.antes = desp.nueva;
-    // En pantallas anchas la onda cruza mucho más campo y se nota de más: ondaEscritorio (0 a 1) baja la carga del frente y cuánto cambia el dibujo.
-    var fuerza = matchMedia("(min-width: 761px)").matches ? Math.max(.05, Math.min(1, num(C.ondaEscritorio, 1))) : 1;
-    var ang = Math.random() * Math.PI * 2, paso = azar(1.4, 2.4) * fuerza;
+    var p = paramsOnda();
+    var ang = Math.random() * Math.PI * 2, paso = azar(1.4, 2.4) * p.cambio;
     desp.nueva = [desp.antes[0] + Math.cos(ang) * paso, desp.antes[1] + Math.sin(ang) * paso];
     onda = { x: x, y: y, w: rect.width / 2, h: rect.height / 2, r: Math.min(radio || 0, rect.width / 2, rect.height / 2),
       alcance: Math.max(Math.hypot(x, y), Math.hypot(W - x, y), Math.hypot(x, H - y), Math.hypot(W - x, H - y)) + 80,
-      t: ahora(), activa: true, fuerza: fuerza };
+      t: ahora(), activa: true, p: p };
     pedir();
   }
   medir();
   return {
     onda: lanzarOnda,
+    // El tweaker de la onda: cambia los valores de desktop en vivo (los toma la próxima onda).
+    ajustarOnda: function (v) { C.ondaDesktop = Object.assign({}, C.ondaDesktop || {}, v); },
+    ondaBase: ONDA_BASE,
     destruir: function () {
       vivo = false; ro.disconnect();
       removeEventListener("pointermove", mueve); removeEventListener("pointerdown", mueve); removeEventListener("click", toca);
