@@ -378,6 +378,18 @@ h1, h2, h3, p, figure { margin: 0; }
   .pe-fila .pe-h3 { font-size: 34px; }
   .pe-fila__txt p { font-size: 19px; }
   .pe-cierre { padding-inline: 20px; }
+  /* Pila de tarjetas. Cada foto queda fija con su borde de abajo a --pila-foto de la pantalla; su texto sube y pasa
+     por debajo de ella, y la foto siguiente entra por abajo y se apila encima. Las filas se disuelven (display:
+     contents) para que todas las fotos se peguen dentro de la misma lista: así la nueva tapa a la anterior en vez de
+     empujarla. El texto ocupa justo el resto de la pantalla y va centrado, con el mismo aire arriba y abajo: en el
+     cuadro en que la foto siguiente asoma por abajo, el texto queda entero entre las dos. Sin paralaje en el texto,
+     para que esa medida no se corra. La última foto se suelta junto con la anterior (ver medirPila en el JS) y su
+     texto sigue con la página. */
+  .pe-filas { --pila-foto: 46svh; }
+  .pe-fila { display: contents; }
+  .pe-fila__foto, .pe-fila:nth-child(even) .pe-fila__foto { position: sticky; z-index: 2; top: calc(var(--pila-foto) - 100vw * 610 / 390); }
+  .pe-fila__txt { position: relative; z-index: 1; box-sizing: border-box; min-height: calc(100svh - var(--pila-foto)); justify-content: center; padding: 40px 5.128vw; }
+  .pe-filas .pe-fila__txt[data-vel] { animation: none; translate: none; }
 }
 /* ── Forma de paso (hero → Cifras → secciones) ──
    El brote del Master (gota arriba, dos hojas abajo). Nace debajo de la bajada del hero en --forma-desde, sube con la
@@ -956,7 +968,21 @@ h1, h2, h3, p, figure { margin: 0; }
   // Sin Lenis (con el dedo) el brote igual necesita cuadros para terminar su retraso.
   function cuadroFormaSuelto() { cuadroForma(); requestAnimationFrame(cuadroFormaSuelto); }
 
-  function medirAncla() { medirSolapa(); medirEje(); }
+  // Pila de tarjetas (celular): las fotos fijas se sueltan cuando el final de la lista llega a su borde de abajo. Con el
+  // último texto dentro de la lista, la última foto se quedaría tapándolo. Se lo saca de la cuenta (margen negativo de su
+  // alto) y se le devuelve el lugar a la lista por fuera: la lista termina justo donde empieza ese texto, la última foto
+  // y la anterior se sueltan en el cuadro en que el texto queda entero en pantalla, y todo sigue con la página.
+  var listaFilas = secciones.querySelector(".pe-filas");
+  var txtUlt = listaFilas.querySelector(".pe-fila:last-child .pe-fila__txt");
+  function medirPila() {
+    txtUlt.style.marginBottom = listaFilas.style.marginBottom = "";
+    if (escritorio.matches) return;
+    var h = txtUlt.offsetHeight;
+    txtUlt.style.marginBottom = -h + "px";
+    listaFilas.style.marginBottom = h + "px";
+  }
+
+  function medirAncla() { medirPila(); medirSolapa(); medirEje(); }
 
   function cuadroCapas(forzar) { cuadroCifras(forzar); cuadroSolapa(forzar); cuadroEje(forzar); cuadroForma(forzar); }
 
