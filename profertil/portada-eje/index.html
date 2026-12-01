@@ -924,6 +924,10 @@ h1, h2, h3, p, figure { margin: 0; }
     var d = Math.sqrt(R * R - h * h);
     return d < 85.05 ? d : d < 87.95 ? 85.05 + d : 173 + d;
   }
+  // Sin animaciones atadas al scroll (Safari anterior al 26), el crecimiento, el apagado de la copia de la foto y el
+  // título los mueve el JS en cada cuadro (cuadroForma), con las mismas cuentas.
+  var lineaCSS = window.CSS && CSS.supports && CSS.supports("animation-timeline: scroll()");
+  var cabS = document.querySelector(".pe-secciones > .pe-cab"), FC = null;
   var estiloForma = document.createElement("style");
   document.head.appendChild(estiloForma);
   if (conForma) fotoC.sizes = "(max-width: 900px) 280vw, 150vw";   // la foto queda más alta: se recorta más de los lados
@@ -932,7 +936,7 @@ h1, h2, h3, p, figure { margin: 0; }
     return "path('" + FD.replace(/-?[\d.]+(e-?\d+)?/g, function () { var v = FN[i], par = i % 2; i++; return (par ? oy + v * s : ox + v * s).toFixed(2); }) + "')";
   }
   function medirForma() {
-    estiloForma.textContent = "";
+    estiloForma.textContent = ""; FC = null;
     if (!conForma) return;
     var cs = getComputedStyle(raiz), fija = parseFloat(cs.getPropertyValue("--forma-fija")) || .84, crece = parseFloat(cs.getPropertyValue("--forma-crece")) || .5;
     var S = formaB.offsetHeight, s0 = S / FH, w = FW * s0;
@@ -953,6 +957,12 @@ h1, h2, h3, p, figure { margin: 0; }
     // Un px antes del empalme la Forma de la sección mide cero (todos sus puntos en el ancla): antes no se ve nada.
     var total = G + 1, cuadros = "0% { clip-path: " + formaPath(ax0 - sr.left, EMP, 0) + "; }";
     for (var n = 0; n <= PASOS; n++) cuadros += ((1 + G * n / PASOS) / total * 100).toFixed(3) + "% { clip-path: " + cuadroG(n / PASOS) + "; }";
+    if (!lineaCSS) {
+      FC = { yE: yE, G: G, cuadroG: cuadroG, cero: formaPath(ax0 - sr.left, EMP, 0) };
+      secciones._clipPath = formaB._visibility = cabS._opacity = undefined;
+      cuadroForma(true);
+      return;
+    }
     var px = function (v) { return v.toFixed(1) + "px"; };
     estiloForma.textContent = "@keyframes pe-forma-crece {" + cuadros + "}" +
       "@media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: scroll()) {" +
@@ -963,9 +973,17 @@ h1, h2, h3, p, figure { margin: 0; }
       "}}";
   }
 
+  function cuadroForma() {
+    var F = FC; if (!F) return;
+    var g = (scrollY - F.yE) / F.G;
+    pon(formaB, "visibility", g < 0 ? "" : "hidden");
+    pon(cabS, "opacity", g >= 1 ? "" : sale(lim((g - .55) / .4)).toFixed(3));
+    pon(secciones, "clipPath", g < 0 ? F.cero : g >= 1 ? "" : F.cuadroG(g));
+  }
+
   function medirAncla() { medirPila(); medirSolapa(); medirEje(); }
 
-  function cuadroCapas(forzar) { cuadroCifras(forzar); cuadroSolapa(forzar); cuadroEje(forzar); }
+  function cuadroCapas(forzar) { cuadroCifras(forzar); cuadroSolapa(forzar); cuadroEje(forzar); cuadroForma(); }
 
   // h1: se desarma palabra por palabra cuando su borde de arriba pasa bajo la barra (12% de la pantalla) y termina cuando
   // sale entero por arriba. Cada palabra tiene su tramo de scroll (animation-range en px): lo corre el navegador.
