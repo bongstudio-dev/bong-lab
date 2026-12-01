@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<!-- firma:bong
+
+      ##########         #########
+      ###########      #############
+      ############   #################
+      ###########   ###################
+      ##########    ###################
+      ############  ###################
+      #############  #################
+      #############   ###############
+      ############      ###########
+
+                            #####
+      ##     ######     ##########
+      ####   ######   ###########
+      #####  ######  ###########
+      #############  ##########
+      #############  ###################
+      #############  ##################
+      #############   #################
+      #############     #############
+      #############        #######
+
+      PROFERTIL · PORTADA DE EJE CON FOTOS EN PROFUNDIDAD
+      La misma portada de eje, con cada foto separada en planos según la distancia de lo que muestra:
+      al scrollear, lo cercano se mueve más que lo lejano.
+
+      Hola. Si estás leyendo esto, te gusta ver cómo están hechas las cosas.
+      A nosotros también.
+
+      Diseño y desarrollo: Bong Studio
+      Estudio de branding. Córdoba, Argentina. Desde 2019.
+      Esta página carga la portada (index.html) tal como está y le suma profundidad.js, que cambia cada
+      foto por un lienzo WebGL. Los mapas de profundidad se calculan antes de publicar
+      (scripts/profundidad.py, modelo Depth Anything V2 small, Apache 2.0).
+
+      CRÉDITOS
+      María Lopez / Brand Designer
+      Marcos Cousseau / Creative Director
+
+      CONTACTO
+      https://bongstudio.ar
+
+      BONG STUDIO · 2026 — Brutally Clear Branding — bongstudio.ar
+-->
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Portada de eje · profundidad</title>
+<style>html { background: #FFFEEF; }</style>
+</head>
+<body>
+<script>
+// Carga la portada actual y la reescribe con dos cambios: las reglas que apuntan a la foto también valen para el lienzo,
+// y profundidad.js corre antes del script de la página (así la página ya encuentra los lienzos).
+(function () {
+  var x = new XMLHttpRequest();
+  x.open("GET", "index.html?" + Date.now(), false);
+  x.send();
+  if (x.status !== 200) { location.replace("./"); return; }
+  var html = x.responseText
+    .replace(/\.pe-foto img/g, ".pe-foto :is(img, canvas)")
+    .replace(/\.pe-fila__foto img/g, ".pe-fila__foto :is(img, canvas)")
+    .replace(/<title>[^<]*<\/title>/, "<title>Portada de eje · profundidad</title>")
+    .replace('<script src="../componentes/formas.js"><' + '/script>', '<script src="profundidad.js"><' + '/script>\n<script src="../componentes/formas.js"><' + '/script>');
+  document.open(); document.write(html); document.close();
+})();
+</script>
+</body>
+</html>
