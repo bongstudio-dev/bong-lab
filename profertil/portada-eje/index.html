@@ -427,6 +427,17 @@ h1, h2, h3, p, figure { margin: 0; }
   .pe-dato__tarjeta, .pe-dato:nth-child(odd) .pe-dato__tarjeta { grid-column: 2; justify-self: stretch; min-width: 0; padding: 23px 14px 18px; gap: 16px; border-radius: 23px; }
   .pe-dato__n { font-size: 52px; }
   .pe-dato__desc { font-size: 14px; line-height: 16px; }
+  /* Con la Forma de paso, tres columnas como en escritorio: la Forma baja por el carril del medio y las tarjetas, más
+     angostas, se alternan a los costados (la primera a la izquierda). --p: el carril, la Forma chica más 10 px por lado. */
+  [data-forma] .pe-datos__lista { --m: 16px; --p: calc(var(--forma-alto) * .782 + 20px); }
+  [data-forma] .pe-linea { left: 50%; }
+  [data-forma] .pe-dato { grid-template-columns: minmax(0, 1fr) var(--p) minmax(0, 1fr); column-gap: 0; }
+  [data-forma] .pe-dato__punto { grid-column: 2; }
+  [data-forma] .pe-dato:nth-child(even) .pe-dato__tarjeta { grid-column: 1; }
+  [data-forma] .pe-dato:nth-child(odd) .pe-dato__tarjeta { grid-column: 3; }
+  [data-forma] .pe-dato__tarjeta { padding: 20px 10px 16px; gap: 12px; border-radius: 20px; }
+  [data-forma] .pe-dato__n { font-size: min(44px, 11vw); }
+  [data-forma] .pe-dato__desc { font-size: 13px; line-height: 15px; }
   .pe-secciones { margin-top: -96px; padding: 96px 0 112px; border-radius: 32px 32px 0 0; }
   .pe-filas { margin-top: 96px; padding: 0; gap: 0; }
   .pe-fila { display: block; }
