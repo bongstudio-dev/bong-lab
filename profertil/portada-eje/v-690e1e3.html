@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<!-- firma:bong
+
+      ##########         #########
+      ###########      #############
+      ############   #################
+      ###########   ###################
+      ##########    ###################
+      ############  ###################
+      #############  #################
+      #############   ###############
+      ############      ###########
+
+                            #####
+      ##     ######     ##########
+      ####   ######   ###########
+      #####  ######  ###########
+      #############  ##########
+      #############  ###################
+      #############  ##################
+      #############   #################
+      #############     #############
+      #############        #######
+
+      PROFERTIL · PORTADA DE EJE
+      Plantilla única para la portada de cada eje del sitio. El color sale de un par del sistema
+      (Verde y Verde Claro, Azul y Celeste, Amarillo y Naranja, Naranja y Terra): cambiar de eje es cambiar de par.
+
+      Hola. Si estás leyendo esto, te gusta ver cómo están hechas las cosas.
+      A nosotros también.
+
+      Diseño y desarrollo: Bong Studio
+      Estudio de branding. Córdoba, Argentina. Desde 2019.
+      Prototipo de la plantilla de portada de eje para la web de Profertil.
+
+      CRÉDITOS
+      María Lopez / Brand Designer
+      Marcos Cousseau / Creative Director
+
+      CONTACTO
+      https://bongstudio.ar
+
+      BONG STUDIO · 2026 — Brutally Clear Branding — bongstudio.ar
+-->
+<html lang="es" data-par="verde">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Portada de eje</title>
+<meta name="description" content="Plantilla de portada de eje para la web de Profertil: una sola estructura que cambia de par de color según el eje.">
+<link rel="icon" href="../../favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../componentes/tokens.css">
+<link rel="stylesheet" href="../componentes/base.css">
+<link rel="stylesheet" href="vendor/lenis-1.3.27.css">
+<script>
+  // Ancla de las filas para comparar: ?ancla=a, ?ancla=b o ?ancla=b2. Sin el parámetro, la página de siempre.
+  (function () { try { var a = new URLSearchParams(location.search).get("ancla"); if (/^(a|b|b2|c|c2|c3)$/.test(a || "")) document.documentElement.dataset.ancla = a; } catch (e) {} })();
+  // Forma capas que nace en el hero, viaja por Cifras y se vuelve la sección de abajo. Apagada con ?forma=0, con las anclas b y b2 (su eje
+  // ocupa el mismo carril) y con movimiento reducido.
+  (function () { try { var q = new URLSearchParams(location.search), a = q.get("ancla");
+    if (q.get("forma") !== "0" && a !== "b" && a !== "b2" && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.dataset.forma = ""; } catch (e) {} })();
+</script>
+<link rel="preload" as="image" href="media/hero.webp" media="(min-width: 761px)">
+<link rel="preload" as="image" href="media/hero-chica.webp" media="(max-width: 760px)">
+<style>
+/* ── Pares de color ─────────────────────────────────────────────────────────
+   La plantilla trabaja con las secundarias 70/30 del sistema (04 · Paleta del Master).
+   --par-1 es el color dominante (fondo del hero, bloque de secciones y Formas del cierre), --par-2 el que lo acompaña
+   (Formas del hero y fondo del cierre). Cada eje elige un par con data-par en <html>:
+   nada del layout cambia. Sobre color, el texto va en tiza o en el color que fija la paleta. */
+:root {
+  --par-1: var(--verde); --par-2: var(--verde-claro);
+  --par-1-texto: var(--tiza); --par-2-texto: var(--tiza);
+  --par-tinta: var(--verde);            /* títulos y cifras sobre crema */
+  --par-resalte: var(--verde-claro);    /* resaltado de la bajada, sobre --par-1 */
+  --par-boton: var(--color-verde-oscuro);
+}
+[data-par="azul"] {
+  --par-1: var(--azul); --par-2: var(--celeste);
+  --par-1-texto: var(--tiza); --par-2-texto: var(--tiza);
+  --par-tinta: var(--azul); --par-resalte: var(--celeste); --par-boton: var(--azul);
+}
+[data-par="amarillo"] {
+  --par-1: var(--amarillo); --par-2: var(--naranja);
+  --par-1-texto: var(--azul); --par-2-texto: var(--tiza);
+  --par-tinta: var(--naranja); --par-resalte: var(--naranja); --par-boton: var(--naranja);
+}
+[data-par="naranja"] {
+  --par-1: var(--naranja); --par-2: var(--terra);
+  --par-1-texto: var(--tiza); --par-2-texto: var(--tiza);
+  --par-tinta: var(--naranja); --par-resalte: var(--terra); --par-boton: var(--terra);
+}
+
+/* ── Página ─────────────────────────────────────────────────────────────────
+   --u es un píxel del diseño de 1440: las composiciones con Formas y las filas escalan con el ancho. */
+:root { --u: calc(100vw / 1440); }
+html { background: var(--par-1); }
+body { margin: 0; overflow-x: clip; background: var(--bg); color: var(--ink); font: 400 var(--texto-cuerpo)/1.5 var(--f-body); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p, figure { margin: 0; }
+.pe-cab { display: flex; flex-direction: column; align-items: center; gap: 24px; width: min(720px, 100%); margin-inline: auto; text-align: center; }
+.pe-cab p { width: min(480px, 100%); font: 400 24px/28px var(--f-body); }
+/* Hero: el h1 escala con la pantalla. Su línea más larga ("de forma sostenible") mide 7,87 veces el cuerpo, así que
+   4,83vw la deja en el 38% del ancho en cualquier pantalla; 8,6vh la frena en pantallas bajas. El nombre del eje y la
+   bajada van atados al mismo valor (--h1). El ancho máximo en em mantiene el corte en dos líneas a cualquier tamaño. */
+.pe-hero { --h1: max(44px, min(4.83vw, 8.6vh)); }
+.pe-h1 { max-width: 8.6em; font: 600 var(--h1)/.94 var(--f-display); letter-spacing: -.04em; text-wrap: balance; }
+.pe-h2 { font: 600 60px/61px var(--f-display); letter-spacing: -.035em; text-wrap: balance; }
+.pe-h3 { font: 600 40px/40px var(--f-display); letter-spacing: -.035em; }
+/* Piezas que parte el Revelado con scroll de la librería. */
+.pf-sr__w, .pf-sr__p { display: inline-block; }
+/* ── Capas ────────────────────────────────────────────────────────────────────
+   Cada capa [data-vel] se corre con translate a su velocidad: 0,65 = más lenta (fotos de fondo), 1 = con la página,
+   1,1 a 1,35 = más rápida (textos, tarjetas). Lo mueve el navegador con animaciones atadas al scroll (animation-timeline),
+   no el código: así va pegado al scroll también en Safari y en el celular. El JS solo mide y deja en --d el recorrido:
+   (1 - velocidad) x (alto de pantalla + alto de la capa) / 2. El mapeo es lineal: en el centro de la pantalla, la capa
+   está donde la pone el diseño. Las del hero (data-arriba) van con el scroll de la página desde arriba de todo. */
+@keyframes pe-capa { from { translate: 0 calc(var(--d, 0px) * -1); } to { translate: 0 var(--d, 0px); } }
+@keyframes pe-capa-arriba { from { translate: 0 0; } to { translate: 0 var(--d, 0px); } }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    [data-vel] { animation: pe-capa linear both; animation-timeline: view(); animation-range: cover 0% cover 100%; }
+    [data-vel][data-arriba] { animation: pe-capa-arriba linear both; animation-timeline: scroll(root); animation-range: 0px 2000px; }
+  }
+}
+
+/* ── Composición con Formas (hero y cierre) ─────────────────────────────────
+   Dos Formas del sistema giradas forman el borde; en el hero, la foto va recortada con la Forma.
+   Todo se ubica en píxeles del diseño (--e); en el celular la escena queda más ancha que la pantalla
+   y centrada, así la Forma conserva su dibujo. */
+/* --e es un píxel del diseño dentro de las composiciones con Formas: escala con el ancho, pero en pantallas altas
+   (celular, tablet vertical) escala con el alto, así la Forma llena la pantalla y no queda chica a mitad de camino. */
+.pe-hero, .pe-cierre { --e: calc(max(100vw, 130svh) / 1440); }
+.pe-escena { position: absolute; top: 0; left: 50%; width: calc(1440 * var(--e)); height: 100%; transform: translateX(-50%); pointer-events: none; }
+.pe-borde { position: absolute; width: calc(1193.03 * var(--e)); height: calc(1383.03 * var(--e)); background: var(--par-2);
+  -webkit-mask: url(media/borde.svg) 0 0 / 100% 100% no-repeat; mask: url(media/borde.svg) 0 0 / 100% 100% no-repeat; }
+
+/* ── Hero ── */
+/* El título va sobre la foto, centrado en la Forma; la bajada empieza debajo de la Forma. */
+.pe-hero { position: relative; overflow: clip; background: var(--par-1); color: var(--par-1-texto); padding: calc(842 * var(--e) + clamp(48px, 142 * var(--e), 160px)) 24px 128px; text-align: center; }
+/* Las dos Formas del borde, simétricas respecto del centro (la máscara de la foto también está centrada). */
+.pe-hero .pe-borde { top: calc(-663.51 * var(--e)); }
+.pe-hero .pe-borde--a { left: calc(386.02 * var(--e)); }
+.pe-hero .pe-borde--b { left: calc(-139.02 * var(--e)); }
+/* Foto recortada con la Forma, quieta. --k escala la máscara desde su centro (1 = la Forma del diseño). */
+.pe-foto { --k: 1; position: absolute; left: calc(-139.02 * var(--e)); top: calc(-116.97 * var(--e)); width: calc(1647.93 * var(--e)); height: calc(1098.75 * var(--e)); overflow: hidden;
+  -webkit-mask-image: url(media/mascara.svg); mask-image: url(media/mascara.svg); -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  -webkit-mask-size: calc(1283.85 * var(--e) * var(--k)) calc(1389.37 * var(--e) * var(--k)); mask-size: calc(1283.85 * var(--e) * var(--k)) calc(1389.37 * var(--e) * var(--k));
+  -webkit-mask-position: calc((859.02 - 641.93 * var(--k)) * var(--e)) calc((264.1 - 694.69 * var(--k)) * var(--e)); mask-position: calc((859.02 - 641.93 * var(--k)) * var(--e)) calc((264.1 - 694.69 * var(--k)) * var(--e)); }
+/* La foto es más alta que la Forma que la recorta: baja más lenta que la página (capa 0,65x) sin dejar borde. */
+.pe-foto img { position: absolute; left: 0; top: -22%; width: 100%; height: 144%; object-fit: cover; }
+/* Entrada: la Forma arranca agrandada (la cámara adentro de la foto) y se aleja hasta su tamaño, una sola vez al cargar.
+   La foto acompaña con un leve zoom out. Curva larga y suave, sin rebote. */
+@property --k { syntax: "<number>"; inherits: false; initial-value: 1; }
+@keyframes pe-acerca { from { --k: 2.6; } to { --k: 1; } }
+@keyframes pe-aleja { from { scale: 1.12; } to { scale: 1; } }
+@media (prefers-reduced-motion: no-preference) {
+  .pe-foto { animation: pe-acerca 2.2s cubic-bezier(.45, 0, .15, 1) both; }
+  .pe-foto img { animation: pe-aleja 2.4s cubic-bezier(.45, 0, .15, 1) both; }
+  @supports (animation-timeline: view()) {
+    .pe-foto img[data-vel] { animation: pe-capa-arriba linear both, pe-aleja 2.4s cubic-bezier(.45, 0, .15, 1) both;
+      animation-timeline: scroll(root), auto; animation-range: 0px 2000px, normal; }
+  }
+  .pe-espera { opacity: 0; }
+  .pe-bajada-caja { transition: opacity .9s ease; }
+}
+/* Filtro negro parejo sobre la foto: da contraste al título sin degradado. */
+.pe-foto::after { content: ""; position: absolute; inset: 0; background: rgb(0 0 0 / .28); }
+.pe-hero__enc { position: absolute; left: 0; right: 0; top: calc(560 * var(--e)); transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; gap: 18px; width: min(1000px, 100% - 40px); margin-inline: auto; color: var(--tiza); }
+.pe-hero__eje { font: 600 max(16px, calc(var(--h1) * .22))/1 var(--f-body); }
+.pe-bajada { position: relative; width: min(18em, 100%); margin: 0 auto; font: 500 max(26px, calc(var(--h1) * .5))/1.04 var(--f-display); letter-spacing: -.02em; text-wrap: pretty; }
+.pe-bajada .pe-fuerte { font-weight: 700; }
+/* Salida del h1: cada palabra sube y se apaga en su tramo de scroll (el JS le pone animation-range en px). */
+@keyframes pe-sale { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-40%); } }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .pe-sale { animation: pe-sale linear both; animation-timeline: scroll(root); }
+  }
+}
+
+/* ── Cifras ── */
+/* Cifras va a 0,82 de la escala de las demás secciones: cabecera, tarjetas, línea, puntos y separaciones. */
+.pe-cifras__cab { background: var(--bg); padding: 194px 24px 196px; }
+.pe-cifras__cab .pe-cab { gap: 20px; }
+.pe-cifras__cab .pe-h2 { font-size: 49px; line-height: 50px; color: var(--par-tinta); }
+.pe-cifras__cab p { width: min(394px, 100%); font-size: 20px; line-height: 23px; color: var(--ink); }
+/* La foto de Cifras también va en hoja: arriba-izquierda y abajo-derecha redondeadas, 9,86% del ancho. Va a todo el
+   ancho, baja más lenta que la página (0,65x) y lleva un filtro negro parejo para que el texto blanco se lea.
+   Abajo queda más alta que su contenido: la sección siguiente se monta encima (--solape) y la tapa sin dejar calle. */
+.pe-datos { --solape: max(160px, calc(220 * var(--u))); position: relative; overflow: clip; border-radius: 9.86vw 0 9.86vw 0;
+  padding: calc(136 * var(--u)) 0 calc(205 * var(--u) + var(--solape)); }
+/* La foto es la única capa propia de la sección: se mueve en cada cuadro y así no se vuelve a pintar. */
+.pe-datos__foto { position: absolute; left: 0; top: -30%; width: 100%; height: 160%; object-fit: cover; will-change: transform; }
+.pe-datos::after { content: ""; position: absolute; inset: 0; background: rgb(0 0 0 / .3); pointer-events: none; }
+/* Vidrio: el de la cápsula del menú de la barra (Web/Sobre foto: fondo y borde, desenfoque de 14), hecho sin
+   backdrop-filter. Cada pieza lleva adentro una copia de la foto ya desenfocada y oscurecida (cifras-vidrio.webp,
+   480 px), recortada por la pieza y movida con la misma posición que la foto: se ve igual y no se recalcula nada
+   mientras la foto se mueve. Encima, el fondo del vidrio; alrededor, su borde. */
+.pe-vidrio { position: relative; overflow: hidden; box-sizing: border-box; border: 1px solid var(--foto-borde); }
+.pe-vf { position: absolute; left: 0; top: 0; pointer-events: none; background: url(media/cifras-vidrio.webp) 50% 50% / cover no-repeat; }
+.pe-vf::after { content: ""; position: absolute; inset: 0; background: var(--foto-fondo); }
+/* Línea de tiempo: una línea vertical al centro y un punto por dato. Cada dato es una fila de tres columnas (tarjeta,
+   punto, tarjeta), así el punto queda siempre a la altura del centro de su tarjeta. Las tarjetas se alternan: las de la
+   izquierda alineadas a la izquierda, las de la derecha a la derecha, a 142 del borde (Figma). */
+.pe-datos__lista { --m: calc(142 * var(--u)); --p: max(23px, calc(33 * var(--u))); position: relative; z-index: 1; display: flex; flex-direction: column; gap: calc(21 * var(--u));
+  list-style: none; margin: 0; padding: 0 var(--m); }
+/* La línea es un carril redondeado; el trazo ocupa todo el largo y baja desde arriba con translate (solo transform),
+   así la punta redondeada es la que avanza. */
+.pe-linea { position: absolute; z-index: 0; left: 50%; top: calc(-136 * var(--u)); width: 7px; height: var(--largo, 100%); margin-left: -3.5px; border-radius: 999px; overflow: hidden; }
+.pe-linea__trazo { position: absolute; inset: 0; border-radius: 999px; }
+/* La línea del centro y sus puntos quedan ocultos (no ocupan otro lugar: las tarjetas siguen donde estaban). */
+.pe-linea, .pe-dato__punto { visibility: hidden; }
+.pe-dato { display: grid; grid-template-columns: minmax(0, 1fr) var(--p) minmax(0, 1fr); align-items: center; min-height: calc(187 * var(--u)); }
+.pe-dato__punto { grid-column: 2; grid-row: 1; width: var(--p); height: var(--p); border-radius: 999px; }
+.pe-dato__tarjeta { grid-column: 1; grid-row: 1; justify-self: start; display: flex; flex-direction: column; align-items: center; gap: calc(25 * var(--u));
+  min-width: calc(279 * var(--u)); padding: calc(30 * var(--u)) calc(18 * var(--u)) calc(25 * var(--u));
+  border-radius: calc(30 * var(--u)); color: var(--tiza); text-align: center; }
+.pe-dato__tarjeta > figure, .pe-dato__tarjeta > p { position: relative; }
+/* El primer hijo de la lista es la línea: los datos pares (2.º, 4.º) son los hijos impares. */
+.pe-dato:nth-child(odd) .pe-dato__tarjeta { grid-column: 3; justify-self: end; }
+.pe-dato__n { font: 600 max(46px, calc(85 * var(--u)))/.78 var(--f-display); letter-spacing: -.03em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pe-dato__desc { font: 400 15px/17px var(--f-body); color: var(--foto-texto); }
+.pe-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* ── Secciones del eje ── */
+/* Se monta sobre la foto de Cifras (margen negativo = --solape de .pe-datos): la foto sigue debajo a su velocidad. */
+/* Fondo en el color dominante del par, con el texto del par; las bajadas, ese texto al 80%. */
+.pe-secciones { position: relative; z-index: 2; margin-top: calc(max(160px, calc(220 * var(--u))) * -1); padding: 128px 0 160px; border-radius: 51px 51px 0 0; background: var(--par-1); color: var(--par-1-texto); }
+.pe-secciones .pe-cab p, .pe-fila__txt p { color: color-mix(in srgb, var(--par-1-texto) 80%, transparent); }
+.pe-secciones .pe-cab { padding-inline: 24px; box-sizing: border-box; }
+.pe-secciones > .pe-cab, .pe-filas { position: relative; z-index: 1; }
+/* Filas: grilla de 12 columnas con margen de página. Foto en 7 columnas, una vacía y texto en 4; se alternan.
+   La foto sangra hasta el borde de la pantalla y solo redondea el lado que mira al texto. Cada fila ocupa casi todo
+   el alto de la pantalla (menos la barra); entre filas, 2rem. El texto va centrado en alto respecto de la foto. */
+.pe-filas { --m: min(3.646vw, 93px); --g: min(1.042vw, 26.7px); display: flex; flex-direction: column; gap: 2rem; list-style: none; margin: 160px 0 0; padding: 0 var(--m); }
+.pe-fila { container-type: inline-size; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--g); grid-template-areas: "b b b b . a a a a a a a"; align-items: center; }
+.pe-fila:nth-child(even) { grid-template-areas: "a a a a a a a . b b b b"; }
+/* Máscara en hoja (Master, Foto parallax): dos esquinas opuestas redondeadas y dos rectas, sin suavizado. El radio es
+   el 9,86% del ancho de la máscara (71 en 720) y la diagonal se espeja según el lado de la foto: a la derecha,
+   arriba-izquierda y abajo-derecha; a la izquierda, arriba-derecha y abajo-izquierda.
+   Ancho de la máscara: 7 columnas + 6 separaciones + el margen que sangra = (100cqw - 11g) x 7/12 + 6g + m (cqw de la fila). */
+.pe-fila__foto { --r: calc(((100cqw - 11 * var(--g)) * 7 / 12 + 6 * var(--g) + var(--m)) * .0986); grid-area: a; position: relative; overflow: hidden; width: calc(100% + var(--m)); height: clamp(460px, 85svh, 1000px); border-radius: var(--r) 0 var(--r) 0; }
+.pe-fila:nth-child(even) .pe-fila__foto { margin-left: calc(var(--m) * -1); border-radius: 0 var(--r) 0 var(--r); }
+/* La foto es más alta que su marco (130%): ese sobrante se recorre entero, de un borde al otro, mientras el marco
+   cruza la pantalla. Lineal y atado al scroll del marco (view-timeline): máscara y foto a distinta velocidad. */
+.pe-fila__foto { view-timeline: --pe-fila block; }
+.pe-fila__foto img { position: absolute; left: 0; top: -15%; width: 100%; height: 130%; object-fit: cover; }
+@keyframes pe-foto-fila { from { translate: 0 -11.54%; } to { translate: 0 11.54%; } }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .pe-fila__foto img { animation: pe-foto-fila linear both; animation-timeline: --pe-fila; animation-range: cover 0% cover 100%; }
+  }
+}
+.pe-fila__txt { grid-area: b; display: flex; flex-direction: column; gap: 32px; }
+/* Mismo peso que el h2 de la sección (600). */
+.pe-fila .pe-h3 { font: 600 clamp(40px, 2.8vw, 52px)/1.12 var(--f-display); letter-spacing: -.025em; text-wrap: balance; }
+.pe-fila__txt p { font: 400 23px/1.26 var(--f-body); text-wrap: pretty; }
+
+/* ── Ancla de las filas: variantes para comparar (?ancla=a, b, b2, c, c2 y c3), solo en escritorio ──────────
+   Sin el parámetro no se aplica nada de esto. Todas comparten el espaciado: cada foto mide el 85% del alto de
+   pantalla y entre filas quedan 32 px, con la foto a media pantalla sangrando al borde.
+   - a: solapa. El JS recorta cada foto con un trazado (clip-path: path()) que se recalcula con el scroll.
+   - b y b2: eje. La línea de Cifras sigue dentro de las filas (capa .pe-eje que arma el JS). */
+@media (min-width: 901px) {
+  [data-ancla] .pe-filas { gap: 32px; }
+  [data-ancla] .pe-fila__foto { height: max(460px, 85svh); }
+  [data-ancla="a"] .pe-fila__foto, [data-ancla="a"] .pe-fila:nth-child(even) .pe-fila__foto { border-radius: 0; }
+}
+/* - c: giro. Cada foto entra girada sobre su eje vertical, con la bisagra en el borde de la pantalla: ese borde queda
+     adelante y el que mira al texto, atrás. Giro corto (--giro-max) que se endereza mientras la fila sube hacia el
+     centro (hasta el 40% del recorrido) y después queda plana: al salir por arriba no vuelve a girar. Lineal, atado al
+     scroll de la fila (view-timeline del li, que no se mueve: así el giro no altera su propia línea de tiempo).
+   - c2: recorte. La foto entra como una franja horizontal (le faltan --recorte arriba y abajo) y sus bordes de arriba
+     y de abajo se abren hasta la foto entera en el mismo tramo del medio; al salir se vuelve a cerrar.
+   En las dos se mantienen la máscara en hoja y el paralaje de la foto de adentro. */
+[data-ancla="c"], [data-ancla="c2"], [data-ancla="c3"] { --giro-max: 16deg; --giro-perspectiva: 1800px; --recorte: 30%; --entra: 18%; }
+/* - c3: entrada lateral. Cada foto entra corrida hacia su borde de pantalla (--entra de su propio ancho) y llega a su
+     lugar a los 40% del recorrido; después queda quieta, también al salir. Sin 3D. */
+@keyframes pe-entra {
+  0% { translate: calc(var(--entra) * var(--entra-signo)) 0; }
+  40%, 100% { translate: 0 0; }
+}
+@keyframes pe-giro {
+  0% { transform: rotateY(calc(var(--giro-max) * var(--giro-signo))); }
+  40%, 100% { transform: rotateY(0deg); }
+}
+@keyframes pe-recorte {
+  0%, 100% { clip-path: inset(var(--recorte) 0 var(--recorte) 0 round var(--hoja)); }
+  40%, 60% { clip-path: inset(0 0 0 0 round var(--hoja)); }
+}
+@media (min-width: 901px) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    [data-ancla="c"] .pe-fila, [data-ancla="c2"] .pe-fila, [data-ancla="c3"] .pe-fila { view-timeline: --pe-giro block; }
+    [data-ancla="c3"] .pe-fila__foto { --entra-signo: 1; animation: pe-entra linear both; animation-timeline: --pe-giro; animation-range: cover 0% cover 100%; }
+    [data-ancla="c3"] .pe-fila:nth-child(even) .pe-fila__foto { --entra-signo: -1; }
+    [data-ancla="c3"] .pe-secciones { overflow-x: clip; }
+    [data-ancla="c"] .pe-fila { perspective: var(--giro-perspectiva); }
+    /* Foto a la derecha: bisagra a la derecha y el borde de adentro hacia atrás (giro negativo); a la izquierda, espejo. */
+    [data-ancla="c"] .pe-fila__foto { --giro-signo: -1; transform-origin: 100% 50%; animation: pe-giro linear both; animation-timeline: --pe-giro; animation-range: cover 0% cover 100%; }
+    [data-ancla="c"] .pe-fila:nth-child(even) .pe-fila__foto { --giro-signo: 1; transform-origin: 0% 50%; }
+    /* La franja conserva las esquinas en hoja (mismo radio y la misma diagonal que el marco). */
+    [data-ancla="c2"] .pe-fila__foto { --hoja: var(--r) 0 var(--r) 0; }
+    [data-ancla="c2"] .pe-fila:nth-child(even) .pe-fila__foto { --hoja: 0 var(--r) 0 var(--r); }
+    [data-ancla="c2"] .pe-fila__foto { animation: pe-recorte linear both; animation-timeline: --pe-giro; animation-range: cover 0% cover 100%; }
+  }
+}
+
+/* Material del eje sobre el color del par. En Cifras la línea es vidrio: una película de tiza al 14% sobre la foto
+   oscurecida. Acá no hay foto que desenfocar, así que la misma película se resuelve como tiza diluida en el color del
+   par (30%), opaca: las uniones entre tramos no se oscurecen al superponerse. */
+[data-ancla] { --eje-color: color-mix(in srgb, var(--tiza) 30%, var(--par-1)); }
+.pe-eje { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.pe-eje svg { position: absolute; overflow: visible; visibility: hidden; }
+.pe-eje path { fill: none; stroke: var(--eje-color); stroke-width: 8; stroke-linecap: round; }
+.pe-eje__punto { position: absolute; width: var(--p); height: var(--p); margin: calc(var(--p) / -2) 0 0 calc(var(--p) / -2); border-radius: 999px; background: var(--eje-color); }
+.pe-eje__n { position: absolute; margin-top: -.5em; font: 600 max(20px, calc(26 * var(--u)))/1 var(--f-display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--par-1-texto); }
+
+/* ── Cierre ── */
+.pe-cierre { position: relative; overflow: clip; height: calc(847 * var(--e)); min-height: 520px; box-sizing: border-box; padding: clamp(88px, 128 * var(--e), 140px) 24px 0; background: var(--par-2); color: var(--par-1-texto); }
+/* Las Formas del empalme siguen el color dominante de las secciones y el fondo del cierre va en el claro del par.
+   El título y el botón quedan sobre las Formas: van con el texto de --par-1. */
+.pe-cierre .pe-borde { background: var(--par-1); }
+.pe-cierre .pe-borde { top: calc(-841.05 * var(--e)); }
+.pe-cierre .pe-borde--a { left: calc(367.52 * var(--e)); }
+.pe-cierre .pe-borde--b { left: calc(-120.52 * var(--e)); }
+.pe-cierre .pe-cab { position: relative; gap: 32px; }
+.pe-cierre .pf-boton-color { color: var(--par-boton); }
+
+/* ── Barra y selector de par ── */
+.pf-barra__menu > a { text-decoration: none; }
+.pe-pares { position: fixed; z-index: 60; display: flex; align-items: center; gap: 4px; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%); padding: 4px; border-radius: 999px;
+  background: var(--glass); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: var(--sombra-flotante); }
+.pe-pares[hidden] { display: none; }
+.pe-pares .pf-selector { background: transparent; }
+.pe-pares .pe-nav { padding-left: 7px; border-left: 1px solid var(--line); border-radius: 0 999px 999px 0; }
+/* Barra de vidrio sobre fondo claro: logo y menú en tinta, la cápsula con un borde que se vea sobre el crema. */
+.pf-barra__logo, .pf-barra__menu > *, .pf-barra__menu-mobile, .pf-barra__lupa { transition: color 220ms ease, background 200ms ease; }
+.pe-barra--clara .pf-barra__logo, .pe-barra--clara .pf-barra__menu-mobile, .pe-barra--clara .pf-barra__busca:not(.pf-abierto) .pf-barra__lupa { color: var(--ink); }
+.pe-barra--clara .pf-barra__menu, .pe-barra--clara .pf-barra__menu-mobile { border-color: rgb(10 30 74 / .14); }
+.pe-barra--clara .pf-barra__menu > * { color: var(--ink); }
+.pe-barra--clara .pf-barra__menu > [aria-current] { background: var(--azul); color: var(--tiza); }
+.pe-pares button { gap: 8px; }
+.pe-pares i { width: 14px; height: 14px; border-radius: 999px; background: linear-gradient(90deg, var(--a) 50%, var(--b) 50%); }
+
+/* ── Celular y tablet vertical ── */
+@media (max-width: 900px) {
+  /* Celular y tablet vertical: la caja de la foto se alarga hacia abajo hasta pasar el alto grande de pantalla (100lvh,
+     con la barra del navegador escondida). La máscara está anclada arriba, así que la Forma en reposo no cambia; lo que
+     cambia es que al arrancar el zoom out, con la máscara agrandada, la foto cubre toda la primera pantalla. */
+  .pe-foto { height: max(calc(1098.75 * var(--e)), calc(116.97 * var(--e) + 100lvh + 80px)); }
+  .pe-hero { --h1: clamp(50px, 7.8vw, 124px); padding-inline: 20px; padding-bottom: 88px; }
+  .pe-bajada { width: 100%; font-size: clamp(28px, 3.9vw, 58px); }
+  .pe-h1 { max-width: none; }
+  .pe-hero__eje { font-size: 16px; line-height: 16px; }
+  .pe-h2 { font-size: 38px; line-height: 39px; }
+  .pe-h3 { font-size: 30px; line-height: 30px; }
+  .pe-cab { gap: 16px; }
+  .pe-cab p { font-size: 18px; line-height: 24px; }
+  .pe-cifras__cab { padding: 92px 20px; }
+  .pe-cifras__cab .pe-cab { gap: 13px; }
+  .pe-cifras__cab .pe-h2 { font-size: 32px; line-height: 33px; }
+  .pe-cifras__cab p { font-size: 16px; line-height: 20px; }
+  /* En columna la línea va a la izquierda y todas las tarjetas a su derecha, cada una a la altura de su punto. */
+  .pe-datos { --solape: 96px; padding: 80px 0 calc(105px + var(--solape)); border-radius: 9.86vw 0 9.86vw 0; }
+  .pe-datos__lista { --m: 20px; --p: 23px; gap: 23px; }
+  .pe-linea { left: calc(var(--m) + var(--p) / 2); top: -80px; }
+  .pe-dato { grid-template-columns: var(--p) minmax(0, 1fr); column-gap: 13px; min-height: 0; }
+  .pe-dato__punto { grid-column: 1; }
+  .pe-dato__tarjeta, .pe-dato:nth-child(odd) .pe-dato__tarjeta { grid-column: 2; justify-self: stretch; min-width: 0; padding: 23px 14px 18px; gap: 16px; border-radius: 23px; }
+  .pe-dato__n { font-size: 52px; }
+  .pe-dato__desc { font-size: 14px; line-height: 16px; }
+  .pe-secciones { margin-top: -96px; padding: 96px 0 112px; border-radius: 32px 32px 0 0; }
+  .pe-filas { margin-top: 96px; padding: 0; gap: 0; }
+  .pe-fila { display: block; }
+  .pe-fila__foto, .pe-fila:nth-child(even) .pe-fila__foto { --r: calc(100cqw * .0986); width: 100%; height: auto; aspect-ratio: 390 / 610; margin: 0; }
+  .pe-fila__txt { gap: 20px; padding: 4rem 5.128vw 3.75rem; }
+  .pe-fila .pe-h3 { font-size: 34px; }
+  .pe-fila__txt p { font-size: 19px; }
+  .pe-cierre { padding-inline: 20px; }
+  /* Pila de tarjetas. Cada foto queda fija con su borde de abajo a --pila-foto de la pantalla; su texto sube y pasa
+     por debajo de ella, y la foto siguiente entra por abajo y se apila encima. Las filas se disuelven (display:
+     contents) para que todas las fotos se peguen dentro de la misma lista: así la nueva tapa a la anterior en vez de
+     empujarla. El texto ocupa justo el resto de la pantalla y va centrado, con el mismo aire arriba y abajo: en el
+     cuadro en que la foto siguiente asoma por abajo, el texto queda entero entre las dos. Sin paralaje en el texto,
+     para que esa medida no se corra. La última foto se suelta junto con la anterior (ver medirPila en el JS) y su
+     texto sigue con la página. */
+  .pe-filas { --pila-foto: 46svh; }
+  .pe-fila { display: contents; }
+  .pe-fila__foto, .pe-fila:nth-child(even) .pe-fila__foto { position: sticky; z-index: 2; top: calc(var(--pila-foto) - 100vw * 610 / 390); }
+  .pe-fila__txt { position: relative; z-index: 1; box-sizing: border-box; min-height: calc(100svh - var(--pila-foto)); justify-content: center; padding: 40px 5.128vw; }
+  .pe-filas .pe-fila__txt[data-vel] { animation: none; translate: none; }
+}
+/* ── Forma de paso (hero → Cifras → secciones) ──
+   La Forma capas del sistema, dada vuelta: el lado recto arriba y las tres panzas hacia abajo. Nace debajo de la
+   bajada del hero en --forma-desde, sube con la página hasta --forma-fija de la pantalla y ahí queda pegada (sticky).
+   Se ve sobre el hero y sobre la foto de Cifras; la banda crema la tapa, y detrás de
+   esa banda cambia de color de una vez: sobre el hero va en --forma-desde y sobre la foto en --par-1, nunca en un
+   color intermedio. Cuando llega la sección de las filas, la sección se recorta con la misma Forma, colgada de su
+   borde, y las panzas crecen hasta cubrir la pantalla. El título de la sección aparece en el último tramo.
+   --forma-alto: alto de la Forma chica · --forma-aire: aire arriba y abajo de la Forma en el hero · --forma-fija: altura fija en pantalla (0 arriba, 1 abajo) ·
+   --forma-crece: tramo de scroll del crecimiento, en altos de pantalla.
+   Mientras dura el paso, la foto de Cifras sigue una pantalla entera debajo de la sección (--solape = 100svh): así lo
+   que rodea a la Forma es siempre foto. */
+:root { --forma-alto: 104px; --forma-aire: 96px; --forma-fija: .84; --forma-crece: .75; --forma-desde: var(--amarillo); }
+[data-par="amarillo"] { --forma-desde: var(--azul); }
+.pe-forma-a, .pe-forma-b { display: none; }
+/* Dos copias de la Forma, cada una pegada con sticky (la mueve el navegador junto con el scroll, sin JS por cuadro):
+   la del hero, en --forma-desde, la recorta el borde de abajo del hero; la de la foto, en --par-1, la recorta el borde
+   de arriba de la foto. Las dos se pegan a la misma altura de pantalla, así que se leen como una sola Forma que pasa
+   detrás de la banda crema y cambia de color ahí. El alto de pantalla va en svh: no cambia cuando la barra del
+   navegador del celular se esconde. */
+[data-forma] .pe-forma-a, [data-forma] .pe-forma-b { display: block; position: absolute; left: 0; right: 0; pointer-events: none; }
+[data-forma] .pe-forma-a { top: var(--forma-aire); height: calc(var(--forma-alto) * 2 + var(--forma-aire) + 32px); }
+[data-forma] .pe-forma-b { z-index: 1; top: calc(var(--forma-alto) * -1 - 40px); bottom: 0; }
+.pe-forma { position: sticky; top: calc(var(--forma-fija) * 100svh - var(--forma-alto) / 2); height: var(--forma-alto); aspect-ratio: 222.26 / 284.13; }
+.pe-forma-a .pe-forma { margin-inline: auto; color: var(--forma-desde); }
+.pe-forma-b .pe-forma { margin-left: var(--forma-x, calc(50% - var(--forma-alto) * .391)); color: var(--par-1); }
+/* La copia de la foto se apaga en el empalme (la sección ya la tapa con la misma Forma) y el título de la sección
+   aparece en el último tramo del crecimiento. Los tramos de scroll en px los escribe el JS (medirForma). */
+@keyframes pe-forma-se-va { to { visibility: hidden; } }
+@keyframes pe-forma-titulo { from { opacity: 0; } to { opacity: 1; } }
+.pe-forma svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.pe-forma path { fill: currentColor; }
+/* Lugar de la Forma en el hero: un hueco real en el flujo, debajo de la bajada, con --forma-aire arriba y abajo.
+   Con padding y no margen: los márgenes se juntarían con el margen negativo que el revela-scroll le pone a la bajada. */
+.pe-forma-lugar { display: none; }
+[data-forma] .pe-forma-lugar { position: relative; display: block; box-sizing: content-box; height: var(--forma-alto); padding-top: var(--forma-aire); }
+[data-forma] .pe-hero { padding-bottom: var(--forma-aire); }
+[data-forma] .pe-datos { --solape: 100svh; }
+[data-forma] .pe-secciones { margin-top: -100svh; }
+@media (max-width: 900px) { :root { --forma-alto: 72px; --forma-aire: 64px; } }
+@media (max-width: 640px) {
+  .pe-pares button { padding: 6px 10px; }
+  .pe-pares span { display: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="pf-barra" id="pf-top">
+  <div class="pf-barra__in">
+    <nav class="pf-barra__nav" aria-label="Sitio">
+      <a class="pf-barra__logo" href="./" aria-label="Profertil" id="logo"></a>
+      <div class="pf-barra__menu" id="menu">
+        <a href="#">Empresa</a><a href="#">Comercial</a><a href="#" aria-current="page">Sostenibilidad</a><a href="#">Empleo y formación</a><a href="#">Inversores</a><a href="#">Proveedores</a>
+      </div>
+      <button class="pf-barra__menu-mobile" type="button"><i><b></b><b></b><b></b><b></b></i><span>Menú</span></button>
+      <div class="pf-barra__busca" role="search">
+        <button class="pf-barra__lupa" type="button" aria-label="Buscar en el sitio"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg></button>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="pe-hero" aria-labelledby="titulo">
+    <div class="pe-escena" aria-hidden="true">
+      <div class="pe-borde pe-borde--a" data-vel=".85" data-arriba></div>
+      <div class="pe-borde pe-borde--b" data-vel=".85" data-arriba></div>
+      <div class="pe-foto"><picture><source media="(max-width: 760px)" srcset="media/hero-chica.webp"><img src="media/hero.webp" alt="" fetchpriority="high" data-vel=".65" data-arriba></picture></div>
+    </div>
+    <div class="pe-hero__enc" data-vel="1.18" data-arriba>
+      <p class="pe-hero__eje pe-espera">Sostenibilidad</p>
+      <h1 class="pe-h1 pe-espera" id="titulo">Nutrimos la tierra de forma sostenible</h1>
+    </div>
+    <div class="pe-bajada-caja pe-espera" data-revela="resaltado" data-vel="1.1" data-arriba>
+      <p class="pe-bajada">La sostenibilidad orienta nuestro trabajo. Nuestros productos apuntalan el cuidado de uno de los principales recursos del país, <strong>el suelo.</strong></p>
+    </div>
+    <div class="pe-forma-lugar" aria-hidden="true"><div class="pe-forma-a"><div class="pe-forma"><svg viewBox="0 0 222.26 284.13"><path d="M111.13 284.13C125.72 284.13 140.18 281.26 153.66 275.67C167.14 270.09 179.39 261.9 189.71 251.58C200.03 241.26 208.22 229.01 213.8 215.53C219.39 202.05 222.26 187.6 222.26 173L178.91 173C182.7 170.09 186.31 166.92 189.71 163.53C200.03 153.22 208.22 140.99 213.8 127.52C219.39 114.06 222.26 99.62 222.26 85.05L182.66 85.05C185.1 83 187.45 80.84 189.71 78.58C200.03 68.26 208.22 56.01 213.8 42.53C219.39 29.04 222.26 14.59 222.26 0L0 0C0 14.59 2.87 29.04 8.46 42.53C14.04 56.01 22.23 68.26 32.55 78.58C34.81 80.84 37.16 83 39.6 85.05L0 85.05C0 99.62 2.87 114.06 8.46 127.52C14.04 140.99 22.23 153.22 32.55 163.53C35.95 166.92 39.56 170.09 43.35 173L0 173C0 187.6 2.87 202.05 8.46 215.53C14.04 229.01 22.23 241.26 32.55 251.58C42.87 261.9 55.12 270.09 68.6 275.67C82.09 281.26 96.54 284.13 111.13 284.13Z"/></svg></div></div></div>
+  </section>
+
+  <section class="pe-cifras" aria-labelledby="t-cifras">
+    <div class="pe-cifras__cab">
+      <div class="pe-cab" data-vel="1.12">
+        <h2 class="pe-h2" id="t-cifras">Lo que medimos</h2>
+        <p>Algunos números que muestran hasta dónde llega nuestro compromiso</p>
+      </div>
+    </div>
+    <div class="pe-datos">
+      <img class="pe-datos__foto" src="media/cifras-chica.webp" srcset="media/cifras-chica.webp 1400w, media/cifras.webp 2560w" sizes="100vw" alt="" loading="lazy">
+      <ul class="pe-datos__lista">
+        <li class="pe-linea" aria-hidden="true"><i class="pe-linea__trazo pe-vidrio"></i></li>
+        <li class="pe-dato"><i class="pe-dato__punto pe-vidrio" aria-hidden="true"></i><div class="pe-dato__tarjeta pe-vidrio"><figure><strong class="pe-dato__n" data-cuenta>66%</strong></figure><p class="pe-dato__desc">de la producción con energía renovable</p></div></li>
+        <li class="pe-dato"><i class="pe-dato__punto pe-vidrio" aria-hidden="true"></i><div class="pe-dato__tarjeta pe-vidrio"><figure><strong class="pe-dato__n" data-cuenta>9</strong></figure><p class="pe-dato__desc">Objetivos de Desarrollo Sostenible prioritarios</p></div></li>
+        <li class="pe-dato"><i class="pe-dato__punto pe-vidrio" aria-hidden="true"></i><div class="pe-dato__tarjeta pe-vidrio"><figure><strong class="pe-dato__n">2014</strong></figure><p class="pe-dato__desc">el año en que adherimos al Pacto Global</p></div></li>
+        <li class="pe-dato"><i class="pe-dato__punto pe-vidrio" aria-hidden="true"></i><div class="pe-dato__tarjeta pe-vidrio"><figure><strong class="pe-dato__n" data-cuenta>25</strong></figure><p class="pe-dato__desc">años produciendo en Bahía Blanca</p></div></li>
+      </ul>
+      <div class="pe-forma-b" aria-hidden="true"><div class="pe-forma"><svg viewBox="0 0 222.26 284.13"><path d="M111.13 284.13C125.72 284.13 140.18 281.26 153.66 275.67C167.14 270.09 179.39 261.9 189.71 251.58C200.03 241.26 208.22 229.01 213.8 215.53C219.39 202.05 222.26 187.6 222.26 173L178.91 173C182.7 170.09 186.31 166.92 189.71 163.53C200.03 153.22 208.22 140.99 213.8 127.52C219.39 114.06 222.26 99.62 222.26 85.05L182.66 85.05C185.1 83 187.45 80.84 189.71 78.58C200.03 68.26 208.22 56.01 213.8 42.53C219.39 29.04 222.26 14.59 222.26 0L0 0C0 14.59 2.87 29.04 8.46 42.53C14.04 56.01 22.23 68.26 32.55 78.58C34.81 80.84 37.16 83 39.6 85.05L0 85.05C0 99.62 2.87 114.06 8.46 127.52C14.04 140.99 22.23 153.22 32.55 163.53C35.95 166.92 39.56 170.09 43.35 173L0 173C0 187.6 2.87 202.05 8.46 215.53C14.04 229.01 22.23 241.26 32.55 251.58C42.87 261.9 55.12 270.09 68.6 275.67C82.09 281.26 96.54 284.13 111.13 284.13Z"/></svg></div></div>
+    </div>
+  </section>
+
+  <section class="pe-secciones" aria-labelledby="t-secciones">
+    <div class="pe-cab" data-vel="1.12">
+      <h2 class="pe-h2" id="t-secciones">Cómo lo hacemos</h2>
+      <p>Cuatro frentes ordenan nuestra gestión sostenible</p>
+    </div>
+    <ul class="pe-filas">
+      <li class="pe-fila"><div class="pe-fila__foto"><img src="media/fila-reporte.webp" alt="" loading="lazy"></div><article class="pe-fila__txt" data-vel="1.16"><h3 class="pe-h3">Rendimos cuentas cada año</h3><p>Cada año publicamos nuestro Reporte de Sostenibilidad, donde contamos con datos cómo producimos, cuánta energía y agua usamos y qué hacemos junto a la comunidad. Lo elaboramos con estándares internacionales para que cualquiera pueda seguir nuestro avance.</p></article></li>
+      <li class="pe-fila"><div class="pe-fila__foto"><img src="media/fila-certificaciones.webp" alt="" loading="lazy"></div><article class="pe-fila__txt" data-vel="1.16"><h3 class="pe-h3">Normas que auditan cada proceso</h3><p>Trabajamos con sistemas de gestión certificados en calidad, ambiente, seguridad y salud ocupacional y energía, bajo las normas ISO 9001, 14001, 45001 y 50001. Además adherimos a Cuidado Responsable y a Protect &amp; Sustain, y somos Carbono Neutro.</p></article></li>
+      <li class="pe-fila"><div class="pe-fila__foto"><img src="media/fila-ambiente.webp" alt="" loading="lazy"></div><article class="pe-fila__txt" data-vel="1.16"><h3 class="pe-h3">Menos impacto en cada tonelada</h3><p>Medimos de forma continua las emisiones, el uso de agua y los residuos de la planta, y trabajamos para reducirlos año a año. Hoy el 66% de nuestra producción se abastece con energía renovable.</p></article></li>
+      <li class="pe-fila"><div class="pe-fila__foto"><img src="media/fila-comunidad.webp" alt="" loading="lazy"></div><article class="pe-fila__txt" data-vel="1.16"><h3 class="pe-h3">Crecemos junto a nuestra comunidad</h3><p>Sostenemos programas que nacen del diálogo con los vecinos de Bahía Blanca e Ingeniero White, como Club de Huertas, Visitas a Planta, Creciendo en Comunidad y Mesa de Proyectos. Así construimos la licencia social que nos permite operar.</p></article></li>
+    </ul>
+  </section>
+
+  <section class="pe-cierre" aria-labelledby="t-cierre">
+    <div class="pe-escena" aria-hidden="true">
+      <div class="pe-borde pe-borde--a"></div>
+      <div class="pe-borde pe-borde--b"></div>
+    </div>
+    <div class="pe-cab" data-vel="1.12">
+      <div><h2 class="pe-h2" id="t-cierre">Reporte de Sostenibilidad</h2></div>
+      <a class="pf-boton-color" href="https://rs.profertil.com.ar" target="_blank" rel="noopener">Ver el reporte<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+    </div>
+  </section>
+</main>
+
+
+<div class="pe-pares" hidden>
+  <div class="pf-selector" role="group" aria-label="Par de color">
+    <span class="pf-selector__ind" aria-hidden="true"></span>
+    <button type="button" data-par="verde" aria-pressed="true" aria-label="Par verde"><i style="--a: var(--verde); --b: var(--verde-claro)"></i><span>Verde</span></button>
+    <button type="button" data-par="azul" aria-pressed="false" aria-label="Par azul"><i style="--a: var(--azul); --b: var(--celeste)"></i><span>Azul</span></button>
+    <button type="button" data-par="amarillo" aria-pressed="false" aria-label="Par amarillo"><i style="--a: var(--amarillo); --b: var(--naranja)"></i><span>Amarillo</span></button>
+    <button type="button" data-par="naranja" aria-pressed="false" aria-label="Par naranja"><i style="--a: var(--naranja); --b: var(--terra)"></i><span>Naranja</span></button>
+  </div>
+  <div class="pf-selector pe-nav" role="group" aria-label="Barra de navegación">
+    <span class="pf-selector__ind" aria-hidden="true"></span>
+    <button type="button" data-nav="vidrio" aria-pressed="true" aria-label="Barra de vidrio">Vidrio</button>
+    <button type="button" data-nav="azul" aria-pressed="false" aria-label="Barra azul">Azul</button>
+  </div>
+</div>
+
+<script src="../componentes/formas.js"></script>
+<script>
+  // La librería de componentes registra cada pieza con Libreria.sumar(); acá solo se guardan sus definiciones
+  // para usar el código del componente tal cual, fuera de la galería.
+  window.Libreria = { piezas: {}, sumar: function (d) { this.piezas[d.id] = d; } };
+</script>
+<script src="../componentes/c/revela-scroll.js"></script>
+<script src="vendor/lenis-1.3.27.min.js"></script>
+<script>
+(function () {
+  document.getElementById("logo").innerHTML = window.LOGO_BLANCO;
+
+  var quieto = matchMedia("(prefers-reduced-motion: reduce)");
+  function lim(x) { return Math.min(1, Math.max(0, x)); }
+  function sale(x) { return 1 - Math.pow(1 - x, 3); }
+
+  // ── Textos: Revelado con scroll (componente revela-scroll) ──────────────────────────────────────
+  // Arma las partes con el html() del componente y corre su js() sobre el texto, con los valores de una variante
+  // más los controles que se pisan. Todo en modo Scroll y sin suavizado, salvo la entrada del hero (modo Al entrar).
+  //  - resaltado: la bajada del hero, variante Resaltado; el color es el del par.
+  //  - titulo: h2 y h3, palabra por palabra con el efecto Sube.
+  //  - texto: el texto que acompaña a cada título, con el efecto Aparece y poca opacidad inicial: sutil.
+  //  - entrada: nombre del eje y h1, una sola vez al cargar, palabra por palabra con el efecto Sube.
+  // "fin" es dónde termina de armarse, en fracción de pantalla desde abajo: el tramo del componente va desde que el
+  // bloque asoma hasta que su final llega al borde de abajo, y alargar() le suma un relleno invisible (que no ocupa
+  // lugar) para que ese final caiga ahí. El título termina antes (al 45%) que su texto (al 55%), y como el texto está
+  // más abajo también empieza después: primero el título, después el texto. Después quedan completos mientras se leen.
+  var RS = Libreria.piezas["revela-scroll"];
+  var REVELA = {
+    resaltado: { variante: "resaltado", pisar: { suavizado: 0 }, fin: .5 },
+    titulo: { variante: "revelado", pisar: { efecto: "sube", desenfoque: false, giro: 0, opacidad: 0, paso: .07, suavizado: 0 }, fin: .45 },
+    texto: { variante: "revelado", pisar: { efecto: "aparece", desenfoque: false, giro: 0, opacidad: .15, paso: .03, suavizado: 0 }, fin: .55 },
+    entrada: { variante: "sube", pisar: { partir: "palabras", paso: .09, duracion: .9 } }
+  };
+  function partir(el, s) {
+    // Qué palabras van en negrita, por su orden.
+    var fuertes = [], n = 0;
+    (function recorrer(nodo, fuerte) {
+      nodo.childNodes.forEach(function (h) {
+        if (h.nodeType === 3) h.textContent.split(/\s+/).forEach(function (w) { if (w) { if (fuerte) fuertes.push(n); n++; } });
+        else recorrer(h, fuerte || h.nodeName === "STRONG");
+      });
+    })(el, false);
+    s.txt = el.textContent.trim().replace(/\s+/g, " ");
+    var tmp = document.createElement("div");
+    tmp.innerHTML = RS.html(s);
+    el.innerHTML = tmp.querySelector(".pf-sr__t").innerHTML;
+    el.classList.add("pf-sr__t");
+    var ws = el.querySelectorAll(".pf-sr__w");
+    fuertes.forEach(function (i) { if (ws[i]) ws[i].classList.add("pe-fuerte"); });
+  }
+  function ajustes(variante, pisar) {
+    var s = {};
+    RS.controles.forEach(function (c) { if (c && c.id) s[c.id] = c.def; });
+    var v = RS.variantes.filter(function (x) { return x[0] === variante; })[0];
+    return Object.assign(s, v[3], pisar);
+  }
+  var alargados = [];
+  function alargar(a) {
+    var el = a[0];
+    el.style.paddingBottom = "0px";
+    var x = Math.max(0, Math.round(innerHeight * (1 - a[1]) - el.offsetHeight));
+    el.style.paddingBottom = x + "px"; el.style.marginBottom = -x + "px";
+  }
+  // caja: el bloque que lleva el color del resaltado (solo la bajada); los demás textos van solos.
+  function revelar(el, tipo, caja) {
+    var R = REVELA[tipo], s = ajustes(R.variante, R.pisar);
+    partir(el, s);
+    if (R.fin) {
+      el.style.pointerEvents = "none";
+      var a = alargados.filter(function (x) { return x[0] === el; })[0];
+      if (!a) { a = [el, R.fin]; alargados.push(a); }
+      alargar(a);
+    }
+    var raiz = caja || { querySelector: function () { return el; } };
+    if (caja) caja.style.setProperty("--sr-resalte", "var(--par-resalte)");   // el resaltado, en el color del par
+    new Function("document", RS.js(s))({ querySelector: function () { return raiz; }, documentElement: document.documentElement, fonts: document.fonts });
+  }
+  var bajada = document.querySelector('[data-revela="resaltado"]'), bajadaHTML = bajada.innerHTML;
+  function revelarBajada() { revelar(bajada.querySelector(".pe-bajada"), "resaltado", bajada); }
+  revelarBajada();
+  document.querySelectorAll(".pe-cifras .pe-h2, .pe-secciones .pe-h2, .pe-h3, .pe-cierre .pe-h2").forEach(function (el) { revelar(el, "titulo"); });
+  document.querySelectorAll(".pe-cab p, .pe-fila__txt p").forEach(function (el) { revelar(el, "texto"); });
+
+  // ── Entrada del hero ───────────────────────────────────────────────────────────────────────────
+  // Lo único que corre por tiempo: la entrada de la página. La Forma arranca agrandada, como si la cámara estuviera
+  // adentro de la foto, y se aleja hasta su tamaño (CSS, pe-acerca). Con ese movimiento entran, escalonados, el
+  // nombre del eje, el h1 palabra por palabra y la bajada.
+  var eje = document.querySelector(".pe-hero__eje"), h1Entrada = document.getElementById("titulo");
+  function entrar(el, ms) {
+    setTimeout(function () {
+      revelar(el, "entrada"); el.classList.remove("pe-espera");
+      if (el === h1Entrada && window.peMotor) peMotor.medir();   // ya partido en palabras: se arma su salida
+    }, ms);
+  }
+  if (quieto.matches) [eje, h1Entrada, bajada].forEach(function (el) { el.classList.remove("pe-espera"); });
+  else {
+    entrar(eje, 600);
+    entrar(h1Entrada, 850);
+    setTimeout(function () { bajada.classList.remove("pe-espera"); }, 2000);
+  }
+
+  // ── Capas: un solo reloj, el scroll de la página ────────────────────────────────────────────────
+  // El movimiento lo hace el navegador con animaciones atadas al scroll (ver "Capas" en el CSS). Acá solo se mide y se
+  // deja en --d el recorrido de cada capa. Con Lenis (scroll suave en desktop) la página entera se desliza y las capas
+  // siguen esa misma posición; con el dedo, el scroll nativo.
+  //
+  // Alto de pantalla estable: en el celular, la barra del navegador cambia el alto visible mientras se scrollea y eso
+  // dispara resize sin parar. Se mide el alto chico (100svh) y solo se vuelve a medir cuando cambia el ancho.
+  var capas = [].slice.call(document.querySelectorAll("[data-vel]"));
+  var barra = document.getElementById("pf-top");
+  var sonda = document.createElement("div");
+  sonda.style.cssText = "position:absolute;top:0;left:0;width:1px;height:100svh;visibility:hidden;pointer-events:none";
+  document.body.appendChild(sonda);
+  var H = 0, ancho = 0;
+  function arriba(el) { var t = 0; while (el) { t += el.offsetTop; el = el.offsetParent; } return t; }   // posición sin translate
+
+  function medir() {
+    H = sonda.offsetHeight || innerHeight; ancho = innerWidth;
+    alargados.forEach(alargar);
+    // En columna (celular y tablet vertical) las tarjetas van más juntas: sus velocidades se acercan a 1 para no encimarse.
+    var columna = matchMedia("(max-width: 900px)").matches;
+    capas.forEach(function (c) {
+      var v = +c.dataset.vel;
+      // Arranca en -d (asoma por abajo) y termina en +d (sale por arriba): una capa lenta (v < 1) baja respecto de la página.
+      var d = c.hasAttribute("data-arriba") ? (1 - v) * 2000 : (1 - v) * (H + c.offsetHeight) / 2;
+      c.style.setProperty("--d", d.toFixed(1) + "px");
+    });
+    salidaH1();
+    medirCifras();
+    medirAncla();
+    medirForma();
+    alScroll();
+    cuadroCapas(true);
+  }
+
+  // ── Cifras ──────────────────────────────────────────────────────────────────────────────────────
+  // Todo atado al scroll de la página, lineal y reversible, y movido por un solo reloj: el cuadro de Lenis (o, sin Lenis,
+  // el evento de scroll). Las posiciones se miden una vez (al cargar y al cambiar el ancho) y en cada cuadro solo se
+  // escriben transform y opacity, y únicamente cuando cambian.
+  //  - Foto: baja más lenta que la página (0,65x), de un borde al otro mientras cruza la pantalla.
+  //  - Línea: su punta va siempre a la misma altura de la pantalla (PUNTA, desde arriba): la página baja 1 px, la línea
+  //    crece 1 px. Termina 192 px de diseño (Figma) debajo del último punto.
+  //  - Puntos: cada uno aparece en el tramo en que la punta lo cruza.
+  //  - Tarjetas: entran (suben 40 px y se vuelven opacas) en un tramo que empieza ANTES px antes de ese cruce y termina
+  //    DESPUES px después; el número cuenta de 0 a su valor en ese mismo tramo.
+  //  - Vidrio falso: la copia desenfocada de la foto, dentro de cada pieza, se corre lo mismo que la foto menos lo que se
+  //    corre la pieza, así queda siempre alineada con la foto de atrás.
+  var raiz = document.documentElement, mueve = !quieto.matches;
+  var PUNTA = .62, ANTES = 140, DESPUES = 180, VEL_FOTO = .65;
+  var datos = document.querySelector(".pe-datos"), fotoC = datos.querySelector(".pe-datos__foto");
+  var linea = datos.querySelector(".pe-linea"), trazo = linea.querySelector(".pe-linea__trazo");
+  var filas = [].slice.call(datos.querySelectorAll(".pe-dato")).map(function (li) {
+    var t = li.querySelector(".pe-dato__tarjeta"), n = t.querySelector("[data-cuenta]");
+    return { punto: li.querySelector(".pe-dato__punto"), tarjeta: t, n: n };
+  });
+  var vidrios = [].slice.call(datos.querySelectorAll(".pe-vidrio")).map(function (el) {
+    var f = document.createElement("i"); f.className = "pe-vf"; el.insertBefore(f, el.firstChild);
+    return { el: el, f: f, fila: filas.filter(function (r) { return r.tarjeta === el; })[0] };
+  });
+  var M = null;   // medidas
+  function enDatos(el) { var x = 0, y = 0; while (el && el !== datos) { x += el.offsetLeft; y += el.offsetTop; el = el.offsetParent; } return [x, y]; }
+  function medirCifras() {
+    var u = innerWidth / 1440, ult = filas[filas.length - 1].punto;
+    var cola = matchMedia("(max-width: 900px)").matches ? 59 : 157 * u;
+    var largo = enDatos(ult)[1] + ult.offsetHeight / 2 - enDatos(linea)[1] + cola;
+    // Con el eje (?ancla=b / b2) la línea llega hasta el final de la foto, debajo del borde de las secciones.
+    if (conEje()) largo = Math.max(largo, datos.offsetHeight - enDatos(linea)[1]);
+    linea.style.setProperty("--largo", largo.toFixed(1) + "px");
+    var D = arriba(datos), P = H * PUNTA, fo = enDatos(fotoC), fh = fotoC.offsetHeight, fw = fotoC.offsetWidth;
+    var L = linea.offsetHeight, T = D + enDatos(linea)[1];
+    M = { y: null,
+      foto: { ini: D + fo[1] - H, largo: H + fh, d: (1 - VEL_FOTO) * (H + fh) / 2 },
+      linea: { ini: T - P, largo: L } };
+    filas.forEach(function (r) {
+      var a = D + enDatos(r.punto)[1] - P, b = a + r.punto.offsetHeight, c = (a + b) / 2;
+      r.a = a; r.b = b; r.ca = c - ANTES; r.cb = c + DESPUES;
+    });
+    // La copia de la foto, del tamaño de la foto y ubicada donde está la foto respecto de cada pieza (sin bordes).
+    vidrios.forEach(function (v) {
+      var p = enDatos(v.el), s = v.f.style;
+      s.width = fw + "px"; s.height = fh + "px";
+      s.left = (fo[0] - p[0] - v.el.clientLeft) + "px"; s.top = (fo[1] - p[1] - v.el.clientTop) + "px";
+    });
+  }
+  function pon(el, k, v) { if (el["_" + k] !== v) { el["_" + k] = v; el.style[k] = v; } }
+  function ty(px) { return "translateY(" + px.toFixed(1) + "px)"; }
+  function cuadroCifras(forzar) {
+    if (!M) return;
+    var y = scrollY;
+    if (y === M.y && !forzar) return;
+    M.y = y;
+    var F = M.foto, yF = 0, yL = 0;
+    if (mueve) {
+      yF = -F.d + 2 * F.d * lim((y - F.ini) / F.largo);
+      yL = -M.linea.largo * (1 - lim((y - M.linea.ini) / M.linea.largo));
+    }
+    pon(fotoC, "transform", ty(yF));
+    pon(trazo, "transform", ty(yL));
+    filas.forEach(function (r) {
+      var p = mueve ? lim((y - r.a) / (r.b - r.a)) : 1;
+      pon(r.punto, "opacity", p.toFixed(3));
+      pon(r.punto, "transform", "scale(" + (.3 + .7 * p).toFixed(3) + ")");
+      var q = mueve ? lim((y - r.ca) / (r.cb - r.ca)) : 1;
+      r.y = 40 * (1 - q);
+      pon(r.tarjeta, "opacity", q.toFixed(3));
+      pon(r.tarjeta, "transform", ty(r.y));
+      if (r.n && cuenta) {
+        var n = Math.round(r.n._fin * q);
+        if (r.n._v !== n) { r.n._v = n; r.n.textContent = n + r.n._suf; }
+      }
+    });
+    // Vidrio falso: la copia se corre como la foto, menos lo que se corre su pieza.
+    vidrios.forEach(function (v) {
+      var propio = v.el === trazo ? yL : v.fila ? v.fila.y : 0;
+      pon(v.f, "transform", ty(yF - propio));
+    });
+  }
+
+  // ── Ancla de las filas (solo con ?ancla= y en escritorio) ───────────────────────────────────────────
+  var ancla = raiz.dataset.ancla || "", escritorio = matchMedia("(min-width: 901px)");
+  var secciones = document.querySelector(".pe-secciones");
+  var fotosFila = [].slice.call(secciones.querySelectorAll(".pe-fila__foto"));
+  function conEje() { return (ancla === "b" || ancla === "b2") && escritorio.matches; }
+
+  // Variante a, solapa. Cada foto se recorta con un trazado en px de su caja, medido al cargar y al cambiar el ancho:
+  //  - Hoja: se conservan sus dos esquinas redondeadas (la de adentro arriba y la de afuera abajo), radio R = 9,86%
+  //    del ancho. Las otras dos esquinas, que eran rectas, son las que ahora trabajan.
+  //  - Muesca: en el borde que mira al texto, entra D px hacia la foto con dos curvas en S hechas con arcos de radio R
+  //    (el mismo de la hoja), un tramo recto y otras dos curvas de vuelta. Baja por el borde de la foto, lineal, mientras
+  //    la fila cruza la pantalla: marca por dónde va la lectura.
+  //  - Pestaña: arriba, del lado de afuera, el borde baja D px desde el borde de la pantalla y sube con la misma S.
+  //    Todas las fotos llevan la misma pestaña: se leen como fichas de un mismo archivo.
+  // El trazado se vuelve a escribir solo cuando la muesca cambia de lugar (medio píxel).
+  var SOL = null;
+  function medirSolapa() {
+    SOL = null;
+    fotosFila.forEach(function (f) { f.style.clipPath = ""; });
+    if (ancla !== "a" || !escritorio.matches) return;
+    SOL = { y: null, fotos: fotosFila.map(function (f, i) {
+      var W = f.offsetWidth, A = f.offsetHeight, R = W * .0986, D = Math.max(24, Math.round(R * .42));
+      var e = R * Math.sin(Math.acos(1 - D / (2 * R))), S = A * .18, N = 4 * e + S;
+      var lo = R + N / 2 + 8, hi = Math.max(lo, A - N / 2 - 24);
+      return { el: f, W: W, A: A, R: R, D: D, e: e, S: S, N: N, lo: lo, hi: hi, T: W * .4, flip: i % 2 === 1, top: arriba(f), yc: null };
+    }) };
+  }
+  // Trazado con la foto a la derecha (borde de adentro en x = 0); con la foto a la izquierda se espeja.
+  function solapa(s, yc) {
+    var W = s.W, A = s.A, R = s.R, D = s.D, e = s.e, fl = s.flip, r = R.toFixed(1);
+    function P(x, y) { return (fl ? W - x : x).toFixed(1) + "," + y.toFixed(1); }
+    function sw(k) { return fl ? 1 - k : k; }
+    // Curva en S desde (px, py) con dirección (tx, ty), que se corre D px hacia (nx, ny): dos arcos de radio R.
+    function ese(px, py, tx, ty, nx, ny) {
+      var s1 = tx * ny - ty * nx > 0 ? 1 : 0;
+      return " A" + r + " " + r + " 0 0 " + sw(s1) + " " + P(px + e * tx + D / 2 * nx, py + e * ty + D / 2 * ny) +
+             " A" + r + " " + r + " 0 0 " + sw(1 - s1) + " " + P(px + 2 * e * tx + D * nx, py + 2 * e * ty + D * ny);
+    }
+    var y0 = yc - s.N / 2, y1 = y0 + 2 * e + s.S;
+    return 'path("M' + P(R, 0) + " A" + r + " " + r + " 0 0 " + sw(0) + " " + P(0, R) +
+      " L" + P(0, y0) + ese(0, y0, 0, 1, 1, 0) + " L" + P(D, y1) + ese(D, y1, 0, 1, -1, 0) +
+      " L" + P(0, A) + " L" + P(W - R, A) + " A" + r + " " + r + " 0 0 " + sw(0) + " " + P(W, A - R) +
+      " L" + P(W, D) + " L" + P(W - s.T, D) + ese(W - s.T, D, -1, 0, 0, -1) + ' Z")';
+  }
+  function cuadroSolapa(forzar) {
+    if (!SOL) return;
+    var y = scrollY;
+    if (y === SOL.y && !forzar) return;
+    SOL.y = y;
+    SOL.fotos.forEach(function (s) {
+      var p = mueve ? lim((y + H - s.top) / (H + s.A)) : .5;
+      var yc = Math.round((s.lo + (s.hi - s.lo) * p) * 2) / 2;
+      if (yc === s.yc) return;
+      s.yc = yc; s.el.style.clipPath = solapa(s, yc);
+    });
+  }
+
+  // Variantes b y b2, eje. La línea de Cifras sigue de largo por debajo del borde redondeado (medirCifras la estira
+  // hasta el final de la foto) y del otro lado del borde la continúa esta capa, a la misma x y con la punta a la misma
+  // altura de pantalla (PUNTA): es un solo hilo que cambia de material al pasar de la foto al fondo de las secciones.
+  //  - Al llegar al título de la sección, el hilo hace un punto y se retoma debajo del texto (no lo atraviesa).
+  //  - Un punto por fila, a la altura del titular, con su número del lado del texto.
+  //  - b: va por la canaleta de cada fila (la columna libre entre texto y foto) y cambia de canaleta en los 32 px entre
+  //    filas con dos arcos. b2: baja recta por el centro de la pantalla.
+  // Cada tramo es un svg chico con un trazo que se dibuja con stroke-dashoffset; solo cambia el tramo que se está
+  // dibujando. Cada tramo se dibuja mientras la punta recorre su alto: la punta queda siempre a la altura de PUNTA.
+  var EJE = null, capaEje = null;
+  function enSec(el) { var x = 0, y = 0; while (el && el !== secciones) { x += el.offsetLeft; y += el.offsetTop; el = el.offsetParent; } return [x, y]; }
+  function medirEje() {
+    if (capaEje) { capaEje.remove(); capaEje = null; }
+    EJE = null;
+    if (!conEje()) return;
+    var zig = ancla === "b", u = innerWidth / 1440, p = Math.max(28, 40 * u), R0 = 16;
+    var anchoSec = secciones.clientWidth, cx = anchoSec / 2, x = cx, y = 0, tramos = [], nodos = [];
+    function baja(hasta) { if (hasta - y >= 1) tramos.push({ d: "M" + x + "," + y + " L" + x + "," + hasta, x0: x, x1: x, y0: y, y1: hasta }); y = Math.max(y, hasta); }
+    function cruza(hx) {
+      var dx = hx - x, sg = dx > 0 ? 1 : -1, r = Math.min(R0, Math.abs(dx) / 2), s1 = sg > 0 ? 0 : 1;
+      tramos.push({ d: "M" + x + "," + y + " A" + r + "," + r + " 0 0 " + s1 + " " + (x + sg * r) + "," + (y + r) +
+        " L" + (hx - sg * r) + "," + (y + r) + " A" + r + "," + r + " 0 0 " + (1 - s1) + " " + hx + "," + (y + 2 * r),
+        x0: Math.min(x, hx), x1: Math.max(x, hx), y0: y, y1: y + 2 * r });
+      x = hx; y += 2 * r;
+    }
+    // Título de la sección: tiene paralaje (data-vel), así que el punto y el retome quedan fuera de su recorrido.
+    var cab = secciones.querySelector(".pe-cab"), dc = Math.abs(parseFloat(cab.style.getPropertyValue("--d")) || 0);
+    var cabY = enSec(cab)[1], margen = dc + 40;
+    baja(Math.max(p / 2 + 8, cabY - margen));
+    nodos.push({ x: x, y: y });
+    y = cabY + cab.offsetHeight + margen;
+    fotosFila.forEach(function (f, i) {
+      var art = f.parentNode.querySelector(".pe-fila__txt"), h3 = art.querySelector(".pe-h3");
+      var fp = enSec(f), ap = enSec(art), fTop = fp[1], fBot = fTop + f.offsetHeight, derecha = i % 2 === 0;
+      var hx = !zig ? cx : derecha ? (ap[0] + art.offsetWidth + fp[0]) / 2 : (fp[0] + f.offsetWidth + ap[0]) / 2;
+      if (Math.abs(hx - x) >= 1) {
+        var r = Math.min(R0, Math.abs(hx - x) / 2);
+        baja(y + Math.max(0, (fTop - y - 2 * r) / 2));
+        cruza(hx);
+      }
+      var lh = parseFloat(getComputedStyle(h3).lineHeight) || 40, ny = enSec(h3)[1] + lh / 2;
+      nodos.push({ x: hx, y: ny, n: (i < 9 ? "0" : "") + (i + 1), izq: derecha });
+      baja(i < fotosFila.length - 1 ? fBot : ny);
+    });
+    // Piezas
+    capaEje = document.createElement("div");
+    capaEje.className = "pe-eje"; capaEje.setAttribute("aria-hidden", "true"); capaEje.style.setProperty("--p", p + "px");
+    secciones.appendChild(capaEje);
+    var NS = "http://www.w3.org/2000/svg";
+    tramos.forEach(function (t) {
+      var sv = document.createElementNS(NS, "svg"), pa = document.createElementNS(NS, "path");
+      var vx = t.x0 - 6, vy = t.y0 - 6, vw = t.x1 - t.x0 + 12, vh = t.y1 - t.y0 + 12;
+      sv.setAttribute("viewBox", vx + " " + vy + " " + vw + " " + vh);
+      sv.setAttribute("width", vw); sv.setAttribute("height", vh);
+      sv.style.left = vx + "px"; sv.style.top = vy + "px";
+      pa.setAttribute("d", t.d); sv.appendChild(pa); capaEje.appendChild(sv);
+      var L = 0; try { L = pa.getTotalLength(); } catch (e) {}
+      t.L = L || t.y1 - t.y0; t.sv = sv; t.pa = pa;
+      pa.style.strokeDasharray = t.L.toFixed(1) + " " + (t.L + 20).toFixed(1);
+    });
+    nodos.forEach(function (n) {
+      n.el = document.createElement("i"); n.el.className = "pe-eje__punto";
+      n.el.style.left = n.x + "px"; n.el.style.top = n.y + "px"; capaEje.appendChild(n.el);
+      if (!n.n) return;
+      n.num = document.createElement("span"); n.num.className = "pe-eje__n"; n.num.textContent = n.n; n.num.style.top = n.y + "px";
+      if (n.izq) n.num.style.right = (anchoSec - (n.x - p / 2 - 12)) + "px"; else n.num.style.left = (n.x + p / 2 + 12) + "px";
+      capaEje.appendChild(n.num);
+    });
+    EJE = { y: null, base: arriba(secciones), punta: H * PUNTA, p: p, tramos: tramos, nodos: nodos };
+  }
+  function cuadroEje(forzar) {
+    if (!EJE) return;
+    var y = scrollY;
+    if (y === EJE.y && !forzar) return;
+    EJE.y = y;
+    var t = y + EJE.punta - EJE.base;   // dónde está la punta, en coordenadas de la sección
+    EJE.tramos.forEach(function (s) {
+      var k = mueve ? lim((t - s.y0) / (s.y1 - s.y0)) : 1;
+      pon(s.sv, "visibility", k > 0 ? "visible" : "hidden");
+      pon(s.pa, "strokeDashoffset", (s.L * (1 - k)).toFixed(1));
+    });
+    EJE.nodos.forEach(function (n) {
+      var k = mueve ? lim((t - n.y + EJE.p / 2) / EJE.p) : 1;
+      pon(n.el, "opacity", k.toFixed(3));
+      pon(n.el, "transform", "scale(" + (.3 + .7 * k).toFixed(3) + ")");
+      if (!n.num) return;
+      var q = mueve ? lim((t - n.y + 60) / 180) : 1;
+      pon(n.num, "opacity", q.toFixed(3));
+      pon(n.num, "transform", ty(16 * (1 - q)));
+    });
+  }
+  // ── Forma de paso (con data-forma) ─────────────────────────────────────────────────────────────
+  // Medido al cargar y al cambiar el ancho; en cada cuadro solo se escriben transform, clip-path y color, y solo si
+  // cambian.
+  //  1. Forma chica: dos copias pegadas con sticky (ver el CSS), así la mueve el navegador junto con el scroll. En el
+  //     iPhone, Safari le pasa al JS la posición del scroll unas diez veces por segundo mientras se arrastra con el dedo:
+  //     todo lo que sigue al scroll se resuelve en CSS y el JS solo mide al cargar y al cambiar el ancho.
+  //  2. Empalme: cuando el borde de la sección queda EMP px arriba de la Forma, la sección pasa a recortarse con la
+  //     misma Forma, mismo lugar y tamaño, y la copia de la foto se apaga. Antes del empalme la sección no se ve.
+  //  3. Crece: en --forma-crece pantallas de scroll la Forma escala (exponencial, se percibe pareja) desde el medio de
+  //     su lado recto, que sube hasta el borde de la sección. Las panzas bajan y se abren; la escala final es la justa
+  //     para que cubran el ancho y el resto de la pantalla, y ahí el recorte se quita. Es una animación de CSS atada al
+  //     scroll: el JS escribe sus cuadros clave (16 pasos de la curva) y su tramo en px.
+  //     El título de la sección aparece del 55% al 95% de ese tramo.
+  var conForma = raiz.hasAttribute("data-forma") && mueve;
+  var formaB = document.querySelector(".pe-forma-b .pe-forma"), cajaB = document.querySelector(".pe-forma-b");
+  var FD = formaB.querySelector("path").getAttribute("d"), FN = FD.match(/-?[\d.]+(e-?\d+)?/g).map(Number);
+  // Capas dada vuelta: lado recto arriba (y = 0) y tres panzas de radio R. El ancla AX, AY es el medio del lado recto.
+  var FW = 222.26, FH = 284.13, AX = 111.13, AY = 0, EMP = 12, R = 111.13, PASOS = 16;
+  // Profundidad desde el lado recto que la Forma cubre entera en un tramo de ±h unidades alrededor del centro. Cada
+  // panza es un arco de radio R; las dos primeras terminan en un escalón a 85,05 y a 173 unidades.
+  function cubre(h) {
+    if (h >= R) return 0;
+    var d = Math.sqrt(R * R - h * h);
+    return d < 85.05 ? d : d < 87.95 ? 85.05 + d : 173 + d;
+  }
+  var estiloForma = document.createElement("style");
+  document.head.appendChild(estiloForma);
+  if (conForma) fotoC.sizes = "(max-width: 900px) 280vw, 150vw";   // la foto queda más alta: se recorta más de los lados
+  function formaPath(ox, oy, s) {
+    var i = 0;
+    return "path('" + FD.replace(/-?[\d.]+(e-?\d+)?/g, function () { var v = FN[i], par = i % 2; i++; return (par ? oy + v * s : ox + v * s).toFixed(2); }) + "')";
+  }
+  function medirForma() {
+    estiloForma.textContent = "";
+    if (!conForma) return;
+    var cs = getComputedStyle(raiz), fija = parseFloat(cs.getPropertyValue("--forma-fija")) || .84, crece = parseFloat(cs.getPropertyValue("--forma-crece")) || .5;
+    var S = formaB.offsetHeight, s0 = S / FH, w = FW * s0;
+    var dr = datos.getBoundingClientRect(), lin = enDatos(linea), cxC = dr.left + lin[0] + linea.offsetWidth / 2;
+    cxC = Math.min(Math.max(cxC, w / 2 + 8), innerWidth - w / 2 - 8);
+    cajaB.style.setProperty("--forma-x", (cxC - w / 2 - dr.left).toFixed(1) + "px");
+    var top0 = H * fija - S / 2;   // la misma altura que el top del sticky (H es 100svh)
+    var sr = secciones.getBoundingClientRect(), Sy = arriba(secciones), W = secciones.offsetWidth;
+    var stE = top0 - EMP, G = Math.min(H * crece, stE - 1), stF = stE - G, yE = Sy - stE;
+    // Escala final: la menor que, con el tramo visible de las panzas (±W/2s), cubre desde el borde hasta abajo.
+    var need = H - stF + 4, lo = s0, hi = 400;
+    for (var k = 0; k < 40; k++) { var m = (lo + hi) / 2; if (m * cubre(W / (2 * m)) >= need) hi = m; else lo = m; }
+    var s1 = hi, ax0 = cxC - w / 2 + AX * s0, ax1 = W / 2 + sr.left;
+    function cuadroG(g) {
+      var s = s0 * Math.pow(s1 / s0, g), axV = ax0 + (ax1 - ax0) * g;
+      return formaPath(axV - AX * s - sr.left, (EMP + g * G) * (1 - g) - AY * s, s);
+    }
+    // Un px antes del empalme la Forma de la sección mide cero (todos sus puntos en el ancla): antes no se ve nada.
+    var total = G + 1, cuadros = "0% { clip-path: " + formaPath(ax0 - sr.left, EMP, 0) + "; }";
+    for (var n = 0; n <= PASOS; n++) cuadros += ((1 + G * n / PASOS) / total * 100).toFixed(3) + "% { clip-path: " + cuadroG(n / PASOS) + "; }";
+    var px = function (v) { return v.toFixed(1) + "px"; };
+    estiloForma.textContent = "@keyframes pe-forma-crece {" + cuadros + "}" +
+      "@media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: scroll()) {" +
+      "[data-forma] .pe-secciones { animation: pe-forma-crece linear backwards; animation-timeline: scroll(root); animation-range: " + px(yE - 1) + " " + px(yE + G) + "; }" +
+      "[data-forma] .pe-forma-b .pe-forma { animation: pe-forma-se-va linear forwards; animation-timeline: scroll(root); animation-range: " + px(yE) + " " + px(yE + 1) + "; }" +
+      "[data-forma] .pe-secciones > .pe-cab { animation: pe-capa linear both, pe-forma-titulo cubic-bezier(.33, 1, .68, 1) both; animation-timeline: view(), scroll(root);" +
+      " animation-range: cover 0% cover 100%, " + px(yE + G * .55) + " " + px(yE + G * .95) + "; }" +
+      "}}";
+  }
+
+  function medirAncla() { medirPila(); medirSolapa(); medirEje(); }
+
+  function cuadroCapas(forzar) { cuadroCifras(forzar); cuadroSolapa(forzar); cuadroEje(forzar); }
+
+  // h1: se desarma palabra por palabra cuando su borde de arriba pasa bajo la barra (12% de la pantalla) y termina cuando
+  // sale entero por arriba. Cada palabra tiene su tramo de scroll (animation-range en px): lo corre el navegador.
+  var h1 = document.getElementById("titulo"), capaH1 = h1.closest("[data-vel]");
+  function salidaH1() {
+    var ws = [].slice.call(h1.querySelectorAll(".pf-sr__w"));
+    if (!ws.length) return;
+    var v = capaH1 ? +capaH1.dataset.vel : 1, T = arriba(h1), h = h1.offsetHeight;
+    var y0 = Math.max(0, (T - H * .12) / v), y1 = (T + h) / v, largo = y1 - y0;
+    var n = ws.length, paso = .08, tramo = .5, total = tramo + (n - 1) * paso;
+    ws.forEach(function (w, i) {
+      var a = y0 + largo * (i * paso) / total, b = y0 + largo * (i * paso + tramo) / total;
+      w.style.animationRange = a.toFixed(0) + "px " + b.toFixed(0) + "px";
+      w.classList.add("pe-sale");
+    });
+  }
+
+  // Cifras: el número cuenta con el scroll, en el mismo tramo en que entra su tarjeta (ver cuadroCifras): de 0 a su
+  // valor, lineal y reversible. Con movimiento reducido queda fijo.
+  var cuenta = mueve;
+  [].forEach.call(document.querySelectorAll("[data-cuenta]"), function (n) {
+    var t = n.textContent.trim(), m = t.match(/^(\d+)(.*)$/); n._fin = +m[1]; n._suf = m[2]; n._v = n._fin;
+    if (!cuenta) return;
+    // El lector de pantalla y el buscador leen el valor final; el número que cuenta es solo para la vista.
+    var real = document.createElement("span"); real.className = "pe-oculto"; real.textContent = t;
+    n.setAttribute("aria-hidden", "true"); n.parentNode.insertBefore(real, n.nextSibling);
+  });
+
+  // Scroll suave de página completa (Lenis, en vendor/): con mouse y trackpad. Con el dedo y con movimiento reducido,
+  // el scroll nativo. Su cuadro es el reloj de Cifras: primero mueve la página y en el
+  // mismo cuadro ubica las piezas.
+  var lenis = null;
+  if (mueve && window.Lenis) {
+    lenis = new Lenis({ autoRaf: false });
+    (function cuadro(t) { lenis.raf(t); cuadroCapas(); requestAnimationFrame(cuadro); })(performance.now());
+  }
+  // ── Barra: dos variantes para comparar (selector del dock o ?nav=vidrio / ?nav=azul) ─────────────
+  //  - vidrio (de entrada): nunca se pinta; queda transparente con su cápsula de vidrio. Sobre fondo claro (la banda
+  //    crema de Cifras, o el amarillo del par amarillo en hero, secciones y cierre) el logo y el menú pasan a tinta para seguir leyéndose.
+  //  - azul: la de siempre, la franja azul baja al pasar el 60% de la primera pantalla.
+  var navModo = "vidrio";
+  try { navModo = new URLSearchParams(location.search).get("nav") === "azul" ? "azul" : "vidrio"; } catch (e) {}
+  var claros = [].slice.call(document.querySelectorAll(".pe-cifras__cab, .pe-hero, .pe-secciones, .pe-cierre"));
+  function barraClara() {
+    var y = barra.offsetHeight / 2, par = document.documentElement.dataset.par;
+    return claros.some(function (el) {
+      if (!el.classList.contains("pe-cifras__cab") && par !== "amarillo") return false;
+      var r = el.getBoundingClientRect(); return r.top <= y && r.bottom > y;
+    });
+  }
+  function alScroll() {
+    var vidrio = navModo === "vidrio";
+    barra.classList.toggle("pf-barra--solida", !vidrio && scrollY > H * .6);
+    barra.classList.toggle("pe-barra--clara", vidrio && barraClara());
+  }
+  var pedido = false;
+  addEventListener("scroll", function () {
+    if (pedido) return; pedido = true;
+    requestAnimationFrame(function () { pedido = false; if (!lenis) cuadroCapas(); alScroll(); });
+  }, { passive: true });
+  addEventListener("resize", function () { if (innerWidth !== ancho) medir(); });
+  if (document.fonts) document.fonts.ready.then(medir);
+  addEventListener("load", medir);
+  quieto.addEventListener("change", function () { location.reload(); });
+  medir();
+  window.peMotor = { medir: medir, lenis: lenis };
+
+  // El dock de colores (par y barra) aparece solo con ?colores en el link; sin él la página queda limpia.
+  var dock = document.querySelector(".pe-pares");
+  if (new URLSearchParams(location.search).has("colores")) dock.hidden = false;
+
+  // Selector de par: cambia data-par en <html>. El resaltado toma su color al arrancar, así que la bajada se vuelve a montar.
+  var sel = document.querySelector(".pe-pares .pf-selector"), ind = sel.querySelector(".pf-selector__ind"), botones = sel.querySelectorAll("button");
+  function ubicar(quieto) {
+    var b = sel.querySelector('[aria-pressed="true"]');
+    ind.classList.toggle("pf-quieto", !!quieto);
+    ind.style.width = b.offsetWidth + "px";
+    ind.style.transform = "translateX(" + b.offsetLeft + "px)";
+  }
+  function elegir(par, quieto) {
+    document.documentElement.dataset.par = par;
+    botones.forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.par === par); });
+    ubicar(quieto);
+    alScroll();
+    try { history.replaceState(null, "", location.search + "#" + par); } catch (e) {}
+  }
+  // Selector de barra: cambia la variante y la deja en el link (?nav=), sin tocar el par (#).
+  var selNav = document.querySelector(".pe-nav"), indNav = selNav.querySelector(".pf-selector__ind");
+  function ubicarNav(quieto) {
+    var b = selNav.querySelector('[aria-pressed="true"]');
+    indNav.classList.toggle("pf-quieto", !!quieto);
+    indNav.style.width = b.offsetWidth + "px";
+    indNav.style.transform = "translateX(" + b.offsetLeft + "px)";
+  }
+  function elegirNav(modo, quieto) {
+    navModo = modo;
+    selNav.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.nav === modo); });
+    ubicarNav(quieto); alScroll();
+    if (quieto) return;   // al cargar no se toca el link
+    try { var q = new URLSearchParams(location.search); q.set("nav", modo); history.replaceState(null, "", "?" + q + location.hash); } catch (e) {}
+  }
+  selNav.querySelectorAll("button").forEach(function (b) { b.addEventListener("click", function () { elegirNav(b.dataset.nav); }); });
+  elegirNav(navModo, true);
+  if (document.fonts) document.fonts.ready.then(function () { ubicarNav(true); });
+  addEventListener("resize", function () { ubicarNav(true); });
+
+  function cambiar(par, quieto) {
+    elegir(par, quieto);
+    bajada.innerHTML = bajadaHTML;
+    revelarBajada();
+  }
+  botones.forEach(function (b) { b.addEventListener("click", function () { cambiar(b.dataset.par); }); });
+  // El par también se elige desde el link (#verde, #azul, #amarillo, #naranja, o ?par=azul).
+  function desdeLink(quieto) {
+    var par = location.hash.slice(1) || new URLSearchParams(location.search).get("par");
+    if (par && par !== document.documentElement.dataset.par && sel.querySelector('[data-par="' + par + '"]')) cambiar(par, quieto);
+    else ubicar(quieto);
+  }
+  addEventListener("hashchange", function () { desdeLink(false); });
+  desdeLink(true);
+  if (document.fonts) document.fonts.ready.then(function () { ubicar(true); });
+  addEventListener("resize", function () { ubicar(true); });
+})();
+</script>
+</body>
+</html>
