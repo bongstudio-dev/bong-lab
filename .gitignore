@@ -6,3 +6,7 @@ dist/
 # fuentes comerciales: nunca al repo
 *.ttf
 *.otf
+
+# Checkpoints que arma scripts/checkpoints.mjs en el build
+profertil/**/v-*.html
+profertil/**/versiones.html

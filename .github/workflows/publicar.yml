@@ -21,11 +21,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # historia completa: la usan los checkpoints
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Checkpoints (una página por versión y versiones.html con el changelog)
+        run: node scripts/checkpoints.mjs
       - run: npm run build
       - name: Peso del sitio (Pages admite hasta 1 GB)
         run: |
