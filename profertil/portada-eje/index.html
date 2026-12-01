@@ -262,6 +262,14 @@ h1, h2, h3, p, figure { margin: 0; }
 /* La foto es la única capa propia de la sección: se mueve en cada cuadro y así no se vuelve a pintar. */
 .pe-datos__foto { position: absolute; left: 0; top: -30%; width: 100%; height: 160%; object-fit: cover; will-change: transform; }
 .pe-datos::after { content: ""; position: absolute; inset: 0; background: rgb(0 0 0 / .3); pointer-events: none; }
+/* Donde el navegador sabe atar animaciones al scroll, la foto la mueve él (sin pasar por el JS en cada cuadro, que en
+   Safari queda un paso atrás del scroll): baja a 0,65x mientras cruza la pantalla. --dF lo mide el JS al cargar. */
+@keyframes pe-foto-datos { from { translate: 0 calc(var(--dF, 0px) * -1); } to { translate: 0 var(--dF, 0px); } }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .pe-datos__foto { animation: pe-foto-datos linear both; animation-timeline: view(); animation-range: cover 0% cover 100%; }
+  }
+}
 /* Vidrio: el de la cápsula del menú de la barra (Web/Sobre foto: fondo y borde, desenfoque de 14), hecho sin
    backdrop-filter. Cada pieza lleva adentro una copia de la foto ya desenfocada y oscurecida (cifras-vidrio.webp,
    480 px), recortada por la pieza y movida con la misma posición que la foto: se ve igual y no se recalcula nada
@@ -871,6 +879,7 @@ h1, h2, h3, p, figure { margin: 0; }
   //    corre la pieza, así queda siempre alineada con la foto de atrás.
   var raiz = document.documentElement, mueve = !quieto.matches;
   var PUNTA = .62, ANTES = 140, DESPUES = 180, VEL_FOTO = .65;
+  var fotoCSS = mueve && window.CSS && CSS.supports && CSS.supports("animation-timeline: view()");
   var datos = document.querySelector(".pe-datos"), fotoC = datos.querySelector(".pe-datos__foto");
   var linea = datos.querySelector(".pe-linea"), trazo = linea.querySelector(".pe-linea__trazo");
   var filas = [].slice.call(datos.querySelectorAll(".pe-dato")).map(function (li) {
@@ -896,6 +905,7 @@ h1, h2, h3, p, figure { margin: 0; }
     M = { y: null,
       foto: { ini: D + fo[1] - H, largo: H + fh, d: (1 - VEL_FOTO) * (H + fh) / 2 },
       linea: { ini: T - P, largo: L } };
+    fotoC.style.setProperty("--dF", M.foto.d.toFixed(1) + "px");
     filas.forEach(function (r) {
       var a = D + enDatos(r.punto)[1] - P, b = a + r.punto.offsetHeight, c = (a + b) / 2;
       r.a = a; r.b = b; r.ca = BAJA ? r.fa : c - ANTES; r.cb = BAJA ? r.fb : c + DESPUES;
@@ -944,7 +954,7 @@ h1, h2, h3, p, figure { margin: 0; }
       yF = -F.d + 2 * F.d * lim((y - F.ini) / F.largo);
       yL = -M.linea.largo * (1 - lim((y - M.linea.ini) / M.linea.largo));
     }
-    pon(fotoC, "transform", ty(yF));
+    if (!fotoCSS) pon(fotoC, "transform", ty(yF));
     pon(trazo, "transform", ty(yL));
     filas.forEach(function (r) {
       var p = mueve ? lim((y - r.a) / (r.b - r.a)) : 1;
