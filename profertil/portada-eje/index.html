@@ -453,33 +453,42 @@ h1, h2, h3, p, figure { margin: 0; }
 .pe-cf { display: none; }
 /* El Reporte va en la misma lista que las páginas del eje, así que con esta variante el cierre de un solo link no va. */
 [data-cierre="formas"] .pe-cierre { display: none; }
-[data-cierre="formas"] .pe-cf { --cf-alto: 34svh; --cf-ancho: 17vw; display: block; overflow: clip; background: var(--par-2); color: var(--par-2-texto); }
-/* Contracción: lo inverso de la Forma de paso. Al terminar la última fila, el color dominante cubre toda la pantalla y
-   se junta en la Forma capas (como en la Forma de paso: lado recto arriba, panzas abajo), que queda apoyada sobre la frase; detrás, el claro del par.
-   La pista da el recorrido de scroll; el cuadro queda pegado (sticky) mientras dura. La Forma es un dibujo propio que
-   el navegador escala con transform atado al scroll de la pista (view-timeline): el JS solo mide y escribe los cuadros
-   clave (la misma curva de escala que el crecimiento, al revés). Empieza antes de que el cuadro llegue arriba, con las
-   secciones todavía a la vista. --cf-recorrido: scroll con el cuadro pegado; la contracción termina al 75% y el resto
-   la Forma queda quieta sobre la frase. --cf-forma: alto final de la Forma. */
-.pe-cf { --cf-recorrido: 90svh; --cf-forma: clamp(88px, 14svh, 140px); }
+[data-cierre="formas"] .pe-cf { --cf-alto: 34svh; --cf-ancho: 17vw; display: block; position: relative; z-index: 3; overflow: clip; color: var(--par-2-texto); }
+/* Contracción: lo inverso de la Forma de paso. El claro del par se cierra sobre el final de las secciones, con la última
+   fila todavía a la vista: la sección queda adentro de la Forma capas (lado recto arriba, panzas abajo), que se achica
+   hasta su lugar sobre la frase. La pista se monta sobre el final de las secciones (--cf-envuelve) y da el recorrido de
+   scroll; el cuadro queda pegado (sticky) mientras dura. Lo que se mueve es un marco del claro con el hueco de la Forma:
+   por el hueco se ven las secciones, que siguen pasando por detrás, y después su mismo color (::before), que las continúa.
+   El navegador escala el marco con transform atado al scroll de la pista (view-timeline): el JS solo mide y escribe los
+   cuadros clave (la misma curva de escala que el crecimiento, al revés).
+   --cf-envuelve: cuánto se monta; con 100svh arranca cuando el final de las secciones llega abajo de la pantalla.
+   --cf-recorrido: scroll con el cuadro pegado; la contracción termina al 75%. --cf-forma: alto final de la Forma. */
+.pe-cf { --cf-envuelve: 100svh; --cf-recorrido: 80svh; --cf-forma: clamp(88px, 14svh, 140px); margin-top: calc(var(--cf-envuelve) * -1); pointer-events: none; }
+.pe-cf__lista { pointer-events: auto; }
 .pe-cf__pista { position: relative; height: calc(100svh + var(--cf-recorrido)); view-timeline: --pe-cf-pista block; }
+.pe-cf__pista::before { content: ""; position: absolute; left: 0; right: 0; top: max(0px, var(--cf-envuelve) - 2px); bottom: 0; background: var(--par-1); }
 .pe-cf__cuadro { position: sticky; top: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(28px, 4svh, 48px); height: 100svh; box-sizing: border-box; padding: 96px 24px 48px; }
 .pe-cf__lugar { flex: none; height: var(--cf-forma); aspect-ratio: 222.26 / 284.13; }
-.pe-cf__capa { position: absolute; left: 0; top: 0; z-index: 1; width: 100%; overflow: visible; pointer-events: none; color: var(--par-1); }
-.pe-cf__capa path { fill: currentColor; transform-box: view-box; transform-origin: 0 0; will-change: transform; }
+.pe-cf__capa { position: absolute; left: 0; top: 0; width: 100%; overflow: hidden; pointer-events: none; color: var(--par-2); }
+.pe-cf__capa path { fill: currentColor; fill-rule: evenodd; transform-box: view-box; transform-origin: 0 0; will-change: transform; }
 /* Frase que invita a recorrer el eje, antes de la lista. */
-.pe-cf .pe-cf__frase { width: min(980px, 100%); text-align: center; font-size: clamp(30px, 3.1vw, 48px); line-height: 1.08; }
+.pe-cf .pe-cf__frase { position: relative; z-index: 1; width: min(980px, 100%); text-align: center; font-size: clamp(30px, 3.1vw, 48px); line-height: 1.08; }
 /* Sin animaciones atadas al scroll o con movimiento reducido no hay contracción: la Forma ya está sobre la frase. */
-@media (prefers-reduced-motion: reduce) { .pe-cf__pista { height: auto; } .pe-cf__cuadro { position: relative; } }
-@supports not (animation-timeline: view()) { .pe-cf__pista { height: auto; } .pe-cf__cuadro { position: relative; } }
+@media (prefers-reduced-motion: reduce) { .pe-cf { --cf-envuelve: 0px; } .pe-cf__pista { height: auto; } .pe-cf__cuadro { position: relative; } }
+@supports not (animation-timeline: view()) { .pe-cf { --cf-envuelve: 0px; } .pe-cf__pista { height: auto; } .pe-cf__cuadro { position: relative; } }
 /* Empalme: las mismas dos Formas del cierre, un paso más claras: el claro del par cuelga sobre el marfil. Solo se usa el
    tramo del dibujo con las puntas (unos 223 px del diseño), sin el color pleno de arriba, que ya lo pone la frase.
-   Los dos cortes verticales caen en 360 y 1080 del diseño: siguen en los filetes de la lista de cuatro columnas. */
-.pe-cf__empalme { position: relative; overflow: clip; height: calc(232 * var(--e)); background: var(--bg); }
-.pe-cf__empalme .pe-borde { top: calc((231 - 1383.03) * var(--e)); }
+   Los dos cortes verticales caen en 360 y 1080 del diseño: siguen en los filetes de la lista de cuatro columnas.
+   Sube sobre el cuadro de la frase y arranca justo debajo del texto. --cf-junta: cuánto sube (lo mide medirCierre). */
+.pe-cf__empalme { position: relative; z-index: 2; margin-top: calc(var(--cf-junta, 28svh) * -1); overflow: clip; height: calc(232 * var(--e) - var(--cf-corte));
+  background: linear-gradient(var(--par-2) 4px, var(--bg) 4px); /* arriba, el mismo color de las Formas: el borde no deja una línea marfil */ }
+/* En pantallas angostas solo se ve la punta del medio, que cae más abajo: se corta el color pleno de arriba y sube (--cf-corte). */
+.pe-cf__empalme { --cf-corte: 0px; }
+@media (max-aspect-ratio: 13/20) { .pe-cf__empalme { --cf-corte: calc(100 * var(--e)); } }
+.pe-cf__empalme .pe-borde { top: calc((231 - 1383.03) * var(--e) - var(--cf-corte)); }
 .pe-cf__empalme .pe-borde--a { left: calc(360 * var(--e)); }
 .pe-cf__empalme .pe-borde--b { left: calc(-113.03 * var(--e)); }
-.pe-cf__lista { background: var(--bg); color: var(--par-tinta); display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); min-height: 82svh; }
+.pe-cf__lista { position: relative; z-index: 2; margin-top: -1px; background: var(--bg); color: var(--par-tinta); display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); min-height: 82svh; }
 /* Arriba y no centrado: así las Formas y los títulos de todas las columnas arrancan a la misma altura. */
 .pe-cf__item { --cf-aire: clamp(48px, 7svh, 80px); display: flex; overflow: clip; color: inherit; text-decoration: none; text-align: center; -webkit-tap-highlight-color: transparent; }
 .pe-cf__grupo { position: relative; flex: 1; min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: clamp(24px, 3.4svh, 40px); padding: var(--cf-aire) clamp(16px, 2.4vw, 40px) clamp(72px, 10svh, 120px); }
@@ -937,6 +946,7 @@ main + .pf-pie { position: relative; z-index: 3; margin-top: -26px; }
   var RS = Libreria.piezas["revela-scroll"];
   var REVELA = {
     resaltado: { variante: "resaltado", pisar: { suavizado: 0 }, fin: .5 },
+    frase: { variante: "resaltado", pisar: { suavizado: 0, opacidad: 0 }, fin: .5 },   // sin texto tenue de base: hasta que se pinta, detrás pasan las secciones
     titulo: { variante: "revelado", pisar: { efecto: "sube", desenfoque: false, giro: 0, opacidad: 0, paso: .07, suavizado: 0 }, fin: .45 },
     texto: { variante: "revelado", pisar: { efecto: "aparece", desenfoque: false, giro: 0, opacidad: .15, paso: .03, suavizado: 0 }, fin: .55 },
     entrada: { variante: "sube", pisar: { partir: "palabras", paso: .09, duracion: .9 } }
@@ -1001,7 +1011,7 @@ main + .pf-pie { position: relative; z-index: 3; margin-top: -26px; }
   revelarBajada();
   // La frase del cierre con Formas: el mismo revelado de la bajada, y cada palabra se pinta con el dominante del par.
   var frase = document.querySelector(".pe-cf__frase"), fraseHTML = frase.innerHTML;
-  function revelarFrase() { revelar(frase, "resaltado", frase.parentNode, "var(--par-1)"); }
+  function revelarFrase() { revelar(frase, "frase", frase.parentNode, "var(--par-1)"); }
   revelarFrase();
   document.querySelectorAll(".pe-cifras .pe-h2, .pe-secciones .pe-h2, .pe-h3, .pe-cierre .pe-h2").forEach(function (el) { revelar(el, "titulo"); });
   document.querySelectorAll(".pe-cab p, .pe-fila__txt p").forEach(function (el) { revelar(el, "texto"); });
@@ -1021,8 +1031,8 @@ main + .pf-pie { position: relative; z-index: 3; margin-top: -26px; }
       return { top: top, bottom: top + h, height: h, left: r.left, right: r.right, width: r.width, x: r.left, y: top };
     };
   });
-  // Lo mismo con la frase del cierre con Formas: se revela a la par de la contracción (REV_CF, lo mide medirCierre) y
-  // queda completa justo cuando la Forma llega chica a su lugar.
+  // Lo mismo con la frase del cierre con Formas: se revela al final de la contracción (REV_CF, lo mide medirCierre) y
+  // queda completa cuando el cuadro se despega.
   var REV_CF = null;
   (function () {
     var el = document.querySelector(".pe-cf__frase"); if (!el) return;
@@ -1406,14 +1416,13 @@ main + .pf-pie { position: relative; z-index: 3; margin-top: -26px; }
     return "path('" + FD.replace(/-?[\d.]+(e-?\d+)?/g, function () { var v = FN[i], par = i % 2; i++; return (par ? oy + v * s : ox + v * s).toFixed(2); }) + "')";
   }
   // ── Cierre con Formas: contracción ──
-  // Lo inverso del crecimiento: la misma Forma capas de la Forma de paso (lado recto arriba, panzas abajo) arranca con
-  // su lado recto en el borde de arriba del cuadro, que es el borde de abajo de las secciones, y con la escala justa
-  // para cubrir hasta abajo de la pantalla grande (HL). Se achica hasta el lugar que le deja el diseño sobre la frase.
-  // Misma curva que el crecimiento (escala geométrica, ancla lineal), en 16 cuadros clave, atados al scroll de la pista.
-  // Arranca antes de que el cuadro llegue arriba (entry 45%): las panzas se despegan mientras las secciones todavía se
-  // ven, así se lee que el verde viene de ahí.
+  // Lo inverso del crecimiento: la misma Forma capas de la Forma de paso (lado recto arriba, panzas abajo), ahora como
+  // hueco de un marco del claro del par. Arranca con el lado recto en el borde de arriba de la pantalla y la escala justa
+  // para que el hueco la deje ver entera (hasta HL, la pantalla grande), y se cierra hasta el lugar que le deja el diseño
+  // sobre la frase. Misma curva que el crecimiento (escala geométrica, ancla lineal), en 16 cuadros clave atados al
+  // scroll de la pista, mientras el cuadro está pegado.
   var cfPista = document.querySelector(".pe-cf__pista"), cfCapa = document.querySelector(".pe-cf__capa"), estiloCierre = document.createElement("style");
-  if (cfCapa) { cfCapa.querySelector("path").setAttribute("d", FD); document.head.appendChild(estiloCierre); }
+  if (cfCapa) { cfCapa.querySelector("path").setAttribute("d", "M-20000 -20000H20000V20000H-20000Z" + FD); document.head.appendChild(estiloCierre); }
   function medirCierre() {
     REV_CF = null;
     if (!cfCapa || raiz.dataset.cierre !== "formas") return;
@@ -1423,12 +1432,14 @@ main + .pf-pie { position: relative; z-index: 3; margin-top: -26px; }
     var s0 = lr.height / FH, ax0 = lr.left - cr.left + lr.width / 2, ay0 = lr.top - cr.top;
     var need = HL + 4, lo = s0, hi = 400;
     for (var k = 0; k < 40; k++) { var m = (lo + hi) / 2; if (m * cubre(W / (2 * m)) >= need) hi = m; else lo = m; }
-    var s1 = hi, ax1 = W / 2, ay1 = -1;
-    // El lado recto queda colgado del borde de las secciones mientras el cuadro todavía sube con la página (y mientras
-    // la Forma sea más ancha que la pantalla): si bajara antes, dejaría una franja del claro entre las dos. Recién con el
-    // cuadro pegado arriba (gw), el ancla baja hasta su lugar sobre la frase.
-    var P = cfPista.offsetHeight, entra = H * .55, pegado = (P - H) * .75;
-    var gw = Math.min(.9, Math.max(entra / (entra + pegado), Math.log(W / (FW * s1)) / Math.log(s0 / s1)));
+    var s1 = hi, ax1 = W / 2, ay1 = -4;
+    // El empalme arranca debajo del texto: el grupo está centrado en el cuadro, así que su borde de abajo sale del de arriba.
+    var cc = getComputedStyle(cuadro), abajo = parseFloat(cc.paddingTop) + cuadro.offsetHeight - parseFloat(cc.paddingBottom) - ay0;
+    cfPista.parentNode.style.setProperty("--cf-junta", Math.max(0, Math.round(cuadro.offsetHeight - abajo - Math.min(40, Math.max(20, H * .03)))) + "px");
+    // Mientras la Forma es más ancha que la pantalla su lado recto queda arriba, fuera de la vista; cuando los costados
+    // empiezan a entrar (gw), baja con ellos hasta su lugar: el claro se cierra por todos lados a la vez.
+    var P = cfPista.offsetHeight, pegado = (P - H) * .75;
+    var gw = Math.min(.9, Math.log(W / (FW * s1)) / Math.log(s0 / s1));
     function t(g) {
       var sc = s1 * Math.pow(s0 / s1, g), b = Math.max(0, (g - gw) / (1 - gw));
       var ax = ax1 + (ax0 - ax1) * b, ay = ay1 + (ay0 - ay1) * b;
@@ -1436,18 +1447,17 @@ main + .pf-pie { position: relative; z-index: 3; margin-top: -26px; }
     }
     var cuadros = "";
     for (var n = 0; n <= PASOS; n++) cuadros += (n / PASOS * 100).toFixed(3) + "% { transform: " + t(n / PASOS) + "; }";
-    // Tramo en px de scroll para el revelado de la frase: termina con la contracción (contain 75% de la pista) y arranca
-    // con el cuadro ya pegado, cuando la Forma empieza a destapar el texto (antes, las palabras se pintarían tapadas). Con
-    // movimiento reducido o sin animaciones atadas al scroll, la frase se revela como las demás.
+    // Tramo en px de scroll para el revelado de la frase: arranca cuando la Forma ya casi no pisa el texto y termina cuando
+    // el cuadro se despega. Con movimiento reducido o sin animaciones atadas al scroll, se revela como las demás.
     if (mueve && window.CSS && CSS.supports("animation-timeline: view()")) {
-      var Y = arriba(cfPista), desde = Y + pegado * .1, hasta = Y + pegado;
+      var Y = arriba(cfPista), desde = Y + pegado * .7, hasta = Y + P - H;
       REV_CF = { desde: desde, largo: hasta - desde };
     }
     // Sin contracción (movimiento reducido o sin animaciones atadas al scroll), la Forma queda en su lugar final.
     estiloCierre.textContent = ".pe-cf__capa path { transform: " + t(1) + "; }" +
       "@keyframes pe-cf-junta {" + cuadros + "}" +
       "@media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {" +
-      ".pe-cf__capa path { animation: pe-cf-junta linear both; animation-timeline: --pe-cf-pista; animation-range: entry 45% contain 75%; }}}";
+      ".pe-cf__capa path { animation: pe-cf-junta linear both; animation-timeline: --pe-cf-pista; animation-range: contain 0% contain 75%; }}}";
   }
 
   function medirForma() {
