@@ -481,7 +481,7 @@ h1, h2, h3, p, figure { margin: 0; }
 .pe-cf__empalme .pe-borde--b { left: calc(-113.03 * var(--e)); }
 .pe-cf__lista { background: var(--bg); color: var(--par-tinta); display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); min-height: 82svh; }
 /* Arriba y no centrado: así las Formas y los títulos de todas las columnas arrancan a la misma altura. */
-.pe-cf__item { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: clamp(24px, 3.4svh, 40px); padding: clamp(48px, 7svh, 80px) clamp(16px, 2.4vw, 40px) clamp(72px, 10svh, 120px);
+.pe-cf__item { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: clamp(24px, 3.4svh, 40px); padding: var(--cf-aire) clamp(16px, 2.4vw, 40px) clamp(72px, 10svh, 120px);
   color: inherit; text-decoration: none; text-align: center; -webkit-tap-highlight-color: transparent; view-timeline: --pe-cf-item block; }
 /* La Forma va centrada en un escenario de alto fijo: los títulos quedan alineados aunque cada Forma tenga otra proporción. */
 .pe-cf__escena { display: flex; align-items: center; justify-content: center; width: 100%; height: var(--cf-alto); }
@@ -496,40 +496,51 @@ h1, h2, h3, p, figure { margin: 0; }
 .pe-cf .pf-boton-color { background: var(--par-tinta); color: var(--tiza); }
 .pe-cf .pf-boton-color:active { background: color-mix(in srgb, var(--par-tinta) 72%, var(--ink)); }
 .pe-cf__item:focus-visible { outline: 2px solid var(--par-tinta); outline-offset: -8px; }
-/* Filetes: uno a la izquierda de cada columna salvo la primera. Se dibujan de arriba hacia abajo, una vez, cuando el
-   borde de arriba de la lista pasa la mitad de la pantalla (.is-trazada, lo pone el JS), uno detrás del otro. No van
-   atados al scroll: crecerían al ritmo de la página y la punta quedaría siempre en el borde de abajo, sin verse. */
-.pe-cf__item + .pe-cf__item::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 1px; background: color-mix(in srgb, var(--par-tinta) 35%, transparent); transform-origin: 50% 0; }
+/* Entrada de la lista, por tiempo y una sola vez. Cada columna nace desde abajo: la foto sube desde fuera de su lugar
+   mientras su Forma crece, y el filete crece con ella de abajo hacia arriba; de izquierda a derecha, con --cf-d de retraso
+   (.is-dentro en la columna, lo pone el JS cuando su borde de arriba pasa un poco más abajo del medio de la pantalla).
+   El título sube palabra por palabra y detrás va el botón, cuando el título asoma (.is-texto), así se ven entrar aunque
+   queden más abajo. Terminada la entrada (.is-quieta) no hay retrasos, para que el hover responda enseguida.
+   Los filetes van a la izquierda de cada columna salvo la primera y arrancan a la altura de las fotos, sin tocar el empalme. */
+.pe-cf__item { --cf-aire: clamp(48px, 7svh, 80px); overflow: clip; }
+.pe-cf__item + .pe-cf__item::before { content: ""; position: absolute; left: 0; top: var(--cf-aire); bottom: 0; width: 1px; background: color-mix(in srgb, var(--par-tinta) 35%, transparent); transform-origin: 50% 100%; }
 @keyframes pe-cf-linea-x { from { scale: 0 1; } to { scale: 1 1; } }
 @keyframes pe-cf-foto { from { translate: 0 -9.5%; } to { translate: 0 9.5%; } }
 @media (prefers-reduced-motion: no-preference) {
-  .pe-cf__forma { transition: -webkit-mask-size 2s cubic-bezier(.19, 1, .22, 1), mask-size 2s cubic-bezier(.19, 1, .22, 1); }
-  .pe-cf__item:nth-child(2) .pe-cf__forma { transition-delay: .12s; }
-  .pe-cf__item:nth-child(3) .pe-cf__forma { transition-delay: .24s; }
-  .pe-cf__item:nth-child(4) .pe-cf__forma { transition-delay: .36s; }
-  .pe-cf__forma img { transition: scale 3s cubic-bezier(.19, 1, .22, 1); }
+  .pe-cf__item { --cf-d: 0s; --cf-curva: cubic-bezier(.19, 1, .22, 1); }
   @media (min-width: 761px) {
-    .pe-cf__item + .pe-cf__item::before { scale: 1 0; transition: scale 1.6s cubic-bezier(.65, 0, .35, 1); }
-    .pe-cf__item:nth-child(3)::before { transition-delay: .18s; }
-    .pe-cf__item:nth-child(4)::before { transition-delay: .36s; }
-    .pe-cf__lista.is-trazada .pe-cf__item::before { scale: 1 1; }
+    .pe-cf__item:nth-child(2) { --cf-d: .16s; }
+    .pe-cf__item:nth-child(3) { --cf-d: .32s; }
+    .pe-cf__item:nth-child(4) { --cf-d: .48s; }
+    .pe-cf__item + .pe-cf__item::before { scale: 1 0; transition: scale 1.5s cubic-bezier(.45, 0, .15, 1) var(--cf-d); }
+    .pe-cf__item.is-dentro::before { scale: 1 1; }
   }
+  .pe-cf__item.is-quieta { --cf-d: 0s; }
+  .pe-cf__escena { translate: 0 55svh; transition: translate 1.5s var(--cf-curva) var(--cf-d); }
+  .is-dentro .pe-cf__escena { translate: 0 0; }
+  .pe-cf__forma { transition: -webkit-mask-size 2s var(--cf-curva) var(--cf-d), mask-size 2s var(--cf-curva) var(--cf-d); }
+  .pe-cf__forma img { transition: scale 3s var(--cf-curva); }
+  .pe-cf__item .pf-sr__w { clip-path: inset(-1em -1em -.15em -1em); }
+  .pe-cf__item .pf-sr__p { translate: 0 125%; transition: translate .9s var(--cf-curva) calc(var(--cf-d) + .15s + var(--i, 0) * .09s); }
+  .is-texto .pf-sr__p { translate: 0 0; }
+  .pe-cf .pf-boton-color { opacity: 0; translate: 0 28px; transition: background 200ms ease, opacity .5s ease calc(var(--cf-d) + .4s), translate .9s var(--cf-curva) calc(var(--cf-d) + .4s); }
+  .pe-cf .is-texto .pf-boton-color { opacity: 1; translate: 0 0; }
   @supports (animation-timeline: view()) {
     .pe-cf__forma img { animation: pe-cf-foto linear both; animation-timeline: view(); animation-range: cover 0% cover 100%; }
   }
 }
 @media (prefers-reduced-motion: reduce) { .pe-cf__forma { --t: 100%; } }
-.pe-cf__forma.is-dentro { --t: 100%; }
+.is-dentro .pe-cf__forma { --t: 100%; }
 @media (hover: hover) and (pointer: fine) {
   /* La foto responde solo con el mouse sobre la Forma, no sobre su caja ni la columna: la máscara no recorta el puntero,
      así que lo recibe un dibujo transparente de la misma Forma (.pe-cf__toca), siempre a tamaño completo. */
-  .pe-cf__forma.is-dentro:hover { --t: 92%; transition-delay: 0s; }
+  .is-dentro .pe-cf__forma:hover { --t: 92%; }
   .pe-cf__forma:hover img { scale: 1.08; }
   /* El botón responde con el mouse sobre el botón: si cambiara con toda la columna, al llegar a él no pasaría nada. */
   .pe-cf .pf-boton-color:hover { background: color-mix(in srgb, var(--par-tinta) 72%, var(--ink)); }
 }
-/* Celular y tablet vertical: las columnas se apilan, cada una casi una pantalla; el filete va arriba y se dibuja de
-   izquierda a derecha cuando la columna entra. */
+/* Celular y tablet vertical: las columnas se apilan, cada una casi una pantalla, y cada una nace al llegar; el filete va
+   arriba y se dibuja de izquierda a derecha con el scroll. */
 @media (max-width: 760px) {
   [data-cierre="formas"] .pe-cf { --cf-alto: 36svh; --cf-ancho: 64vw; }
   .pe-cf__lista { grid-auto-flow: row; }
@@ -883,15 +894,15 @@ main + .pf-pie { position: relative; z-index: 3; margin-top: -26px; }
       el.style.setProperty("--mascara", 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")');
       el.insertAdjacentHTML("beforeend", '<svg class="pe-cf__toca" viewBox="' + F.vb + '" aria-hidden="true">' + F.d + "</svg>");
     });
-    var cfVer = new IntersectionObserver(function (es) {
-      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("is-dentro"); cfVer.unobserve(e.target); } });
-    }, { threshold: .35 });
-    cfFormas.forEach(function (el) { cfVer.observe(el); });
-    // Los filetes se trazan cuando la lista pasa la mitad de la pantalla: ahí hay lugar para ver la línea bajar.
-    var cfLista = document.querySelector(".pe-cf__lista"), cfTraza = new IntersectionObserver(function (es) {
-      if (es.some(function (e) { return e.isIntersecting; })) { cfLista.classList.add("is-trazada"); cfTraza.disconnect(); }
-    }, { rootMargin: "0px 0px -50% 0px" });
-    cfTraza.observe(cfLista);
+    // Entrada de las columnas: se mira la columna y el título, que no se mueven (se mueve lo de adentro).
+    var cfEntra = function (clase, margen, luego) {
+      var ver = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (!e.isIntersecting) return; ver.unobserve(e.target); var it = e.target.closest(".pe-cf__item"); it.classList.add(clase); if (luego) luego(it); });
+      }, { rootMargin: "0px 0px " + margen + " 0px" });
+      return ver;
+    };
+    var cfCol = cfEntra("is-dentro", "-42%"), cfTxt = cfEntra("is-texto", "-9%", function (it) { setTimeout(function () { it.classList.add("is-quieta"); }, 2600); });
+    document.querySelectorAll(".pe-cf__item").forEach(function (it) { cfCol.observe(it); cfTxt.observe(it.querySelector(".pe-h2")); });
   }
 
   var quieto = matchMedia("(prefers-reduced-motion: reduce)");
@@ -983,7 +994,12 @@ main + .pf-pie { position: relative; z-index: 3; margin-top: -26px; }
   var frase = document.querySelector(".pe-cf__frase"), fraseHTML = frase.innerHTML;
   function revelarFrase() { revelar(frase, "resaltado", frase.parentNode, "var(--par-1)"); }
   revelarFrase();
-  document.querySelectorAll(".pe-cifras .pe-h2, .pe-secciones .pe-h2, .pe-h3, .pe-cierre .pe-h2, .pe-cf__item .pe-h2").forEach(function (el) { revelar(el, "titulo"); });
+  document.querySelectorAll(".pe-cifras .pe-h2, .pe-secciones .pe-h2, .pe-h3, .pe-cierre .pe-h2").forEach(function (el) { revelar(el, "titulo"); });
+  // Los títulos de la lista del cierre entran por tiempo (ver Entrada de la lista en el CSS): acá solo se parten en palabras.
+  document.querySelectorAll(".pe-cf__item .pe-h2").forEach(function (el) {
+    partir(el, ajustes("sube", { partir: "palabras" }));
+    el.querySelectorAll(".pf-sr__p").forEach(function (w, i) { w.style.setProperty("--i", i); });
+  });
   document.querySelectorAll(".pe-cab p, .pe-fila__txt p").forEach(function (el) { revelar(el, "texto"); });
   // El título de la sección de abajo y su texto están tapados por la Forma de paso hasta que termina de crecer: su
   // revelado se ata a ese tramo y no a su lugar en pantalla (si no, se arma tapado y aparece ya completo). Se le pasa
