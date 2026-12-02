@@ -4,7 +4,7 @@
 // se frena con el nombre de lo que falta. También se frena si un texto se pasa de su largo.
 import fs from "node:fs";
 import path from "node:path";
-import vm from "node:vm";
+import { FORMAS_CON_FONDO } from "../formas-con-fondo.mjs";
 import { PORTADAS } from "./contenido.mjs";
 export { PORTADAS };
 
@@ -15,12 +15,10 @@ const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, 
 // Íconos de la librería Profertil (Hugeicons) para la lista de la sección clara.
 const icono = (n) => fs.readFileSync(path.resolve("src/lib/iconos-portadas", `${n}.svg`), "utf8").trim();
 
-// Las Formas del sistema, las mismas que usan los componentes.
-const ctx = { window: {} };
-vm.runInNewContext(fs.readFileSync(path.resolve("profertil/componentes/formas.js"), "utf8"), ctx);
+// La Forma con fondo que va arriba del título en las fotos a pantalla completa.
 function forma(n) {
-  const F = ctx.window.FORMAS[n]; if (!F) throw new Error(`Portadas de eje: no existe la Forma "${n}".`);
-  return `<svg class="pe-fila__forma" viewBox="${F.vb}" aria-hidden="true">${F.d}</svg>`;
+  const F = FORMAS_CON_FONDO[n]; if (!F) throw new Error(`Portadas de eje: no existe la Forma "${n}".`);
+  return `<svg class="pe-fila__forma" viewBox="0 0 452 452" aria-hidden="true"><rect width="452" height="452" rx="146.375"/><g>${F}</g></svg>`;
 }
 
 function destino(x, raiz) {

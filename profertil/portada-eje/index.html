@@ -824,37 +824,37 @@ main + .pf-pie { position: relative; z-index: 3; margin-top: -26px; }
    inset(0)) que pasa con el scroll y los recorta: su borde cambia una foto y un texto por los siguientes. Adentro del marco
    la imagen sube al 20% de la velocidad del scroll, como en el componente; la mueve el navegador. La página no puede llevar transform, filter ni
    contain: dejarían de estar fijos respecto de la pantalla.
-   Arriba del título va una Forma del sistema que representa el tema, en el color del par que mejor se lee sobre la foto
-   (--fo-color). Cuelga del título hacia arriba, así el título no cambia de lugar.
+   Arriba del título va una Forma con fondo del sistema que representa el tema, en los dos colores del par. Se alternan: las
+   impares con fondo --par-1 y las pares con fondo --par-2. Forma, título y texto van centrados juntos en la pantalla.
    --fo-filtro: cuánto negro lleva la foto · --fo-pausa: cuánto scroll se ve cada foto entera, sola ·
-   --fo-texto: a qué altura empieza el título, igual en todas · --fo-alto: el alto de la pantalla grande, que no cambia
+   --fo-forma: lado de la Forma con fondo · --fo-alto: el alto de la pantalla grande, que no cambia
    cuando el navegador esconde su barra. */
-:root[data-fotos] { --fo-color: var(--par-2); --fo-filtro: .46; --fo-pausa: 45svh; --fo-texto: 42svh; --fo-alto: calc(100lvh + var(--forma-extra, 0px)); }
+:root[data-fotos] { --fo-filtro: .46; --fo-pausa: 45svh; --fo-forma: 84px; --fo-alto: calc(100lvh + var(--forma-extra, 0px)); }
 :root[data-fotos] .pe-secciones { padding-bottom: 0; }
 :root[data-fotos] .pe-secciones .pe-filas { display: block; padding: 0; }
 :root[data-fotos] .pe-filas .pe-fila { container-type: normal; display: block; position: relative; top: auto; min-height: 0; height: calc(100svh + var(--fo-pausa)); padding: 0; color: var(--tiza); clip-path: inset(0); }
 :root[data-fotos] .pe-filas .pe-fila .pe-fila__foto { position: fixed; left: 0; top: 0; width: 100%; height: var(--fo-alto); margin: 0; border-radius: 0; clip-path: none; view-timeline: none; background: var(--ink); }
 :root[data-fotos] .pe-filas .pe-fila__foto img { left: 0; top: -7%; width: 100%; height: 114%; object-position: var(--foco); animation: none; }
 :root[data-fotos] .pe-filas .pe-fila__foto::after { content: ""; position: absolute; inset: 0; background: rgb(0 0 0 / var(--fo-filtro)); }
-:root[data-fotos] .pe-filas .pe-fila .pe-fila__txt { position: fixed; left: 0; top: var(--fo-texto); width: 100%; box-sizing: border-box; margin: 0; padding: 0 min(3.646vw, 93px); display: flex; flex-direction: column; gap: 24px; background: none; animation: none; translate: none; }
+:root[data-fotos] .pe-filas .pe-fila .pe-fila__txt { position: fixed; left: 0; top: 0; width: 100%; height: 100svh; justify-content: center; box-sizing: border-box; margin: 0; padding: 0 min(3.646vw, 93px); display: flex; flex-direction: column; gap: 24px; background: none; animation: none; translate: none; }
 :root[data-fotos] .pe-filas .pe-fila .pe-h3 { max-width: 12em; font-size: clamp(56px, 5.2vw, 100px); line-height: 1; }
 :root[data-fotos] .pe-filas .pe-fila__txt p { max-width: 25em; color: var(--tiza); font-size: clamp(21px, 1.6vw, 28px); }
-:root[data-fotos][data-par="naranja"] { --fo-color: var(--naranja); }
-:root[data-fotos][data-par="amarillo"] { --fo-color: var(--amarillo); }
-:root[data-fotos] .pe-fila__forma { display: block; position: absolute; left: min(3.646vw, 93px); bottom: calc(100% + 36px); width: auto; height: min(112px, 13svh); fill: var(--fo-color); }
+:root[data-fotos] .pe-fila__forma { display: block; flex: none; width: var(--fo-forma); height: var(--fo-forma); margin-bottom: 8px; fill: var(--par-2); }
+:root[data-fotos] .pe-fila__forma rect { fill: var(--par-1); }
+:root[data-fotos] .pe-fila:nth-child(even) .pe-fila__forma { fill: var(--par-1); }
+:root[data-fotos] .pe-fila:nth-child(even) .pe-fila__forma rect { fill: var(--par-2); }
 @media (max-width: 900px) {
-  :root[data-fotos] .pe-fila__forma { left: 20px; bottom: calc(100% + 24px); height: min(76px, 11svh); }
-  :root[data-fotos] { --fo-filtro: .54; --fo-texto: 36svh; }
-  :root[data-fotos] .pe-filas .pe-fila .pe-fila__txt { padding: 0 20px; gap: 18px; }
-  :root[data-fotos] .pe-filas .pe-fila .pe-h3 { font-size: clamp(40px, 11.5vw, 72px); }
-  :root[data-fotos] .pe-filas .pe-fila__txt p { font-size: 19px; }
+  :root[data-fotos] { --fo-filtro: .54; --fo-forma: 60px; }
+  :root[data-fotos] .pe-filas .pe-fila .pe-fila__txt { padding: 0 20px; gap: 14px; }
+  :root[data-fotos] .pe-filas .pe-fila .pe-h3 { font-size: clamp(34px, 9.7vw, 64px); }
+  :root[data-fotos] .pe-filas .pe-fila__txt p { font-size: 17px; line-height: 1.4; }
 }
 /* En pantallas muy bajas o con movimiento reducido, cada foto va con su página. */
 @media (max-height: 479px), (prefers-reduced-motion: reduce) {
   :root[data-fotos] .pe-filas .pe-fila { height: max(100svh, 480px); }
   :root[data-fotos] .pe-filas .pe-fila .pe-fila__foto { position: absolute; height: 100%; }
-  :root[data-fotos] .pe-filas .pe-fila .pe-fila__txt { position: absolute; top: 100px; }
-  :root[data-fotos] .pe-fila__forma { position: static; align-self: flex-start; height: 56px; }
+  :root[data-fotos] .pe-filas .pe-fila .pe-fila__txt { position: absolute; top: 90px; height: auto; }
+  :root[data-fotos] { --fo-forma: 48px; }
 }
 /* El recorrido es el 20% del scroll que dura la página en pantalla (su alto más una pantalla), mitad a cada lado. La imagen es
    un poco más alta que su marco (7% por lado) para que nunca le falte foto. */
