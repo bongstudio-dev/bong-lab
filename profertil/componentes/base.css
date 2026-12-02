@@ -178,6 +178,20 @@ a.pf-etiqueta { text-decoration: none; }
   .pf-barra::before { transform: none; opacity: 0; transition: opacity 200ms ease; }
   .pf-barra--solida::before { opacity: 1; }
 }
+/* El pie ocupa la pantalla entera: al llegar a la barra la empuja hacia arriba, al píxel con el scroll, y al volver la
+   suelta. Nunca se superponen. Lo mueve el navegador (animación atada al borde de arriba del pie); donde no existe, pone
+   el mismo valor en --pf-empuje el script del pie (pie-sitio.js). Con el buscador abierto o el foco del teclado en la
+   barra, se queda a la vista. */
+.pf-barra { --barra-alto: calc(76px + env(safe-area-inset-top, 0px)); translate: 0 var(--pf-empuje, 0px); }
+@media (max-width: 640px) { .pf-barra { --barra-alto: calc(66px + env(safe-area-inset-top, 0px)); } }
+@supports (animation-timeline: view()) and (timeline-scope: --a) {
+  :root { timeline-scope: --pf-pie; }
+  .pf-pie { view-timeline: --pf-pie block; view-timeline-inset: 0px; }   /* sin el 0, cuenta el scroll-padding de la página y se adelanta */
+  .pf-barra { translate: none; animation: pf-barra-empuje linear forwards; animation-timeline: --pf-pie;
+    animation-range: exit-crossing calc(0% - var(--barra-alto)) exit-crossing 0%; }
+  @keyframes pf-barra-empuje { to { translate: 0 calc(-100% - 1px); } }   /* 1px de más: el redondeo no deja un filo a la vista */
+}
+.pf-barra:has(.pf-buscando, :focus-visible) { translate: none; animation: none; }
 .pf-barra__in { width: min(100% - 32px, 1320px); margin-inline: auto; }
 .pf-barra__nav { position: relative; display: grid; grid-template-columns: minmax(max-content, 1fr) auto minmax(44px, 1fr); align-items: center; column-gap: 14px; height: 76px; transition: height 260ms var(--ease); }
 .pf-barra__logo { grid-column: 1; justify-self: start; display: block; color: var(--tiza); fill: currentColor; line-height: 0; }
@@ -474,6 +488,11 @@ button, [role="button"] { -webkit-user-select: none; user-select: none; }
    igual que arriba de todo, para no tapar los enlaces. Si el dock está abierto, se queda. */
 :root.pf-en-pie .pf-filters:not(.pf-abierto) { transform: translateY(calc(100% + 40px)); opacity: 0; pointer-events: none; }
 :root.pf-en-pie .pf-ancla { opacity: 0; pointer-events: none; }
+/* Cuando el pie llega arriba (:root.pf-pie-arriba) se esconden los selectores fijos bajo la barra: no vuelven al subir
+   mientras estarían encima del pie. */
+:root.pf-pie-arriba :is(.pf-herramientas, .pf-pest).pf-atada { translate: 0 calc(-100% - 18px); opacity: 0; }
+:root.pf-pie-arriba :is(.pf-herramientas, .pf-pest).pf-fija:not(.pf-atada) { transform: translateY(calc(-100% - 18px)); opacity: 0; }
+:root.pf-pie-arriba :is(.pf-herramientas, .pf-pest):is(.pf-atada, .pf-fija) .pf-selector { pointer-events: none; }
 
 /* @pieza solapas
    Solapas: las secciones hermanas de una página (Inversores, Sala de prensa) salen del borde de arriba de la hoja y cambian el

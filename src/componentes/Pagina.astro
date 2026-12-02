@@ -22,9 +22,14 @@ const PIE_VISTO = `
   // Con el pie a la vista, el dock de filtros y el ancla se retiran (la regla está en base.css).
   (function () {
     var pie = document.querySelector(".pf-pie");
-    if (pie && "IntersectionObserver" in window) new IntersectionObserver(function (en) {
-      document.documentElement.classList.toggle("pf-en-pie", en[0].isIntersecting);
-    }, { rootMargin: "0px 0px -40px 0px" }).observe(pie);
+    if (!pie || !("IntersectionObserver" in window)) return;
+    function avisar(clase, margen) {
+      new IntersectionObserver(function (en) {
+        document.documentElement.classList.toggle(clase, en[en.length - 1].isIntersecting);
+      }, { rootMargin: margen }).observe(pie);
+    }
+    avisar("pf-en-pie", "0px 0px -40px 0px");
+    avisar("pf-pie-arriba", "0px 0px -80% 0px");   // el pie llegó al quinto de arriba: se van los selectores fijos
   })();
 `;
 ---

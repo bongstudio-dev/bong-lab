@@ -22,7 +22,19 @@ window.PIE_SITIO = {
     return s;
   },
   // El script del pie (la animación de la variante). Se corre con el pie ya puesto en la página.
-  js: function (pieza) { return pieza.js(this.completo(pieza)); },
+  js: function (pieza) { return pieza.js(this.completo(pieza)) + "\n;(" + this.empuje + ")();"; },
+  // El pie empuja la barra al llegar arriba. Lo hace el CSS (pieza "barra" de base.css); esto es para los navegadores que
+  // no tienen animaciones atadas al scroll.
+  empuje: function () {
+    if (window.CSS && CSS.supports("(animation-timeline: view()) and (timeline-scope: --a)")) return;
+    var pie = document.querySelector(".pf-pie"), barra = document.querySelector(".pf-barra");
+    if (!pie || !barra) return;
+    function mover() {
+      var alto = barra.offsetHeight, y = Math.max(-alto, Math.min(0, pie.getBoundingClientRect().top - alto));
+      barra.style.setProperty("--pf-empuje", y + "px");
+    }
+    addEventListener("scroll", mover, { passive: true }); addEventListener("resize", mover); mover();
+  },
   // Arma el HTML del pie con el componente ya cargado (pieza) y resuelve los links con raiz (la URL de /profertil/).
   // actual: la URL de la página, para marcar su link con aria-current.
   html: function (pieza, raiz, actual) {
