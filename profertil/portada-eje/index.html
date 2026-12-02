@@ -447,7 +447,7 @@ h1, h2, h3, p, figure { margin: 0; }
    con la frase; ese claro termina en el empalme de Formas del cierre, que cuelga sobre el marfil de fondo del sitio
    (--bg); y en el marfil va la lista, una columna por página interna del eje, separadas por filetes.
    Cada columna sube entera con el scroll. Cada foto va
-   recortada con una Forma del sistema (máscara armada desde formas.js), siempre a tamaño completo. La foto, más
+   recortada con una Forma del sistema (armada desde formas.js), siempre a tamaño completo. La foto, más
    alta que la Forma, se corre atada al scroll mientras cruza la pantalla. Todo lo atado al scroll lo mueve el navegador (animation-timeline), sin JS
    por cuadro. Toda la columna es el link. --cf-alto: alto del escenario de la Forma; --cf-ancho: ancho máximo. */
 .pe-cf { display: none; }
@@ -485,15 +485,17 @@ h1, h2, h3, p, figure { margin: 0; }
 .pe-cf__grupo { position: relative; flex: 1; min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: clamp(24px, 3.4svh, 40px); padding: var(--cf-aire) clamp(16px, 2.4vw, 40px) clamp(72px, 10svh, 120px); }
 /* La Forma va centrada en un escenario de alto fijo: los títulos quedan alineados aunque cada Forma tenga otra proporción. */
 .pe-cf__escena { display: flex; align-items: center; justify-content: center; width: 100%; height: var(--cf-alto); }
-/* La caja es 8px más grande que la Forma por lado (relleno) y la foto se recorta a 6px del borde: así el borde de la
-   máscara cae siempre en vacío y no asoma ningún hilo de foto mientras la columna se mueve por fracciones de píxel. */
-.pe-cf__forma { --t: 100%; position: relative; flex: none; box-sizing: content-box; padding: 8px; margin: -8px; clip-path: inset(6px);
-  width: min(100%, var(--cf-ancho), calc(var(--cf-alto) * var(--ar))); aspect-ratio: var(--ar);
-  -webkit-mask: var(--mascara) center / var(--t) auto no-repeat content-box border-box; mask: var(--mascara) center / var(--t) auto no-repeat content-box border-box; }
-.pe-cf__forma img { position: absolute; left: 0; top: -12%; width: 100%; height: 124%; object-fit: cover; }
-.pe-cf__forma, .pe-cf__toca { pointer-events: none; }
-.pe-cf__toca { position: absolute; left: 8px; top: 8px; width: calc(100% - 16px); height: calc(100% - 16px); fill: transparent; }
-.pe-cf__toca path { pointer-events: fill; }
+/* La foto es un rectángulo común y encima va un marco del color del fondo con el hueco de la Forma (.pe-cf__marco, lo arma
+   el JS). El marco es un 7% más grande que la foto por lado y le tapa todo el borde: nada de la foto puede asomar fuera
+   de la Forma mientras la columna se mueve, algo que con una máscara pasa en algunas pantallas. */
+.pe-cf__forma { position: relative; flex: none; width: min(100%, var(--cf-ancho), calc(var(--cf-alto) * var(--ar))); aspect-ratio: var(--ar); }
+.pe-cf__foto { position: absolute; inset: -1px; overflow: clip; }
+.pe-cf__foto img { position: absolute; left: 0; top: -12%; width: 100%; height: 124%; object-fit: cover; }
+.pe-cf__marco { position: absolute; left: -7%; top: -7%; width: 114%; height: 114%; }
+.pe-cf__forma, .pe-cf__forma * { pointer-events: none; }
+.pe-cf__toca { position: absolute; inset: 0; width: 100%; height: 100%; fill: transparent; }
+.pe-cf__forma .pe-cf__toca path { pointer-events: fill; }
+.pe-cf__item .pe-h2, .pe-cf__item .pf-boton-color { position: relative; z-index: 1; }
 .pe-cf__item .pe-h2 { font-size: clamp(28px, 2.6vw, 44px); line-height: 1.02; }
 /* Sobre marfil el botón va lleno, en la tinta del par (la píldora tiza es solo para color o foto). */
 .pe-cf .pf-boton-color { background: var(--par-tinta); color: var(--tiza); }
@@ -521,16 +523,16 @@ h1, h2, h3, p, figure { margin: 0; }
       animation-range: cover calc(var(--cf-desde) + var(--n) * var(--cf-paso)) cover calc(var(--cf-desde) + var(--n) * var(--cf-paso) + var(--cf-largo)); }
   } }
   /* Respuesta al mouse (ver abajo). */
-  .pe-cf__forma { transition: -webkit-mask-size 2s var(--cf-curva), mask-size 2s var(--cf-curva); }
+  .pe-cf__marco { transition: scale 2s var(--cf-curva); }
   .pe-cf__forma img { transition: scale 3s var(--cf-curva); }
   @supports (animation-timeline: view()) {
     .pe-cf__forma img { animation: pe-cf-foto linear both; animation-timeline: view(); animation-range: cover 0% cover 100%; }
   }
 }
 @media (hover: hover) and (pointer: fine) {
-  /* La foto responde solo con el mouse sobre la Forma, no sobre su caja ni la columna: la máscara no recorta el puntero,
-     así que lo recibe un dibujo transparente de la misma Forma (.pe-cf__toca), siempre a tamaño completo. */
-  .pe-cf__forma:hover { --t: 92%; }
+  /* La foto responde solo con el mouse sobre la Forma, no sobre su caja ni la columna: el puntero
+     lo recibe un dibujo transparente de la misma Forma (.pe-cf__toca), siempre a tamaño completo. */
+  .pe-cf__forma:hover .pe-cf__marco { scale: .92; }
   .pe-cf__forma:hover img { scale: 1.08; }
   /* El botón responde con el mouse sobre el botón: si cambiara con toda la columna, al llegar a él no pasaría nada. */
   .pe-cf .pf-boton-color:hover { background: color-mix(in srgb, var(--par-tinta) 72%, var(--ink)); }
@@ -544,12 +546,12 @@ h1, h2, h3, p, figure { margin: 0; }
   [data-cierre="formas"] .pe-cf { --cf-alto: 36svh; --cf-ancho: 64vw; }
   .pe-cf__lista { --cf-tope: 76px; --cf-canto: 12px; --cf-tarjeta: 78svh; grid-auto-flow: row; min-height: 0; }
   .pe-cf__item { min-height: var(--cf-tarjeta); background: var(--bg); }
-  .pe-cf__item + .pe-cf__item { margin: 0 -1px; border: 1px solid color-mix(in srgb, var(--par-tinta) 35%, var(--bg)); border-bottom: 0; border-radius: 26px 26px 0 0; }
+  .pe-cf__item + .pe-cf__item { border-top: 1px solid color-mix(in srgb, var(--par-tinta) 35%, var(--bg)); }
   .pe-cf__grupo { padding: 32px 20px; justify-content: center; }
   .pe-cf__item + .pe-cf__item .pe-cf__grupo::before { content: none; }
   @media (min-height: 480px) and (prefers-reduced-motion: no-preference) {
     /* El margen de abajo compensa el escalón de cada tarjeta: al terminar la lista, el mazo se va entero, con sus bordes. */
-    .pe-cf__item, .pe-cf__item + .pe-cf__item { position: sticky; top: calc(var(--cf-tope) + var(--n) * var(--cf-canto)); margin-bottom: calc((3 - var(--n)) * var(--cf-canto)); }
+    .pe-cf__item { position: sticky; top: calc(var(--cf-tope) + var(--n) * var(--cf-canto)); margin-bottom: calc((3 - var(--n)) * var(--cf-canto)); }
   }
 }
 
@@ -812,28 +814,28 @@ main + .pf-pie { position: relative; z-index: 3; margin-top: -26px; }
     <nav class="pe-cf__lista" aria-label="Más de Sostenibilidad">
       <a class="pe-cf__item" href="#certificaciones">
         <div class="pe-cf__grupo">
-          <div class="pe-cf__escena"><div class="pe-cf__forma" data-forma-cierre="industria"><img src="media/fila-certificaciones.webp" alt="" loading="lazy"></div></div>
+          <div class="pe-cf__escena"><div class="pe-cf__forma" data-forma-cierre="industria"><div class="pe-cf__foto"><img src="media/fila-certificaciones.webp" alt="" loading="lazy"></div></div></div>
           <h3 class="pe-h2">Certificaciones</h3>
           <span class="pf-boton-color">Ver más<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
         </div>
       </a>
       <a class="pe-cf__item" href="#cuidado-ambiental">
         <div class="pe-cf__grupo">
-          <div class="pe-cf__escena"><div class="pe-cf__forma" data-forma-cierre="hoja"><img src="media/fila-ambiente.webp" alt="" loading="lazy"></div></div>
+          <div class="pe-cf__escena"><div class="pe-cf__forma" data-forma-cierre="hoja"><div class="pe-cf__foto"><img src="media/fila-ambiente.webp" alt="" loading="lazy"></div></div></div>
           <h3 class="pe-h2">Cuidado ambiental</h3>
           <span class="pf-boton-color">Ver más<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
         </div>
       </a>
       <a class="pe-cf__item" href="#comunidad">
         <div class="pe-cf__grupo">
-          <div class="pe-cf__escena"><div class="pe-cf__forma" data-forma-cierre="plantas"><img src="media/fila-comunidad.webp" alt="" loading="lazy"></div></div>
+          <div class="pe-cf__escena"><div class="pe-cf__forma" data-forma-cierre="plantas"><div class="pe-cf__foto"><img src="media/fila-comunidad.webp" alt="" loading="lazy"></div></div></div>
           <h3 class="pe-h2">Comunidad</h3>
           <span class="pf-boton-color">Ver más<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
         </div>
       </a>
       <a class="pe-cf__item" href="https://rs.profertil.com.ar" target="_blank" rel="noopener">
         <div class="pe-cf__grupo">
-          <div class="pe-cf__escena"><div class="pe-cf__forma" data-forma-cierre="lupa"><img src="media/fila-reporte.webp" alt="" loading="lazy"></div></div>
+          <div class="pe-cf__escena"><div class="pe-cf__forma" data-forma-cierre="lupa"><div class="pe-cf__foto"><img src="media/fila-reporte.webp" alt="" loading="lazy"></div></div></div>
           <h3 class="pe-h2">Reporte de Sostenibilidad</h3>
           <span class="pf-boton-color">Ver el reporte<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
         </div>
@@ -893,19 +895,22 @@ main + .pf-pie { position: relative; z-index: 3; margin-top: -26px; }
     lugar.outerHTML = P.html(pieza, new URL("../", location.href).pathname, location.pathname);
   })();
 
-  // Cierre con Formas: cada caja toma la Forma del sistema como máscara y su proporción.
+  // Cierre con Formas: cada caja toma la proporción de su Forma, el marco con el hueco y el dibujo que recibe el puntero.
   if (document.documentElement.dataset.cierre === "formas") {
-    var cfFormas = [].slice.call(document.querySelectorAll("[data-forma-cierre]"));
-    cfFormas.forEach(function (el) {
+    document.querySelectorAll("[data-forma-cierre]").forEach(function (el, i) {
       var F = window.FORMAS[el.dataset.formaCierre]; if (!F) return;
-      var vb = F.vb.split(" ").map(Number);
-      // La Forma industria son dos piezas que se tocan justo en el borde: en la máscara la chica baja un poco más y se
-      // solapan, así no se ve la unión mientras la columna se mueve.
+      var vb = F.vb.split(" ").map(Number), m = .07;
+      var caja = [vb[0] - vb[2] * m, vb[1] - vb[3] * m, vb[2] * (1 + 2 * m), vb[3] * (1 + 2 * m)];
+      var rect = 'x="' + caja[0] + '" y="' + caja[1] + '" width="' + caja[2] + '" height="' + caja[3] + '"';
+      // La Forma industria son dos piezas que se tocan justo en el borde: en el hueco la chica baja un poco más y se
+      // solapan, así no se ve la unión.
       var d = F.d.replace("39.4724V77.4833H", "39.4724V80H");
-      var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + F.vb + '">' + d + "</svg>";
       el.style.setProperty("--ar", vb[2] / vb[3]);
-      el.style.setProperty("--mascara", 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")');
-      el.insertAdjacentHTML("beforeend", '<svg class="pe-cf__toca" viewBox="' + F.vb + '" aria-hidden="true">' + F.d + "</svg>");
+      el.insertAdjacentHTML("beforeend",
+        '<svg class="pe-cf__marco" viewBox="' + caja.join(" ") + '" preserveAspectRatio="none" aria-hidden="true">' +
+        '<mask id="cf-hueco-' + i + '" maskUnits="userSpaceOnUse" ' + rect + "><rect " + rect + ' fill="#fff"/><g fill="#000">' + d + "</g></mask>" +
+        "<rect " + rect + ' style="fill: var(--bg)" mask="url(#cf-hueco-' + i + ')"/></svg>' +
+        '<svg class="pe-cf__toca" viewBox="' + F.vb + '" aria-hidden="true">' + F.d + "</svg>");
     });
   }
 
