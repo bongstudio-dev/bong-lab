@@ -53,17 +53,7 @@
 
   function plano(s) { return s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); }
   function esc(s) { return s.replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-  function resaltar(texto, q) {
-    if (!q) return esc(texto);
-    var norm = "";
-    for (var i = 0; i < texto.length; i++) norm += plano(texto[i]).charAt(0) || texto[i];
-    var out = "", desde = 0, at;
-    while ((at = norm.indexOf(q, desde)) !== -1) {
-      out += esc(texto.slice(desde, at)) + "<mark>" + esc(texto.slice(at, at + q.length)) + "</mark>";
-      desde = at + q.length;
-    }
-    return out + esc(texto.slice(desde));
-  }
+  function resaltar(texto, q) { return PF_BUSCA.resaltar(texto, q); }   // la regla de búsqueda del sitio: buscador/regla.js
   function prepararDocs() {
     DOCS.forEach(function (d, k) {
       d.k = k;
@@ -88,7 +78,7 @@
   // Dentro de un grupo alcanza con una opción (o); entre grupos tienen que cumplirse todos (y). "salvo" deja afuera un grupo, para contar sus opciones.
   function pasa(d, salvo) {
     var q = plano(estado.q.trim());
-    if (q && d.buscable.indexOf(q) === -1) return false;
+    if (q && !PF_BUSCA.coincide(d.buscable, q)) return false;
     for (var i = 0; i < GRUPOS.length; i++) {
       var g = GRUPOS[i].id; if (g === salvo) continue;
       var ks = activos(estado.sel[g]);
@@ -98,7 +88,7 @@
   }
   function filtrar() {
     lista = DOCS.filter(function (d) { return pasa(d); });
-    if (TARJ) { var qt = plano(estado.q.trim()); tarjLista = TARJ.filter(function (x) { return !qt || plano([x.t, x.b || "", x.ir || ""].join(" ")).indexOf(qt) !== -1; }); }
+    if (TARJ) { var qt = plano(estado.q.trim()); tarjLista = TARJ.filter(function (x) { return PF_BUSCA.coincide(plano([x.t, x.b || "", x.ir || ""].join(" ")), qt); }); }
     // Orden propio de la página (PAG.orden = "o"): el que trae cada documento en `o`, sin selector. Situación financiera va
     // del más reciente al más viejo (PAG.desc) y el Legajo impositivo como el legajo (el completo, nacionales y provincias).
     if (PAG.orden === "o") lista.sort(function (a, b) { return (a.o < b.o ? -1 : a.o > b.o ? 1 : 0) * (PAG.desc ? -1 : 1); });
@@ -936,8 +926,8 @@
   if (SECCIONES.length && !conSeccion && qPedida) {
     var qp = ""; try { qp = plano(decodeURIComponent(qPedida).trim()); } catch (e) {}
     var con = SECCIONES.filter(function (s) {
-      return (s.docs || []).some(function (d) { return plano([d.t, POR[d.c].nombre, d.y].join(" ")).indexOf(qp) !== -1; }) ||
-        (s.tarjetas || []).some(function (x) { return plano([x.t, x.b || ""].join(" ")).indexOf(qp) !== -1; });
+      return (s.docs || []).some(function (d) { return PF_BUSCA.coincide(plano([d.t, POR[d.c].nombre, d.y].join(" ")), qp); }) ||
+        (s.tarjetas || []).some(function (x) { return PF_BUSCA.coincide(plano([x.t, x.b || ""].join(" ")), qp); });
     })[0];
     if (con) irSeccion(con.id, false);
   }

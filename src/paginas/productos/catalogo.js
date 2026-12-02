@@ -4,7 +4,6 @@
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
-  var plano = function (s) { return String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim(); };
   var GRUPOS = window.PR_GRUPOS || [];
   var tarjetas = Array.prototype.slice.call(document.querySelectorAll(".pr-tarjeta"));
   var filtros = $("pf-filters"), cuerpo = $("pf-fBody"), html = document.documentElement;
@@ -42,7 +41,7 @@
   function valores(t, g) { var v = t.dataset[g] || ""; return v ? v.split("|") : []; }
   function pasa(t, salvo) {
     if (t.dataset.sec !== estado.sec) return false;
-    if (estado.q && t.dataset.buscar.indexOf(plano(estado.q)) < 0) return false;
+    if (estado.q && !PF_BUSCA.coincide(t.dataset.buscar, estado.q)) return false;
     if (estado.sec !== "agro") return true;
     return GRUPOS.every(function (g) {
       if (g.id === salvo) return true;

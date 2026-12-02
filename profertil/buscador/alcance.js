@@ -1,6 +1,7 @@
 /* Buscador con alcance: se suma al buscador de la barra (pieza "barra" de base.css) de cualquier página.
 
    <link rel="stylesheet" href="../buscador/alcance.css">
+   <script src="../buscador/regla.js"></script>
    <script src="../buscador/alcance.js" data-seccion="documentos" data-nombre="Biblioteca" defer></script>
 
    data-seccion es el id del grupo del índice que corresponde a la página; data-nombre, cómo se nombra en el interruptor.
@@ -32,30 +33,8 @@
   var FLECHA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12h10M13 8l4 4-4 4"/></svg>';
 
   function $(id) { return document.getElementById(id); }
-  function plano(s) { return String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); }
-  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-  // La misma regla que las listas de cada sección: el texto entero, sin tildes ni mayúsculas. Así "ver los N"
-  // lleva a una lista con los mismos N.
-  function terminos(q) { var t = plano(String(q).trim()); return t ? [t] : []; }
-
-  // Marca cada término sin importar tildes ni mayúsculas, sobre el texto original.
-  function resaltar(texto, ts) {
-    if (!ts.length) return esc(texto);
-    var norm = "", i, j;
-    for (i = 0; i < texto.length; i++) norm += plano(texto[i]).charAt(0) || texto[i];
-    var marca = new Array(texto.length);
-    ts.forEach(function (t) {
-      var at = 0;
-      while ((at = norm.indexOf(t, at)) !== -1) { for (j = at; j < at + t.length; j++) marca[j] = true; at += t.length; }
-    });
-    var out = "", dentro = false;
-    for (i = 0; i < texto.length; i++) {
-      if (marca[i] && !dentro) { out += "<mark>"; dentro = true; }
-      if (!marca[i] && dentro) { out += "</mark>"; dentro = false; }
-      out += esc(texto[i]);
-    }
-    return out + (dentro ? "</mark>" : "");
-  }
+  // La regla de búsqueda es una sola para el panel y las listas: regla.js, que carga antes.
+  var B = window.PF_BUSCA, plano = B.plano, esc = B.esc, coincide = B.coincide, resaltar = B.resaltar;
 
   function iniciar() {
     var pag = window.PF_ALCANCE;
@@ -136,12 +115,13 @@
     }
 
     function buscar(q) {
-      var b = terminos(q)[0] || "";
+      var b = plano(q).trim();
       return indice.grupos.map(function (g) {
         var hall = [];
         g.items.forEach(function (it, k) {
-          if (it.nh.indexOf(b) === -1) return;
-          var p = it.nt.indexOf(b) === 0 ? 0 : it.nt.indexOf(b) !== -1 ? 1 : 2;
+          if (!coincide(it.nh, q)) return;
+          // Primero lo que empieza con la frase, después el título que la contiene, el que tiene todas las palabras y el resto.
+          var p = it.nt.indexOf(b) === 0 ? 0 : it.nt.indexOf(b) !== -1 ? 1 : coincide(it.nt, q) ? 2 : 3;
           hall.push({ it: it, p: p, k: k });
         });
         hall.sort(function (a, b) { return a.p - b.p || a.k - b.k; });
@@ -167,10 +147,10 @@
 
     function pintar() {
       if (!amplio && !PREVIA) return;
-      var q = input.value.trim(), ts = terminos(q);
+      var q = input.value.trim();
       var volver = ""; // volver a la sección es el interruptor del campo
-      mostrarPanel(!!ts.length);
-      if (!ts.length) { panel.innerHTML = ""; vivo.textContent = ""; return; }
+      mostrarPanel(!!q);
+      if (!q) { panel.innerHTML = ""; vivo.textContent = ""; return; }
       if (!indice) {
         panel.innerHTML = '<div class="pf-alc__cab"><p class="pf-alc__titulo">En todo el sitio</p>' + volver + "</div>" +
           '<p class="pf-alc__nada">' + (fallo ? "No se pudo cargar el buscador del sitio. Probá de nuevo en un momento." : "Buscando…") + "</p>";
@@ -186,8 +166,8 @@
         // Con un solo grupo (la sección en la vista previa) el título del grupo repetiría el de la cabecera.
         h += '<section class="pf-alc__grupo" aria-label="' + esc(g.nombre) + '">' + (amplio || !PREVIA ? '<h2 class="pf-alc__g">' + esc(g.nombre) + '<span class="pf-alc__n">' + n + "</span></h2>" : "") + "<ul class=\"pf-alc__lista\">";
         vis.forEach(function (it) {
-          h += '<li><a class="pf-alc__item" href="' + esc(it.u) + '"><span class="pf-alc__t">' + resaltar(it.t, ts) + "</span>" +
-            (it.r ? '<span class="pf-alc__r">' + resaltar(it.r, ts) + "</span>" : "") + "</a></li>";
+          h += '<li><a class="pf-alc__item" href="' + esc(it.u) + '"><span class="pf-alc__t">' + resaltar(it.t, q) + "</span>" +
+            (it.r ? '<span class="pf-alc__r">' + resaltar(it.r, q) + "</span>" : "") + "</a></li>";
         });
         h += "</ul>";
         if (n > POR_GRUPO) {

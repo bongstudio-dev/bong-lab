@@ -28,7 +28,7 @@
 
   function pasa(n, salvo) {
     var q = plano(estado.q.trim());
-    if (q && n.buscable.indexOf(q) === -1) return false;
+    if (q && !PF_BUSCA.coincide(n.buscable, q)) return false;
     var ts = activos(estado.tipos), as = activos(estado.anios);
     if (salvo !== "tipo" && ts.length && ts.indexOf(n.tp) === -1) return false;
     if (salvo !== "anio" && as.length && as.indexOf(n.anio) === -1) return false;

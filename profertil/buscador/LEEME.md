@@ -23,7 +23,7 @@ Lo usan la Biblioteca y Novedades con el mismo componente.
 - Si en la sección no hay resultados, el aviso de la página suma el botón **Buscar en todo el sitio (N)**.
 - Teclado: `/` abre, Tab llega al interruptor, flechas izquierda y derecha cambian la opción, flecha abajo (o
   Enter) entra al panel, flechas arriba y abajo recorren los resultados y vuelven al campo, Esc cierra.
-- La búsqueda no distingue tildes ni mayúsculas y usa la misma regla que las listas (el texto entero), así el
+- La búsqueda no distingue tildes ni mayúsculas y usa la misma regla que las listas (`regla.js`: todas las palabras, en cualquier orden), así el
   número de "Ver los N" coincide con lo que muestra la lista.
 - La dirección guarda el alcance amplio: `#en=sitio&q=texto` abre el buscador así al recargar.
 - En celular el campo abierto ocupa el lugar del logo y "Todo el sitio" pasa a decir "Sitio".
@@ -35,6 +35,7 @@ aviso sin resultados, si lo hay, `pf-empty`). En el head, después de `base.css`
 
 ```html
 <link rel="stylesheet" href="../buscador/alcance.css">
+<script src="../buscador/regla.js"></script>
 <script src="../buscador/alcance.js" data-seccion="documentos" data-nombre="Biblioteca" defer></script>
 ```
 

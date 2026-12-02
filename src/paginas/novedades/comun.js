@@ -48,17 +48,7 @@
 
   function plano(s) { return s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); }
   function esc(s) { return s.replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-  function resaltar(texto, q) {
-    if (!q) return esc(texto);
-    var norm = "";
-    for (var i = 0; i < texto.length; i++) norm += plano(texto[i]).charAt(0) || texto[i];
-    var out = "", desde = 0, at;
-    while ((at = norm.indexOf(q, desde)) !== -1) {
-      out += esc(texto.slice(desde, at)) + "<mark>" + esc(texto.slice(at, at + q.length)) + "</mark>";
-      desde = at + q.length;
-    }
-    return out + esc(texto.slice(desde));
-  }
+  function resaltar(texto, q) { return PF_BUSCA.resaltar(texto, q); }   // la regla de búsqueda del sitio: buscador/regla.js
 
   // Una sola categorizacion: donde WordPress ya tiene categoria, manda esa
   // (es la del cliente); el resto queda con el tipo de nota de la plantilla.
