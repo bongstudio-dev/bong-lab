@@ -14,7 +14,7 @@
   var PAG = /*__PAG__*/{};
   var BASE = PAG.base || "";
   var NOMBRE_TODO = PAG.todo || "Toda la Biblioteca", UNO = PAG.uno || "documento", VARIOS = PAG.varios || "documentos";
-  /* Secciones (PAG.secciones): una página con varias listas, como Inversores (Situación financiera, Gobierno societario y Títulos de
+  /* Secciones (PAG.secciones): una página con varias listas, como Finanzas (Situación financiera, Gobierno societario y Títulos de
      deuda). Se cambia con el selector de la fila de herramientas, como las vistas: sin cambiar de página. Cada sección trae sus
      documentos, sus grupos de filtros, cómo se nombran sus documentos y su orden. */
   var SECCIONES = PAG.secciones || [], seccion = null;

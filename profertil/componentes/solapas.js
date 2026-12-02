@@ -1,4 +1,4 @@
-/* Solapas: las secciones hermanas de una página (Inversores, Sala de prensa) como solapas que salen del borde de arriba de la
+/* Solapas: las secciones hermanas de una página (Finanzas, Sala de prensa) como solapas que salen del borde de arriba de la
    hoja. Cambian el contenido en el lugar, sin cambiar de página. El CSS es la pieza "solapas" de base.css (variables --sol-*,
    que se ajustan en vivo en profertil/solapas-tweak/).
 

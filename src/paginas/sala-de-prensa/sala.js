@@ -416,7 +416,7 @@
   /* Cambio de pestaña: el papel de las solapas viaja enseguida (la pieza "solapas", componentes/solapas.js); lo de abajo se funde afuera (140 ms; el cambio espera 170), cambia sin verse (también el salto al
      principio de la lista, si se estaba más abajo) y entra fundiéndose y subiendo 12 px (300 y 460 ms). Un clic nuevo en el medio toma el último pedido. */
   var cambia = $("pf-cambia"), herr = $("pf-herr"), tCambio = 0;
-  // El título de la pestaña del navegador dice la solapa elegida (como Inversores); en la primera, solo el de la página.
+  // El título de la pestaña del navegador dice la solapa elegida (como Finanzas); en la primera, solo el de la página.
   var TITULO = document.title, NOMBRE_TAB = { gacetillas: "Gacetillas", fotos: "Fotos", logos: "Logos" };
   function selDe(t) { return herr.querySelector('.pf-selector[data-para="' + t + '"]'); }
   function irA(t, animar) {

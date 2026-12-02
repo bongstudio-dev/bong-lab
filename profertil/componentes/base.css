@@ -498,7 +498,7 @@ button, [role="button"] { -webkit-user-select: none; user-select: none; }
 :root.pf-pie-arriba :is(.pf-herramientas, .pf-pest):is(.pf-atada, .pf-fija) .pf-selector { pointer-events: none; }
 
 /* @pieza solapas
-   Solapas: las secciones hermanas de una página (Inversores, Sala de prensa) salen del borde de arriba de la hoja y cambian el
+   Solapas: las secciones hermanas de una página (Finanzas, Sala de prensa) salen del borde de arriba de la hoja y cambian el
    contenido en el lugar, con peso de navegación y no de filtro. La elegida es del mismo papel que la hoja y se continúa en ella
    con un empalme cóncavo a cada lado; las demás, de vidrio sobre el campo. El JS es solapas.js (PFSolapas.armar), que ubica el
    indicador (el papel que viaja de una solapa a otra) y marca la elegida.

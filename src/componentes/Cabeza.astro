@@ -9,7 +9,7 @@ interface Props {
   temaColor?: boolean | string;           // barra del navegador: en azul, o en el color que se pase
   mono?: boolean;                         // DM Mono (cifras de las listas)
   barraVista?: boolean;                   // componentes/barra-vista.js: la barra de vista de las listas
-  solapas?: boolean;                      // componentes/solapas.js: las solapas de sección (Inversores, Sala de prensa)
+  solapas?: boolean;                      // componentes/solapas.js: las solapas de sección (Finanzas, Sala de prensa)
   alcance: { seccion: string; nombre: string; en?: string; previa?: boolean };
 }
 const { titulo, descripcion, raiz, temaColor = false, mono = false, barraVista = false, solapas = false, alcance } = Astro.props;

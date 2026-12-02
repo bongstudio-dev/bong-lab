@@ -9,7 +9,7 @@ window.PIE_SITIO = {
     "Por cultivo": "productos/",
     "Noticias": "novedades/",
     "Sala de prensa": "sala-de-prensa/",
-    "Inversores": "inversores/",
+    "Finanzas": "inversores/",
     "Biblioteca virtual": "biblioteca/",
     "Fichas y hojas de seguridad": "hojas-de-seguridad/",
     "Proveedores": "proveedores/"

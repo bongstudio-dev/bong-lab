@@ -92,11 +92,11 @@ html { scrollbar-gutter: stable; scroll-padding-block: 150px 96px; }
 .pf-pest.pf-fija { position: fixed; top: calc(var(--pf-barra-h, 76px) - 1px); }
 /* Escritorio: los selectores de vista van en la misma fila fija, a la derecha de las pestañas y con su mismo alto (el JS los
    mueve acá; en el celular quedan en la línea del contador, porque al lado de las pestañas no entran). */
-.pf-pest { display: flex; align-items: stretch; justify-content: flex-end; gap: 12px; }   /* los selectores de vista, a la derecha (como en Inversores) */
+.pf-pest { display: flex; align-items: stretch; justify-content: flex-end; gap: 12px; }   /* los selectores de vista, a la derecha (como en Finanzas) */
 .pf-pest .pf-herramientas { align-items: stretch; }
 /* Escritorio: pestañas y vista juntas a la derecha (la vista contra el borde) y el contador en la misma línea, a la izquierda:
    la fila del resultado sube hasta quedar centrada con la de pestañas. */
-/* Debajo de las solapas (la pieza "solapas" de base.css) la fila de selectores deja el mismo aire que en Inversores. El margen va en la
+/* Debajo de las solapas (la pieza "solapas" de base.css) la fila de selectores deja el mismo aire que en Finanzas. El margen va en la
    marca de su lugar (.pf-vuelve-marca, que pone el JS justo antes): la fila fija no lo arrastra. */
 .pf-solapas + .pf-vuelve-marca { margin-top: 16px; }
 @media (max-width: 640px) {

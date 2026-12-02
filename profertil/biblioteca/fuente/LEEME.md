@@ -37,7 +37,7 @@ npm run build
   mayúscula (lo mismo en el visor y en el buscador). Los enlaces van al visor y a los PDF de la Biblioteca; el visor
   vuelve a esta lista. `window.PF_CAMPO` amarillo con la Forma casco, la de su badge.
   En `lista.js`, `PAG` (vacío en la Biblioteca) trae la base del visor, cómo se nombran los documentos y el campo.
-- **Inversores** (`../../inversores/`): una página con tres secciones que se cambian con un selector en la fila de
+- **Finanzas** (`../../inversores/`): una página con tres secciones que se cambian con un selector en la fila de
   herramientas, junto al de vistas, sin cambiar de página (`PAG.secciones` en `lista.js`: cada sección trae sus
   documentos, sus grupos, cómo se nombran y su orden; al cambiar se conservan la vista y la búsqueda, no los filtros).
   En la dirección, la sección va sola al principio (`#titulos-de-deuda&calificadora=fix`); una búsqueda que llega sin
@@ -53,7 +53,7 @@ npm run build
     sitio, que nombra el período de los estados contables analizados (el informe "Marzo 2026" es de julio); el nombre
     del archivo a veces dice otra cosa.
   - Los que el sitio también publica como página propia conservan el id de `docs-inversores.json` (el visor usa esta
-    versión). Arriba, el contacto de Inversores.
+    versión). Arriba, el contacto de Finanzas.
 - **Legajo impositivo** (`../../legajo-impositivo/`): el legajo completo y las constancias nacionales y provinciales
   (`docs-legajo.json`, 33). Filtros Alcance y Provincia (sin "Sin clasificar": `sin: false` en el grupo, porque
   Provincia no aplica a las nacionales); orden como el legajo: el completo, las nacionales como en el sitio y las
@@ -149,7 +149,7 @@ trae una copia de cada uno en `../pdf/` y el visor lee esa copia. Con el sitio n
 - `l` en los tres `.json` es ese nombre. El visor y la lista también aceptan en `l` una dirección completa (`https://...`),
   por si alguna vez los PDF se alojan aparte en un lugar que permita leerlos.
 - Sin `l` (el original da error), el visor muestra un aviso con el botón que abre la dirección original. Hoy son 2,
-  los dos de Inversores: `Estatuto.pdf` y el poder de administración de 2022, que dan 404 en el sitio actual.
+  los dos de Finanzas: `Estatuto.pdf` y el poder de administración de 2022, que dan 404 en el sitio actual.
 
 ```bash
 python3 profertil/biblioteca/fuente/prep-docs.py            # rehace los tres .json y marca `l` según lo que hay en ../pdf/

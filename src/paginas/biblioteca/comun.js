@@ -11,7 +11,7 @@
     { id: "pasturas", nombre: "Pasturas", forma: "ondas", f: fam("verde") },
     { id: "industriales", nombre: "Industriales", forma: "industria", f: fam("naranja") },
     { id: "msds", nombre: "MSDS", forma: "casco", f: fam("amarillo", true) },
-    { id: "inversores", nombre: "Inversores", forma: "grafico", f: fam("azul", true) },
+    { id: "inversores", nombre: "Finanzas", forma: "grafico", f: fam("azul", true) },
     { id: "biblioteca", nombre: "Biblioteca", forma: "lupa", f: fam("azul") },
     // Legajo impositivo: el legajo y las constancias nacionales y provinciales.
     { id: "impositivo", nombre: "Impositivo", forma: "escudo", f: fam("naranja", true) },

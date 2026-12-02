@@ -1,5 +1,5 @@
 ---
-// Inversores: Situación financiera, Gobierno societario y Títulos de deuda en una sola página con la plantilla de la
+// Finanzas: Situación financiera, Gobierno societario y Títulos de deuda en una sola página con la plantilla de la
 // Biblioteca. Las tres secciones son solapas que salen del borde de la hoja (la pieza "solapas" de base.css) y cambian
 // la lista sin cambiar de página. Cada una con sus filtros: Tipo y Año (balances); ninguno (gobierno: sin dock ni ancla); Tipo, Calificadora,
 // Emisión y Año (deuda). Orden fijo en las tres. La página del documento y los PDF son los de la Biblioteca.
@@ -19,8 +19,8 @@ const SECCIONES = [
     todo: "Todos los títulos de deuda", uno: "documento", varios: "documentos", orden: "o" },
 ];
 const CSS = `
-/* Inversores: orden fijo, sin selector de orden. La fila es el ícono, el documento y la
-   descarga: el rótulo de la etiqueta y el año sobran (todo es de Inversores y el título ya dice la fecha o la clase). */
+/* Finanzas: orden fijo, sin selector de orden. La fila es el ícono, el documento y la
+   descarga: el rótulo de la etiqueta y el año sobran (todo es de Finanzas y el título ya dice la fecha o la clase). */
 .pf-orden { display: none; }
 .pf-docs[data-vista="lista"] .pf-doc { grid-template-columns: 34px minmax(0, 1fr) 36px; }
 .pf-docs[data-vista="lista"] .pf-etiqueta__rotulo, .pf-docs[data-vista="lista"] .pf-doc__y { display: none; }
@@ -36,20 +36,20 @@ const CSS = `
 `;
 ---
 <Lista
-  titulo="Inversores Profertil"
-  descripcion="Maqueta de Inversores de profertil.com.ar sobre el concepto web del manual de marca: balances, gobierno societario y títulos de deuda reales en una sola página, con filtros, buscador y visor de PDF."
-  firma={{ nombre: "PROFERTIL · INVERSORES", que: "Maqueta de Inversores: los balances, el gobierno societario y los títulos de deuda reales del sitio actual.", contexto: "Prototipo de la página de Inversores para la web de Profertil." }}
-  alcance={{ seccion: "inversores", nombre: "Inversores", en: "Inversores" }}
+  titulo="Finanzas Profertil"
+  descripcion="Maqueta de Finanzas de profertil.com.ar sobre el concepto web del manual de marca: balances, gobierno societario y títulos de deuda reales en una sola página, con filtros, buscador y visor de PDF."
+  firma={{ nombre: "PROFERTIL · FINANZAS", que: "Maqueta de Finanzas: los balances, el gobierno societario y los títulos de deuda reales del sitio actual.", contexto: "Prototipo de la página de Finanzas para la web de Profertil." }}
+  alcance={{ seccion: "inversores", nombre: "Finanzas", en: "Finanzas" }}
   seccion="finanzas"
   saltar="Ir a los documentos"
   busca={{ etiqueta: "Buscar un documento", placeholder: "Buscá: balance 2025, Moody's, estatuto…" }}
-  h1="Inversores"
-  bajada="Consultá la información financiera de Profertil, su gobierno societario y sus títulos de deuda, con todo lo que necesitás para invertir en nuestra compañía."
+  h1="Finanzas"
+  bajada="Consultá la información financiera de Profertil, su gobierno societario y sus títulos de deuda."
   vaciar="Ver todos los documentos"
   docs={[]}
   grupos={[]}
-  pag={{ base: "../biblioteca/", titulo: "Inversores Profertil", secciones: SECCIONES,
+  pag={{ base: "../biblioteca/", titulo: "Finanzas Profertil", secciones: SECCIONES,
     campo: { color: "azul", forma: "grafico", tema: ["grafico", "barras"] } }}
-  acciones={[{ href: "mailto:inversoresprofertil@profertil.com.ar", texto: "Contacto de Inversores", icono: "mail" }]}
+  acciones={[{ href: "mailto:inversoresprofertil@profertil.com.ar", texto: "Contacto de Finanzas", icono: "mail" }]}
   css={CSS}
 />

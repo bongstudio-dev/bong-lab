@@ -30,7 +30,7 @@
   var url = copia(d);
   // La Biblioteca es la lista de esta maqueta. Las hojas de seguridad y los informes para inversores tienen su propia página
   // (fuera de esta maqueta): el visor los abre igual, sin el link de vuelta a una lista.
-  // Cada documento vuelve a su lista: la Biblioteca o Hojas de seguridad. Inversores todavía no tiene la suya en la maqueta.
+  // Cada documento vuelve a su lista: la Biblioteca o Hojas de seguridad. Finanzas todavía no tiene la suya en la maqueta.
   var LISTAS = {
     biblioteca: { href: "../", nombre: "Biblioteca", titulo: "Biblioteca Virtual Profertil", todos: "Ver toda la Biblioteca",
       alcance: { seccion: "documentos", nombre: "Biblioteca", en: "la Biblioteca" } },
@@ -40,13 +40,13 @@
       alcance: { seccion: "prensa", nombre: "Prensa", en: "la Sala de prensa" } },
     aviso: { href: "../../sala-de-prensa/#gacetillas", nombre: "Sala de prensa", titulo: "Sala de prensa Profertil", todos: "Ver todas las gacetillas", mas: "Más avisos a la comunidad",
       alcance: { seccion: "prensa", nombre: "Prensa", en: "la Sala de prensa" } },
-    // Estas dos van por la lista del documento (`p`) y no por la categoría: no todo lo de Inversores es un balance.
+    // Estas dos van por la lista del documento (`p`) y no por la categoría: no todo lo de Finanzas es un balance.
     financiera: { href: "../../inversores/", nombre: "Situación financiera", titulo: "Situación financiera Profertil", todos: "Ver todos los balances", mas: "Más balances",
-      alcance: { seccion: "inversores", nombre: "Inversores", en: "Inversores" } },
+      alcance: { seccion: "inversores", nombre: "Finanzas", en: "Finanzas" } },
     gobierno: { href: "../../inversores/#gobierno-societario", nombre: "Gobierno societario", titulo: "Gobierno societario Profertil", todos: "Ver todo Gobierno societario", mas: "Más de Gobierno societario",
-      alcance: { seccion: "inversores", nombre: "Inversores", en: "Inversores" } },
+      alcance: { seccion: "inversores", nombre: "Finanzas", en: "Finanzas" } },
     deuda: { href: "../../inversores/#titulos-de-deuda", nombre: "Títulos de deuda", titulo: "Títulos de deuda Profertil", todos: "Ver todos los títulos de deuda", mas: "Más de Títulos de deuda",
-      alcance: { seccion: "inversores", nombre: "Inversores", en: "Inversores" } },
+      alcance: { seccion: "inversores", nombre: "Finanzas", en: "Finanzas" } },
     legajo: { href: "../../legajo-impositivo/", nombre: "Legajo impositivo", titulo: "Legajo impositivo Profertil", todos: "Ver todo el legajo", mas: "Más del legajo",
       alcance: { seccion: "legajo", nombre: "Legajo", en: "el legajo impositivo" } },
     proveedores: { href: "../../proveedores/", nombre: "Proveedores", titulo: "Proveedores Profertil", todos: "Ver toda la documentación", mas: "Más para proveedores",

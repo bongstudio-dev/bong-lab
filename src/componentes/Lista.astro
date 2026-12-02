@@ -22,7 +22,7 @@ interface Props {
   saltar: string; busca: { etiqueta: string; placeholder: string };
   h1: string; bajada: string; vaciar: string;
   docs: unknown[]; grupos: unknown[]; pag?: Record<string, unknown>; css?: string;
-  // Botones debajo de la bajada (el zip del Legajo, el contacto de Inversores). verde: el botón principal del sistema.
+  // Botones debajo de la bajada (el zip del Legajo, el contacto de Finanzas). verde: el botón principal del sistema.
   // fuera: abre en otra pestaña (formularios y portales de terceros). "ir" va después del texto, los demás antes.
   acciones?: { href: string; texto: string; verde?: boolean; descarga?: boolean; fuera?: boolean; icono?: "bajar" | "mail" | "ir" }[];
 }
@@ -32,7 +32,7 @@ const ICONOS = {
   ir: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12h10M13 8l4 4-4 4"/></svg>',
 };
 const p = Astro.props;
-// Secciones (Inversores): solapas que salen del borde de la hoja (la pieza "solapas" de base.css y componentes/solapas.js).
+// Secciones (Finanzas): solapas que salen del borde de la hoja (la pieza "solapas" de base.css y componentes/solapas.js).
 const SECCIONES = ((p.pag && p.pag.secciones) || []) as { id: string; nombre: string }[];
 const script = armar(JS, {
   "/*__COMUN__*/": COMUN, "/*__DOCS__*/[]": js(p.docs), "/*__GRUPOS__*/[]": js(p.grupos),

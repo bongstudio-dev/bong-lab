@@ -54,13 +54,13 @@
 <style>
 /* ==========================================================================
    Tweak de las solapas de sección (la pieza "solapas" de base.css).
-   Carga la página real (Inversores o Sala de prensa) en un iframe del mismo
+   Carga la página real (Finanzas o Sala de prensa) en un iframe del mismo
    origen y le escribe las variables --sol-* en :root. Las de forma (alto, texto,
    relleno, radios, separación) tienen un valor para escritorio y otro para
    el celular; las de movimiento son las mismas en los dos.
    Lo que sale de acá va a profertil/componentes/base.css, pieza "solapas"
    (las variables del principio): vale para todas las páginas con solapas.
-   La entrada de la lista nueva es de las listas (Inversores, lista.css).
+   La entrada de la lista nueva es de las listas (Finanzas, lista.css).
    ========================================================================== */
 :root { color-scheme: light; --f-mono: "DM Mono", ui-monospace, Menlo, monospace; }
 * { box-sizing: border-box; }
@@ -142,7 +142,7 @@ pre { margin: 0; padding: 14px 16px; border-radius: 14px; background: var(--ink)
   <aside class="ctrl">
     <div>
       <h1>Solapas de sección</h1>
-      <p class="bajada">Ajuste en vivo de las solapas que cambian de sección dentro de una página (Inversores, Sala de prensa). Es una sola pieza: lo que se ajusta vale para todas. Forma por separado para escritorio y celular; el movimiento es el mismo en los dos.</p>
+      <p class="bajada">Ajuste en vivo de las solapas que cambian de sección dentro de una página (Finanzas, Sala de prensa). Es una sola pieza: lo que se ajusta vale para todas. Forma por separado para escritorio y celular; el movimiento es el mismo en los dos.</p>
     </div>
 
     <div class="grupo" id="forma"></div>
@@ -201,7 +201,7 @@ pre { margin: 0; padding: 14px 16px; border-radius: 14px; background: var(--ink)
   <section class="vista">
     <div class="barra-vista">
       <div class="seg" id="paginas" role="group" aria-label="Página">
-        <button type="button" data-pagina="inversores" aria-pressed="true">Inversores</button>
+        <button type="button" data-pagina="inversores" aria-pressed="true">Finanzas</button>
         <button type="button" data-pagina="sala-de-prensa" aria-pressed="false">Sala de prensa</button>
       </div>
       <div class="seg" id="vistas" role="group" aria-label="Vista">
@@ -510,7 +510,7 @@ pre { margin: 0; padding: 14px 16px; border-radius: 14px; background: var(--ink)
     var d = doc(); (d.fonts ? d.fonts.ready : Promise.resolve()).then(function () { entrar(); });
   });
   /* Página: las dos usan la misma pieza; se cambia el iframe y se vuelven a escribir los ajustes. La entrada de la lista nueva es
-     de Inversores (Sala de prensa cambia el panel entero): en Sala sus deslizadores no se ven. */
+     de Finanzas (Sala de prensa cambia el panel entero): en Sala sus deslizadores no se ven. */
   var pagina = "inversores";
   function ponerPagina(pg) {
     pagina = pg;

@@ -18,7 +18,7 @@ function corto(s, n = RESUMEN_MAX) {
 }
 
 // --- Documentos de la Biblioteca ---
-const CATEGORIAS = { cereales: "Cereales", oleaginosas: "Oleaginosas", pasturas: "Pasturas", industriales: "Industriales", msds: "Hojas de seguridad", inversores: "Inversores", biblioteca: "Biblioteca" };
+const CATEGORIAS = { cereales: "Cereales", oleaginosas: "Oleaginosas", pasturas: "Pasturas", industriales: "Industriales", msds: "Hojas de seguridad", inversores: "Finanzas", biblioteca: "Biblioteca" };
 const documentos = () => [...BIB].sort(orden((d) => d.t.toLowerCase()))
   .map((d) => [d.t, "biblioteca/" + d.id + "/", [CATEGORIAS[d.c] || "", d.y || ""].filter(Boolean).join(" · ")]);
 
@@ -35,7 +35,7 @@ const TIPO_DEUDA = { prospecto: "Prospecto", calificacion: "Calificación de rie
 const deuda = () => [...DEUDA].sort((a, b) => (a.o < b.o ? -1 : 1))
   .map((d) => [d.t, "biblioteca/" + d.id + "/", TIPO_DEUDA[d.e.tipo[0]]]);
 
-// --- Inversores: balances, gobierno societario y títulos de deuda, en ese orden (las tres secciones de la página) ---
+// --- Finanzas: balances, gobierno societario y títulos de deuda, en ese orden (las tres secciones de la página) ---
 const inversores = () => [...balances(), ...gobierno(), ...deuda()];
 
 // --- Legajo impositivo, en el orden del legajo ---
@@ -73,7 +73,7 @@ const GRUPOS: Grupo[] = [
   ["documentos", "Biblioteca", "documento", "documentos", "los", "biblioteca/#q=", documentos],
   ["productos", "Productos", "producto", "productos", "los", "productos/#q=", productos],
   ["hojas", "Hojas de seguridad", "hoja", "hojas", "las", "hojas-de-seguridad/#q=", hojas],
-  ["inversores", "Inversores", "documento", "documentos", "los", "inversores/#q=", inversores],
+  ["inversores", "Finanzas", "documento", "documentos", "los", "inversores/#q=", inversores],
   ["legajo", "Legajo impositivo", "documento", "documentos", "los", "legajo-impositivo/#q=", legajo],
   ["proveedores", "Proveedores", "documento", "documentos", "los", "proveedores/#q=", proveedores],
   ["prensa", "Gacetillas", "gacetilla", "gacetillas", "las", "sala-de-prensa/#gacetillas&q=", gacetillas],

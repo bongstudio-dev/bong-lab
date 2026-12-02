@@ -25,7 +25,7 @@ export const LEGAJO_GRUPOS = LEGAJO_JSON.grupos;
 export const LEGAJO_ZIP = LEGAJO_JSON.zip;
 // Quiero ser proveedor (docs-proveedores.json, armado a mano desde la página del sitio nuevo): los tres documentos.
 export const PROVEEDORES = leerJson("profertil/biblioteca/fuente/docs-proveedores.json").docs;
-// Gobierno societario y Títulos de deuda (docs-gobierno.json, docs-deuda.json, del mismo script), las otras dos páginas de Inversores.
+// Gobierno societario y Títulos de deuda (docs-gobierno.json, docs-deuda.json, del mismo script), las otras dos páginas de Finanzas.
 export const GOBIERNO = leerJson("profertil/biblioteca/fuente/docs-gobierno.json").docs.map((d) => ({ ...d, p: "gobierno" }));
 const DEUDA_JSON = leerJson("profertil/biblioteca/fuente/docs-deuda.json");
 export const DEUDA = DEUDA_JSON.docs.map((d) => ({ ...d, p: "deuda" }));

@@ -3,7 +3,7 @@
   var COLUMNAS = [
     ["Empresa", ["Quiénes somos", "Planta Bahía Blanca", "Sustentabilidad", "Compliance"]],
     ["Productos", ["Catálogo", "Por cultivo", "Fichas y hojas de seguridad", "Distribuidores"]],
-    ["Novedades", ["Noticias", "Sala de prensa", "Inversores", "Biblioteca virtual"]],
+    ["Novedades", ["Noticias", "Sala de prensa", "Finanzas", "Biblioteca virtual"]],
     ["Contacto", ["Escribinos", "Trabajá con nosotros", "Proveedores", "Visitas a planta"]]
   ];
   // Fondos de color permitidos (Color y texto del Master) y el texto que va encima.
