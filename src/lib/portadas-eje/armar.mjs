@@ -27,6 +27,7 @@ function revisar(p) {
   largo("el título de secciones", p.secciones.titulo, 24); largo("la línea de secciones", p.secciones.linea, 65);
   p.filas.forEach((f) => { largo("el título de una fila", f.t, 38); largo("el párrafo de una fila", f.p, 260); });
   if (p.clara) { largo("el título de la sección clara", p.clara.titulo, 30); largo("la línea de la sección clara", p.clara.linea, 65); }
+  if (p.fotos && !["paginas", "apiladas", "expande"].includes(p.fotos)) throw new Error(`Portada ${p.id}: no existe el modo de fotos "${p.fotos}".`);
   largo("la frase del cierre", p.cierre.frase, 130); p.cierre.columnas.forEach((c) => largo("el título de una columna", c.t, 30));
 }
 
@@ -49,7 +50,7 @@ export function armar(p) {
   const entre = (que, desde, hasta, nuevo) => cambiar(que, new RegExp(`(${desde})[\\s\\S]*?(${hasta})`), (_, a, b) => a + nuevo + b);
 
   // Cabecera
-  cambiar("html", /<html lang="es" data-par="verde" data-eje="sostenibilidad">/, `<html lang="es" data-par="${p.par}" data-eje="${p.seccion}">`);
+  cambiar("html", /<html lang="es" data-par="verde" data-eje="sostenibilidad">/, `<html lang="es" data-par="${p.par}" data-eje="${p.seccion}"${p.fotos ? ` data-fotos="${p.fotos}"` : ""}>`);
   const titulo = `${p.nombre} · Profertil`, descripcion = p.bajada.replace(/\*\*/g, "");
   entre("title", "<title>", "</title>", esc(titulo));
   entre("description", '<meta name="description" content="', '">', esc(descripcion));

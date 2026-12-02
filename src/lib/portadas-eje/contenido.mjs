@@ -5,6 +5,7 @@
 // seccion  el id de la sección en el menú del sitio (componentes/menu-sitio.js).
 // bajada   lo que va entre ** lleva la negrita.
 // cifras   datos: número y descripción. El número cuenta desde cero con el scroll; con fijo, no (los años).
+// fotos    opcional: las filas como fotos a pantalla completa. paginas, apiladas o expande. Sin esto, foto y texto al lado.
 // filas    foto: el nombre del archivo fila-<foto>.webp. foco: qué parte se conserva al recortar.
 // clara    sección opcional sobre el marfil, entre las filas y el cierre. i es su ícono (src/lib/iconos-portadas). Un ítem con r o e es un link.
 // cierre   columnas: forma, foto cierre-<foto>.webp y destino. r: ruta desde /profertil/; e: dirección externa, en otra
@@ -13,7 +14,7 @@
 // descripción 48, título de fila 38, párrafo 260, frase del cierre 130, título de columna 30.
 export const PORTADAS = [
   {
-    id: "empresa", seccion: "empresa", par: "azul", nombre: "Empresa",
+    id: "empresa", seccion: "empresa", par: "azul", fotos: "expande", nombre: "Empresa",
     titulo: "Hacemos crecer al campo argentino",
     bajada: "Somos la única productora de urea granulada del país. Damos vida a la tierra para que genere más y mejores **alimentos.**",
     cifras: { titulo: "Lo que producimos", linea: "La escala de una planta que trabaja todos los días del año", datos: [
@@ -24,9 +25,9 @@ export const PORTADAS = [
     ] },
     secciones: { titulo: "Cómo trabajamos", linea: "Del gas natural al lote, con las mismas reglas para todos" },
     filas: [
-      { foto: "produccion", t: "Del gas natural a la urea", p: "En Ingeniero White transformamos gas natural, agua y aire en amoníaco, y después en urea granulada. Es un proceso continuo que seguimos desde la sala de control las 24 horas, todos los días del año." },
-      { foto: "distribucion", t: "Cerca de cada zona productiva", p: "Almacenamos y despachamos desde Bahía Blanca, Necochea, San Nicolás y Puerto General San Martín. Así el fertilizante ya está cerca del lote cuando llega el momento de aplicarlo." },
-      { foto: "equipo", t: "Un equipo que se hace cargo", p: "Detrás de cada tonelada hay gente de operaciones, laboratorio, logística y administración. Compartimos una forma de trabajar que se apoya en la ética, el respeto, el compromiso y el profesionalismo." },
+      { foto: "produccion", foco: "38% 50%", t: "Del gas natural a la urea", p: "En Ingeniero White transformamos gas natural, agua y aire en amoníaco, y después en urea granulada. Es un proceso continuo que seguimos desde la sala de control las 24 horas, todos los días del año." },
+      { foto: "distribucion", foco: "68% 50%", t: "Cerca de cada zona productiva", p: "Almacenamos y despachamos desde Bahía Blanca, Necochea, San Nicolás y Puerto General San Martín. Así el fertilizante ya está cerca del lote cuando llega el momento de aplicarlo." },
+      { foto: "equipo", foco: "71% 50%", t: "Un equipo que se hace cargo", p: "Detrás de cada tonelada hay gente de operaciones, laboratorio, logística y administración. Compartimos una forma de trabajar que se apoya en la ética, el respeto, el compromiso y el profesionalismo." },
       { foto: "integridad", t: "Reglas claras y a la vista", p: "El Programa de Integridad reúne el Código de Conducta Ética y las políticas que guían nuestras decisiones. Si ves algo que no corresponde, tenés una línea ética externa y anónima para contarlo." },
     ],
     cierre: { frase: "Detrás de cada grano hay una planta y mucha gente. Conocé quiénes somos, cómo producimos y hasta dónde llegamos.", columnas: [
@@ -38,7 +39,7 @@ export const PORTADAS = [
     ] },
   },
   {
-    id: "comercial", seccion: "comercial", par: "verde", nombre: "Comercial",
+    id: "comercial", seccion: "comercial", par: "verde", fotos: "apiladas", nombre: "Comercial",
     titulo: "El nutriente justo para cada cultivo",
     bajada: "Fertilizantes para el agro y la industria, con un equipo que te acompaña a elegir qué aplicar, cuánto, cuándo **y dónde.**",
     cifras: { titulo: "Lo que tenés a mano", linea: "Productos, gente y conocimiento para decidir en cada lote", datos: [
@@ -50,8 +51,8 @@ export const PORTADAS = [
     secciones: { titulo: "Cómo te acompañamos", linea: "Antes de la siembra, durante el cultivo y en la próxima campaña" },
     filas: [
       { foto: "productos", t: "Un producto para cada necesidad", p: "Nitrogenados, fosfatados, azufrados, potásicos y soluciones líquidas. Podés buscarlos por línea, por cultivo o por nutriente, y abrir la ficha de cada uno con su composición y su forma de uso." },
-      { foto: "dosis", t: "La dosis que el lote necesita", p: "Trabajamos con el criterio de las 4R, que es elegir la fuente, la dosis, el momento y el lugar correctos. Con esas cuatro decisiones bien tomadas, el cultivo aprovecha mejor cada nutriente." },
-      { foto: "ensayos", t: "Ensayos para decidir con datos", p: "Medimos a campo cómo responden los cultivos y compartimos los resultados. En la Biblioteca Virtual están las publicaciones técnicas, abiertas para que las leas o las descargues." },
+      { foto: "dosis", foco: "62% 50%", t: "La dosis que el lote necesita", p: "Trabajamos con el criterio de las 4R, que es elegir la fuente, la dosis, el momento y el lugar correctos. Con esas cuatro decisiones bien tomadas, el cultivo aprovecha mejor cada nutriente." },
+      { foto: "ensayos", foco: "68% 50%", t: "Ensayos para decidir con datos", p: "Medimos a campo cómo responden los cultivos y compartimos los resultados. En la Biblioteca Virtual están las publicaciones técnicas, abiertas para que las leas o las descargues." },
       { foto: "zona", t: "Alguien que conoce tu zona", p: "En cada región tenés con quién hablar de ventas, créditos, administración y consultas técnicas. Son personas que conocen los cultivos y los tiempos de tu lugar." },
     ],
     clara: { titulo: "Si ya sos cliente", linea: "Los accesos para tu gestión de todos los días", items: [
@@ -67,7 +68,7 @@ export const PORTADAS = [
     ] },
   },
   {
-    id: "empleo-y-formacion", seccion: "empleo", par: "naranja", nombre: "Empleo y Formación",
+    id: "empleo-y-formacion", seccion: "empleo", par: "naranja", fotos: "paginas", nombre: "Empleo y Formación",
     titulo: "Crecé haciendo crecer la tierra",
     bajada: "Trabajar en Profertil es aprender todos los días. Para muchos empieza antes, con una beca o con la primera **práctica.**",
     cifras: { titulo: "Por dónde se empieza", linea: "Los programas de formación y lo que suma ser parte del equipo", datos: [
@@ -78,8 +79,8 @@ export const PORTADAS = [
     ] },
     secciones: { titulo: "Cómo crecemos juntos", linea: "De la escuela técnica al primer puesto, y todo lo que sigue" },
     filas: [
-      { foto: "becas", t: "De la escuela técnica al trabajo", p: "Con Educar para Transformar acompañamos a estudiantes de la Escuela Técnica N.º 1 de Ingeniero White. Reciben una beca y comparten charlas y talleres con nuestra gente." },
-      { foto: "pasantias", t: "Tu primera práctica profesional", p: "Experiencia UP suma estudiantes de la UNS y la UTN a nuestros equipos. Son pasantías de un año, de 20 horas semanales, para que aprendas el oficio sin dejar de cursar." },
+      { foto: "becas", foco: "75% 50%", t: "De la escuela técnica al trabajo", p: "Con Educar para Transformar acompañamos a estudiantes de la Escuela Técnica N.º 1 de Ingeniero White. Reciben una beca y comparten charlas y talleres con nuestra gente." },
+      { foto: "pasantias", foco: "62% 50%", t: "Tu primera práctica profesional", p: "Experiencia UP suma estudiantes de la UNS y la UTN a nuestros equipos. Son pasantías de un año, de 20 horas semanales, para que aprendas el oficio sin dejar de cursar." },
       { foto: "movilidad", t: "Lugar para moverte y crecer", p: "Cuando se abre una búsqueda, miramos primero hacia adentro. Muchas vacantes se cubren con personas del equipo que cambian de área o toman un desafío nuevo." },
       { foto: "clima", t: "Una vez por año, preguntamos", p: "Todos los años hacemos una encuesta de clima. Lo que el equipo cuenta ahí nos ayuda a ver qué funciona y qué tenemos que mejorar." },
     ],

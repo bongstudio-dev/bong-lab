@@ -86,6 +86,11 @@
   // o ?pila=uno (todas las cards del mismo color).
   (function () { try { var p = new URLSearchParams(location.search).get("pila");
     if (/^(alterna|uno)$/.test(p || "")) document.documentElement.dataset.pila = p; } catch (e) {} })();
+  // Fotos a pantalla completa en lugar de las filas: cada eje elige su modo con data-fotos en <html> (ver el CSS). Para
+  // comparar en cualquier portada: ?fotos=paginas, apiladas, expande o filas.
+  (function () { var d = document.documentElement.dataset; try { var f = new URLSearchParams(location.search).get("fotos");
+    if (/^(paginas|apiladas|expande)$/.test(f || "")) d.fotos = f; else if (f === "filas") delete d.fotos; } catch (e) {}
+    if (d.fotos) { delete d.ancla; delete d.pila; } })();
 </script>
 <link rel="preload" as="image" href="media/hero.webp" media="(min-width: 761px)">
 <link rel="preload" as="image" href="media/hero-chica.webp" media="(max-width: 760px)">
@@ -810,6 +815,86 @@ main + .pf-pie { position: relative; z-index: 3; margin-top: -26px; }
 /* Filas en celular: alto de la foto en fracción de pantalla y pausa entre cards en pantallas (ver Filas en el bloque de celular). */
 :root { --fila-foto: .6; --fila-pausa: .4; --fila-escala: .92; }
 @keyframes pe-fila-atras { to { scale: var(--fila-escala); } }
+/* ── Fotos a pantalla completa (data-fotos) ──
+   Otra manera de contar lo mismo que las filas: cada foto ocupa la pantalla y su texto va encima, en tiza, sobre un filtro
+   negro parejo. Son los tres modos del componente Fotos a pantalla completa de la librería. Usan los mismos textos y fotos,
+   así que un eje cambia de uno a otro con data-fotos. Todo lo mueve el navegador con el scroll.
+   - paginas: las fotos pasan hacia arriba como páginas. La imagen va más lenta que su página y el texto no se mueve: el
+     borde de la foto que entra lo cambia por el siguiente a medida que pasa.
+   - apiladas: cada foto sube como una tarjeta con las esquinas redondeadas, que se aplanan al llegar, y tapa a la anterior,
+     que se achica y se oscurece. El texto va arriba y viaja con su foto.
+   - expande: igual que apiladas, pero la foto entra como una tarjeta chica con aire alrededor y crece hasta el borde.
+   --fo-filtro: cuánto negro lleva la foto · --fo-pausa: cuánto scroll queda quieta cada foto para leerla ·
+   --fo-alto: el alto de la pantalla grande, para que no asome nada con la barra del navegador escondida. */
+:root[data-fotos] { --fo-filtro: .46; --fo-lado: 16%; --fo-pausa: 45svh; --fo-alto: calc(100lvh + var(--forma-extra, 0px)); }
+:root[data-fotos] .pe-secciones { padding-bottom: 0; }
+:root[data-fotos] .pe-secciones .pe-filas { display: block; padding: 0; }
+:root[data-fotos] .pe-filas .pe-fila { container-type: normal; display: block; position: relative; top: auto; min-height: 0; height: var(--fo-alto); padding: 0; color: var(--tiza); }
+:root[data-fotos] .pe-filas .pe-fila .pe-fila__foto { position: absolute; inset: 0; width: auto; height: auto; margin: 0; border-radius: 0; clip-path: none; view-timeline: none; background: var(--ink); }
+:root[data-fotos] .pe-filas .pe-fila__foto img { left: 0; top: 0; width: 100%; height: 100%; object-position: var(--foco); animation: none; }
+:root[data-fotos] .pe-filas .pe-fila__foto::after { content: ""; position: absolute; inset: 0; background: #000; opacity: var(--fo-filtro); }
+:root[data-fotos] .pe-filas .pe-fila .pe-fila__txt { position: absolute; left: 0; right: 0; top: 0; box-sizing: border-box; height: 100svh; margin: 0; padding: 120px min(3.646vw, 93px) 64px; display: flex; flex-direction: column; justify-content: center; gap: 24px; background: none; animation: none; translate: none; }
+:root[data-fotos] .pe-filas .pe-fila .pe-h3 { max-width: 12em; font-size: clamp(56px, 5.2vw, 100px); line-height: 1; }
+:root[data-fotos] .pe-filas .pe-fila__txt p { max-width: 25em; color: var(--tiza); font-size: clamp(21px, 1.6vw, 28px); }
+:root[data-fotos="apiladas"] .pe-filas .pe-fila .pe-fila__txt { justify-content: flex-start; padding-top: clamp(136px, 20svh, 220px); }
+:root[data-fotos="expande"] .pe-filas .pe-fila .pe-fila__txt { justify-content: flex-end; }
+@media (max-width: 900px) {
+  :root[data-fotos] .pe-filas .pe-fila .pe-fila__txt { padding: 96px 20px 48px; gap: 18px; }
+  :root[data-fotos="apiladas"] .pe-filas .pe-fila .pe-fila__txt { padding-top: 116px; }
+  :root[data-fotos] .pe-filas .pe-fila .pe-h3 { font-size: clamp(40px, 11.5vw, 72px); }
+  :root[data-fotos] .pe-filas .pe-fila__txt p { font-size: 19px; }
+}
+@keyframes pe-fo-llega { from { transform: translateY(var(--fo-de)); } }
+@keyframes pe-fo-sale { to { transform: translateY(var(--fo-a)); } }
+@keyframes pe-fo-aplana { from { clip-path: inset(0 round var(--fo-radio) var(--fo-radio) 0 0); } to { clip-path: inset(0 round 0 0 0 0); } }
+@keyframes pe-fo-abre { from { clip-path: inset(14% var(--fo-lado) 14% var(--fo-lado) round var(--fo-radio)); } to { clip-path: inset(0% 0% 0% 0% round 0px); } }
+@keyframes pe-fo-corre { from { transform: translateX(var(--fo-lado)); } }
+@keyframes pe-fo-aparece { from { opacity: 0; } }
+@keyframes pe-fo-atras { to { transform: scale(.94); } }
+@keyframes pe-fo-oscurece { to { opacity: .72; } }
+@media (min-height: 480px) and (prefers-reduced-motion: no-preference) {
+  /* Como páginas: la página es más alta que la pantalla (--fo-pausa) y adentro foto y texto quedan pegados ese tramo. Al
+     entrar y al salir se corren en contra del scroll: el texto, el 100% (queda quieto en la pantalla); la foto, el 80%. */
+  :root[data-fotos="paginas"] .pe-filas .pe-fila { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); height: calc(var(--fo-alto) + var(--fo-pausa)); clip-path: inset(0); }
+  :root[data-fotos="paginas"] .pe-filas .pe-fila .pe-fila__foto { position: sticky; grid-area: 1 / 1; align-self: start; top: 0; height: var(--fo-alto); background: none; }
+  :root[data-fotos="paginas"] .pe-filas .pe-fila .pe-fila__txt { position: sticky; grid-area: 1 / 1; align-self: start; top: 0; height: var(--fo-alto); padding-bottom: calc(64px + var(--fo-alto) - 100svh); }
+  /* Apiladas y Se expande: todas se pegan dentro de la misma lista. Entre una y otra, la pausa; la última también la tiene. */
+  :root:is([data-fotos="apiladas"], [data-fotos="expande"]) .pe-filas .pe-fila { position: sticky; top: 0; margin-bottom: var(--fo-pausa); }
+  :root:is([data-fotos="apiladas"], [data-fotos="expande"]) .pe-filas .pe-fila:last-child { margin-bottom: 0; }
+  :root:is([data-fotos="apiladas"], [data-fotos="expande"]) .pe-filas::after { content: ""; display: block; height: var(--fo-pausa); }
+  @supports (animation-timeline: view()) and (timeline-scope: --a) {
+    :root[data-fotos] .pe-filas { --fo-radio: 51px; timeline-scope: --pe-f2, --pe-f3, --pe-f4, --pe-f5, --pe-f6; }
+    :root[data-fotos="paginas"] .pe-filas .pe-fila { view-timeline: --pe-fo block; }
+    :root[data-fotos="paginas"] .pe-fila .pe-fila__txt { --fo-de: -100%; --fo-a: 100%; }
+    :root[data-fotos="paginas"] .pe-fila .pe-fila__foto img { --fo-de: -80%; --fo-a: 80%; }
+    :root[data-fotos="paginas"] .pe-filas .pe-fila .pe-fila__txt, :root[data-fotos="paginas"] .pe-filas .pe-fila .pe-fila__foto img {
+      animation: pe-fo-llega linear backwards, pe-fo-sale linear forwards; animation-timeline: --pe-fo, --pe-fo; animation-range: entry 0% entry 100%, exit 0% exit 100%; }
+    /* La primera no llega desde abajo de otra foto: su texto sube con ella. */
+    :root[data-fotos="paginas"] .pe-filas .pe-fila:first-child .pe-fila__txt { --fo-de: 0%; }
+    /* La última se va con la página, con su texto. */
+    :root[data-fotos="paginas"] .pe-filas .pe-fila:last-child .pe-fila__txt { --fo-a: 0%; }
+
+    :root:is([data-fotos="apiladas"], [data-fotos="expande"]) .pe-filas .pe-fila { view-timeline: --pe-fo block; }
+    :root:is([data-fotos="apiladas"], [data-fotos="expande"]) .pe-filas .pe-fila:nth-child(2) { view-timeline: --pe-fo block, --pe-f2 block; }
+    :root:is([data-fotos="apiladas"], [data-fotos="expande"]) .pe-filas .pe-fila:nth-child(3) { view-timeline: --pe-fo block, --pe-f3 block; }
+    :root:is([data-fotos="apiladas"], [data-fotos="expande"]) .pe-filas .pe-fila:nth-child(4) { view-timeline: --pe-fo block, --pe-f4 block; }
+    :root:is([data-fotos="apiladas"], [data-fotos="expande"]) .pe-filas .pe-fila:nth-child(5) { view-timeline: --pe-fo block, --pe-f5 block; }
+    :root:is([data-fotos="apiladas"], [data-fotos="expande"]) .pe-filas .pe-fila:nth-child(6) { view-timeline: --pe-fo block, --pe-f6 block; }
+    .pe-fila:nth-child(1) { --fo-sig: --pe-f2; } .pe-fila:nth-child(2) { --fo-sig: --pe-f3; } .pe-fila:nth-child(3) { --fo-sig: --pe-f4; }
+    .pe-fila:nth-child(4) { --fo-sig: --pe-f5; } .pe-fila:nth-child(5) { --fo-sig: --pe-f6; }
+    /* Foto y texto son una sola pieza. La que entra va recortada; la que queda debajo se achica y se oscurece mientras entra la siguiente. */
+    :root:is([data-fotos="apiladas"], [data-fotos="expande"]) .pe-filas .pe-fila { transform-origin: 50% 0; animation: pe-fo-aplana linear both, pe-fo-atras linear forwards; animation-timeline: --pe-fo, var(--fo-sig); animation-range: entry 0% entry 100%; }
+    :root:is([data-fotos="apiladas"], [data-fotos="expande"]) .pe-filas .pe-fila .pe-fila__foto::after { animation: pe-fo-oscurece linear forwards; animation-timeline: var(--fo-sig); animation-range: entry 0% entry 100%; }
+    :root[data-fotos="expande"] .pe-filas .pe-fila { animation-name: pe-fo-abre, pe-fo-atras; }
+    /* El texto acompaña el borde de la tarjeta mientras se abre. */
+    :root[data-fotos="expande"] .pe-filas .pe-fila .pe-fila__txt { animation: pe-fo-corre linear backwards; animation-timeline: --pe-fo; animation-range: entry 0% entry 100%; }
+    :root:is([data-fotos="apiladas"], [data-fotos="expande"]) .pe-filas .pe-fila:last-child { animation-name: pe-fo-aplana, none; }
+    :root[data-fotos="expande"] .pe-filas .pe-fila:last-child { animation-name: pe-fo-abre, none; }
+    :root:is([data-fotos="apiladas"], [data-fotos="expande"]) .pe-filas .pe-fila:last-child .pe-fila__foto::after { animation: none; }
+  }
+}
+@media (max-width: 900px) { :root[data-fotos] { --fo-lado: 9%; --fo-filtro: .54; } :root[data-fotos] .pe-filas { --fo-radio: 32px; } }
+
 /* ── Panel de ajustes de la transición (solo con ?tweaker) ── Fondo opaco y sin desenfoque: no suma costo al scroll. */
 .pe-aj { position: fixed; z-index: 70; top: 88px; right: 16px; width: 264px; max-height: calc(100svh - 104px); overflow: auto; box-sizing: border-box; padding: 10px 12px 12px;
   border-radius: 16px; background: var(--tiza); border: 1px solid rgb(10 30 74 / .14); color: var(--ink); font: 400 13px/1.3 var(--f-body); }
@@ -1103,8 +1188,11 @@ main + .pf-pie { position: relative; z-index: 3; margin-top: -26px; }
   var frase = document.querySelector(".pe-cf__frase"), fraseHTML = frase.innerHTML;
   function revelarFrase() { revelar(frase, "frase", frase.parentNode, "var(--par-1)"); }
   revelarFrase();
-  document.querySelectorAll(".pe-cifras .pe-h2, .pe-secciones .pe-h2, .pe-h3, .pe-clara .pe-h2, .pe-cierre .pe-h2").forEach(function (el) { revelar(el, "titulo"); });
-  document.querySelectorAll(".pe-cab p, .pe-fila__txt p").forEach(function (el) { revelar(el, "texto"); });
+  // Con las fotos a pantalla completa el texto va entero: lo trae y lo lleva su foto.
+  var conFotos = !!document.documentElement.dataset.fotos;
+  if (conFotos) document.querySelectorAll(".pe-fila__txt[data-vel]").forEach(function (el) { el.removeAttribute("data-vel"); });
+  document.querySelectorAll(".pe-cifras .pe-h2, .pe-secciones .pe-h2, " + (conFotos ? "" : ".pe-h3, ") + " .pe-clara .pe-h2, .pe-cierre .pe-h2").forEach(function (el) { revelar(el, "titulo"); });
+  document.querySelectorAll(conFotos ? ".pe-cab p" : ".pe-cab p, .pe-fila__txt p").forEach(function (el) { revelar(el, "texto"); });
   // El título de la sección de abajo y su texto están tapados por la Forma de paso hasta que termina de crecer: su
   // revelado se ata a ese tramo y no a su lugar en pantalla (si no, se arma tapado y aparece ya completo). Se le pasa
   // al componente una posición que avanza con el scroll desde que la sección asoma (REV_CAB.desde) a lo largo de
@@ -1636,7 +1724,9 @@ main + .pf-pie { position: relative; z-index: 3; margin-top: -26px; }
     // Aparición de la primera foto: desde que termina el título (desde + largo) hasta 0,4 pantallas después. En su
     // propia hoja, así vale también cuando el crecimiento lo mueve el JS.
     var fa = REV_CAB.desde + REV_CAB.largo, fb = fa + H * .4;
-    estiloAparece.textContent = "@media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: scroll()) {" +
+    if (conFotos) estiloAparece.textContent = "@media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: scroll()) {" +
+      "[data-forma] .pe-filas { animation: pe-fo-aparece linear both; animation-timeline: scroll(root); animation-range: " + px(fa - H * .1) + " " + px(fa + H * .2) + "; }}}";
+    else estiloAparece.textContent = "@media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: scroll()) {" +
       "[data-forma] .pe-filas > .pe-fila:first-child .pe-fila__foto img { animation: pe-foto-fila linear both, pe-foto-aparece cubic-bezier(.33, 1, .68, 1) both;" +
       " animation-timeline: --pe-fila, scroll(root); animation-range: cover 0% cover 100%, " + px(fa) + " " + px(fb) + "; }}}";
     if (!lineaCSS && !capaWK) { porJS(); return; }
@@ -1674,7 +1764,7 @@ main + .pf-pie { position: relative; z-index: 3; margin-top: -26px; }
   function medirFilas() {
     listaFilas.style.removeProperty("--fila-alto"); listaFilas.style.removeProperty("--fila-top");
     estiloFilas.textContent = ""; ATRAS = null; cardsFila.forEach(function (c) { c.style.scale = ""; c._scale = undefined; });
-    if (!matchMedia("(max-width: 900px)").matches) return;
+    if (conFotos || !matchMedia("(max-width: 900px)").matches) return;
     var h = H;
     cardsFila.forEach(function (c) { h = Math.max(h, c.offsetHeight); });
     h = Math.ceil(h);

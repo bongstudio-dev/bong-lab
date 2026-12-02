@@ -25,7 +25,7 @@ FOTOS = {
     filas=dict(productos=("S174", .5, .5, 1), dosis=(CA+"05", .5, .5, 1), ensayos=(CA+"02", .5, .5, 1), zona=(VI+"11", .5, .5, 1)),
     cierre={"productos": ("urea", "S181", .5, .5, 1), "servicios": ("hoja", VI+"19", .5, .5, 1), "seguridad": ("escudo", "S158", .5, .5, 1), "innovacion": ("lupa", "S161", .7, .4, 1.3)}),
   "empleo-y-formacion": dict(hero=("S98", .5, .5, 1), cifras=("S158", .5, .5, 1),
-    filas=dict(becas=(E14, .3, .5, 1.45), pasantias=("S146", .5, .5, 1), movilidad=("S36", .5, .5, 1), clima=("S83", .5, .5, 1)),
+    filas=dict(becas=(E14, .3, .42, 1.45), pasantias=("S146", .5, .5, 1), movilidad=("S36", .5, .5, 1), clima=("S83", .5, .5, 1)),
     cierre={"becas": ("plantas", E62, .48, .4, 1.1), "pasantias": ("lupa", "S161", .72, .42, 1.3), "empleo": ("casco", "S200", .5, .3, 1.4)}),
   "finanzas": dict(hero=("S124", .86, .42, 1.35), cifras=(BA+"01", .42, .5, 1),
     filas=dict(balances=("S9", .5, .5, 1), gobierno=(BA+"03", .5, .5, 1), deuda=("S14", .5, .5, 1)),
@@ -34,6 +34,8 @@ FOTOS = {
     filas=dict(alta=("S9", .5, .5, 1), condiciones=("S14", .5, .5, 1), ariba=("S60", .5, .5, 1), ingreso=("S203", .5, .5, 1)),
     cierre={"alta": ("casco", PL+"15", .68, .42, 1.9), "ariba": ("lupa", "S60", .5, .9, 2.2), "legajo": ("capas", "S72", .42, .42, 1.1)}),
 }
+
+PANTALLA = ("empresa", "comercial", "empleo-y-formacion")   # las que llevan las filas como fotos a pantalla completa
 
 def origen(f):
     if f[0] == "S" and f[1:].isdigit(): return SES % f[1:]
@@ -59,6 +61,6 @@ for eje, d in FOTOS.items():
     recorte(m + "/hero", d["hero"], 4 / 3, 3200, calidad=76); recorte(m + "/hero-chica", d["hero"], 4 / 3, 1700, calidad=76)
     recorte(m + "/cifras", d["cifras"], .7, 2560, calidad=74); recorte(m + "/cifras-chica", d["cifras"], .7, 1400, calidad=76)
     recorte(m + "/cifras-vidrio", d["cifras"], .7, 480, ",gblur=sigma=5,colorchannelmixer=rr=.7:gg=.7:bb=.7")
-    for n, s in d["filas"].items(): recorte(f"{m}/fila-{n}", s, 1.5, 2000)
+    for n, s in d["filas"].items(): recorte(f"{m}/fila-{n}", s, 1.5, *((2880, "", 74) if eje in PANTALLA else (2000,)))
     for n, (forma, *s) in d["cierre"].items(): recorte(f"{m}/cierre-{n}", s, AR[forma] / 1.24, 1000)
     print(eje, round(sum(os.path.getsize(os.path.join(m, x)) for x in os.listdir(m)) / 1e6, 1), "MB")
