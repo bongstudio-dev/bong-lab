@@ -9,6 +9,9 @@ export { vistas };
 export const sitio = (ruta: string) => import.meta.env.BASE_URL.replace(/\/$/, "") + "/profertil/" + ruta;
 export const ficha = (id: string) => sitio("productos/" + id + "/");
 
+// Fichas que se unieron con otra: la dirección anterior lleva a la nueva.
+export const UNIDAS = { "arnox-32": "proaire", "solucion-de-urea": "proaire" };
+
 export async function catalogo() {
   return (await getCollection("productos")).sort((a, b) => a.data.orden - b.data.orden);
 }
@@ -76,6 +79,8 @@ const BOLSAS: Record<string, string> = {
   "bolsa-sulfato-de-potasio-y-magnesio": "spm", "bolsa-zincodur": "zincodur", "bolsa-proterra-zn": "proterra-zn",
   "bolsa-proterra-ar": "proterra-ar", "bolsa-proterra-ds": "proterra-ds", "bolsa-proterra": "proterra",
 };
+// La imagen del producto es una bolsa: lleva el pie "*Imagen ilustrativa".
+export const esBolsa = ({ data }: Producto) => /\/bolsa-/.test(data.imagen || "");
 export function bolsa3d({ id, data }: Producto) {
   const base = (data.imagen || "").split("/").pop()?.replace(/\.png$/, "") || "";
   const etiqueta = BOLSAS[base];

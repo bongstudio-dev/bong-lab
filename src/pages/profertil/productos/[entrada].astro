@@ -1,15 +1,17 @@
 ---
 import Ficha from "../../../paginas/productos/Ficha.astro";
 import Catalogo from "../../../paginas/productos/Catalogo.astro";
-import { catalogo, vistas } from "../../../lib/productos";
+import { catalogo, ficha, vistas, UNIDAS } from "../../../lib/productos";
 
 export async function getStaticPaths() {
   const fichas = (await catalogo()).map((producto) => ({ params: { entrada: producto.id }, props: { producto } }));
   const cultivos = vistas.filter(v => v.tipo === "cultivo").map(vista => ({
     params: { entrada: vista.ruta.split("/")[1] }, props: { vista },
   }));
-  return [...fichas, ...cultivos];
+  const unidas = Object.entries(UNIDAS).map(([entrada, destino]) => ({ params: { entrada }, props: { destino } }));
+  return [...fichas, ...cultivos, ...unidas];
 }
 const props = Astro.props;
 ---
-{"producto" in props && props.producto ? <Ficha producto={props.producto} /> : <Catalogo vista={props.vista} raiz="../../" />}
+{"destino" in props && props.destino ? <html lang="es"><head><meta charset="utf-8"><title>Productos Profertil</title><meta name="robots" content="noindex"><meta http-equiv="refresh" content={"0; url=" + ficha(props.destino)}><script is:inline define:vars={{ a: ficha(props.destino) }}>location.replace(a + location.search + location.hash);</script></head><body><p><a href={ficha(props.destino)}>Ver la ficha</a></p></body></html>
+: "producto" in props && props.producto ? <Ficha producto={props.producto} /> : <Catalogo vista={props.vista} raiz="../../" />}

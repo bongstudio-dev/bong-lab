@@ -9,9 +9,11 @@ export const NOTAS = leerJson("profertil/novedades/fuente/notas.json");
 // --- Biblioteca: docs.json con sus etiquetas del sitio actual (etiquetas.json, de prep-etiquetas.py) ---
 export const BIB = leerJson("profertil/biblioteca/fuente/docs.json").docs;
 // Hojas de seguridad: el nombre del producto, sin "MSDS" (la página ya lo dice) y con las siglas entre paréntesis en mayúscula.
+// Los nombres que el sitio actual carga distinto del producto van en NOMBRES_MSDS.
+const NOMBRES_MSDS = { arnox32: "Proaire" };
 export const MSDS = leerJson("profertil/biblioteca/fuente/docs-msds.json").docs.map((d) => ({
   ...d,
-  t: d.t.replace(/\s*\bMSDS\b\s*/g, " ").trim().replace(/\(([a-z]{2,4})\)/g, (_, s) => "(" + s.toUpperCase() + ")"),
+  t: NOMBRES_MSDS[d.id] ?? d.t.replace(/\s*\bMSDS\b\s*/g, " ").trim().replace(/\(([a-z]{2,4})\)/g, (_, s) => "(" + s.toUpperCase() + ")"),
 }));
 // Situación financiera (docs-financiera.json) y Legajo impositivo (docs-legajo.json), de prep-legajo-financiera.py. `p` dice
 // a qué lista vuelve cada documento desde su página. Los balances que el sitio actual también publica como página propia

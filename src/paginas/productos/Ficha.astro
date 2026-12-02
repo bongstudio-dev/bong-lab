@@ -4,7 +4,7 @@
 // folletos, boletines y enlaces). Una solapa sin contenido no aparece. Al final, otros productos para seguir navegando.
 import Marco from "./Marco.astro";
 import Tarjeta from "./Tarjeta.astro";
-import { sitio, vistas, catalogo, plano, foto, nutrientes, bolsa3d, type Producto } from "../../lib/productos";
+import { sitio, vistas, catalogo, plano, foto, nutrientes, bolsa3d, esBolsa, type Producto } from "../../lib/productos";
 import { MSDS, BIB } from "../../lib/datos.mjs";
 
 interface Props { producto: Producto }
@@ -105,6 +105,7 @@ const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-
           {p.familia && <a href={sitio("productos/#linea=" + encodeURIComponent(p.familia))}>Línea {p.familia}</a>}
         </nav>
         <h1>{p.nombre}</h1>
+        {p.subtitulo && <p class="pr-ficha-cab__s">{p.subtitulo}</p>}
         <p>{p.bajada}</p>
         {p.archivada && <p class="pr-archivo">Ficha de archivo</p>}
         {(!!hojas.length || unico) && <div class="pf-bh__acciones">
@@ -115,6 +116,7 @@ const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-
       </div>
       <figure class:list={["pr-ficha-cab__arte", { "pr-ficha-cab__arte--foto": esFoto }]} data-bolsa3d={bolsa3dArchivos ? JSON.stringify(bolsa3dArchivos) : undefined}>
         {imagen && <img src={sitio(imagen)} alt={p.nombre} fetchpriority="high" />}
+        {esBolsa(producto) && <figcaption>*Imagen ilustrativa</figcaption>}
       </figure>
       {bolsa3dArchivos && <script is:inline>
         // Con la bolsa 3D en camino la foto no se muestra: la bolsa entra con su animación. Si tarda o falla, vuelve la foto.

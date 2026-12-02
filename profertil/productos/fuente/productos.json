@@ -841,29 +841,44 @@
     "notaFuente": "Las imágenes son ilustrativas. Profertil informa que sus productos cuentan con el correspondiente registro en SENASA."
   },
   {
-    "nombre": "Arnox 32",
+    "nombre": "Proaire",
     "categoria": "Industrial",
     "familia": "",
     "fuente": "https://www.profertil.com.ar/index.php/productos/arnox-32",
     "archivada": false,
     "imagen": "productos/imagenes/unnamed.jpg",
     "logo": null,
-    "caracteristicas": [],
+    "caracteristicas": [
+      {
+        "etiqueta": "Aplicación",
+        "valor": "Transporte de carga pesada y de pasajeros"
+      },
+      {
+        "etiqueta": "Tecnología",
+        "valor": "Reducción catalítica selectiva (SCR)"
+      },
+      {
+        "etiqueta": "Lugar de producción",
+        "valor": "Complejo de Bahía Blanca"
+      }
+    ],
     "descripcion": [
-      "Arnox 32 es una solución fabricada sobre la base de urea de muy alta pureza que se utiliza en motores diésel cuya función es neutralizar Gases de Efecto Invernadero (GEI) que se producen durante la combustión.",
+      "Proaire es una solución fabricada sobre la base de urea de muy alta pureza que se utiliza en motores diésel cuya función es neutralizar Gases de Efecto Invernadero (GEI) que se producen durante la combustión.",
       "Los vehículos que cuentan con tecnología denominada Reducción Catalítica Selectiva (SCR por su sigla en inglés) cuentan con la posibilidad del tratamiento post combustión que permite convertir Óxidos de Nitrógeno (NOx) en sustancias inofensivas para el ambiente.",
       "Esta tecnología responde a exigencias de la Norma Euro V obligatoria en algunos países que regulan los límites permitidos de las emisiones GEI.",
-      "La marca registrada de Arnox 32 de Profertil es Proaire."
+      "Profertil produce Proaire en su complejo de Bahía Blanca. Allí se instalaron los equipos de elaboración antes de comenzar la producción a gran escala. El micrositio de lanzamiento consigna 150.000 toneladas y señala capacidad de abastecimiento para el mercado argentino y los principales países limítrofes.",
+      "Proaire es la marca registrada de Profertil para Arnox 32."
     ],
     "recomendaciones": [
-      "Arnox 32 no es un producto tóxico.",
-      "Arnox 32 no es un producto peligroso para las personas, ni para el medioambiente.",
-      "Arnox 32 no es considerado inflamable, ni explosivo.",
-      "Arnox 32 no es un aditivo para el combustible.",
-      "Los vehículos con tecnología SCR vienen equipados con un depósito para almacenar Arnox 32 separado e independiente del combustible. No se debe agregar Arnox 32 al tanque de combustible. En caso de que, por error, se colocara Arnox 32 en el tanque de combustible es importante no arrancar el motor y solicitar ayuda.",
-      "Arnox 32 es una solución liquida lista para usar. No debe ser diluido.",
-      "Arnox 32 es regulado internacionalmente por la norma ISO 22241 y en Argentina por Resolución 110/2011 de Secretaría de Energía. Dicha norma regula la especificación técnica del producto, el almacenamiento y su manipulación.",
-      "Es vital que Arnox 32 no se contamine en ningún momento, debido a que un producto contaminado podría dañar el motor del vehículo."
+      "El vehículo debe contar con tecnología SCR y utilizar gasoil con bajo contenido de azufre.",
+      "Proaire no es un producto tóxico.",
+      "Proaire no es un producto peligroso para las personas, ni para el medioambiente.",
+      "Proaire no es considerado inflamable, ni explosivo.",
+      "Proaire no es un aditivo para el combustible.",
+      "Los vehículos con tecnología SCR vienen equipados con un depósito para almacenar Proaire separado e independiente del combustible. No se debe agregar Proaire al tanque de combustible. En caso de que, por error, se colocara Proaire en el tanque de combustible es importante no arrancar el motor y solicitar ayuda.",
+      "Proaire es una solución líquida lista para usar. No debe ser diluida.",
+      "Proaire es regulado internacionalmente por la norma ISO 22241 y en Argentina por Resolución 110/2011 de Secretaría de Energía. Dicha norma regula la especificación técnica del producto, el almacenamiento y su manipulación.",
+      "Es vital que Proaire no se contamine en ningún momento, debido a que un producto contaminado podría dañar el motor del vehículo."
     ],
     "cultivos": [],
     "documentos": [
@@ -894,20 +909,74 @@
     ],
     "enlaces": [
       {
-        "titulo": "Solución de urea",
-        "url": "productos/solucion-de-urea/",
-        "tipo": "producto"
+        "titulo": "Proaire",
+        "url": "https://www.youtube.com/watch?v=dU80LX-L10k",
+        "tipo": "video"
       },
       {
-        "titulo": "ProAire",
-        "url": "https://www.youtube.com/watch?v=dU80LX-L10k",
+        "titulo": "Proaire · Solución de urea",
+        "url": "https://www.youtube.com/watch?v=JlSwNuMQUJM",
         "tipo": "video"
       }
     ],
-    "id": "arnox-32",
+    "id": "proaire",
     "orden": 10,
     "bajada": "Solución de urea de alta pureza para tratar los gases de escape de motores diésel con tecnología SCR.",
-    "notaFuente": "Las imágenes son ilustrativas. Profertil informa que sus productos cuentan con el correspondiente registro en SENASA."
+    "notaFuente": "Las imágenes son ilustrativas. Profertil informa que sus productos cuentan con el correspondiente registro en SENASA.",
+    "subtitulo": "Solución de urea líquida",
+    "alias": [
+      "Arnox 32",
+      "Solución de urea",
+      "Pro Aire"
+    ],
+    "tecnologia": {
+      "intro": "La norma Euro 5 pide tres condiciones para que un vehículo diésel reduzca sus emisiones.",
+      "requisitos": [
+        {
+          "t": "Motor diésel con tecnología SCR",
+          "b": "Reducción catalítica selectiva en el sistema de escape.",
+          "ic": "motor",
+          "color": "azul"
+        },
+        {
+          "t": "Solución de urea de alta pureza",
+          "b": "Proaire, de grado automotriz.",
+          "ic": "urea",
+          "color": "verde"
+        },
+        {
+          "t": "Gasoil de bajo contenido de azufre",
+          "b": "El combustible que el sistema necesita para funcionar bien.",
+          "ic": "gasoil",
+          "color": "amarillo"
+        }
+      ],
+      "resultado": {
+        "t": "Convierte los óxidos de nitrógeno en nitrógeno y agua, sustancias inocuas para el ambiente.",
+        "ic": "emisiones"
+      },
+      "calidad": [
+        {
+          "t": "Gran pureza",
+          "ic": "pureza"
+        },
+        {
+          "t": "Especificaciones técnicas internacionales",
+          "ic": "normas"
+        },
+        {
+          "t": "Estrictos controles de calidad",
+          "ic": "controles"
+        }
+      ],
+      "produccion": {
+        "cifra": "150.000",
+        "unidad": "t",
+        "t": "Producción y alcance",
+        "b": "Se produce en el complejo de Bahía Blanca, con capacidad para abastecer todo el mercado nacional y los principales países limítrofes.",
+        "ic": "produccion"
+      }
+    }
   },
   {
     "nombre": "Amoníaco",
@@ -2138,168 +2207,5 @@
     "orden": 28,
     "bajada": "Urea destinada a la nutrición de rumiantes.",
     "notaFuente": "Las imágenes son ilustrativas. Profertil informa que sus productos cuentan con el correspondiente registro en SENASA."
-  },
-  {
-    "nombre": "Solución de urea",
-    "categoria": "Industrial",
-    "familia": "",
-    "fuente": "https://www.profertil.com.ar/index.php/productos/solucion-de-urea",
-    "archivada": false,
-    "imagen": "productos/imagenes/conoce-el-producto-01-800x478-1.png",
-    "logo": "productos/imagenes/logo-arnox.png",
-    "caracteristicas": [
-      {
-        "etiqueta": "Aplicación",
-        "valor": "Transporte de carga pesada y de pasajeros"
-      },
-      {
-        "etiqueta": "Tecnología",
-        "valor": "Reducción catalítica selectiva (SCR)"
-      },
-      {
-        "etiqueta": "Lugar de producción",
-        "valor": "Complejo de Bahía Blanca"
-      }
-    ],
-    "descripcion": [
-      "Solución de urea de alta pureza para vehículos diésel con tecnología de reducción catalítica selectiva (SCR). El sistema convierte los óxidos de nitrógeno de los gases de escape en nitrógeno y agua.",
-      "Profertil produce la solución de urea grado automotriz (Arnox 32) en su complejo de Bahía Blanca. Allí se instalaron los equipos de elaboración antes de comenzar la producción a gran escala. El micrositio de lanzamiento consigna 150.000 toneladas y señala capacidad de abastecimiento para el mercado argentino y los principales países limítrofes."
-    ],
-    "recomendaciones": [
-      "El vehículo debe contar con tecnología SCR y utilizar gasoil con bajo contenido de azufre.",
-      "El suministro de la solución se realiza en el depósito específico de Arnox 32."
-    ],
-    "cultivos": [],
-    "documentos": [
-      {
-        "titulo": "Hoja de seguridad",
-        "ruta": "biblioteca/pdf/fds-arnox32-221128rev3.pdf",
-        "fuente": "https://www.profertil.com.ar/wp-content/uploads/2020/08/FDS-ARNOX32-221128rev3.pdf",
-        "tipo": "seguridad"
-      },
-      {
-        "titulo": "Resolución 35/2009",
-        "ruta": "productos/archivos/2009-resolucion-35-sec-de-ambiente-y-des-sust.pdf",
-        "fuente": "https://www.profertil.com.ar/wp-content/uploads/2021/11/2009-Resolucion-35-SEC-DE-AMBIENTE-Y-DES-SUST.pdf",
-        "tipo": "normativa"
-      },
-      {
-        "titulo": "Resolución 110/2011",
-        "ruta": "productos/archivos/2011-resolucion-110-sec-de-energia.pdf",
-        "fuente": "https://www.profertil.com.ar/wp-content/uploads/2021/11/2011-Resolucion-110-SEC-DE-ENERGIA.pdf",
-        "tipo": "normativa"
-      },
-      {
-        "titulo": "Resolución 1035/2015",
-        "ruta": "productos/archivos/2015-resolucion-1035-comision-nacional-de-regulacion-del-transporte.pdf",
-        "fuente": "https://www.profertil.com.ar/wp-content/uploads/2021/11/2015-Resolucion-1035-COMISION-NACIONAL-DE-REGULACION-DEL-TRANSPORTE.pdf",
-        "tipo": "normativa"
-      }
-    ],
-    "enlaces": [
-      {
-        "titulo": "ProAire · Solución de urea",
-        "url": "https://www.youtube.com/watch?v=JlSwNuMQUJM",
-        "tipo": "video"
-      },
-      {
-        "titulo": "Arnox 32",
-        "url": "productos/arnox-32/",
-        "tipo": "producto"
-      }
-    ],
-    "galeria": [
-      {
-        "ruta": "productos/imagenes/arnox-02.png",
-        "titulo": "Tecnología SCR"
-      },
-      {
-        "ruta": "productos/imagenes/arnox-1.png",
-        "titulo": "Motor diésel"
-      },
-      {
-        "ruta": "productos/imagenes/arnox-2.png",
-        "titulo": "Solución de urea"
-      },
-      {
-        "ruta": "productos/imagenes/arnox-3.png",
-        "titulo": "Gasoil de bajo contenido de azufre"
-      },
-      {
-        "ruta": "productos/imagenes/arnox-400x150-1.png",
-        "titulo": "Arnox 32"
-      },
-      {
-        "ruta": "productos/imagenes/reduciendo-emision-400x182-1.png",
-        "titulo": "Reducción de emisiones"
-      },
-      {
-        "ruta": "productos/imagenes/arnox-05.png",
-        "titulo": "Pureza"
-      },
-      {
-        "ruta": "productos/imagenes/arnox-06.png",
-        "titulo": "Especificaciones internacionales"
-      },
-      {
-        "ruta": "productos/imagenes/arnox-04.png",
-        "titulo": "Controles de calidad"
-      },
-      {
-        "ruta": "productos/imagenes/mapa-01.png",
-        "titulo": "Producción y alcance"
-      }
-    ],
-    "id": "solucion-de-urea",
-    "orden": 29,
-    "bajada": "Solución de grado automotriz que interviene en el tratamiento de los gases de escape de vehículos diésel.",
-    "tecnologia": {
-      "intro": "La norma Euro 5 pide tres condiciones para que un vehículo diésel reduzca sus emisiones.",
-      "requisitos": [
-        {
-          "t": "Motor diésel con tecnología SCR",
-          "b": "Reducción catalítica selectiva en el sistema de escape.",
-          "ic": "motor",
-          "color": "azul"
-        },
-        {
-          "t": "Solución de urea de alta pureza",
-          "b": "Arnox 32, de grado automotriz.",
-          "ic": "urea",
-          "color": "verde"
-        },
-        {
-          "t": "Gasoil de bajo contenido de azufre",
-          "b": "El combustible que el sistema necesita para funcionar bien.",
-          "ic": "gasoil",
-          "color": "amarillo"
-        }
-      ],
-      "resultado": {
-        "t": "Convierte los óxidos de nitrógeno en nitrógeno y agua, sustancias inocuas para el ambiente.",
-        "ic": "emisiones"
-      },
-      "calidad": [
-        {
-          "t": "Gran pureza",
-          "ic": "pureza"
-        },
-        {
-          "t": "Especificaciones técnicas internacionales",
-          "ic": "normas"
-        },
-        {
-          "t": "Estrictos controles de calidad",
-          "ic": "controles"
-        }
-      ],
-      "produccion": {
-        "cifra": "150.000",
-        "unidad": "t",
-        "t": "Producción y alcance",
-        "b": "Se produce en el complejo de Bahía Blanca, con capacidad para abastecer todo el mercado nacional y los principales países limítrofes.",
-        "ic": "produccion"
-      }
-    }
   }
 ]

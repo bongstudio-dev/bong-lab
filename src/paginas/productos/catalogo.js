@@ -83,6 +83,7 @@
     $("pf-activos").innerHTML = h;
     // Vacío
     $("pf-empty").hidden = n > 0;
+    $("pr-ilustrativa").hidden = !tarjetas.some(function (t) { return !t.hidden && t.hasAttribute("data-bolsa"); });
     if (!n) $("pf-emptyText").textContent = estado.q ? "No hay productos de " + nombre + " para “" + estado.q + "” con estos filtros." : "No hay productos que cumplan con todos estos filtros.";
     marcarFiltros(n);
     html.classList.toggle("pr-sin-filtros", estado.sec !== "agro");

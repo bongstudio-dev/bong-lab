@@ -2,7 +2,7 @@
 (function () {
   var VALORES = [
     ["Seguridad", "Cuidamos a las personas antes que cualquier otro resultado. Ninguna tarea es tan urgente como para hacerla de forma insegura."],
-    ["Integridad", "Hacemos lo que decimos. Actuamos con transparencia frente a la comunidad, los clientes y los accionistas."],
+    ["Integridad", "Hacemos lo que decimos. Actuamos con transparencia frente a la comunidad, los clientes y los proveedores."],
     ["Compromiso", "Con el campo argentino y con Bahía Blanca: producimos cerca de quienes usan lo que hacemos."],
     ["Innovación", "Buscamos mejores formas de nutrir los suelos, con datos, ensayos y trabajo conjunto con los productores."],
     ["Sustentabilidad", "Medimos y reducimos nuestro impacto, y lo contamos con datos verificables cada año."]
