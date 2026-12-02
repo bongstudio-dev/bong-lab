@@ -4,6 +4,7 @@
 // se frena con el nombre de lo que falta. También se frena si un texto se pasa de su largo.
 import fs from "node:fs";
 import path from "node:path";
+import vm from "node:vm";
 import { PORTADAS } from "./contenido.mjs";
 export { PORTADAS };
 
@@ -13,6 +14,14 @@ const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, 
 
 // Íconos de la librería Profertil (Hugeicons) para la lista de la sección clara.
 const icono = (n) => fs.readFileSync(path.resolve("src/lib/iconos-portadas", `${n}.svg`), "utf8").trim();
+
+// Las Formas del sistema, las mismas que usan los componentes.
+const ctx = { window: {} };
+vm.runInNewContext(fs.readFileSync(path.resolve("profertil/componentes/formas.js"), "utf8"), ctx);
+function forma(n) {
+  const F = ctx.window.FORMAS[n]; if (!F) throw new Error(`Portadas de eje: no existe la Forma "${n}".`);
+  return `<svg class="pe-fila__forma" viewBox="${F.vb}" aria-hidden="true">${F.d}</svg>`;
+}
 
 function destino(x, raiz) {
   if (x.e) return ` href="${x.e}" target="_blank" rel="noopener"`;
@@ -70,7 +79,7 @@ export function armar(p) {
   // Filas y sección clara
   entre("secciones", '<h2 class="pe-h2" id="t-secciones">', "\\n    </div>", `${esc(p.secciones.titulo)}</h2>\n      <p>${esc(p.secciones.linea)}</p>`);
   entre("filas", '<ul class="pe-filas">', "\\n    </ul>", p.filas.map((f) =>
-    `\n      <li class="pe-fila"><div class="pe-fila__foto">${p.fotos ? `<picture><source media="(max-width: 760px)" srcset="${media}fila-${f.foto}-chica.webp">` : ""}<img src="${media}fila-${f.foto}.webp" alt="" loading="lazy"${f.foco ? ` style="--foco: ${f.foco}"` : ""}>${p.fotos ? "</picture>" : ""}</div><article class="pe-fila__txt" data-vel="1.16"><h3 class="pe-h3">${esc(f.t)}</h3><p>${esc(f.p)}</p></article></li>`).join(""));
+    `\n      <li class="pe-fila"><div class="pe-fila__foto">${p.fotos ? `<picture><source media="(max-width: 760px)" srcset="${media}fila-${f.foto}-chica.webp">` : ""}<img src="${media}fila-${f.foto}.webp" alt="" loading="lazy"${f.foco ? ` style="--foco: ${f.foco}"` : ""}>${p.fotos ? "</picture>" : ""}</div><article class="pe-fila__txt" data-vel="1.16">${p.fotos && f.forma ? forma(f.forma) : ""}<h3 class="pe-h3">${esc(f.t)}</h3><p>${esc(f.p)}</p></article></li>`).join(""));
   if (p.clara) cambiar("sección clara", /\n  <section class="pe-cf"/, `
   <section class="pe-clara" aria-labelledby="t-clara">
     <div class="pe-cab">

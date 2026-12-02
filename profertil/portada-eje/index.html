@@ -815,6 +815,7 @@ main + .pf-pie { position: relative; z-index: 3; margin-top: -26px; }
 /* Filas en celular: alto de la foto en fracción de pantalla y pausa entre cards en pantallas (ver Filas en el bloque de celular). */
 :root { --fila-foto: .6; --fila-pausa: .4; --fila-escala: .92; }
 @keyframes pe-fila-atras { to { scale: var(--fila-escala); } }
+.pe-fila__forma { display: none; }
 /* ── Fotos a pantalla completa (data-fotos="paginas") ──
    Otra manera de contar lo mismo que las filas: cada foto ocupa la pantalla y su texto va encima, en tiza, sobre un filtro
    negro parejo. Usa los mismos textos y fotos, así que un eje cambia de una a otra con data-fotos. Sale del componente
@@ -823,10 +824,12 @@ main + .pf-pie { position: relative; z-index: 3; margin-top: -26px; }
    inset(0)) que pasa con el scroll y los recorta: su borde cambia una foto y un texto por los siguientes. Adentro del marco
    la imagen sube al 20% de la velocidad del scroll, como en el componente; la mueve el navegador. La página no puede llevar transform, filter ni
    contain: dejarían de estar fijos respecto de la pantalla.
+   Arriba del título va una Forma del sistema que representa el tema, en el color del par que mejor se lee sobre la foto
+   (--fo-color). Cuelga del título hacia arriba, así el título no cambia de lugar.
    --fo-filtro: cuánto negro lleva la foto · --fo-pausa: cuánto scroll se ve cada foto entera, sola ·
    --fo-texto: a qué altura empieza el título, igual en todas · --fo-alto: el alto de la pantalla grande, que no cambia
    cuando el navegador esconde su barra. */
-:root[data-fotos] { --fo-filtro: .46; --fo-pausa: 45svh; --fo-texto: 42svh; --fo-alto: calc(100lvh + var(--forma-extra, 0px)); }
+:root[data-fotos] { --fo-color: var(--par-2); --fo-filtro: .46; --fo-pausa: 45svh; --fo-texto: 42svh; --fo-alto: calc(100lvh + var(--forma-extra, 0px)); }
 :root[data-fotos] .pe-secciones { padding-bottom: 0; }
 :root[data-fotos] .pe-secciones .pe-filas { display: block; padding: 0; }
 :root[data-fotos] .pe-filas .pe-fila { container-type: normal; display: block; position: relative; top: auto; min-height: 0; height: calc(100svh + var(--fo-pausa)); padding: 0; color: var(--tiza); clip-path: inset(0); }
@@ -836,7 +839,11 @@ main + .pf-pie { position: relative; z-index: 3; margin-top: -26px; }
 :root[data-fotos] .pe-filas .pe-fila .pe-fila__txt { position: fixed; left: 0; top: var(--fo-texto); width: 100%; box-sizing: border-box; margin: 0; padding: 0 min(3.646vw, 93px); display: flex; flex-direction: column; gap: 24px; background: none; animation: none; translate: none; }
 :root[data-fotos] .pe-filas .pe-fila .pe-h3 { max-width: 12em; font-size: clamp(56px, 5.2vw, 100px); line-height: 1; }
 :root[data-fotos] .pe-filas .pe-fila__txt p { max-width: 25em; color: var(--tiza); font-size: clamp(21px, 1.6vw, 28px); }
+:root[data-fotos][data-par="naranja"] { --fo-color: var(--naranja); }
+:root[data-fotos][data-par="amarillo"] { --fo-color: var(--amarillo); }
+:root[data-fotos] .pe-fila__forma { display: block; position: absolute; left: min(3.646vw, 93px); bottom: calc(100% + 36px); width: auto; height: min(112px, 13svh); fill: var(--fo-color); }
 @media (max-width: 900px) {
+  :root[data-fotos] .pe-fila__forma { left: 20px; bottom: calc(100% + 24px); height: min(76px, 11svh); }
   :root[data-fotos] { --fo-filtro: .54; --fo-texto: 36svh; }
   :root[data-fotos] .pe-filas .pe-fila .pe-fila__txt { padding: 0 20px; gap: 18px; }
   :root[data-fotos] .pe-filas .pe-fila .pe-h3 { font-size: clamp(40px, 11.5vw, 72px); }
@@ -847,6 +854,7 @@ main + .pf-pie { position: relative; z-index: 3; margin-top: -26px; }
   :root[data-fotos] .pe-filas .pe-fila { height: max(100svh, 480px); }
   :root[data-fotos] .pe-filas .pe-fila .pe-fila__foto { position: absolute; height: 100%; }
   :root[data-fotos] .pe-filas .pe-fila .pe-fila__txt { position: absolute; top: 100px; }
+  :root[data-fotos] .pe-fila__forma { position: static; align-self: flex-start; height: 56px; }
 }
 /* El recorrido es el 20% del scroll que dura la página en pantalla (su alto más una pantalla), mitad a cada lado. La imagen es
    un poco más alta que su marco (7% por lado) para que nunca le falte foto. */
