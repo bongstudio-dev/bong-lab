@@ -5,7 +5,7 @@
 // seccion  el id de la sección en el menú del sitio (componentes/menu-sitio.js).
 // bajada   lo que va entre ** lleva la negrita.
 // cifras   datos: número y descripción. El número cuenta desde cero con el scroll; con fijo, no (los años).
-// fotos    opcional: las filas como fotos a pantalla completa. paginas, apiladas o expande. Sin esto, foto y texto al lado.
+// fotos    opcional: "paginas", las filas como fotos a pantalla completa. Sin esto, foto y texto al lado.
 // filas    foto: el nombre del archivo fila-<foto>.webp. foco: qué parte se conserva al recortar.
 // clara    sección opcional sobre el marfil, entre las filas y el cierre. i es su ícono (src/lib/iconos-portadas). Un ítem con r o e es un link.
 // cierre   columnas: forma, foto cierre-<foto>.webp y destino. r: ruta desde /profertil/; e: dirección externa, en otra
@@ -14,7 +14,7 @@
 // descripción 48, título de fila 38, párrafo 260, frase del cierre 130, título de columna 30.
 export const PORTADAS = [
   {
-    id: "empresa", seccion: "empresa", par: "azul", fotos: "expande", nombre: "Empresa",
+    id: "empresa", seccion: "empresa", par: "azul", fotos: "paginas", nombre: "Empresa",
     titulo: "Hacemos crecer al campo argentino",
     bajada: "Somos la única productora de urea granulada del país. Damos vida a la tierra para que genere más y mejores **alimentos.**",
     cifras: { titulo: "Lo que producimos", linea: "La escala de una planta que trabaja todos los días del año", datos: [
@@ -39,7 +39,7 @@ export const PORTADAS = [
     ] },
   },
   {
-    id: "comercial", seccion: "comercial", par: "verde", fotos: "apiladas", nombre: "Comercial",
+    id: "comercial", seccion: "comercial", par: "verde", fotos: "paginas", nombre: "Comercial",
     titulo: "El nutriente justo para cada cultivo",
     bajada: "Fertilizantes para el agro y la industria, con un equipo que te acompaña a elegir qué aplicar, cuánto, cuándo **y dónde.**",
     cifras: { titulo: "Lo que tenés a mano", linea: "Productos, gente y conocimiento para decidir en cada lote", datos: [

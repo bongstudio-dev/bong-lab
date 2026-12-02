@@ -36,6 +36,9 @@ FOTOS = {
 }
 
 PANTALLA = ("empresa", "comercial", "empleo-y-formacion")   # las que llevan las filas como fotos a pantalla completa
+# En celular, una copia vertical: pesa la quinta parte y el teléfono la mueve sin esfuerzo. El número es el foco horizontal
+# de la foto en contenido.mjs (50 si no tiene).
+FOCO = dict(produccion=38, distribucion=68, equipo=71, dosis=62, ensayos=68, becas=75, pasantias=62)
 
 def origen(f):
     if f[0] == "S" and f[1:].isdigit(): return SES % f[1:]
@@ -62,5 +65,10 @@ for eje, d in FOTOS.items():
     recorte(m + "/cifras", d["cifras"], .7, 2560, calidad=74); recorte(m + "/cifras-chica", d["cifras"], .7, 1400, calidad=76)
     recorte(m + "/cifras-vidrio", d["cifras"], .7, 480, ",gblur=sigma=5,colorchannelmixer=rr=.7:gg=.7:bb=.7")
     for n, s in d["filas"].items(): recorte(f"{m}/fila-{n}", s, 1.5, *((2880, "", 74) if eje in PANTALLA else (2000,)))
+    if eje in PANTALLA:
+        for n in d["filas"]:
+            g = f"{m}/fila-{n}"; W, H = medida(g + ".webp"); w = int(H * .6)
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", g + ".webp", "-frames:v", "1", "-vf", f"crop={w}:{H}:{int((W - w) * FOCO.get(n, 50) / 100)}:0,scale=-2:'min({H},1800)':flags=lanczos", g + ".png"], check=True)
+            subprocess.run(["cwebp", "-quiet", "-metadata", "none", "-q", "76", g + ".png", "-o", g + "-chica.webp"], check=True); os.remove(g + ".png")
     for n, (forma, *s) in d["cierre"].items(): recorte(f"{m}/cierre-{n}", s, AR[forma] / 1.24, 1000)
     print(eje, round(sum(os.path.getsize(os.path.join(m, x)) for x in os.listdir(m)) / 1e6, 1), "MB")

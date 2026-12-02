@@ -27,7 +27,7 @@ function revisar(p) {
   largo("el título de secciones", p.secciones.titulo, 24); largo("la línea de secciones", p.secciones.linea, 65);
   p.filas.forEach((f) => { largo("el título de una fila", f.t, 38); largo("el párrafo de una fila", f.p, 260); });
   if (p.clara) { largo("el título de la sección clara", p.clara.titulo, 30); largo("la línea de la sección clara", p.clara.linea, 65); }
-  if (p.fotos && !["paginas", "apiladas", "expande"].includes(p.fotos)) throw new Error(`Portada ${p.id}: no existe el modo de fotos "${p.fotos}".`);
+  if (p.fotos && p.fotos !== "paginas") throw new Error(`Portada ${p.id}: no existe el modo de fotos "${p.fotos}".`);
   largo("la frase del cierre", p.cierre.frase, 130); p.cierre.columnas.forEach((c) => largo("el título de una columna", c.t, 30));
 }
 
@@ -70,7 +70,7 @@ export function armar(p) {
   // Filas y sección clara
   entre("secciones", '<h2 class="pe-h2" id="t-secciones">', "\\n    </div>", `${esc(p.secciones.titulo)}</h2>\n      <p>${esc(p.secciones.linea)}</p>`);
   entre("filas", '<ul class="pe-filas">', "\\n    </ul>", p.filas.map((f) =>
-    `\n      <li class="pe-fila"><div class="pe-fila__foto"><img src="${media}fila-${f.foto}.webp" alt="" loading="lazy"${f.foco ? ` style="--foco: ${f.foco}"` : ""}></div><article class="pe-fila__txt" data-vel="1.16"><h3 class="pe-h3">${esc(f.t)}</h3><p>${esc(f.p)}</p></article></li>`).join(""));
+    `\n      <li class="pe-fila"><div class="pe-fila__foto">${p.fotos ? `<picture><source media="(max-width: 760px)" srcset="${media}fila-${f.foto}-chica.webp">` : ""}<img src="${media}fila-${f.foto}.webp" alt="" loading="lazy"${f.foco ? ` style="--foco: ${f.foco}"` : ""}>${p.fotos ? "</picture>" : ""}</div><article class="pe-fila__txt" data-vel="1.16"><h3 class="pe-h3">${esc(f.t)}</h3><p>${esc(f.p)}</p></article></li>`).join(""));
   if (p.clara) cambiar("sección clara", /\n  <section class="pe-cf"/, `
   <section class="pe-clara" aria-labelledby="t-clara">
     <div class="pe-cab">
