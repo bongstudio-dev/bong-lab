@@ -6,8 +6,7 @@ const productos = defineCollection({
   loader: file("profertil/productos/fuente/productos.json"),
   schema: z.object({
     nombre: z.string().min(1),
-    // Debajo del nombre, en la tarjeta y en la ficha. alias: otros nombres con los que se lo busca.
-    subtitulo: z.string().optional(),
+    // Otros nombres con los que se lo busca.
     alias: z.array(z.string()).default([]),
     categoria: z.enum(["Agro", "Industrial"]),
     familia: z.string(),

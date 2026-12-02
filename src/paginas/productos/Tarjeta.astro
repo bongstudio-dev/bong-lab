@@ -11,7 +11,7 @@ const g = grado(producto);
 const nut = nutrientes(producto);
 ---
 <li class="pr-tarjeta" data-sec={plano(p.categoria)} data-cultivo={p.cultivos.join("|")} data-nutriente={nut.join("|")}
-  data-forma={forma(producto)} data-linea={p.familia} data-bolsa={esBolsa(producto) ? "" : undefined} data-buscar={plano([p.nombre, p.subtitulo, ...p.alias, p.familia, p.bajada, ...p.cultivos, ...nut].join(" "))}>
+  data-forma={forma(producto)} data-linea={p.familia} data-bolsa={esBolsa(producto) ? "" : undefined} data-buscar={plano([p.nombre, ...p.alias, p.familia, p.bajada, ...p.cultivos, ...nut].join(" "))}>
   <a href={ficha(producto.id)}>
     <span class:list={["pr-tarjeta__arte", { "pr-tarjeta__arte--foto": esFoto }]}>
       {imagen && <img src={sitio(imagen)} alt="" loading="lazy" decoding="async" />}
@@ -23,7 +23,6 @@ const nut = nutrientes(producto);
         {p.archivada && <span>Ficha de archivo</span>}
       </span>}
       <span class="pr-tarjeta__t">{p.nombre}</span>
-      {p.subtitulo && <span class="pr-tarjeta__s">{p.subtitulo}</span>}
       <span class="pr-tarjeta__b">{p.bajada}</span>
     </span>
   </a>

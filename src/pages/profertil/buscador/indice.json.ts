@@ -66,7 +66,7 @@ const notas = () => [...leerJson("profertil/novedades/fuente/notas.json")].sort(
 const paginas = () => leerJson("profertil/buscador/fuente/paginas.json").items;
 
 // id, nombre del grupo, singular, plural, artículo del plural, lista con la búsqueda aplicada (vacío: el panel muestra todos), ítems
-const productos = async () => (await catalogo()).map(p => [p.data.nombre, "productos/" + p.id + "/", [p.data.subtitulo, resumenIndice(p), p.data.alias[0]].filter(Boolean).join(" · ")]);
+const productos = async () => (await catalogo()).map(p => [p.data.nombre, "productos/" + p.id + "/", [resumenIndice(p), ...p.data.alias.slice(0, 2)].filter(Boolean).join(" · ")]);
 
 type Grupo = [string, string, string, string, string, string, () => string[][] | Promise<string[][]>];
 const GRUPOS: Grupo[] = [

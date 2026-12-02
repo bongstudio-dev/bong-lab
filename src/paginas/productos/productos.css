@@ -73,7 +73,6 @@ html { scrollbar-gutter: stable; scroll-padding-block: 96px 96px; }
 .pr-tarjeta__meta > span { display: inline-flex; align-items: center; max-width: 100%; min-height: 24px; padding: 5px 9px; border-radius: 8px; background: var(--chip-fondo); color: var(--chip-texto);
   font: 500 12px/1.2 var(--f-body); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .pr-tarjeta__t { min-width: 0; color: var(--pr-tinta); font: 600 clamp(22px, 2vw, 26px)/1.08 var(--f-display); letter-spacing: -.025em; text-wrap: balance; overflow-wrap: break-word; }
-.pr-tarjeta__s { color: var(--pr-tinta); font: 500 var(--texto-chico)/1.3 var(--f-body); }
 .pr-tarjeta__b { color: var(--ink-2); font-size: var(--texto-chico); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 @media (hover: hover) and (pointer: fine) {
   .pr-tarjeta > a:hover { translate: 0 -5px; }
@@ -132,13 +131,12 @@ html { scrollbar-gutter: stable; scroll-padding-block: 96px 96px; }
 .pr-migas a + a::before { content: ""; width: 4px; height: 4px; margin-right: 10px; border-radius: 50%; background: var(--ink-2); opacity: .5; }
 .pr-migas svg, .pf-bh__acciones svg, .pr-otros__cab svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 @media (hover: hover) and (pointer: fine) { .pr-migas a:hover { color: var(--pr-tinta); } }
-.pf-bh .pr-ficha-cab__s { margin-top: -6px; color: var(--pr-tinta); font: 500 var(--texto-destacado)/1.2 var(--f-display); letter-spacing: -.02em; }
 .pr-archivo { font-size: var(--texto-chico) !important; }
 .pr-ficha-cab__arte { position: relative; margin: 0; aspect-ratio: 4 / 3; border-radius: var(--radio-media); overflow: hidden; background: color-mix(in srgb, var(--pr-comp) 9%, var(--card)); }
 .pr-ficha-cab__arte img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 5% 6% 2%; }
 /* Pie de las fotos de bolsa. No frena el giro de la bolsa 3D. */
-.pr-ficha-cab__arte figcaption { position: absolute; z-index: 1; left: 18px; bottom: 14px; color: var(--ink-2); font-size: var(--texto-mini); line-height: 1.2; pointer-events: none; }
-@media (max-width: 640px) { .pr-ficha-cab__arte figcaption { left: 14px; bottom: 9px; } }
+.pr-ficha-cab__arte figcaption { position: absolute; z-index: 1; right: 18px; bottom: 14px; color: var(--ink-2); font-size: var(--texto-mini); line-height: 1.2; pointer-events: none; }
+@media (max-width: 640px) { .pr-ficha-cab__arte figcaption { right: 14px; bottom: 9px; } }
 .pr-ficha-cab__arte--foto img { object-fit: cover; padding: 0; }
 /* Bolsa 3D: el lienzo tapa la figura y aparece de una cuando su primer cuadro está listo; la foto queda debajo hasta entonces.
    Se gira arrastrando de costado; el desplazamiento vertical sigue siendo de la página. */

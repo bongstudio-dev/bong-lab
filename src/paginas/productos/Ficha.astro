@@ -105,7 +105,6 @@ const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-
           {p.familia && <a href={sitio("productos/#linea=" + encodeURIComponent(p.familia))}>Línea {p.familia}</a>}
         </nav>
         <h1>{p.nombre}</h1>
-        {p.subtitulo && <p class="pr-ficha-cab__s">{p.subtitulo}</p>}
         <p>{p.bajada}</p>
         {p.archivada && <p class="pr-archivo">Ficha de archivo</p>}
         {(!!hojas.length || unico) && <div class="pf-bh__acciones">
