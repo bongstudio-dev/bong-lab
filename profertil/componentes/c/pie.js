@@ -1044,20 +1044,20 @@
   }
 
   /* Urea que revela (experimento): caen bolitas de distintos tamaños y cada una es una ventana a un fondo quieto, hecho
-     con módulos de Formas. Caen en tiza, como la urea; al tocar el piso o la pila, el dibujo se abre desde el punto del golpe.
-     Arriba de los módulos el fondo también es tiza: ahí las bolitas quedan como grano.
+     con módulos de Formas. Con base tiza caen como la urea y se pintan en seco al chocar con el piso o con la parte de color
+     de otra; arriba de los módulos quedan en tiza. Con base color ya caen pintadas, y el color de los módulos sigue hasta arriba.
      El puntero aparta las bolitas al pasar; un clic suelta más y apretado siguen saliendo.
-     O = { revelado, bolita, diferencia, porClic, modulos }. */
+     O = { base, revelado, bolita, diferencia, porClic, modulos }. */
   function REVELA(O) {
     var pie = document.querySelector(".pf-pie"), banda = pie.querySelector(".pf-pie__revela"), lienzo = banda.querySelector("canvas"), ctx = lienzo.getContext("2d");
     var quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
     var MW = 256.187, MH = 300.996, ANCHO = [["arbol", "estrella", "brote", "ondas", "flor"]], CHICO = [["ondas", "flor", "urea"], ["arbol", "estrella", "brote"]];
     // SOLAPE: las bolitas chocan un poco antes de su borde, así al apoyarse se pisan apenas y tapan mejor los huecos.
     var SUB = 4, DT = 1 / 60, H2 = (DT / SUB) * (DT / SUB), G = 2400, VMAX = 6, SOLAPE = .94, LLENA = .93, TOPE = 1600;
-    var W = 0, H = 0, dpr = 1, filas = null, mw = 0, alto = 0, trama = null, tiza = "", B = [], area = 0, sueltas = false;
+    var W = 0, H = 0, dpr = 1, filas = null, mw = 0, alto = 0, trama = null, tiza = "", limite = 0, B = [], area = 0, sueltas = false;
 
     /* El fondo: se dibuja una vez por tamaño en un lienzo aparte y queda como trama. Donde terminan los módulos
-       sigue en tiza hasta arriba. */
+       sigue en tiza hasta arriba; con base color, sigue el color de la primera fila. */
     function fondo() {
       var l = document.createElement("canvas"), c = l.getContext("2d"), est = getComputedStyle(pie);
       l.width = lienzo.width; l.height = lienzo.height;
@@ -1065,13 +1065,13 @@
       tiza = est.getPropertyValue("--tiza").trim(); c.fillStyle = tiza; c.fillRect(0, 0, l.width, l.height);
       filas.forEach(function (fila, f) {
         fila.forEach(function (nombre, i) {
-          var m = O.modulos[nombre], x = Math.round(i * pw), x2 = Math.round((i + 1) * pw), y = Math.round(y0 + f * ph), y2 = Math.round(y0 + (f + 1) * ph);
+          var m = O.modulos[nombre], x = Math.round(i * pw), x2 = Math.round((i + 1) * pw), y = !f && O.base === "color" ? 0 : Math.round(y0 + f * ph), y2 = Math.round(y0 + (f + 1) * ph);
           c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = est.getPropertyValue(m.fondo).trim(); c.fillRect(x, y, x2 - x, y2 - y);
           c.setTransform(k * m.k, 0, 0, k * m.k, (i + .5) * pw - m.cx * k * m.k, y0 + (f + .5) * ph - m.cy * k * m.k);
           c.fillStyle = est.getPropertyValue(m.tinta).trim(); c.fill(new Path2D(m.d));
         });
       });
-      trama = ctx.createPattern(l, "no-repeat");
+      trama = ctx.createPattern(l, "no-repeat"); limite = O.base === "color" ? -1e6 : H - alto;
     }
 
     function medir() {
@@ -1096,7 +1096,7 @@
     function nueva(x, y, vx, vy) {
       var R = mw * O.bolita / 200 * (1 - O.diferencia / 100 * (1 - Math.pow(Math.random(), 1.5)));
       x = Math.min(W - R, Math.max(R, x));
-      B.push({ x: x, y: y, px: x - vx, py: y - vy, R: R, r: R * .08, sale: false, qx: x, qy: y, ve: 0, gx: 0, gy: 1 });
+      B.push({ x: x, y: y, px: x - vx, py: y - vy, R: R, r: R * .08, sale: false, qx: x, qy: y, color: O.base === "color" });
       area += R * R * 3.1416;
       // Con el campo lleno, por cada bolita que entra se achica y se va la más vieja.
       for (var i = 0; i < B.length && (area > maxima() || B.length > TOPE); i++) if (!B[i].sale) { B[i].sale = true; area -= B[i].R * B[i].R * 3.1416; if (B.length > TOPE) break; }
@@ -1114,17 +1114,14 @@
         var k = b.cy * gc + b.cx; (cab[k] || (cab[k] = [])).push(b);
       }
     }
-    // El golpe: la bolita b deja de ser tiza y el dibujo se abre desde donde tocó (gx, gy apuntan ahí). ve va de 0 a 1.
-    var ABRE = 1 / (SUB * 60 * .32);
-    function golpe(b, gx, gy) { if (!b.ve) { b.ve = ABRE; b.gx = gx; b.gy = gy; } }
+    // Se pinta solo lo que toca color: el punto del choque tiene que caer en los módulos. Apoyada en la parte tiza de otra, sigue tiza.
     function chocar(a, b) {
       var dx = b.x - a.x, dy = b.y - a.y, rs = (a.r + b.r) * SOLAPE, d2 = dx * dx + dy * dy;
       if (d2 >= rs * rs) return;
       if (d2 < 1e-6) { dx = .01; dy = .01; d2 = 2e-4; }
       // La más grande pesa más: se corre menos.
       var d = Math.sqrt(d2), nx = dx / d, ny = dy / d, e = rs - d;
-      // Solo despierta lo que toca algo ya apoyado: dos bolitas que se rozan en el aire siguen en tiza.
-      if (a.ve && !b.ve) golpe(b, -nx, -ny); else if (b.ve && !a.ve) golpe(a, nx, ny);
+      if (a.color !== b.color) { if (a.color) { if (a.y + ny * a.r > limite) b.color = true; } else if (b.y - ny * b.r > limite) a.color = true; }
       var pa = b.r / (a.r + b.r), pb = 1 - pa;
       a.x -= nx * e * pa; a.y -= ny * e * pa; b.x += nx * e * pb; b.y += ny * e * pb;
       var t = (((b.x - b.px) - (a.x - a.px)) * -ny + ((b.y - b.py) - (a.y - a.py)) * nx) * .04;
@@ -1137,7 +1134,8 @@
         // Nace chica y crece mientras cae; la que se va se achica en su lugar.
         if (b.sale) { b.r -= b.R * .02; if (b.r < b.R * .06) { B.splice(i, 1); continue; } }
         else if (b.r < b.R) b.r = Math.min(b.R, b.r + (b.R - b.r) * .07 + b.R * .004);
-        if (b.ve && b.ve < 1) b.ve = Math.min(1, b.ve + ABRE);
+        // La que sale entera por arriba de los módulos vuelve a ser tiza.
+        if (b.color && b.y + b.r < limite) b.color = false;
         var vx = (b.x - b.px) * .997, vy = (b.y - b.py) * .997, v = Math.sqrt(vx * vx + vy * vy);
         if (v > VMAX) { vx *= VMAX / v; vy *= VMAX / v; } else if (v < .03) { vx *= .5; vy *= .5; }
         b.px = b.x; b.py = b.y; b.x += vx; b.y += vy + G * H2;
@@ -1157,7 +1155,7 @@
         }
         for (i = 0; i < B.length; i++) {
           b = B[i];
-          if (b.y > H - b.r) { golpe(b, 0, 1); b.y = b.py = H - b.r; b.px = b.x - (b.x - b.px) * .9; }
+          if (b.y > H - b.r) { b.color = true; b.y = b.py = H - b.r; b.px = b.x - (b.x - b.px) * .9; }
           // Arriba hay techo: la pila nunca se mete en los textos del pie.
           else if (b.y < b.r) b.y = b.py = b.r;
           if (b.x < b.r) b.x = b.px = b.r; else if (b.x > W - b.r) b.x = b.px = W - b.r;
@@ -1168,18 +1166,10 @@
     function dibujar() {
       if (!W || !trama) return;
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, lienzo.width, lienzo.height);
-      // Las que ya tocaron van en un solo trazo, relleno con el fondo: donde se pisan no queda costura. Encima, las que son tiza.
+      // Las pintadas van en un solo trazo, relleno con el fondo: donde se pisan no queda costura. Encima, las que son tiza.
       function trazo(cuales) { ctx.beginPath(); B.forEach(function (b) { if (cuales(b)) { var x = b.x * dpr, y = b.y * dpr, r = b.r * dpr; ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, 6.2832); } }); }
-      trazo(function (b) { return b.ve > 0; }); ctx.fillStyle = trama; ctx.fill();
-      trazo(function (b) { return !b.ve; }); ctx.fillStyle = tiza; ctx.fill();
-      // Las que se están abriendo conservan la tiza afuera de un círculo que crece desde el golpe.
-      B.forEach(function (b) {
-        if (!b.ve || b.ve >= 1) return;
-        var x = b.x * dpr, y = b.y * dpr, r = b.r * dpr, p = 1 - Math.pow(1 - b.ve, 2);
-        ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.clip();
-        ctx.beginPath(); ctx.rect(x - r - 2, y - r - 2, r * 2 + 4, r * 2 + 4); ctx.moveTo(x + b.gx * r + r * 2 * p, y + b.gy * r); ctx.arc(x + b.gx * r, y + b.gy * r, r * 2 * p, 0, 6.2832);
-        ctx.fillStyle = tiza; ctx.fill("evenodd"); ctx.restore();
-      });
+      trazo(function (b) { return b.color; }); ctx.fillStyle = trama; ctx.fill();
+      trazo(function (b) { return !b.color; }); ctx.fillStyle = tiza; ctx.fill();
       if (mano.dentro && !quieto && mano.mouse) {
         ctx.globalAlpha = mano.aprieta ? .6 : .35; ctx.fillStyle = tiza;
         ctx.beginPath(); ctx.arc(mano.x * dpr, mano.y * dpr, mano.r * dpr * (mano.aprieta ? .8 : 1), 0, 6.2832); ctx.fill(); ctx.globalAlpha = 1;
@@ -1227,7 +1217,7 @@
       while (resto >= DT) { for (var s = 0; s < SUB; s++) paso(s); mano.lx = mano.x; mano.ly = mano.y; resto -= DT; hubo = true; }
       dibujar();
       if (hubo) {
-        var mov = 0; B.forEach(function (b) { var a = Math.abs(b.x - b.qx) + Math.abs(b.y - b.qy) + (b.r < b.R || b.ve < 1 ? 1 : 0); if (a > mov) mov = a; b.qx = b.x; b.qy = b.y; });
+        var mov = 0; B.forEach(function (b) { var a = Math.abs(b.x - b.qx) + Math.abs(b.y - b.qy) + (b.r < b.R ? 1 : 0); if (a > mov) mov = a; b.qx = b.x; b.qy = b.y; });
         ratoSolo += d;
         // Si pasa un rato sin que nadie toque, alcanza con que casi no se mueva.
         calma = mov < (ratoSolo > 4000 ? .5 : .12) && sueltas && !mano.aprieta ? calma + 1 : 0;
@@ -1265,6 +1255,7 @@
     // Ajustes en vivo: otro tamaño de bolita empieza de nuevo; más revelado suma bolitas y menos saca las de arriba.
     window.pfVivo = function (N) {
       var antes = O; O = N;
+      if (N.base !== antes.base) { fondo(); B.forEach(function (b) { b.color = b.y > limite; }); }
       if (N.bolita !== antes.bolita || N.diferencia !== antes.diferencia) { B = []; area = 0; sueltas = false; }
       else if (N.revelado !== antes.revelado) {
         sueltas = area >= pedida();
@@ -1300,7 +1291,7 @@
   // Los de Urea 2, igual.
   function opcionesUrea2(s) { return { llenado: +s.llenado, grano: +s.grano, mano: +s.mano }; }
   // Los de Urea que revela, con los módulos del fondo.
-  function opcionesRevela(s) { return { revelado: +s.revelado, bolita: +s.bolita, diferencia: +s.diferencia, porClic: +s.porClic, modulos: MODULOS }; }
+  function opcionesRevela(s) { return { base: s.base, revelado: +s.revelado, bolita: +s.bolita, diferencia: +s.diferencia, porClic: +s.porClic, modulos: MODULOS }; }
   // La línea ética cambia el HTML: si se prende o se apaga, la vista se rearma en vez de ir en vivo.
   var eticaCargada;
 
@@ -1315,7 +1306,7 @@
       ["flores", "Flores", "Experimento. Alto de pantalla completa en marfil: arriba logo, links y línea ética; abajo una banda de mosaicos, cada uno un par secundario del Master: fondo y forma en 70/30. Cada mosaico muestra una sola forma a la vez y corre su propio loop (rotación, tira, salto, corte, órbita o morph); cada tanto la forma sale y entra otro movimiento, o cambia el par de colores. Dos mosaicos vecinos nunca comparten un color. Al pasar el puntero o tocar, cambian en el acto."],
       ["urea", "Urea", "Experimento. Alto de pantalla completa en azul: arriba logo, links y línea ética; abajo, en vista isométrica, un campo de surcos circulares donde llueven granos de urea. Cada grano rebota, hace una onda chica en el suelo y se disuelve; las plantas que alcanza la onda crecen. La urea no es semilla: las plantas ya están en sus surcos, en un orden radial que no es exacto, y crecen más donde llega más urea, así quedan de tamaños distintos. El viento las mece y el puntero las aparta."],
       ["urea2", "Urea 2", "Experimento. Alto de pantalla completa en azul: arriba logo, links y línea ética; abajo caen granos de urea desde un chorro que barre el ancho y se apilan hasta llenar el campo. Al pasar el puntero, los granos se apartan; apretando y arrastrando, se lleva todos los que agarra y con ellos empuja la pila."],
-      ["revela", "Urea que revela", "Experimento. Alto de pantalla completa en azul: arriba logo, links y línea ética; abajo caen bolitas en tiza, como la urea, y al tocar el piso o la pila cada una se vuelve una ventana al fondo, una fila de módulos con Formas del sistema. Cuantas más se apilan, más se completa el dibujo; las que quedan por encima de los módulos siguen en tiza. Un clic suelta más bolitas y apretado siguen saliendo; al pasar, el puntero las aparta."]
+      ["revela", "Urea que revela", "Experimento. Alto de pantalla completa en azul: arriba logo, links y línea ética; abajo caen bolitas en tiza, como la urea, y al chocar con el piso o con otra de color cada una se vuelve en seco una ventana al fondo, una fila de módulos con Formas del sistema. Cuantas más se apilan, más se completa el dibujo; las que quedan por encima de los módulos siguen en tiza. Un clic suelta más bolitas y apretado siguen saliendo; al pasar, el puntero las aparta."]
     ],
     tamano: "media",
     vivo: function (s) {
@@ -1358,6 +1349,7 @@
       { id: "llenado", tipo: "rango", etiqueta: "Llenado", solo: ["urea2"], unidad: "%", min: 10, max: 80, def: 45, desc: "Hasta qué altura del campo llega la pila. La cantidad de granos sale del área: en pantallas chicas caen menos. Con granos muy chicos en pantallas grandes, el tope es de 4000." },
       { id: "grano", tipo: "rango", etiqueta: "Grano", solo: ["urea2"], unidad: "px", min: 10, max: 40, def: 16, desc: "Diámetro de cada grano (varía un 15% para arriba o abajo). Cambiarlo vacía el campo y lo vuelve a llenar." },
       { id: "mano", tipo: "rango", etiqueta: "Mano", solo: ["urea2"], unidad: "px", min: 40, max: 320, def: 140, desc: "Diámetro de la mano: lo que aparta al pasar y lo que agarra al apretar." },
+      { id: "base", tipo: "seg", etiqueta: "Bolitas", solo: ["revela"], def: "tiza", opciones: [["tiza", "Tiza"], ["color", "Color"]], desc: "Tiza: caen como la urea y se pintan al chocar con el piso o con la parte de color de otra; por encima de los módulos quedan en tiza. Color: ya caen con el color del módulo que tienen debajo, que sigue hasta arriba." },
       { id: "revelado", tipo: "rango", etiqueta: "Revelado", solo: ["revela"], unidad: "%", min: 20, max: 110, paso: 5, def: 85, desc: "Cuánto del fondo queda a la vista con las bolitas que caen solas. Lo que falta lo completan los clics." },
       { id: "bolita", tipo: "rango", etiqueta: "Bolita", solo: ["revela"], unidad: "%", min: 15, max: 60, def: 30, desc: "Diámetro de la bolita más grande, en relación al ancho de un módulo. Más chicas, el dibujo se lee antes. Cambiarlo vuelve a empezar." },
       { id: "diferencia", tipo: "rango", etiqueta: "Diferencia", solo: ["revela"], unidad: "%", min: 0, max: 80, paso: 5, def: 35, desc: "Cuánto más chica es la bolita más chica que la más grande. En 0 son todas iguales; en 50 la más chica mide la mitad. Cambiarlo vuelve a empezar." },
