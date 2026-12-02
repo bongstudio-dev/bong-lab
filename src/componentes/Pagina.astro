@@ -15,6 +15,9 @@ interface Props {
 }
 const { css, campo } = Astro.props;
 const tr = transicion(Astro.props.transicion);
+// La ruta del script del pie va relativa a la página, así el build le marca la versión (?v=).
+const hondo = Astro.url.pathname.split("/profertil/")[1]?.split("/").filter(Boolean).length ?? 0;
+const pieAnima = (hondo ? "../".repeat(hondo) : "./") + "componentes/pie-sitio-anima.js";
 const PIE_VISTO = `
   // Con el pie a la vista, el dock de filtros y el ancla se retiran (la regla está en base.css).
   (function () {
@@ -43,5 +46,6 @@ const PIE_VISTO = `
 <script is:inline set:html={"\n" + tr.js}></script>
 {campo && <script is:inline set:html={"\n" + CAMPO.js}></script>}
 <script is:inline set:html={PIE_VISTO}></script>
+{PIE.js && <script is:inline defer src={pieAnima}></script>}
 </body>
 </html>

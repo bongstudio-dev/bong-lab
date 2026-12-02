@@ -920,6 +920,7 @@ main + .pf-pie { position: relative; z-index: 3; margin-top: -26px; }
     if (!pieza || !P || !lugar) return;
     var estilo = document.createElement("style"); estilo.id = "pf-pie-css"; estilo.textContent = pieza.css(P.estado); document.head.appendChild(estilo);
     lugar.outerHTML = P.html(pieza, new URL("../", location.href).pathname, location.pathname);
+    var anima = document.createElement("script"); anima.textContent = P.js(pieza); document.body.appendChild(anima);
   })();
 
   // Cierre con Formas: cada caja toma la proporción de su Forma, el marco con el hueco y el dibujo que recibe el puntero.

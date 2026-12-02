@@ -3,7 +3,7 @@
    arman el pie en el navegador (por ejemplo la portada de eje). Cambiando acá o en c/pie.js, cambia en todas.
    Los links que no tienen página todavía quedan como texto, con la misma clase. Las rutas son desde /profertil/. */
 window.PIE_SITIO = {
-  estado: { variante: "institucional", fondo: "azul", etica: true },
+  estado: { variante: "revela", fondo: "azul", etica: true },
   enlaces: {
     "Catálogo": "productos/",
     "Por cultivo": "productos/",
@@ -14,10 +14,19 @@ window.PIE_SITIO = {
     "Fichas y hojas de seguridad": "hojas-de-seguridad/",
     "Proveedores": "proveedores/"
   },
+  // El estado con los valores de fábrica del componente en todo lo que no se define acá.
+  completo: function (pieza) {
+    var s = {}, E = this.estado;
+    pieza.controles.forEach(function (k) { if (k.id) s[k.id] = k.def; });
+    Object.keys(E).forEach(function (k) { s[k] = E[k]; });
+    return s;
+  },
+  // El script del pie (la animación de la variante). Se corre con el pie ya puesto en la página.
+  js: function (pieza) { return pieza.js(this.completo(pieza)); },
   // Arma el HTML del pie con el componente ya cargado (pieza) y resuelve los links con raiz (la URL de /profertil/).
   // actual: la URL de la página, para marcar su link con aria-current.
   html: function (pieza, raiz, actual) {
-    var S = this.estado, E = this.enlaces;
+    var S = this.completo(pieza), E = this.enlaces;
     return pieza.html(S)
       .replace('<footer class="pf-pie"', '<footer class="pf-pie" data-variante="' + S.variante + '" data-fondo="' + S.fondo + '"')
       .replace(/<a\b([^>]*)>([\s\S]*?)<\/a>/g, function (_, attrs, adentro) {

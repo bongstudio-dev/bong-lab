@@ -103,6 +103,7 @@
 
     var vivo = document.createElement("p");
     vivo.className = "pf-oculto";
+    vivo.style.cssText = "top:0;left:0;margin:0"; // arriba de todo: al final de la página sumaba 17 px debajo del pie
     vivo.setAttribute("aria-live", "polite");
     document.body.appendChild(vivo);
 

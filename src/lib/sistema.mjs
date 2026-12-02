@@ -68,7 +68,7 @@ export function transicion(variante) {
 // --- Cabecera con campo de Formas (Nota, Biblioteca, Hojas de seguridad, Sala de prensa) ---
 export const CAMPO = { css: compartido("campo/campo.css"), js: compartido("campo/campo.js") };
 
-// --- Pie del sitio: el componente "Pie de página" de la librería (c/pie.js), Institucional sobre azul con la línea ética ---
+// --- Pie del sitio: el componente "Pie de página" de la librería (c/pie.js), Urea que revela con la línea ética ---
 // Variante y links salen de profertil/componentes/pie-sitio.js, que comparten las páginas estáticas.
 const PIE_COMP = componente(["formas.js", "c/pie.js"]);
 const PIE_SITIO = (() => { const ctx = {}; ctx.window = ctx; vm.createContext(ctx);
@@ -77,6 +77,8 @@ export const PIE = {
   // raiz: la URL de /profertil/ en el sitio publicado; actual: la de la página, para marcar su link.
   html: (raiz, actual) => PIE_SITIO.html(PIE_COMP, raiz, actual),
   css: PIE_COMP.css(PIE_SITIO.estado),
+  // La animación va en un archivo aparte que comparten todas las páginas (pages/profertil/componentes/pie-sitio-anima.js.ts).
+  js: PIE_SITIO.js(PIE_COMP),
 };
 
 // Arma el script de una página: su archivo de src/paginas con los datos puestos en sus marcas (/*__NOMBRE__*/...).

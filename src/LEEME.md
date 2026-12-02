@@ -74,6 +74,8 @@ carpeta de `novedades/`, como `fotos` o `notas`).
   `pastillas-tweak`. `tokens.css` sale de `componentes/fuente/generar-tokens.py`.
 - `profertil/componentes/barra-vista.js` (la barra de vista de las listas) y `profertil/buscador/alcance.js` son
   archivos estáticos que cargan las páginas.
+- El pie del sitio se elige en `profertil/componentes/pie-sitio.js` (variante y links). Su animación sale en
+  `componentes/pie-sitio-anima.js`, un solo archivo para todas las páginas.
 - El pie y la transición se toman de la librería al armar (`c/pie.js` y `c/transicion-navegacion.js`): un ajuste en la
   librería llega a las páginas en el próximo build.
 - Los datos los siguen armando los `prep-*.py` de cada `fuente/` y `bajar-miniaturas.py`. Después de correrlos,
