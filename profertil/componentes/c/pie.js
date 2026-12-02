@@ -1043,6 +1043,235 @@
     new ResizeObserver(function () { if (medir()) { if (quieto) llenarQuieto(); dibujar(); seguir(); } }).observe(banda);
   }
 
+  /* Urea que revela (experimento): caen bolitas de distintos tamaños y cada una es una ventana a un fondo quieto, hecho
+     con módulos de Formas. El fondo solo existe adentro de las bolitas: al apilarse, el dibujo se completa.
+     El puntero aparta las bolitas al pasar; un clic suelta más y apretado siguen saliendo.
+     O = { revelado, bolita, porClic, modulos }. */
+  function REVELA(O) {
+    var pie = document.querySelector(".pf-pie"), banda = pie.querySelector(".pf-pie__revela"), lienzo = banda.querySelector("canvas"), ctx = lienzo.getContext("2d");
+    var quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var MW = 256.187, MH = 300.996, ANCHO = [["arbol", "estrella", "brote", "ondas", "flor"]], CHICO = [["ondas", "flor", "urea"], ["arbol", "estrella", "brote"]];
+    // SOLAPE: las bolitas chocan un poco antes de su borde, así al apoyarse se pisan apenas y tapan mejor los huecos.
+    var SUB = 4, DT = 1 / 60, H2 = (DT / SUB) * (DT / SUB), G = 2400, VMAX = 6, SOLAPE = .94, LLENA = .93, TOPE = 1600;
+    var W = 0, H = 0, dpr = 1, filas = null, mw = 0, alto = 0, trama = null, B = [], area = 0, sueltas = false;
+
+    /* El fondo: se dibuja una vez por tamaño en un lienzo aparte y queda como trama. El color de cada módulo de la primera
+       fila sigue hasta arriba, para que la bolita ya tenga color mientras cae. */
+    function fondo() {
+      var l = document.createElement("canvas"), c = l.getContext("2d"), est = getComputedStyle(pie);
+      l.width = lienzo.width; l.height = lienzo.height;
+      var cols = filas[0].length, pw = l.width / cols, ph = pw * MH / MW, k = pw / MW, y0 = l.height - ph * filas.length;
+      filas.forEach(function (fila, f) {
+        fila.forEach(function (nombre, i) {
+          var m = O.modulos[nombre], x = Math.round(i * pw), x2 = Math.round((i + 1) * pw), y = f ? Math.round(y0 + f * ph) : 0, y2 = Math.round(y0 + (f + 1) * ph);
+          c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = est.getPropertyValue(m.fondo).trim(); c.fillRect(x, y, x2 - x, y2 - y);
+          c.setTransform(k * m.k, 0, 0, k * m.k, (i + .5) * pw - m.cx * k * m.k, y0 + (f + .5) * ph - m.cy * k * m.k);
+          c.fillStyle = est.getPropertyValue(m.tinta).trim(); c.fill(new Path2D(m.d));
+        });
+      });
+      trama = ctx.createPattern(l, "no-repeat");
+    }
+
+    function medir() {
+      var w = banda.clientWidth, h = banda.clientHeight; if (!w || !h) return false;
+      var antes = { W: W, H: H, mw: mw, filas: filas };
+      W = w; H = h; dpr = Math.min(2, devicePixelRatio || 1);
+      lienzo.width = Math.round(W * dpr); lienzo.height = Math.round(H * dpr);
+      filas = innerWidth <= 760 ? CHICO : ANCHO; mw = W / filas[0].length; alto = mw * MH / MW * filas.length;
+      // Al cambiar de tamaño la pila acompaña al dibujo; si cambia la cantidad de módulos, empieza de nuevo.
+      if (antes.filas && antes.filas !== filas) { B = []; sueltas = false; }
+      else if (antes.filas) {
+        var k = mw / antes.mw;
+        B.forEach(function (b) { var vx = b.x - b.px, vy = b.y - b.py; b.x *= k; b.y = H - (antes.H - b.y) * k; b.px = b.x - vx; b.py = b.y - vy; b.R *= k; b.r *= k; });
+      }
+      fondo(); sumar(); return true;
+    }
+    function sumar() { area = 0; B.forEach(function (b) { if (!b.sale) area += b.R * b.R * 3.1416; }); }
+    function pedida() { return Math.min(W * alto * LLENA * O.revelado / 100, maxima() * .97); }
+    function maxima() { return Math.min(W * alto * 1.35, W * H * .86) * LLENA; }
+
+    // Muchas chicas y algunas grandes.
+    function nueva(x, y, vx, vy) {
+      var R = mw * O.bolita / 200 * (.34 + .66 * Math.pow(Math.random(), 1.5));
+      x = Math.min(W - R, Math.max(R, x));
+      B.push({ x: x, y: y, px: x - vx, py: y - vy, R: R, r: R * .08, sale: false, qx: x, qy: y });
+      area += R * R * 3.1416;
+      // Con el campo lleno, por cada bolita que entra se achica y se va la más vieja.
+      for (var i = 0; i < B.length && (area > maxima() || B.length > TOPE); i++) if (!B[i].sale) { B[i].sale = true; area -= B[i].R * B[i].R * 3.1416; if (B.length > TOPE) break; }
+    }
+
+    var mano = { x: 0, y: 0, lx: 0, ly: 0, r: 0, dentro: false, aprieta: false, espera: null };
+    var celda = 1, gc = 1, gf = 1, cab = [];
+
+    function grilla() {
+      var m = 1; B.forEach(function (b) { if (b.r > m) m = b.r; });
+      celda = m * 2; gc = Math.ceil(W / celda) + 1; gf = Math.ceil(H / celda) + 2;
+      cab = new Array(gc * gf);
+      for (var i = 0; i < B.length; i++) {
+        var b = B[i]; b.i = i; b.cx = Math.min(gc - 1, Math.max(0, Math.floor(b.x / celda))); b.cy = Math.min(gf - 1, Math.max(0, Math.floor(b.y / celda) + 1));
+        var k = b.cy * gc + b.cx; (cab[k] || (cab[k] = [])).push(b);
+      }
+    }
+    function chocar(a, b) {
+      var dx = b.x - a.x, dy = b.y - a.y, rs = (a.r + b.r) * SOLAPE, d2 = dx * dx + dy * dy;
+      if (d2 >= rs * rs) return;
+      if (d2 < 1e-6) { dx = .01; dy = .01; d2 = 2e-4; }
+      // La más grande pesa más: se corre menos.
+      var d = Math.sqrt(d2), nx = dx / d, ny = dy / d, e = rs - d, pa = b.r / (a.r + b.r), pb = 1 - pa;
+      a.x -= nx * e * pa; a.y -= ny * e * pa; b.x += nx * e * pb; b.y += ny * e * pb;
+      var t = (((b.x - b.px) - (a.x - a.px)) * -ny + ((b.y - b.py) - (a.y - a.py)) * nx) * .04;
+      a.px += ny * t; a.py -= nx * t; b.px -= ny * t; b.py += nx * t;
+    }
+    function paso(s) {
+      var i, b, mx0 = mano.lx + (mano.x - mano.lx) * s / SUB, my0 = mano.ly + (mano.y - mano.ly) * s / SUB, mx = mano.lx + (mano.x - mano.lx) * (s + 1) / SUB, my = mano.ly + (mano.y - mano.ly) * (s + 1) / SUB;
+      for (i = B.length - 1; i >= 0; i--) {
+        b = B[i];
+        // Nace chica y crece mientras cae; la que se va se achica en su lugar.
+        if (b.sale) { b.r -= b.R * .02; if (b.r < b.R * .06) { B.splice(i, 1); continue; } }
+        else if (b.r < b.R) b.r = Math.min(b.R, b.r + (b.R - b.r) * .07 + b.R * .004);
+        var vx = (b.x - b.px) * .997, vy = (b.y - b.py) * .997, v = Math.sqrt(vx * vx + vy * vy);
+        if (v > VMAX) { vx *= VMAX / v; vy *= VMAX / v; } else if (v < .03) { vx *= .5; vy *= .5; }
+        b.px = b.x; b.py = b.y; b.x += vx; b.y += vy + G * H2;
+      }
+      // El puntero es un disco que aparta lo que toca. Recién soltado un clic espera a moverse, para no empujar lo que acaba de salir.
+      if (mano.dentro && !mano.aprieta && !mano.espera) for (i = 0; i < B.length; i++) {
+        b = B[i]; var dx = b.x - mx, dy = b.y - my, rr = mano.r + b.r, d2 = dx * dx + dy * dy;
+        if (d2 < rr * rr) { var d = Math.sqrt(d2) || .01, e = (rr - d) / d * .35; b.x += dx * e; b.y += dy * e; b.px -= (mx - mx0) * .12; b.py -= (my - my0) * .12; }
+      }
+      grilla();
+      for (var it = 0; it < 4; it++) {
+        for (i = 0; i < B.length; i++) {
+          b = B[i];
+          for (var y = Math.max(0, b.cy - 1); y <= b.cy + 1 && y < gf; y++) for (var x = Math.max(0, b.cx - 1); x <= b.cx + 1 && x < gc; x++) {
+            var l = cab[y * gc + x]; if (l) for (var j = 0; j < l.length; j++) if (l[j].i > i) chocar(b, l[j]);
+          }
+        }
+        for (i = 0; i < B.length; i++) {
+          b = B[i];
+          if (b.y > H - b.r) { b.y = b.py = H - b.r; b.px = b.x - (b.x - b.px) * .9; }
+          // Arriba hay techo: la pila nunca se mete en los textos del pie.
+          else if (b.y < b.r) b.y = b.py = b.r;
+          if (b.x < b.r) b.x = b.px = b.r; else if (b.x > W - b.r) b.x = b.px = W - b.r;
+        }
+      }
+    }
+
+    function dibujar() {
+      if (!W || !trama) return;
+      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, lienzo.width, lienzo.height);
+      // Todas las bolitas en un solo trazo, relleno con el fondo: donde se pisan no queda costura.
+      ctx.beginPath();
+      B.forEach(function (b) { var x = b.x * dpr, y = b.y * dpr, r = b.r * dpr; ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, 6.2832); });
+      ctx.fillStyle = trama; ctx.fill();
+      if (mano.dentro && !quieto && mano.mouse) {
+        ctx.globalAlpha = mano.aprieta ? .6 : .35; ctx.fillStyle = getComputedStyle(pie).getPropertyValue("--tiza").trim();
+        ctx.beginPath(); ctx.arc(mano.x * dpr, mano.y * dpr, mano.r * dpr * (mano.aprieta ? .8 : 1), 0, 6.2832); ctx.fill(); ctx.globalAlpha = 1;
+      }
+    }
+
+    // Dónde falta: de varios lugares al azar, el que tiene la pila más baja. Así el dibujo se completa parejo.
+    function hueco(R) {
+      var mejor = 0, masBaja = -1;
+      for (var k = 0; k < 6; k++) {
+        var x = R + Math.random() * (W - 2 * R), tapa = H;
+        for (var i = 0; i < B.length; i++) { var b = B[i]; if (Math.abs(b.x - x) < R + b.R) tapa = Math.min(tapa, b.y - b.R); }
+        if (tapa > masBaja) { masBaja = tapa; mejor = x; }
+      }
+      return mejor;
+    }
+    // La lluvia del principio: tarda lo mismo en cualquier pantalla.
+    var lluvia = 0, goteo = 0;
+    function llover(d) {
+      if (sueltas) return;
+      lluvia += pedida() * d / 3600;
+      while (lluvia > 0 && !sueltas) {
+        var antes = area, R = mw * O.bolita / 200; nueva(hueco(R * .5), R * .1, (Math.random() - .5) * .6, 1);
+        lluvia -= Math.max(1, area - antes); if (area >= pedida() || B.length >= TOPE) sueltas = true;
+      }
+    }
+    function soltar(cuantas) {
+      for (var i = 0; i < cuantas; i++) { var a = Math.random() * 6.2832, l = mano.r * Math.random(); nueva(mano.x + Math.cos(a) * l, mano.y + Math.sin(a) * l, Math.cos(a) * 1.2, -1.2 - Math.random() * 1.2); }
+      if (quieto) { asentar(240); dibujar(); } else seguir();
+    }
+    function asentar(cuadros) { for (var c = 0; c < cuadros; c++) for (var s = 0; s < SUB; s++) paso(s); }
+    // Con movimiento reducido no se ve caer nada: la pila aparece ya armada, y lo que suma un clic aparece en su lugar.
+    function armarQuieto() {
+      var v = 0; while (!sueltas && v++ < 400) { llover(60); asentar(4); } asentar(240);
+    }
+
+    // Corre solo con el pie en pantalla y se apaga cuando todo queda quieto.
+    var visible = false, corre = false, empezo = false, ultimo = 0, resto = 0, calma = 0, ratoSolo = 0;
+    function cuadro(t) {
+      if (!visible) { corre = false; return; }
+      var d = Math.min(Math.max(0, t - ultimo), 50); ultimo = t; resto += d / 1000;
+      llover(d);
+      if (mano.aprieta && mano.mouse) { goteo += d; while (goteo > 90) { goteo -= 90; soltar(1); } }
+      var hubo = false;
+      while (resto >= DT) { for (var s = 0; s < SUB; s++) paso(s); mano.lx = mano.x; mano.ly = mano.y; resto -= DT; hubo = true; }
+      dibujar();
+      if (hubo) {
+        var mov = 0; B.forEach(function (b) { var a = Math.abs(b.x - b.qx) + Math.abs(b.y - b.qy) + (b.r < b.R ? 1 : 0); if (a > mov) mov = a; b.qx = b.x; b.qy = b.y; });
+        ratoSolo += d;
+        // Si pasa un rato sin que nadie toque, alcanza con que casi no se mueva.
+        calma = mov < (ratoSolo > 4000 ? .5 : .12) && sueltas && !mano.aprieta ? calma + 1 : 0;
+      }
+      if (calma > 30) { corre = false; return; }
+      requestAnimationFrame(cuadro);
+    }
+    function seguir() { calma = 0; ratoSolo = 0; if (!corre && visible && !quieto && empezo) { corre = true; ultimo = performance.now(); requestAnimationFrame(cuadro); } }
+
+    function ubicar(e) {
+      var r = lienzo.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+      if (!mano.dentro) { mano.lx = x; mano.ly = y; }
+      mano.x = x; mano.y = y; mano.mouse = e.pointerType === "mouse"; mano.r = Math.max(14, mw * O.bolita / 200 * .6);
+    }
+    lienzo.addEventListener("pointermove", function (e) {
+      ubicar(e); mano.dentro = true;
+      if (mano.espera && Math.hypot(mano.x - mano.espera.x, mano.y - mano.espera.y) > mano.r * 1.5) mano.espera = null;
+      if (!quieto) seguir();
+    });
+    lienzo.addEventListener("pointerdown", function (e) {
+      if (e.button) return;
+      ubicar(e); mano.lx = mano.x; mano.ly = mano.y; mano.dentro = true; mano.espera = { x: mano.x, y: mano.y };
+      // Con el dedo se espera a que levante: si estaba moviendo la página, no sale nada.
+      if (mano.mouse) { mano.aprieta = true; goteo = -160; lienzo.setPointerCapture(e.pointerId); empezo = true; soltar(O.porClic); }
+    });
+    function fin(e) {
+      var toque = e.type === "pointerup" && !mano.mouse && mano.espera;
+      mano.aprieta = false;
+      if (mano.mouse) mano.espera = { x: mano.x, y: mano.y }; else { mano.dentro = false; mano.espera = null; }
+      if (toque) { empezo = true; soltar(O.porClic); } else if (!quieto) seguir();
+    }
+    lienzo.addEventListener("pointerup", fin); lienzo.addEventListener("pointercancel", fin);
+    lienzo.addEventListener("pointerleave", function () { if (!mano.aprieta) { mano.dentro = false; mano.espera = null; seguir(); dibujar(); } });
+
+    // Ajustes en vivo: otro tamaño de bolita empieza de nuevo; más revelado suma bolitas y menos saca las de arriba.
+    window.pfVivo = function (N) {
+      var antes = O; O = N;
+      if (N.bolita !== antes.bolita) { B = []; area = 0; sueltas = false; }
+      else if (N.revelado !== antes.revelado) {
+        sueltas = area >= pedida();
+        if (sueltas) B.slice().sort(function (a, b) { return a.y - b.y; }).forEach(function (b) { if (!b.sale && area > pedida()) { b.sale = true; area -= b.R * b.R * 3.1416; } });
+      }
+      lluvia = 0; if (quieto) armarQuieto(); else seguir(); dibujar();
+    };
+
+    function listo() { if (!medir()) return; if (quieto) armarQuieto(); dibujar(); seguir(); }
+    listo();
+    new IntersectionObserver(function (es) { visible = es[0].isIntersecting; if (visible && es[0].intersectionRatio >= .3) empezo = true; seguir(); }, { threshold: [0, .3] }).observe(banda);
+    new ResizeObserver(function () { if (banda.clientWidth !== W || banda.clientHeight !== H) listo(); }).observe(banda);
+  }
+
+  // Los módulos del fondo, dibujados en un módulo de 256.187 × 300.996: color de fondo, color de la forma, trazo, centro y escala.
+  var MODULOS = {
+    arbol: { fondo: "--verde-claro", tinta: "--verde", cx: 128.083, cy: 682.757, k: 1, d: "M128.08 588.77C137.74 588.77 147.3 590.67 156.22 594.37C165.14 598.06 173.24 603.48 180.07 610.3C186.9 617.13 192.31 625.24 196.01 634.16C199.7 643.08 201.6 652.64 201.6 662.29H172.92C175.43 664.22 177.82 666.31 180.07 668.56C186.9 675.38 192.31 683.47 196.01 692.38C199.7 701.29 201.6 710.84 201.6 720.48H175.41C177.02 721.84 178.58 723.26 180.07 724.76C186.9 731.58 192.31 739.69 196.01 748.61C199.7 757.53 201.6 767.09 201.6 776.74H54.56C54.56 767.09 56.46 757.53 60.16 748.61C63.85 739.69 69.27 731.58 76.1 724.76C77.59 723.26 79.15 721.84 80.76 720.48H54.56C54.56 710.84 56.46 701.29 60.16 692.38C63.85 683.47 69.27 675.38 76.1 668.56C78.34 666.31 80.73 664.22 83.24 662.29H54.56C54.56 652.64 56.46 643.08 60.16 634.16C63.85 625.24 69.27 617.13 76.1 610.3C82.92 603.48 91.03 598.06 99.95 594.37C108.87 590.67 118.43 588.77 128.08 588.77Z" },
+    estrella: { fondo: "--amarillo", tinta: "--naranja", cx: 391.137, cy: 682.758, k: 1, d: "M391.14 588.71C391.95 588.71 392.62 589.37 392.62 590.19C392.62 622.74 399.56 645.41 414.21 659.97C428.87 674.53 451.54 681.28 483.71 681.28C484.53 681.28 485.19 681.94 485.19 682.76C485.19 683.58 484.53 684.24 483.71 684.24C451.55 684.24 428.88 691.18 414.22 705.84C399.56 720.5 392.62 743.17 392.62 775.33C392.62 776.15 391.95 776.81 391.14 776.81C390.32 776.81 389.66 776.15 389.66 775.33C389.66 743.17 382.67 720.5 367.98 705.84C353.3 691.18 330.63 684.24 298.56 684.24C297.75 684.24 297.09 683.58 297.09 682.76C297.09 681.94 297.75 681.28 298.56 681.28C330.64 681.28 353.31 674.53 367.99 659.97C382.66 645.41 389.66 622.74 389.66 590.19C389.66 589.37 390.32 588.71 391.14 588.71Z" },
+    brote: { fondo: "--celeste", tinta: "--azul", cx: 641.86, cy: 682.758, k: 1, d: "M561.01 686.67C624.06 690.41 638.76 730.39 641.84 754.55C644.93 730.39 659.64 690.42 722.67 686.68C723.26 705.13 722.07 770.2 642.3 772.79C642.3 772.8 642.3 772.8 642.3 772.8C642.24 772.8 642.17 772.8 642.1 772.8C641.86 772.81 641.62 772.81 641.38 772.82C641.38 772.82 641.38 772.81 641.37 772.78C561.61 770.18 560.42 705.12 561.01 686.67Z M648.44 599.25C677.39 628.21 677.39 675.16 648.44 704.11L641.88 710.67L635.32 704.11C606.36 675.16 606.36 628.21 635.32 599.25L641.88 592.7L648.44 599.25Z" },
+    ondas: { fondo: "--naranja", tinta: "--amarillo", cx: 896.665, cy: 682.758, k: 1, d: "M813.2 732.91C831.54 751.36 899.6 813.26 980.13 732.91C980.13 732.91 907 645.28 813.2 732.91Z M813.2 682.14C831.54 700.8 899.6 763.41 980.13 682.14C980.13 682.14 907 593.49 813.2 682.14Z M813.2 631.38C831.54 649.83 899.6 711.73 980.13 631.38C980.13 631.38 907 543.74 813.2 631.38Z" },
+    flor: { fondo: "--verde", tinta: "--verde-claro", cx: 1156.86, cy: 682.758, k: 1, d: "M1074.68 597.58C1138.62 601.36 1153.66 641.64 1156.86 666.13C1160.07 641.63 1175.13 601.38 1239.04 597.6C1239.58 614.66 1238.62 671.03 1176.82 682.77C1238.63 694.5 1239.59 750.88 1239.05 767.94C1175.07 764.16 1160.05 723.82 1156.86 699.33C1153.67 723.82 1138.64 764.14 1074.68 767.92C1074.14 750.86 1075.1 694.48 1136.91 682.75C1075.1 671.02 1074.14 614.63 1074.68 597.58Z" },
+    urea: { fondo: "--terra", tinta: "--naranja", cx: 334.873, cy: 639.137, k: 1.9098, d: "M355.74 592.5C366.39 592.5 375.02 601.13 375.02 611.78C375.02 619.7 370.24 626.5 363.41 629.47C366.83 635.08 368.81 641.67 368.81 648.73C368.81 669.19 352.23 685.77 331.77 685.77C311.31 685.77 294.73 669.19 294.73 648.73C294.73 628.27 311.31 611.69 331.77 611.69C333.36 611.69 334.93 611.79 336.47 611.98C336.47 611.91 336.47 611.85 336.47 611.78C336.47 601.13 345.1 592.5 355.74 592.5Z" }
+  };
+
   // Los ajustes de Flores tal como los lee FLORES. La librería también los manda en vivo (vivo) sin recargar la vista.
   function opcionesFlores(s) {
     return { tamano: +s.mosaico, tempo: +s.tempo, repeticiones: +s.repeticiones, duracion: +s.duracion, giro: +s.giro, curvaEntra: s.curvaEntra, curvaCambio: s.curvaCambio,
@@ -1053,12 +1282,14 @@
   function opcionesUrea(s) { return { granos: +s.granos, plantas: +s.plantas, zoom: +s.zoom, tamGrano: +s.tamGrano, velocidad: +s.velocidad, viento: +s.viento, pausa: +s.pausa * 1000 }; }
   // Los de Urea 2, igual.
   function opcionesUrea2(s) { return { llenado: +s.llenado, grano: +s.grano, mano: +s.mano }; }
+  // Los de Urea que revela, con los módulos del fondo.
+  function opcionesRevela(s) { return { revelado: +s.revelado, bolita: +s.bolita, porClic: +s.porClic, modulos: MODULOS }; }
   // La línea ética cambia el HTML: si se prende o se apaga, la vista se rearma en vez de ir en vivo.
   var eticaCargada;
 
   Libreria.sumar({
     id: "footer", nombre: "Pie de página", grupo: "Navegación", alto: "auto", sangrado: true,
-    bajada: "El cierre de todas las páginas: navegación, línea ética y datos legales. Tres variantes, de la más sobria a la más osada, y cuatro experimentales.",
+    bajada: "El cierre de todas las páginas: navegación, línea ética y datos legales. Tres variantes, de la más sobria a la más osada, y cinco experimentales.",
     variantes: [
       ["institucional", "Institucional", "La base: fondo de color, logo y bajada arriba, cuatro columnas, línea ética y legales."],
       ["trigo", "Con trigo", "Fondo tiza y el trigo del sistema en amarillo pleno, a la izquierda, que sube más lento que la página."],
@@ -1066,15 +1297,16 @@
       ["formas", "Formas que caen", "Experimento. Alto de pantalla completa en marfil: arriba logo, links y línea ética; abajo caen las formas del sistema con física, se apilan hasta la mitad y se pueden agarrar y tirar."],
       ["flores", "Flores", "Experimento. Alto de pantalla completa en marfil: arriba logo, links y línea ética; abajo una banda de mosaicos, cada uno un par secundario del Master: fondo y forma en 70/30. Cada mosaico muestra una sola forma a la vez y corre su propio loop (rotación, tira, salto, corte, órbita o morph); cada tanto la forma sale y entra otro movimiento, o cambia el par de colores. Dos mosaicos vecinos nunca comparten un color. Al pasar el puntero o tocar, cambian en el acto."],
       ["urea", "Urea", "Experimento. Alto de pantalla completa en azul: arriba logo, links y línea ética; abajo, en vista isométrica, un campo de surcos circulares donde llueven granos de urea. Cada grano rebota, hace una onda chica en el suelo y se disuelve; las plantas que alcanza la onda crecen. La urea no es semilla: las plantas ya están en sus surcos, en un orden radial que no es exacto, y crecen más donde llega más urea, así quedan de tamaños distintos. El viento las mece y el puntero las aparta."],
-      ["urea2", "Urea 2", "Experimento. Alto de pantalla completa en azul: arriba logo, links y línea ética; abajo caen granos de urea desde un chorro que barre el ancho y se apilan hasta llenar el campo. Al pasar el puntero, los granos se apartan; apretando y arrastrando, se lleva todos los que agarra y con ellos empuja la pila."]
+      ["urea2", "Urea 2", "Experimento. Alto de pantalla completa en azul: arriba logo, links y línea ética; abajo caen granos de urea desde un chorro que barre el ancho y se apilan hasta llenar el campo. Al pasar el puntero, los granos se apartan; apretando y arrastrando, se lleva todos los que agarra y con ellos empuja la pila."],
+      ["revela", "Urea que revela", "Experimento. Alto de pantalla completa en azul: arriba logo, links y línea ética; abajo caen bolitas de distintos tamaños y cada una es una ventana al fondo, una fila de módulos con Formas del sistema. Cuantas más se apilan, más se completa el dibujo. Un clic suelta más bolitas y apretado siguen saliendo; al pasar, el puntero las aparta."]
     ],
     tamano: "media",
     vivo: function (s) {
       if (s.etica !== eticaCargada) return null;
-      return s.variante === "flores" ? opcionesFlores(s) : s.variante === "urea" ? opcionesUrea(s) : s.variante === "urea2" ? opcionesUrea2(s) : null;
+      return s.variante === "flores" ? opcionesFlores(s) : s.variante === "urea" ? opcionesUrea(s) : s.variante === "urea2" ? opcionesUrea2(s) : s.variante === "revela" ? opcionesRevela(s) : null;
     },
     claves: ["La línea ética va siempre en el pie, con su propio llamado, en una sola línea discreta.", "Los fondos de color son solo los del Master (azul, verde, terra, amarillo); sobre amarillo el texto va en azul.", "El logo va siempre completo: no se recorta ni se separa el símbolo de la palabra.", "Las columnas repiten el menú principal: si cambia la arquitectura, cambia el pie.", "Con trigo y Vida para nuestra tierra tienen parallax: el trigo y la foto se mueven a otra velocidad que la página mientras el pie entra en pantalla.", "Vida para nuestra tierra ocupa una pantalla entera. La frase va alineada a la izquierda junto a la línea ética, y entra con el animador Ventana, palabra por palabra.", "Nunca degradados sobre la foto (ni de color ni de tinta). Si hace falta contraste, un filtro negro parejo.", "Formas que caen es un experimento: las 18 formas del Master en los 7 colores de marca, sin dos del mismo color tocándose (si se tocan, la que se mueve cambia de color). Arrancan a caer cuando el pie entra en pantalla.", "Flores es un experimento: cada mosaico es un par secundario del Master (fondo y forma, 70/30) con su propio programa en loop. Un tercer color solo aparece si forma una terciaria. Dos mosaicos vecinos nunca comparten un color, ni siquiera mientras cambian.", "Los cambios de par pasan siempre por rutas que dejan a la vista un par o una terciaria; terra y amarillo no se tocan nunca porque comparten el naranja.", "Urea es un experimento: el grano va en tiza, como la urea, y no se convierte en planta: cae, hace su onda y se disuelve. Las plantas crecen según la urea que les llega. La vista es isométrica y el campo siempre llena la banda.", "Urea 2 es un experimento: los granos van en tiza y caen de a muchos, con física, hasta llenar el campo a la altura elegida. La mano aparta al pasar y arrastra al apretar; con la pila quieta y sin nadie tocando, la animación se apaga sola."],
-    accesibilidad: "Es un <footer> con listas de links reales. El trigo es decorativo (aria-hidden); el video es decorativo, mudo y sin controles; la frase es texto real, legible por lectores y buscadores. Con movimiento reducido no hay parallax y el video queda quieto en el primer cuadro. En Formas que caen el lienzo es decorativo (aria-hidden) y deja pasar los clics a los links; con movimiento reducido las formas aparecen ya apiladas. En Flores el lienzo también es decorativo; con movimiento reducido los mosaicos quedan quietos y solo cambian al tocarlos, sin animación. En Urea el lienzo es decorativo; con movimiento reducido el campo aparece ya crecido y quieto. En Urea 2 el lienzo es decorativo; con movimiento reducido los granos aparecen ya apilados y no responden al puntero.",
+    accesibilidad: "Es un <footer> con listas de links reales. El trigo es decorativo (aria-hidden); el video es decorativo, mudo y sin controles; la frase es texto real, legible por lectores y buscadores. Con movimiento reducido no hay parallax y el video queda quieto en el primer cuadro. En Urea que revela el dibujo es decorativo (aria-hidden) y con movimiento reducido la pila aparece ya armada. En Formas que caen el lienzo es decorativo (aria-hidden) y deja pasar los clics a los links; con movimiento reducido las formas aparecen ya apiladas. En Flores el lienzo también es decorativo; con movimiento reducido los mosaicos quedan quietos y solo cambian al tocarlos, sin animación. En Urea el lienzo es decorativo; con movimiento reducido el campo aparece ya crecido y quieto. En Urea 2 el lienzo es decorativo; con movimiento reducido los granos aparecen ya apilados y no responden al puntero.",
     dependencias: ["en Formas que caen, Matter.js 0.20 y poly-decomp 0.3 desde CDN, y formas.js"],
     previo: '<div style="height:80vh;display:grid;place-items:center;color:var(--ink-3);font-size:var(--texto-chico)">Final de la página</div>',
     controles: [
@@ -1109,6 +1341,9 @@
       { id: "llenado", tipo: "rango", etiqueta: "Llenado", solo: ["urea2"], unidad: "%", min: 10, max: 80, def: 45, desc: "Hasta qué altura del campo llega la pila. La cantidad de granos sale del área: en pantallas chicas caen menos. Con granos muy chicos en pantallas grandes, el tope es de 4000." },
       { id: "grano", tipo: "rango", etiqueta: "Grano", solo: ["urea2"], unidad: "px", min: 10, max: 40, def: 16, desc: "Diámetro de cada grano (varía un 15% para arriba o abajo). Cambiarlo vacía el campo y lo vuelve a llenar." },
       { id: "mano", tipo: "rango", etiqueta: "Mano", solo: ["urea2"], unidad: "px", min: 40, max: 320, def: 140, desc: "Diámetro de la mano: lo que aparta al pasar y lo que agarra al apretar." },
+      { id: "revelado", tipo: "rango", etiqueta: "Revelado", solo: ["revela"], unidad: "%", min: 20, max: 110, paso: 5, def: 85, desc: "Cuánto del fondo queda a la vista con las bolitas que caen solas. Lo que falta lo completan los clics." },
+      { id: "bolita", tipo: "rango", etiqueta: "Bolita", solo: ["revela"], unidad: "%", min: 15, max: 60, def: 38, desc: "Diámetro de la bolita más grande, en relación al ancho de un módulo; las demás van de ahí a un tercio. Más chicas, el dibujo se lee antes. Cambiarlo vuelve a empezar." },
+      { id: "porClic", tipo: "rango", etiqueta: "Por clic", solo: ["revela"], unidad: "bolitas", min: 1, max: 12, def: 4, desc: "Cuántas bolitas salen en cada clic o toque. Con el botón apretado siguen saliendo de a una." },
       "---",
       { id: "radio", tipo: "rango", etiqueta: "Radio de arriba", unidad: "px", min: 0, max: 56, def: 26, aplica: { var: "--radio", unidad: "px" }, desc: "Radio de las esquinas de arriba." },
       { id: "logo", tipo: "rango", etiqueta: "Logo", unidad: "px", min: 80, max: 260, def: 150, aplica: { var: "--logo", unidad: "px" }, desc: "Ancho del logo completo." },
@@ -1215,7 +1450,19 @@
         '.pf-pie__urea2 { position: relative; flex: 1; min-height: 320px; }',
         '.pf-pie__urea2 canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y; }',
         "",
+        "/* Urea que revela (experimento): el fondo del dibujo mide cinco módulos a lo ancho (en pantallas chicas, tres por dos filas).",
+        "   El alto mínimo deja entrar el dibujo entero y un aire arriba para que caigan las bolitas. */",
+        '.pf-pie[data-variante="revela"] { --pie-tinta: var(--tiza); --pie-fondo: var(--azul); display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; background: var(--azul); color: var(--tiza); }',
+        '.pf-pie[data-variante="revela"] .pf-pie__in { display: grid; gap: 28px; width: 100%; max-width: none; }',
+        '.pf-pie[data-variante="revela"] .pf-pie__cols { flex: 1; max-width: 760px; }',
+        '.pf-pie[data-variante="revela"] .pf-pie__etica { justify-content: flex-end; }',
+        '.pf-pie__revela { position: relative; flex: 1; min-height: calc(100vw / 5 * 1.175 + 96px); }',
+        '.pf-pie__revela canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }',
+        '@media (hover: hover) and (prefers-reduced-motion: no-preference) { .pf-pie__revela canvas { cursor: none; } }',
+        "",
         "@media (max-width: 760px) {",
+        "  .pf-pie__revela { min-height: calc(100vw / 3 * 1.175 * 2 + 96px); }",
+        '  .pf-pie[data-variante="revela"] .pf-pie__etica { justify-content: flex-start; }',
         "  .pf-pie__cols, .pf-pie[data-variante] .pf-pie__cols { grid-template-columns: repeat(2, minmax(0, 1fr)); flex-basis: 100%; }",
         "  .pf-pie[data-variante=\"vida\"] .pf-pie__in { gap: 22px; }",
         "  .pf-pie[data-variante=\"trigo\"] .pf-pie__in { grid-template-columns: 1fr; } .pf-pie[data-variante=\"trigo\"] .pf-pie__der { grid-column: 1; padding-top: 34vw; }",
@@ -1244,16 +1491,18 @@
       if (v === "vida") h += '  <div class="pf-pie__arriba">\n  <a class="pf-pie__logo" href="#" aria-label="Profertil">' + logo + '</a>\n' + cols + '  </div>\n' +
         '  <div class="pf-pie__abajo">\n  <p class="pf-pie__vida" data-anim="ventana">Vida para nuestra tierra</p>\n' + etica + '  </div>\n' + legal;
       if (v === "formas") h += '  <div class="pf-pie__arriba">\n  <a class="pf-pie__logo" href="#" aria-label="Profertil">' + logo + '</a>\n' + cols + '  </div>\n' + etica;
-      if (v === "flores" || v === "urea" || v === "urea2") h += '  <div class="pf-pie__arriba">\n  <a class="pf-pie__logo" href="#" aria-label="Profertil">' + logo + '</a>\n' + cols + '  </div>\n' + etica + legal;
+      if (v === "flores" || v === "urea" || v === "urea2" || v === "revela") h += '  <div class="pf-pie__arriba">\n  <a class="pf-pie__logo" href="#" aria-label="Profertil">' + logo + '</a>\n' + cols + '  </div>\n' + etica + legal;
       h += '</div>\n';
       if (v === "flores") h += '<div class="pf-pie__flores" aria-hidden="true"><canvas></canvas></div>\n';
       if (v === "urea") h += '<div class="pf-pie__urea" aria-hidden="true"><canvas></canvas></div>\n';
       if (v === "urea2") h += '<div class="pf-pie__urea2" aria-hidden="true"><canvas></canvas></div>\n';
+      if (v === "revela") h += '<div class="pf-pie__revela" aria-hidden="true"><canvas></canvas></div>\n';
       if (v === "formas") h += '<canvas class="pf-pie__fisica" aria-hidden="true"></canvas>\n' + legal;
       return h + '</footer>';
     },
     js: function (s) {
       if (s.variante === "institucional") return "";
+      if (s.variante === "revela") return "(" + REVELA.toString() + ")(" + JSON.stringify(opcionesRevela(s)) + ");";
       if (s.variante === "urea2") return "(" + UREA2.toString() + ")(" + JSON.stringify(opcionesUrea2(s)) + ");";
       if (s.variante === "urea") return "(" + UREA.toString() + ")(" + JSON.stringify(opcionesUrea(s)) + ");";
       if (s.variante === "flores") return "(" + FLORES.toString() + ")(" + JSON.stringify(opcionesFlores(s)) + ");";
