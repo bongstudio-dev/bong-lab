@@ -499,6 +499,11 @@ h1, h2, h3, p, figure { margin: 0; }
 .pe-cf .pf-boton-color { background: var(--par-tinta); color: var(--tiza); }
 .pe-cf .pf-boton-color:active { background: color-mix(in srgb, var(--par-tinta) 72%, var(--ink)); }
 .pe-cf__item:focus-visible { outline: 2px solid var(--par-tinta); outline-offset: -8px; }
+/* --n: orden de cada columna; lo usan el escalonado de la subida y, en celular, el mazo. */
+.pe-cf__item { --n: 0; }
+.pe-cf__item:nth-child(2) { --n: 1; }
+.pe-cf__item:nth-child(3) { --n: 2; }
+.pe-cf__item:nth-child(4) { --n: 3; }
 /* Filetes: a la izquierda de cada columna salvo la primera; arrancan a la altura de las fotos, sin tocar el empalme. */
 .pe-cf__item + .pe-cf__item .pe-cf__grupo::before { content: ""; position: absolute; left: 0; top: var(--cf-aire); bottom: 0; width: 1px; background: color-mix(in srgb, var(--par-tinta) 35%, transparent); }
 /* Entrada de la lista, atada al scroll: cada columna (filete, foto, título y botón) sube entera, como una sola pieza, de
@@ -510,16 +515,11 @@ h1, h2, h3, p, figure { margin: 0; }
 @keyframes pe-cf-foto { from { translate: 0 -9.5%; } to { translate: 0 9.5%; } }
 @media (prefers-reduced-motion: no-preference) {
   .pe-cf__lista { --cf-sube: 32svh; --cf-desde: 20svh; --cf-largo: 42svh; --cf-paso: 8svh; --cf-curva: cubic-bezier(.19, 1, .22, 1); }
-  @supports (animation-timeline: view()) {
-    .pe-cf__item { --n: 0; view-timeline: --pe-cf-item block; }
+  @media (min-width: 761px) { @supports (animation-timeline: view()) {
+    .pe-cf__item { view-timeline: --pe-cf-item block; }
     .pe-cf__grupo { animation: pe-cf-sube cubic-bezier(.39, .575, .565, 1) both; animation-timeline: --pe-cf-item;
       animation-range: cover calc(var(--cf-desde) + var(--n) * var(--cf-paso)) cover calc(var(--cf-desde) + var(--n) * var(--cf-paso) + var(--cf-largo)); }
-    @media (min-width: 761px) {
-      .pe-cf__item:nth-child(2) { --n: 1; }
-      .pe-cf__item:nth-child(3) { --n: 2; }
-      .pe-cf__item:nth-child(4) { --n: 3; }
-    }
-  }
+  } }
   /* Respuesta al mouse (ver abajo). */
   .pe-cf__forma { transition: -webkit-mask-size 2s var(--cf-curva), mask-size 2s var(--cf-curva); }
   .pe-cf__forma img { transition: scale 3s var(--cf-curva); }
@@ -535,14 +535,22 @@ h1, h2, h3, p, figure { margin: 0; }
   /* El botón responde con el mouse sobre el botón: si cambiara con toda la columna, al llegar a él no pasaría nada. */
   .pe-cf .pf-boton-color:hover { background: color-mix(in srgb, var(--par-tinta) 72%, var(--ink)); }
 }
-/* Celular y tablet vertical: las columnas se apilan, cada una casi una pantalla, y cada una sube al llegar, con su filete
-   arriba, horizontal. */
+/* Celular y tablet vertical: un mazo. Cada columna es una tarjeta marfil con borde arriba que se pega (sticky) debajo del
+   menú, un poco más abajo que la anterior: la siguiente la tapa y los bordes de las que quedaron atrás siguen a la vista.
+   Adentro no se mueve nada más que la foto. Con movimiento reducido, o en pantallas muy bajas, van una debajo de otra.
+   --cf-tope: dónde se pega la primera. --cf-canto: cuánto asoma cada borde. --cf-tarjeta: alto de la tarjeta; lo que
+   falta hasta el borde de la pantalla deja asomar la siguiente. */
 @media (max-width: 760px) {
   [data-cierre="formas"] .pe-cf { --cf-alto: 36svh; --cf-ancho: 64vw; }
-  .pe-cf__lista { grid-auto-flow: row; }
-  .pe-cf__item { min-height: 86svh; }
-  .pe-cf__grupo { padding: 80px 20px; justify-content: center; }
-  .pe-cf__item + .pe-cf__item .pe-cf__grupo::before { top: 0; right: 0; bottom: auto; width: auto; height: 1px; }
+  .pe-cf__lista { --cf-tope: 76px; --cf-canto: 12px; --cf-tarjeta: 78svh; grid-auto-flow: row; min-height: 0; }
+  .pe-cf__item { min-height: var(--cf-tarjeta); background: var(--bg); }
+  .pe-cf__item + .pe-cf__item { margin: 0 -1px; border: 1px solid color-mix(in srgb, var(--par-tinta) 35%, var(--bg)); border-bottom: 0; border-radius: 26px 26px 0 0; }
+  .pe-cf__grupo { padding: 32px 20px; justify-content: center; }
+  .pe-cf__item + .pe-cf__item .pe-cf__grupo::before { content: none; }
+  @media (min-height: 480px) and (prefers-reduced-motion: no-preference) {
+    /* El margen de abajo compensa el escalón de cada tarjeta: al terminar la lista, el mazo se va entero, con sus bordes. */
+    .pe-cf__item, .pe-cf__item + .pe-cf__item { position: sticky; top: calc(var(--cf-tope) + var(--n) * var(--cf-canto)); margin-bottom: calc((3 - var(--n)) * var(--cf-canto)); }
+  }
 }
 
 /* ── Pie del sitio ── el componente de la librería con la variante del sitio (pie-sitio.js), armado en el navegador. */
