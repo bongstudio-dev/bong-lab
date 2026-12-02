@@ -446,7 +446,7 @@ h1, h2, h3, p, figure { margin: 0; }
    Tres pasos de color: el dominante de las secciones (--par-1) se junta en una Forma sobre el claro del par (--par-2),
    con la frase; ese claro termina en el empalme de Formas del cierre, que cuelga sobre el marfil de fondo del sitio
    (--bg); y en el marfil va la lista, una columna por página interna del eje, separadas por filetes.
-   Cada columna sube entera cuando entra en pantalla, una vez, con una curva que sale rápido y frena largo. Cada foto va
+   Cada columna sube entera con el scroll. Cada foto va
    recortada con una Forma del sistema (máscara armada desde formas.js), siempre a tamaño completo. La foto, más
    alta que la Forma, se corre atada al scroll mientras cruza la pantalla. Todo lo atado al scroll lo mueve el navegador (animation-timeline), sin JS
    por cuadro. Toda la columna es el link. --cf-alto: alto del escenario de la Forma; --cf-ancho: ancho máximo. */
@@ -485,12 +485,14 @@ h1, h2, h3, p, figure { margin: 0; }
 .pe-cf__grupo { position: relative; flex: 1; min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: clamp(24px, 3.4svh, 40px); padding: var(--cf-aire) clamp(16px, 2.4vw, 40px) clamp(72px, 10svh, 120px); }
 /* La Forma va centrada en un escenario de alto fijo: los títulos quedan alineados aunque cada Forma tenga otra proporción. */
 .pe-cf__escena { display: flex; align-items: center; justify-content: center; width: 100%; height: var(--cf-alto); }
-.pe-cf__forma { --t: 100%; position: relative; overflow: hidden; width: min(100%, var(--cf-ancho), calc(var(--cf-alto) * var(--ar))); aspect-ratio: var(--ar);
-  -webkit-mask: var(--mascara) center / var(--t) auto no-repeat; mask: var(--mascara) center / var(--t) auto no-repeat;
-  clip-path: inset(1px); /* en Safari, sin esto asoma un hilo de la foto en el borde de la caja mientras la columna sube */ }
+/* La caja es 8px más grande que la Forma por lado (relleno) y la foto se recorta a 6px del borde: así el borde de la
+   máscara cae siempre en vacío y no asoma ningún hilo de foto mientras la columna se mueve por fracciones de píxel. */
+.pe-cf__forma { --t: 100%; position: relative; flex: none; box-sizing: content-box; padding: 8px; margin: -8px; clip-path: inset(6px);
+  width: min(100%, var(--cf-ancho), calc(var(--cf-alto) * var(--ar))); aspect-ratio: var(--ar);
+  -webkit-mask: var(--mascara) center / var(--t) auto no-repeat content-box border-box; mask: var(--mascara) center / var(--t) auto no-repeat content-box border-box; }
 .pe-cf__forma img { position: absolute; left: 0; top: -12%; width: 100%; height: 124%; object-fit: cover; }
 .pe-cf__forma, .pe-cf__toca { pointer-events: none; }
-.pe-cf__toca { position: absolute; inset: 0; width: 100%; height: 100%; fill: transparent; }
+.pe-cf__toca { position: absolute; left: 8px; top: 8px; width: calc(100% - 16px); height: calc(100% - 16px); fill: transparent; }
 .pe-cf__toca path { pointer-events: fill; }
 .pe-cf__item .pe-h2 { font-size: clamp(28px, 2.6vw, 44px); line-height: 1.02; }
 /* Sobre marfil el botón va lleno, en la tinta del par (la píldora tiza es solo para color o foto). */
@@ -499,19 +501,24 @@ h1, h2, h3, p, figure { margin: 0; }
 .pe-cf__item:focus-visible { outline: 2px solid var(--par-tinta); outline-offset: -8px; }
 /* Filetes: a la izquierda de cada columna salvo la primera; arrancan a la altura de las fotos, sin tocar el empalme. */
 .pe-cf__item + .pe-cf__item .pe-cf__grupo::before { content: ""; position: absolute; left: 0; top: var(--cf-aire); bottom: 0; width: 1px; background: color-mix(in srgb, var(--par-tinta) 35%, transparent); }
-/* Entrada de la lista, por tiempo y una sola vez: cada columna (filete, foto, título y botón) sube entera, como una sola
-   pieza, de izquierda a derecha. La columna (.pe-cf__item) queda quieta y recorta; viaja el grupo de adentro. El JS pone
-   .is-dentro cuando la columna ya asomó lo suficiente para que se vea el movimiento completo.
-   --cf-sube: cuánto sube. --cf-paso: retraso entre una columna y la siguiente. */
+/* Entrada de la lista, atada al scroll: cada columna (filete, foto, título y botón) sube entera, como una sola pieza, de
+   izquierda a derecha, y vuelve si se scrollea para atrás. La columna (.pe-cf__item) queda quieta, recorta y da el
+   recorrido (view-timeline); viaja el grupo de adentro. Sin animaciones atadas al scroll, todo está en su lugar.
+   --cf-sube: cuánto sube. --cf-desde: cuánto asomó la columna cuando empieza. --cf-largo: scroll que dura la subida.
+   --cf-paso: scroll entre una columna y la siguiente. */
+@keyframes pe-cf-sube { from { translate: 0 var(--cf-sube); } to { translate: 0 0; } }
 @keyframes pe-cf-foto { from { translate: 0 -9.5%; } to { translate: 0 9.5%; } }
 @media (prefers-reduced-motion: no-preference) {
-  .pe-cf__lista { --cf-sube: 22svh; --cf-paso: .1s; --cf-curva: cubic-bezier(.19, 1, .22, 1); }
-  .pe-cf__grupo { translate: 0 var(--cf-sube); transition: translate 1s var(--cf-curva); }
-  .is-dentro .pe-cf__grupo { translate: 0 0; }
-  @media (min-width: 761px) {
-    .pe-cf__item:nth-child(2) .pe-cf__grupo { transition-delay: var(--cf-paso); }
-    .pe-cf__item:nth-child(3) .pe-cf__grupo { transition-delay: calc(var(--cf-paso) * 2); }
-    .pe-cf__item:nth-child(4) .pe-cf__grupo { transition-delay: calc(var(--cf-paso) * 3); }
+  .pe-cf__lista { --cf-sube: 32svh; --cf-desde: 20svh; --cf-largo: 42svh; --cf-paso: 8svh; --cf-curva: cubic-bezier(.19, 1, .22, 1); }
+  @supports (animation-timeline: view()) {
+    .pe-cf__item { --n: 0; view-timeline: --pe-cf-item block; }
+    .pe-cf__grupo { animation: pe-cf-sube cubic-bezier(.39, .575, .565, 1) both; animation-timeline: --pe-cf-item;
+      animation-range: cover calc(var(--cf-desde) + var(--n) * var(--cf-paso)) cover calc(var(--cf-desde) + var(--n) * var(--cf-paso) + var(--cf-largo)); }
+    @media (min-width: 761px) {
+      .pe-cf__item:nth-child(2) { --n: 1; }
+      .pe-cf__item:nth-child(3) { --n: 2; }
+      .pe-cf__item:nth-child(4) { --n: 3; }
+    }
   }
   /* Respuesta al mouse (ver abajo). */
   .pe-cf__forma { transition: -webkit-mask-size 2s var(--cf-curva), mask-size 2s var(--cf-curva); }
@@ -884,16 +891,14 @@ main + .pf-pie { position: relative; z-index: 3; margin-top: -26px; }
     cfFormas.forEach(function (el) {
       var F = window.FORMAS[el.dataset.formaCierre]; if (!F) return;
       var vb = F.vb.split(" ").map(Number);
-      var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + F.vb + '">' + F.d + "</svg>";
+      // La Forma industria son dos piezas que se tocan justo en el borde: en la máscara la chica baja un poco más y se
+      // solapan, así no se ve la unión mientras la columna se mueve.
+      var d = F.d.replace("39.4724V77.4833H", "39.4724V80H");
+      var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + F.vb + '">' + d + "</svg>";
       el.style.setProperty("--ar", vb[2] / vb[3]);
       el.style.setProperty("--mascara", 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")');
       el.insertAdjacentHTML("beforeend", '<svg class="pe-cf__toca" viewBox="' + F.vb + '" aria-hidden="true">' + F.d + "</svg>");
     });
-    // Entrada de las columnas: se mira la columna, que no se mueve (viaja el grupo de adentro).
-    var cfVer = new IntersectionObserver(function (es) {
-      es.forEach(function (e) { if (e.isIntersecting) { cfVer.unobserve(e.target); e.target.classList.add("is-dentro"); } });
-    }, { rootMargin: "0px 0px -56% 0px" });
-    document.querySelectorAll(".pe-cf__item").forEach(function (it) { cfVer.observe(it); });
   }
 
   var quieto = matchMedia("(prefers-reduced-motion: reduce)");
