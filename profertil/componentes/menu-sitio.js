@@ -33,7 +33,7 @@
           { n: "Innovación y desarrollo", d: "Ensayos, publicaciones técnicas y herramientas para el campo.", f: VI + "16.webp",
             h: [{ n: "Red de ensayos", e: "https://fauno.ai/ensayos/?company=Profertil" }, { n: "Biblioteca Virtual", r: "biblioteca/" }, { n: "AgroHub" }] }
         ] },
-      { id: "sostenibilidad", nombre: "Sostenibilidad", bajada: "El cuidado del ambiente, el suelo y la comunidad que nos rodea.", breve: "Ambiente, suelo y comunidad", foto: VI + "15.webp", r: "portada-eje/",
+      { id: "sostenibilidad", nombre: "Sostenibilidad", bajada: "El cuidado del ambiente, el suelo y la comunidad que nos rodea.", breve: "Ambiente, suelo y comunidad", foto: VI + "15.webp",
         items: [
           { n: "Reporte de Sostenibilidad", d: "Los resultados y compromisos del último año.", f: VI + "01.webp", e: "https://rs.profertil.com.ar/" },
           { n: "Certificaciones", d: "Las normas y programas que avalan cómo trabajamos.", f: PL + "15.webp" },
