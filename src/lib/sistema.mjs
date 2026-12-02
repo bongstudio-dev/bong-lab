@@ -81,6 +81,10 @@ export const PIE = {
   js: PIE_SITIO.js(PIE_COMP),
 };
 
+// --- Menú del sitio: profertil/componentes/menu-sitio.js, que comparten la portada de eje y la navegación en dock ---
+export const MENU = (() => { const ctx = {}; ctx.window = ctx; vm.createContext(ctx);
+  vm.runInContext(fs.readFileSync(path.join(COMP, "menu-sitio.js"), "utf8"), ctx); return ctx.MENU_SITIO; })();
+
 // Arma el script de una página: su archivo de src/paginas con los datos puestos en sus marcas (/*__NOMBRE__*/...).
 // Si una marca no está, el build se frena: así un cambio en el script no deja una página sin datos.
 export function armar(codigo, reemplazos) {

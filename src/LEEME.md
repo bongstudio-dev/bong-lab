@@ -74,6 +74,9 @@ carpeta de `novedades/`, como `fotos` o `notas`).
   `pastillas-tweak`. `tokens.css` sale de `componentes/fuente/generar-tokens.py`.
 - `profertil/componentes/barra-vista.js` (la barra de vista de las listas) y `profertil/buscador/alcance.js` son
   archivos estáticos que cargan las páginas.
+- El menú del sitio (secciones, páginas y links, según el mapa de arquitectura v1) está en
+  `profertil/componentes/menu-sitio.js`. Lo leen la barra de las páginas (`Barra.astro`), la portada de eje y la
+  navegación en dock. Cada página dice su sección con `actual`. Lo que no tiene prototipo queda como texto.
 - El pie del sitio se elige en `profertil/componentes/pie-sitio.js` (variante y links). Su animación sale en
   `componentes/pie-sitio-anima.js`, un solo archivo para todas las páginas.
 - El pie y la transición se toman de la librería al armar (`c/pie.js` y `c/transicion-navegacion.js`): un ajuste en la

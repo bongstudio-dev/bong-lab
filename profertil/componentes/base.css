@@ -200,6 +200,7 @@ a.pf-etiqueta { text-decoration: none; }
 .pf-barra__menu { display: flex; gap: 2px; padding: 7px; border-radius: 999px; background: var(--foto-fondo); border: 1px solid var(--foto-borde); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); transition: opacity 220ms ease; }
 .pf-barra__menu > * { padding: 7px 14px; border: 0; border-radius: 999px; background: none; color: var(--foto-texto); font: 400 var(--texto-chico)/1.5 var(--f-body); white-space: nowrap; cursor: pointer; transition: background 200ms ease, color 200ms ease; }
 .pf-barra__menu > [aria-current] { background: var(--tiza); color: var(--azul); font-weight: 500; }
+.pf-barra__menu > span { cursor: default; }
 .pf-barra__menu-mobile { display: none; align-items: center; gap: 8px; padding: 8px 14px; color: var(--tiza); font-size: var(--texto-chico); transition: opacity 220ms ease; }
 .pf-barra__menu-mobile i { display: grid; grid-template-columns: repeat(2, 7px); gap: 3px; }
 .pf-barra__menu-mobile i b { width: 7px; height: 7px; border-radius: 999px; border: 1.5px solid currentColor; }
@@ -227,7 +228,9 @@ a.pf-etiqueta { text-decoration: none; }
 .pf-barra__nav.pf-buscando .pf-barra__cerrar { opacity: 1; visibility: visible; transform: translateY(-50%); transition: opacity 220ms ease 120ms, transform var(--t-buscador) var(--ease), background 200ms ease, color 200ms ease; }
 /* Menú de muestra (Novedades): en pantallas medianas queda solo la página actual.
    Menú que se usa para navegar (.pf-barra__menu--deslizable): nunca esconde ítems; en mobile se desliza de costado. */
-@media (max-width: 900px) { .pf-barra__menu:not(.pf-barra__menu--deslizable) > :not([aria-current]) { display: none; } }
+@media (max-width: 980px) {
+  .pf-barra__menu:not(.pf-barra__menu--deslizable) > :not([aria-current]), .pf-barra__menu:not(.pf-barra__menu--deslizable, :has(> [aria-current])) { display: none; }
+}
 @media (max-width: 640px) {
   .pf-barra__menu { display: none; }
   .pf-barra__menu-mobile { display: inline-flex; border-radius: 999px; background: var(--foto-fondo); border: 1px solid var(--foto-borde); }

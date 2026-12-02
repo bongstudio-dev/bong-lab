@@ -18,6 +18,7 @@ import COMUN from "../paginas/biblioteca/comun.js?raw";
 interface Props {
   titulo: string; descripcion: string; firma: { nombre: string; que: string; contexto: string };
   alcance: { seccion: string; nombre: string; en: string };
+  seccion: string;                                // la sección del menú donde está la página (menu-sitio.js)
   saltar: string; busca: { etiqueta: string; placeholder: string };
   h1: string; bajada: string; vaciar: string;
   docs: unknown[]; grupos: unknown[]; pag?: Record<string, unknown>; css?: string;
@@ -45,7 +46,7 @@ const script = armar(JS, {
 
 <a class="pf-saltar" href="#pf-lista">{p.saltar}</a>
 
-<Barra busca={p.busca} cuenta />
+<Barra actual={p.seccion} busca={p.busca} cuenta />
 
 <header class="pf-bh" id="pf-cab">
   <h1>{p.h1}</h1>

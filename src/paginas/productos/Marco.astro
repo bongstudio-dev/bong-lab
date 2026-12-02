@@ -48,7 +48,7 @@ const url = new URL(Astro.url.pathname, Astro.site);
   <Simbolos badge />
   <a class="pf-saltar" href="#pf-lista">{saltar}</a>
   <div class="pr-fondo" aria-hidden="true" data-foto={sitio(foto)}>{cfgFondo ? <canvas class="pr-fondo__lienzo"></canvas> : <img src={sitio(foto)} alt="" fetchpriority="high" />}</div>
-  <Barra actual="Productos y Servicios" actualEnlace={sitio("productos/")} busca={{ etiqueta: "Buscar productos", placeholder: "Buscá un producto, cultivo o nutriente" }} cuenta={lista} />
+  <Barra actual="comercial" busca={{ etiqueta: "Buscar productos", placeholder: "Buscá un producto, cultivo o nutriente" }} cuenta={lista} />
   <section class="pf-campo-cab pr-cab">
     <header class="pf-bh" id="pf-cab"><slot name="cab" /></header>
   </section>

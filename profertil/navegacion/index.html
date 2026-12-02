@@ -172,7 +172,7 @@ img { display: block; max-width: 100%; }
 .pf-dock__movil i b:nth-child(4) { --pf-dx: -1; --pf-dy: -1; }
 .pf-dock__movil svg { position: absolute; left: 15.5px; top: calc(50% - 7px); width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; opacity: var(--pf-x); transform: rotate(calc((var(--pf-x) - 1) * var(--pf-giro) * 45deg)) scale(calc(1 - (1 - var(--pf-x)) * var(--pf-giro) * .4)); pointer-events: none; }
 .pf-dock__movil:active { background: color-mix(in srgb, var(--azul) 86%, #000); }
-@media (max-width: 860px) {
+@media (max-width: 980px) {
   .pf-dock .pf-barra__menu { display: none; }
   .pf-dock .pf-barra__menu-mobile { display: inline-flex; border-radius: 999px; }
 }
@@ -182,7 +182,7 @@ img { display: block; max-width: 100%; }
 .pf-dock__panel-in { width: min(100% - 32px, 1320px); margin-inline: auto; padding: 8px 0 28px; }
 .pf-dock__vista { animation: pf-dock-entra var(--dock-t) var(--ease) both; }
 .pf-dock__vista > * { animation: pf-dock-sube var(--dock-t) var(--ease) backwards; }
-.pf-dock__vista > :nth-child(2) { animation-delay: 40ms; } .pf-dock__vista > :nth-child(3) { animation-delay: 80ms; } .pf-dock__vista > :nth-child(4) { animation-delay: 120ms; } .pf-dock__vista > :nth-child(5) { animation-delay: 160ms; }
+.pf-dock__vista > :nth-child(2) { animation-delay: 40ms; } .pf-dock__vista > :nth-child(3) { animation-delay: 80ms; } .pf-dock__vista > :nth-child(4) { animation-delay: 120ms; } .pf-dock__vista > :nth-child(5) { animation-delay: 160ms; } .pf-dock__vista > :nth-child(6) { animation-delay: 200ms; }
 @keyframes pf-dock-entra { from { opacity: 0; } to { opacity: 1; } }
 @keyframes pf-dock-sube { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 
@@ -196,6 +196,10 @@ img { display: block; max-width: 100%; }
 /* Flechas cortas. Base sin especificidad: cada pieza la ajusta si hace falta. */
 :where(.pf-dock__panel) svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .pf-ir svg, .pf-ext svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; transition: transform 240ms var(--ease); }
+
+.pf-tarjeta li svg, .pf-b__hijos svg { width: 13px; height: 13px; color: var(--ink-3); }
+/* Páginas sin prototipo todavía: están en el menú, sin destino. */
+.pf-dock__panel a:not([href]) { cursor: default; }
 
 /* Columna de presentación de la sección (las dos propuestas). */
 .pf-sec { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 14px 8px 0 0; }
@@ -216,14 +220,11 @@ img { display: block; max-width: 100%; }
   .pf-tarjeta__foto:hover .pf-ir svg, .pf-tarjeta__foto.pf-ir:hover svg { transform: translateX(3px); }
 }
 .pf-tarjeta ul { list-style: none; margin: 0; padding: 0 4px; display: grid; gap: 2px; }
-.pf-tarjeta li a { display: inline-flex; padding: 3px 0; color: var(--ink-2); font-size: var(--texto-chico); transition: color 200ms ease; }
+.pf-tarjeta li a { display: inline-flex; align-items: center; gap: 4px; padding: 3px 0; color: var(--ink-2); font-size: var(--texto-chico); transition: color 200ms ease; }
 @media (hover: hover) and (pointer: fine) { .pf-tarjeta li a:hover { color: var(--azul); } }
 .pf-nota__fecha { color: var(--ink-3); font-size: var(--texto-mini); padding: 0 4px; }
 .pf-nota__titulo { padding: 0 4px; font: 500 var(--texto-chico)/1.35 var(--f-body); color: var(--ink); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .pf-tarjeta--nota .pf-tarjeta__foto::after { background: rgba(0, 0, 0, 0); }
-.pf-a__links { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
-.pf-a__links a { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: var(--radio-control); border: 1px solid var(--line); color: var(--ink); font-size: var(--texto-chico); transition: background 200ms ease; }
-@media (hover: hover) and (pointer: fine) { .pf-a__links a:hover { background: var(--bg); } .pf-a__links a:hover svg { transform: translateX(3px); } }
 
 /* ---------- Propuesta B: foto de sección ---------- */
 .pf-b { display: grid; grid-template-columns: minmax(200px, .75fr) minmax(0, 1.2fr) minmax(0, 1.35fr); gap: 12px 28px; align-items: start; }
@@ -234,9 +235,8 @@ img { display: block; max-width: 100%; }
 .pf-b__fila svg { opacity: 0; transform: translateX(-6px); transition: opacity 200ms ease, transform 300ms var(--ease); }
 .pf-b__lista > li.pf-sel > .pf-b__fila { color: var(--azul); padding-left: 10px; }
 .pf-b__lista > li.pf-sel > .pf-b__fila svg { opacity: 1; transform: none; }
-.pf-b__fila--extra { font-size: var(--texto-cuerpo); color: var(--ink-2); }
 .pf-b__hijos { list-style: none; margin: -4px 0 0; padding: 0 4px 12px 10px; display: flex; flex-wrap: wrap; gap: 4px 14px; }
-.pf-b__hijos a { color: var(--ink-2); font-size: var(--texto-chico); transition: color 200ms ease; }
+.pf-b__hijos a { display: inline-flex; align-items: center; gap: 4px; color: var(--ink-2); font-size: var(--texto-chico); transition: color 200ms ease; }
 @media (hover: hover) and (pointer: fine) { .pf-b__hijos a:hover { color: var(--azul); } }
 .pf-b__foto { position: relative; aspect-ratio: 5 / 4; border-radius: var(--radio-media); overflow: hidden; background: var(--bg); }
 .pf-b__foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.04); transition: opacity 420ms ease, transform 900ms var(--ease); }
@@ -267,15 +267,16 @@ img { display: block; max-width: 100%; }
 .pf-m-pant { padding-top: 0; }
 .pf-m-pant.pf-sale { position: absolute; left: 0; right: 0; pointer-events: none; }
 
-/* Nivel 1: las secciones. Filas grandes, con su foto y una línea de qué hay adentro. */
+/* Nivel 1: las siete secciones, con su foto y una línea de qué hay adentro. Las filas miden 60 px para que el menú entre
+   entero en la primera pantalla. */
 .pf-m-secs { list-style: none; margin: 0; padding: 0; }
 .pf-m-secs li + li { border-top: 1px solid var(--line); }
-.pf-m-secs button { display: grid; grid-template-columns: 56px minmax(0, 1fr) 20px; align-items: center; column-gap: 14px; width: 100%; min-height: 68px; padding: 6px 0; border: 0; background: none; text-align: left; cursor: pointer;
+.pf-m-secs button { display: grid; grid-template-columns: 48px minmax(0, 1fr) 20px; align-items: center; column-gap: 14px; width: 100%; min-height: 60px; padding: 6px 0; border: 0; background: none; text-align: left; cursor: pointer;
   -webkit-user-select: none; user-select: none; transition: opacity 120ms ease; }
 .pf-m-secs button:active { opacity: .6; }
-.pf-m-secs img { width: 56px; height: 56px; border-radius: 14px; object-fit: cover; }
+.pf-m-secs img { width: 48px; height: 48px; border-radius: 14px; object-fit: cover; }
 .pf-m-secs b { display: block; font: 500 20px/1.2 var(--f-body); color: var(--ink); letter-spacing: -.01em; }
-.pf-m-secs small { display: -webkit-box; margin-top: 4px; font-size: var(--texto-chico); line-height: 1.35; color: var(--ink-2); -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.pf-m-secs small { display: -webkit-box; margin-top: 2px; font-size: var(--texto-chico); line-height: 1.35; color: var(--ink-2); -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
 .pf-m-secs button > svg { width: 20px; height: 20px; color: var(--ink-3); }
 
 /* Utilidad: botones de 48 px en dos columnas, no pastillas apretadas. */
@@ -312,12 +313,11 @@ img { display: block; max-width: 100%; }
   .pf-a { grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); }
   .pf-a > .pf-sec { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; align-items: center; padding: 6px 0 8px; }
   .pf-a > .pf-sec p { flex: 1 1 260px; max-width: none; }
-  .pf-a__links { grid-column: 1 / -1; }
   .pf-b { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
   .pf-b > .pf-sec { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; align-items: center; padding: 6px 0 0; }
   .pf-b > .pf-sec p { flex: 1 1 260px; max-width: none; }
 }
-@media (max-width: 860px) {
+@media (max-width: 980px) {
   .pf-dock__panel { overflow-x: hidden; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
   .pf-dock__panel-in { padding: 0 0 calc(24px + env(safe-area-inset-bottom, 0px)); }
   .pf-dock .pf-alc__panel:not([hidden]) { display: block; padding-top: 4px; }
@@ -338,7 +338,7 @@ img { display: block; max-width: 100%; }
 .pf-prop .pf-selector__ind { position: absolute; z-index: -1; top: 3px; bottom: 3px; left: 0; border-radius: 999px; background: var(--tiza); transition: transform var(--t-vista) var(--curva-vista), width var(--t-vista) var(--curva-vista); }
 .pf-prop button { padding: 7px 14px; border: 0; border-radius: 999px; background: transparent; color: var(--tiza); cursor: pointer; white-space: nowrap; transition: color 240ms ease; }
 .pf-prop button[aria-pressed="true"] { color: var(--ink); font-weight: 500; }
-@media (max-width: 860px) { .pf-prop { display: none; } }
+@media (max-width: 980px) { .pf-prop { display: none; } }
 </style>
 </head>
 <body>
@@ -393,40 +393,13 @@ img { display: block; max-width: 100%; }
   </div>
 </div>
 
+<script src="../componentes/menu-sitio.js"></script>
 <script>
-/* ---------- Contenido: árbol del mapa v0 (puede cambiar, es para diagramar) ---------- */
-const F = '../sala-de-prensa/fotos/';
-const N = '../novedades/fotos/mini/';
-const SECCIONES = [
-  { id: 'empresa', nombre: 'Empresa', bajada: 'Quiénes somos, qué producimos y las reglas con las que trabajamos.', foto: F + 'oficinas-de-buenos-aires/01.webp',
-    items: [
-      { n: 'Quiénes somos', d: 'Historia, accionistas y equipo directivo.', f: F + 'oficinas-de-buenos-aires/02.webp' },
-      { n: 'Qué hacemos', d: 'Producción de urea y amoníaco en Bahía Blanca.', f: F + 'planta-ingeniero-white/03.webp' },
-      { n: 'Personas, Cultura y Tecnología', d: 'Cómo trabajamos y quiénes lo hacen posible.', f: F + 'planta-ingeniero-white/07.webp' },
-      { n: 'Compliance', d: 'Integridad, ética y canales de denuncia.', f: F + 'oficinas-de-buenos-aires/03.webp', h: ['Código de conducta ética para terceros'] },
-    ] },
-  { id: 'sostenibilidad', nombre: 'Sostenibilidad', bajada: 'El cuidado del ambiente, el suelo y la comunidad que nos rodea.', foto: F + 'profertil-en-el-campo/01.webp',
-    items: [
-      { n: 'Medioambiente y Seguridad', d: 'Gestión ambiental y seguridad de procesos.', f: F + 'planta-ingeniero-white/05.webp' },
-      { n: 'Agricultura sustentable', d: 'Ensayos, tecnología y formación para el campo.', f: F + 'profertil-en-el-campo/02.webp', h: ['Agtech', 'Red de Ensayos', 'Biblioteca Virtual', 'Programas de Capacitación'] },
-      { n: 'Comunidad', d: 'Programas con escuelas, huertas y vecinos.', f: F + 'vida-para-tierra/03.webp', h: ['Programa de Huertas', 'Visitas a Planta'] },
-    ] },
-  { id: 'productos', nombre: 'Productos y servicios', bajada: 'Fertilizantes para el agro y la industria, con atención en todo el país.', foto: F + 'urea/01.webp',
-    items: [
-      { n: 'Agro', d: 'Nitrogenados y mezclas por cultivo.', f: F + 'profertil-en-el-campo/04.webp' },
-      { n: 'Industrial', d: 'Urea y amoníaco para uso industrial.', f: F + 'urea/02.webp' },
-      { n: 'Servicios', d: 'Asesoramiento técnico y diagnóstico de suelos.', f: F + 'profertil-en-el-campo/05.webp' },
-      { n: 'Gestión de clientes', d: 'Pedidos, cuentas y documentación.', f: F + 'terminales-norte/01.webp' },
-    ],
-    links: ['Catálogo por línea y por cultivo', 'Hojas de seguridad', 'Atención regional', 'Logística'] },
-  { id: 'novedades', nombre: 'Novedades', bajada: 'Lo último de la empresa, el campo y la comunidad.', notas: [
-      { t: '¡Ya está disponible nuestro Reporte de Sostenibilidad 2025!', fe: '31 jul 2026', f: N + 'comunicacion-institucional--ya-esta-disponible-nuestro-reporte-de-sostenibilidad-2025.webp' },
-      { t: 'La urea granulada de Profertil obtiene la Verificación de su Huella de carbono', fe: '30 jul 2026', f: N + 'la-urea-granulada-de-profertil-obtiene-la-verificacion-de-su-huella-de-carbono.webp' },
-      { t: 'Profertil recibió a su visitante número 60.000', fe: '30 jun 2026', f: N + 'profertil-recibio-a-su-visitante-numero-60-000.webp' },
-      { t: 'Donación al CFP N°401 que fortalece la formación en oficios', fe: '23 abr 2026', f: N + 'donacion-al-cfp-n401-que-fortalece-la-formacion-en-oficios.webp' },
-    ] },
-];
-const UTIL = [['Sala de prensa'], ['Inversores'], ['Proveedores'], ['Contacto'], ['Sumate a nuestro equipo', true]];
+/* ---------- Contenido: el menú del sitio (../componentes/menu-sitio.js), el mismo de la barra de las páginas ---------- */
+const R = '../', M = window.MENU_SITIO;
+const SECCIONES = M.secciones, UTIL = M.utilidad;
+const ir = (x) => M.link(x, R);          // el destino; sin página todavía, nada
+const IC = (x) => (x.e ? EXT : IR);      // externo: flecha en diagonal
 
 /* ---------- Íconos ---------- */
 const IR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12h10M13 8l4 4-4 4"/></svg>';
@@ -438,52 +411,51 @@ const $ = (s) => document.querySelector(s);
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const dock = $('#pf-top'), caja = $('#caja'), nav = $('#pf-nav'), panel = $('#panel'), panelIn = $('#panelIn'), vistas = $('#vistas'), slot = $('#buscaSlot');
 const menu = $('#menu'), scrim = $('#scrim'), movil = $('#movil'), busca = $('#pf-busca');
-const MQ = matchMedia('(max-width: 860px)');
+const MQ = matchMedia('(max-width: 980px)');
 const esMovil = () => MQ.matches;
 const quieto = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 let V = new URLSearchParams(location.search).get('v') === 'b' ? 'b' : 'a';
 let abierta = null;   // id de la sección, 'menu' (celular) o 'busca'
 
 /* ---------- Piezas ---------- */
-const sec = (s) => `<div class="pf-sec"><h2>${esc(s.nombre)}</h2><p>${esc(s.bajada)}</p><a class="pf-ir" href="#">Ver todo${IR}</a></div>`;
-const pie = () => `<div class="pf-dock__pie">${UTIL.map(([t, ext]) => `<a class="${ext ? 'pf-ext' : 'pf-ir'}" href="#">${esc(t)}${ext ? EXT : ''}</a>`).join('')}<span>Profertil · Bahía Blanca, Argentina</span></div>`;
-const tarjeta = (it) => `<div class="pf-tarjeta"><a class="pf-tarjeta__foto pf-ir" href="#"><img src="${it.f}" alt="" loading="lazy"><span class="pf-tarjeta__nombre">${esc(it.n)}${IR}</span></a>${it.h ? `<ul>${it.h.map((h) => `<li><a href="#">${esc(h)}</a></li>`).join('')}</ul>` : ''}</div>`;
-const nota = (n) => `<a class="pf-tarjeta pf-tarjeta--nota" href="#"><span class="pf-tarjeta__foto"><img src="${n.f}" alt="" loading="lazy"></span><span class="pf-nota__fecha">${n.fe}</span><span class="pf-nota__titulo">${esc(n.t)}</span></a>`;
+const sec = (s) => `<div class="pf-sec"><h2>${esc(s.nombre)}</h2><p>${esc(s.bajada)}</p>${s.r ? `<a class="pf-ir"${ir(s)}>Ver todo${IR}</a>` : ''}</div>`;
+const pie = () => `<div class="pf-dock__pie">${UTIL.map((u) => `<a class="pf-ir"${ir(u)}>${esc(u.n)}</a>`).join('')}<span>Profertil · Bahía Blanca, Argentina</span></div>`;
+const hijo = (h) => `<a${ir(h)}>${esc(h.n)}${h.e ? EXT : ''}</a>`;
+const tarjeta = (it) => `<div class="pf-tarjeta"><a class="pf-tarjeta__foto ${it.e ? 'pf-ext' : 'pf-ir'}"${ir(it)}><img src="${R + it.f}" alt="" loading="lazy"><span class="pf-tarjeta__nombre">${esc(it.n)}${it.r || it.e ? IC(it) : ''}</span></a>${it.h ? `<ul>${it.h.map((h) => `<li>${hijo(h)}</li>`).join('')}</ul>` : ''}</div>`;
+const nota = (n) => `<a class="pf-tarjeta pf-tarjeta--nota"${ir(n)}><span class="pf-tarjeta__foto"><img src="${R + n.f}" alt="" loading="lazy"></span><span class="pf-nota__fecha">${n.fe}</span><span class="pf-nota__titulo">${esc(n.t)}</span></a>`;
 
 function vistaA(s) {
   const cosas = s.notas ? s.notas.map(nota) : s.items.map(tarjeta);
-  const links = s.links ? `<div class="pf-a__links">${s.links.map((l) => `<a class="pf-ir" href="#">${esc(l)}${IR}</a>`).join('')}</div>` : '';
-  return `<div class="pf-dock__vista pf-a" style="--n:${cosas.length}">${sec(s)}${cosas.join('')}${links}</div>${pie()}`;
+  return `<div class="pf-dock__vista pf-a" style="--n:${cosas.length}">${sec(s)}${cosas.join('')}</div>${pie()}`;
 }
 function vistaB(s) {
   const filas = s.notas
-    ? s.notas.map((n, i) => `<li data-i="${i}"${i ? '' : ' class="pf-sel"'}><a class="pf-b__fila" href="#"><span>${esc(n.t)}<small>${n.fe}</small></span>${IR}</a></li>`)
-    : s.items.map((it, i) => `<li data-i="${i}"${i ? '' : ' class="pf-sel"'}><a class="pf-b__fila" href="#">${esc(it.n)}${IR}</a>${it.h ? `<ul class="pf-b__hijos">${it.h.map((h) => `<li><a href="#">${esc(h)}</a></li>`).join('')}</ul>` : ''}</li>`);
-  const extra = s.links ? s.links.map((l) => `<li><a class="pf-b__fila pf-b__fila--extra" href="#">${esc(l)}${IR}</a></li>`) : [];
+    ? s.notas.map((n, i) => `<li data-i="${i}"${i ? '' : ' class="pf-sel"'}><a class="pf-b__fila"${ir(n)}><span>${esc(n.t)}<small>${n.fe}</small></span>${IR}</a></li>`)
+    : s.items.map((it, i) => `<li data-i="${i}"${i ? '' : ' class="pf-sel"'}><a class="pf-b__fila"${ir(it)}>${esc(it.n)}${it.r || it.e ? IC(it) : ''}</a>${it.h ? `<ul class="pf-b__hijos">${it.h.map((h) => `<li>${hijo(h)}</li>`).join('')}</ul>` : ''}</li>`);
   const lista = s.notas ? s.notas : s.items;
-  const fotos = lista.map((it, i) => `<img src="${it.f}" alt="" data-i="${i}"${i === 0 ? ' class="pf-ve"' : ''}>`).join('');
+  const fotos = lista.map((it, i) => `<img src="${R + it.f}" alt="" data-i="${i}"${i === 0 ? ' class="pf-ve"' : ''}>`).join('');
   const t0 = s.notas ? { b: 'Novedades', s: lista[0].fe } : { b: lista[0].n, s: lista[0].d };
-  return `<div class="pf-dock__vista pf-b${s.notas ? ' pf-b--notas' : ''}">${sec(s)}<ul class="pf-b__lista">${filas.join('')}${extra.join('')}</ul><div class="pf-b__foto">${fotos}<div class="pf-b__pie"><b>${esc(t0.b)}</b><span>${esc(t0.s)}</span></div></div></div>${pie()}`;
+  return `<div class="pf-dock__vista pf-b${s.notas ? ' pf-b--notas' : ''}">${sec(s)}<ul class="pf-b__lista">${filas.join('')}</ul><div class="pf-b__foto">${fotos}<div class="pf-b__pie"><b>${esc(t0.b)}</b><span>${esc(t0.s)}</span></div></div></div>${pie()}`;
 }
 
 /* Celular, nivel 1: las secciones y la utilidad. */
 function movilMenu() {
-  const filas = SECCIONES.map((s) => `<li><button type="button" data-sec="${s.id}"><img src="${s.foto || s.notas[0].f}" alt=""><span><b>${esc(s.nombre)}</b><small>${esc(s.bajada)}</small></span>${DER}</button></li>`).join('');
-  const util = UTIL.map(([t, ext]) => `<a href="#">${esc(t)}${ext ? EXT : IR}</a>`).join('');
+  const filas = SECCIONES.map((s) => `<li><button type="button" data-sec="${s.id}"><img src="${R + (s.foto || s.notas[0].f)}" alt=""><span><b>${esc(s.nombre)}</b><small>${esc(s.breve)}</small></span>${DER}</button></li>`).join('');
+  const util = UTIL.map((u) => `<a${ir(u)}>${esc(u.n)}${u.r || u.e ? IC(u) : ''}</a>`).join('');
   return `<ul class="pf-m-secs">${filas}</ul><nav class="pf-m-util" aria-label="Más">${util}</nav>`;
 }
 /* Celular, nivel 2: una sección. */
 function movilSec(s) {
   const subs = s.notas
-    ? s.notas.map((n) => `<li><a href="#"><img src="${n.f}" alt="" loading="lazy"><span><b>${esc(n.t)}</b><small>${n.fe}</small></span>${IR}</a></li>`)
-    : s.items.map((it) => `<li><a href="#"><img src="${it.f}" alt="" loading="lazy"><span><b>${esc(it.n)}</b><small>${esc(it.d)}</small></span>${IR}</a></li>`);
-  const mas = s.notas ? [] : s.items.flatMap((it) => it.h || []).concat(s.links || []);
+    ? s.notas.map((n) => `<li><a${ir(n)}><img src="${R + n.f}" alt="" loading="lazy"><span><b>${esc(n.t)}</b><small>${n.fe}</small></span>${IR}</a></li>`)
+    : s.items.map((it) => `<li><a${ir(it)}><img src="${R + it.f}" alt="" loading="lazy"><span><b>${esc(it.n)}</b><small>${esc(it.d)}</small></span>${it.r || it.e ? IC(it) : ''}</a></li>`);
+  const mas = s.notas ? [] : s.items.flatMap((it) => it.h || []);
   const todo = s.notas ? 'Ver todas las novedades' : 'Ver todo ' + s.nombre;
   return `<button class="pf-m-volver" type="button" data-volver>${IZQ}Menú</button>` +
     `<h2 class="pf-m-titulo">${esc(s.nombre)}</h2><p class="pf-m-bajada">${esc(s.bajada)}</p>` +
     `<ul class="pf-m-subs${s.notas ? ' pf-m-subs--notas' : ''}">${subs.join('')}</ul>` +
-    (mas.length ? `<div class="pf-m-mas">${mas.map((l) => `<a href="#">${esc(l)}${IR}</a>`).join('')}</div>` : '') +
-    `<a class="pf-m-todo" href="#">${esc(todo)}${IR}</a>`;
+    (mas.length ? `<div class="pf-m-mas">${mas.map((l) => `<a${ir(l)}>${esc(l.n)}${l.r || l.e ? IC(l) : ''}</a>`).join('')}</div>` : '') +
+    (s.r ? `<a class="pf-m-todo"${ir(s)}>${esc(todo)}${IR}</a>` : '');
 }
 
 /* ---------- Alto del panel: sigue al contenido ---------- */
@@ -730,7 +702,7 @@ prop.forEach((b) => b.addEventListener('click', () => {
 document.fonts.ready.then(marcar); marcar();
 
 /* Precarga de las fotos del menú, para que el panel no aparezca con huecos. */
-addEventListener('load', () => setTimeout(() => SECCIONES.forEach((s) => (s.notas || s.items).forEach((it) => { const im = new Image(); im.src = it.f; })), 600));
+addEventListener('load', () => setTimeout(() => SECCIONES.forEach((s) => (s.notas || s.items).forEach((it) => { const im = new Image(); im.src = R + it.f; })), 600));
 </script>
 </body>
 </html>
