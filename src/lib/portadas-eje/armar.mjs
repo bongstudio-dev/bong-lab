@@ -11,6 +11,9 @@ const CARPETA = path.resolve("profertil/portada-eje");
 const FLECHA = '<path d="M3 8h10M9 4l4 4-4 4"/>';
 const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
+// Íconos de la librería Profertil (Hugeicons) para la lista de la sección clara.
+const icono = (n) => fs.readFileSync(path.resolve("src/lib/iconos-portadas", `${n}.svg`), "utf8").trim();
+
 function destino(x, raiz) {
   if (x.e) return ` href="${x.e}" target="_blank" rel="noopener"`;
   return x.r ? ` href="${raiz}${x.r}"` : "";
@@ -73,9 +76,9 @@ export function armar(p) {
       <h2 class="pe-h2" id="t-clara">${esc(p.clara.titulo)}</h2>
       <p>${esc(p.clara.linea)}</p>
     </div>
-    <ul class="pe-clara__lista">${p.clara.items.map((x) => {
+    <ul class="pe-clara__lista" style="--cl-total: ${p.clara.items.length}">${p.clara.items.map((x, n) => {
       const link = destino(x, raiz), caja = link ? "a" : "div";
-      return `\n      <li class="pe-clara__item"><${caja} class="pe-clara__caja"${link}><h3>${esc(x.t)}</h3>${link ? `<svg viewBox="0 0 16 16" aria-hidden="true">${FLECHA}</svg>` : ""}<p>${esc(x.p)}</p></${caja}></li>`;
+      return `\n      <li class="pe-clara__item" style="--n: ${n}"><${caja} class="pe-clara__caja"${link}>${icono(x.i)}<h3>${esc(x.t)}</h3><p>${esc(x.p)}</p>${link ? `<svg class="pe-clara__flecha" viewBox="0 0 16 16" aria-hidden="true">${FLECHA}</svg>` : ""}</${caja}></li>`;
     }).join("")}
     </ul>
   </section>

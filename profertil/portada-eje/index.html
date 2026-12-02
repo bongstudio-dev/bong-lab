@@ -346,30 +346,62 @@ h1, h2, h3, p, figure { margin: 0; }
 /* ── Sección clara (opcional) ──
    Va después de las filas, sobre el marfil de fondo, cuando el eje tiene algo más para mostrar antes del cierre: una lista
    de beneficios o los accesos a otros portales. Se monta sobre el final de las secciones con las esquinas redondeadas, y el
-   cierre se contrae sobre ella (--cf-sigue). Mide al menos 110svh, con el contenido centrado: así, aunque la lista sea corta,
-   se lee entera antes de que el marco del cierre empiece a cerrarse. Cada ítem es un título con un texto corto; si lleva a otro lado, es un link. */
-.pe-clara { position: relative; z-index: 2; display: flex; flex-direction: column; justify-content: center; box-sizing: border-box; min-height: 110svh; margin-top: -51px; padding: 160px 0; border-radius: 51px 51px 0 0; background: var(--bg); color: var(--ink); }
+   cierre se contrae sobre ella (--cf-sigue).
+   Cada ítem tiene un filete, un ícono, un título y un texto corto; si lleva a otro lado, es un link. Se apilan: cada uno se
+   pega (sticky) debajo del menú, un poco más abajo que el anterior, así el siguiente lo tapa y los filetes de los que
+   quedaron atrás siguen a la vista. El fondo es siempre el mismo. Lo que cambia es el foco: el ítem que llega a la pila toma
+   el color del eje mientras el anterior se apaga, atado al scroll y reversible. Todo lo mueve el navegador.
+   Con movimiento reducido, o en pantallas muy bajas, van uno debajo de otro, todos con su color.
+   --cl-tope: dónde se pega la primera. --cl-canto: cuánto asoma cada filete. --cl-banda: alto del ítem;
+   tiene que alcanzar para el texto más largo, así todos miden lo mismo y ninguno asoma por debajo del que lo tapa.
+   --cl-aire: cuánto marfil sigue debajo de la pila, para que el último se lea antes de que se cierre el marco.
+   --cl-apagado: el color de los ítems fuera de foco. */
+.pe-clara { --cl-m: min(3.646vw, 93px); --cl-tope: 112px; --cl-canto: 10px; --cl-banda: 176px; --cl-aire: 38svh; --cl-apagado: color-mix(in srgb, var(--ink) 34%, var(--bg)); position: relative; z-index: 2; margin-top: -51px; padding: 160px 0 var(--cl-aire); border-radius: 51px 51px 0 0; background: var(--bg); color: var(--ink); }
 .pe-clara + .pe-cf { --cf-sigue: var(--bg); }
 .pe-clara .pe-cab { padding-inline: 24px; box-sizing: border-box; }
 .pe-clara .pe-cab p { text-wrap: balance; }
 .pe-clara .pe-h2 { color: var(--par-tinta); }
-.pe-clara__lista { --m: min(3.646vw, 93px); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 72px min(2.4vw, 40px); list-style: none; margin: 112px 0 0; padding: 0 var(--m); }
-.pe-clara__item { border-top: 1px solid color-mix(in srgb, var(--par-tinta) 35%, transparent); }
-.pe-clara__caja { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 12px 20px; padding-top: 24px; color: inherit; text-decoration: none; }
-.pe-clara__item h3 { font: 600 clamp(28px, 2.3vw, 38px)/1.06 var(--f-display); letter-spacing: -.025em; color: var(--par-tinta); text-wrap: balance; }
-.pe-clara__item p { grid-column: 1; max-width: 24em; font: 400 19px/1.32 var(--f-body); text-wrap: pretty; }
-.pe-clara__caja svg { width: 30px; height: 30px; margin-top: 4px; fill: none; stroke: var(--par-tinta); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; transition: translate .35s var(--ease, ease); }
-.pe-clara__caja:focus-visible { outline: 2px solid var(--par-tinta); outline-offset: 8px; }
-@media (hover: hover) and (pointer: fine) { a.pe-clara__caja:hover svg { translate: 6px 0; } }
+.pe-clara__lista { list-style: none; margin: 112px 0 0; padding: 0; }
+.pe-clara__item { position: relative; background: var(--bg); color: var(--par-tinta); }
+.pe-clara__item::before { content: ""; position: absolute; top: 0; left: var(--cl-m); right: var(--cl-m); height: 1px; background: currentColor; }
+.pe-clara__item p { color: var(--ink); }
+.pe-clara__caja { box-sizing: border-box; min-height: var(--cl-banda); display: grid; grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1fr) 34px; align-items: center; column-gap: min(2.4vw, 40px); padding: 32px var(--cl-m); color: inherit; text-decoration: none; }
+.pe-clara__item h3 { font: 600 clamp(40px, 2.8vw, 52px)/1.08 var(--f-display); letter-spacing: -.025em; text-wrap: balance; }
+.pe-clara__item p { max-width: 22em; font: 400 23px/1.26 var(--f-body); text-wrap: pretty; }
+.pe-clara__caja svg { width: 100%; height: auto; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.pe-clara__flecha { transition: translate .35s var(--ease, ease); }
+.pe-clara__caja:focus-visible { outline: 2px solid currentColor; outline-offset: -8px; }
+@media (hover: hover) and (pointer: fine) { a.pe-clara__caja:hover .pe-clara__flecha { translate: 6px 0; } }
 @media (max-width: 900px) {
-  .pe-clara { margin-top: -32px; padding: 96px 0 112px; border-radius: 32px 32px 0 0; }
-  .pe-clara__lista { --m: 20px; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 20px; margin-top: 64px; }
-  .pe-clara__item p { font-size: 17px; }
+  .pe-clara { --cl-m: 20px; --cl-tope: 92px; --cl-canto: 8px; --cl-banda: 196px; margin-top: -32px; padding-top: 96px; border-radius: 32px 32px 0 0; }
+  .pe-clara__lista { margin-top: 64px; }
+  .pe-clara__caja { grid-template-columns: 30px minmax(0, 1fr) 26px; column-gap: 14px; row-gap: 10px; align-items: start; align-content: center; padding: 28px 20px; }
+  .pe-clara__item h3 { font-size: 32px; }
+  .pe-clara__item p { grid-column: 2 / -1; grid-row: 2; margin: 0; font-size: 19px; }
+  .pe-clara__caja svg { margin-top: 2px; }
+  .pe-clara__flecha { grid-column: 3; grid-row: 1; }
 }
-@media (max-width: 600px) {
-  .pe-clara__lista { grid-template-columns: minmax(0, 1fr); gap: 32px; }
-  .pe-clara__caja { gap: 8px 16px; padding-top: 20px; }
+@media (min-height: 480px) and (prefers-reduced-motion: no-preference) {
+  /* El margen de abajo compensa el escalón de cada ítem: al terminar la lista, la pila se va entera, con sus filetes. */
+  .pe-clara__item { position: sticky; top: calc(var(--cl-tope) + var(--n) * var(--cl-canto)); margin-bottom: calc((var(--cl-total) - 1 - var(--n)) * var(--cl-canto)); }
+  .pe-clara__item + .pe-clara__item { margin-top: calc((var(--cl-total) - var(--n)) * var(--cl-canto) * -1); }
+  /* Foco. Se mide contra la lista, que no se pega: exit-crossing 0% es su borde de arriba en el borde de la pantalla.
+     --cl-llega: cuánto falta desde ahí para que este ítem quede pegado. Se prende en el tramo en que empieza a tapar al
+     anterior, y ese mismo tramo apaga al anterior. El último queda prendido. */
+  @supports (animation-timeline: view()) {
+    .pe-clara { timeline-scope: --cl; }
+    .pe-clara__lista { view-timeline: --cl block; }
+    .pe-clara__item { --cl-paso: calc(var(--cl-banda) - var(--cl-canto)); --cl-llega: calc(var(--n) * var(--cl-paso) - var(--cl-tope)); }
+    .pe-clara__item, .pe-clara__item p {
+      animation: pe-cl-prende linear both, pe-cl-apaga linear forwards; animation-timeline: --cl, --cl;
+      animation-range: exit-crossing calc(var(--cl-llega) - .85 * var(--cl-paso)) exit-crossing calc(var(--cl-llega) - .62 * var(--cl-paso)),
+        exit-crossing calc(var(--cl-llega) + .15 * var(--cl-paso)) exit-crossing calc(var(--cl-llega) + .38 * var(--cl-paso));
+    }
+    .pe-clara__item:last-child, .pe-clara__item:last-child p { animation-name: pe-cl-prende, none; }
+  }
 }
+@keyframes pe-cl-prende { from { color: var(--cl-apagado); } }
+@keyframes pe-cl-apaga { to { color: var(--cl-apagado); } }
 
 /* ── Pila de cards en escritorio (data-pila) ──
    Cada fila es una card de una pantalla de alto, pegada arriba con sticky: la mueve el navegador junto con el scroll

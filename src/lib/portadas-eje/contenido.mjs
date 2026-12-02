@@ -6,7 +6,7 @@
 // bajada   lo que va entre ** lleva la negrita.
 // cifras   datos: número y descripción. El número cuenta desde cero con el scroll; con fijo, no (los años).
 // filas    foto: el nombre del archivo fila-<foto>.webp. foco: qué parte se conserva al recortar.
-// clara    sección opcional sobre el marfil, entre las filas y el cierre. Un ítem con r o e es un link.
+// clara    sección opcional sobre el marfil, entre las filas y el cierre. i es su ícono (src/lib/iconos-portadas). Un ítem con r o e es un link.
 // cierre   columnas: forma, foto cierre-<foto>.webp y destino. r: ruta desde /profertil/; e: dirección externa, en otra
 //          pestaña. Sin ninguna, la página todavía no tiene prototipo.
 // Largos máximos, con espacios: nombre 30, título 40, bajada 140, títulos de sección 24 (clara 30), líneas 65, número 5,
@@ -55,9 +55,9 @@ export const PORTADAS = [
       { foto: "zona", t: "Alguien que conoce tu zona", p: "En cada región tenés con quién hablar de ventas, créditos, administración y consultas técnicas. Son personas que conocen los cultivos y los tiempos de tu lugar." },
     ],
     clara: { titulo: "Si ya sos cliente", linea: "Los accesos para tu gestión de todos los días", items: [
-      { t: "Portal de clientes", p: "Entrá a tu cuenta y seguí tus operaciones.", e: "https://profertilprd.cpp.cfapps.eu10.hana.ondemand.com/site/PortalClientes" },
-      { t: "Gestión de transportistas", p: "Para coordinar los camiones que retiran en nuestras plantas.", e: "https://logistica.profertil.com.ar/logistica/pages/login.php" },
-      { t: "Atención regional", p: "Encontrá a quién llamar según dónde producís." },
+      { i: "cuenta", t: "Portal de clientes", p: "Entrá a tu cuenta y seguí tus operaciones.", e: "https://profertilprd.cpp.cfapps.eu10.hana.ondemand.com/site/PortalClientes" },
+      { i: "camion", t: "Gestión de transportistas", p: "Para coordinar los retiros en nuestras plantas.", e: "https://logistica.profertil.com.ar/logistica/pages/login.php" },
+      { i: "atencion", t: "Atención regional", p: "Encontrá a quién llamar según dónde producís." },
     ] },
     cierre: { frase: "Cada campo pide algo distinto. Encontrá tu producto, el servicio que lo acompaña y lo que aprendimos ensayando.", columnas: [
       { forma: "urea", foto: "productos", t: "Productos", r: "productos/", b: "Ver el catálogo" },
@@ -84,15 +84,15 @@ export const PORTADAS = [
       { foto: "clima", t: "Una vez por año, preguntamos", p: "Todos los años hacemos una encuesta de clima. Lo que el equipo cuenta ahí nos ayuda a ver qué funciona y qué tenemos que mejorar." },
     ],
     clara: { titulo: "Lo que suma trabajar acá", linea: "Beneficios para tu tiempo, tu salud y tu familia", items: [
-      { t: "Tu cumpleaños, libre", p: "Un día para festejarlo como quieras." },
-      { t: "Horario flexible", p: "Margen para elegir a qué hora entrás y salís." },
-      { t: "Horario de verano", p: "Más flexibilidad cuando los días son largos." },
-      { t: "Club y gimnasio", p: "Reintegro para que te muevas donde te guste." },
-      { t: "Ayuda escolar", p: "Un apoyo para el arranque de clases." },
-      { t: "Préstamos al personal", p: "Para cuando necesitás una mano." },
-      { t: "Paternidad extendida", p: "Más días de licencia con el recién llegado." },
-      { t: "Regreso gradual", p: "Las madres vuelven al trabajo de a poco." },
-      { t: "Lactancia extendida", p: "Más tiempo para acompañar esa etapa." },
+      { i: "cumple", t: "Tu cumpleaños, libre", p: "Un día para festejarlo como quieras." },
+      { i: "horario", t: "Horario flexible", p: "Margen para elegir a qué hora entrás y salís." },
+      { i: "verano", t: "Horario de verano", p: "Más flexibilidad cuando los días son largos." },
+      { i: "gimnasio", t: "Club y gimnasio", p: "Reintegro para que te muevas donde te guste." },
+      { i: "escuela", t: "Ayuda escolar", p: "Un apoyo para el arranque de clases." },
+      { i: "prestamo", t: "Préstamos al personal", p: "Para cuando necesitás una mano." },
+      { i: "bebe", t: "Paternidad extendida", p: "Más días de licencia con el recién llegado." },
+      { i: "regreso", t: "Regreso gradual", p: "Las madres vuelven al trabajo de a poco." },
+      { i: "lactancia", t: "Lactancia extendida", p: "Más tiempo para acompañar esa etapa." },
     ] },
     cierre: { frase: "Hay lugar para empezar y para seguir creciendo. Mirá la beca, las pasantías y las búsquedas abiertas.", columnas: [
       { forma: "plantas", foto: "becas", t: "Educar para Transformar" },
@@ -141,9 +141,9 @@ export const PORTADAS = [
       { foto: "ingreso", t: "Entrás a planta con todo en regla", p: "La documentación de tu personal y de tu empresa se carga en Certronic. Con los papeles al día, el ingreso es más ágil y más seguro para todos." },
     ],
     clara: { titulo: "Si ya trabajamos juntos", linea: "Los portales para tu gestión de todos los días", items: [
-      { t: "Certronic", p: "La documentación de tu personal y de tu empresa.", e: "https://certronic.io/portal/pages/login.php" },
-      { t: "Checkpagos", p: "El estado de tus facturas y tus pagos.", e: "https://checkpagos.com/" },
-      { t: "Gestión de transportistas", p: "Turnos y documentación para el transporte.", e: "https://logistica.profertil.com.ar/logistica/pages/login.php" },
+      { i: "documentos", t: "Certronic", p: "La documentación de tu personal y de tu empresa.", e: "https://certronic.io/portal/pages/login.php" },
+      { i: "pagos", t: "Checkpagos", p: "El estado de tus facturas y tus pagos.", e: "https://checkpagos.com/" },
+      { i: "camion", t: "Gestión de transportistas", p: "Turnos y documentación para el transporte.", e: "https://logistica.profertil.com.ar/logistica/pages/login.php" },
     ] },
     cierre: { frase: "El primer paso es corto. Registrate como proveedor, entrá a las licitaciones y descargá nuestras constancias impositivas.", columnas: [
       { forma: "casco", foto: "alta", t: "Quiero ser proveedor", r: "proveedores/#quiero-ser-proveedor" },
