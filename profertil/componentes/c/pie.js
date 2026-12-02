@@ -1044,10 +1044,10 @@
   }
 
   /* Urea que revela (experimento): caen bolitas de distintos tamaños y cada una es una ventana a un fondo quieto, hecho
-     con módulos de Formas. Con base tiza caen como la urea y se pintan en seco al chocar con el piso o con la parte de color
-     de otra; arriba de los módulos quedan en tiza. Con base color ya caen pintadas, y el color de los módulos sigue hasta arriba.
+     con módulos de Formas. Con base tiza caen como la urea y se pintan en seco al chocar con el piso o con otra de color;
+     arriba de los módulos quedan en tiza. El borde entre color y tiza lo hacen las bolitas enteras o una línea recta (borde). Con base color ya caen pintadas, y el color de los módulos sigue hasta arriba.
      El puntero aparta las bolitas al pasar; un clic suelta más y apretado siguen saliendo.
-     O = { base, revelado, bolita, diferencia, porClic, modulos }. */
+     O = { base, borde, revelado, bolita, diferencia, porClic, modulos }. */
   function REVELA(O) {
     var pie = document.querySelector(".pf-pie"), banda = pie.querySelector(".pf-pie__revela"), lienzo = banda.querySelector("canvas"), ctx = lienzo.getContext("2d");
     var quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1057,7 +1057,7 @@
     var W = 0, H = 0, dpr = 1, filas = null, mw = 0, alto = 0, trama = null, tiza = "", limite = 0, B = [], area = 0, sueltas = false;
 
     /* El fondo: se dibuja una vez por tamaño en un lienzo aparte y queda como trama. Donde terminan los módulos
-       sigue en tiza hasta arriba; con base color, sigue el color de la primera fila. */
+       sigue el color de la primera fila, para que la bolita del borde sea entera de su color; con borde recto, sigue en tiza. */
     function fondo() {
       var l = document.createElement("canvas"), c = l.getContext("2d"), est = getComputedStyle(pie);
       l.width = lienzo.width; l.height = lienzo.height;
@@ -1065,7 +1065,7 @@
       tiza = est.getPropertyValue("--tiza").trim(); c.fillStyle = tiza; c.fillRect(0, 0, l.width, l.height);
       filas.forEach(function (fila, f) {
         fila.forEach(function (nombre, i) {
-          var m = O.modulos[nombre], x = Math.round(i * pw), x2 = Math.round((i + 1) * pw), y = !f && O.base === "color" ? 0 : Math.round(y0 + f * ph), y2 = Math.round(y0 + (f + 1) * ph);
+          var m = O.modulos[nombre], x = Math.round(i * pw), x2 = Math.round((i + 1) * pw), y = !f && (O.base === "color" || O.borde === "entero") ? 0 : Math.round(y0 + f * ph), y2 = Math.round(y0 + (f + 1) * ph);
           c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = est.getPropertyValue(m.fondo).trim(); c.fillRect(x, y, x2 - x, y2 - y);
           c.setTransform(k * m.k, 0, 0, k * m.k, (i + .5) * pw - m.cx * k * m.k, y0 + (f + .5) * ph - m.cy * k * m.k);
           c.fillStyle = est.getPropertyValue(m.tinta).trim(); c.fill(new Path2D(m.d));
@@ -1114,14 +1114,16 @@
         var k = b.cy * gc + b.cx; (cab[k] || (cab[k] = [])).push(b);
       }
     }
-    // Se pinta solo lo que toca color: el punto del choque tiene que caer en los módulos. Apoyada en la parte tiza de otra, sigue tiza.
+    // Se pinta solo lo que choca con una de color. Borde entero: además tiene que tener el centro en los módulos; si no, queda
+    // toda tiza y no pinta a las que siguen. Borde recto: el punto del choque tiene que caer en la parte de color.
+    function pinta(a, b, ny) { if (O.borde === "entero" ? b.y > limite : a.y + ny * a.r > limite) b.color = true; }
     function chocar(a, b) {
       var dx = b.x - a.x, dy = b.y - a.y, rs = (a.r + b.r) * SOLAPE, d2 = dx * dx + dy * dy;
       if (d2 >= rs * rs) return;
       if (d2 < 1e-6) { dx = .01; dy = .01; d2 = 2e-4; }
       // La más grande pesa más: se corre menos.
       var d = Math.sqrt(d2), nx = dx / d, ny = dy / d, e = rs - d;
-      if (a.color !== b.color) { if (a.color) { if (a.y + ny * a.r > limite) b.color = true; } else if (b.y - ny * b.r > limite) a.color = true; }
+      if (a.color !== b.color) { if (a.color) pinta(a, b, ny); else pinta(b, a, -ny); }
       var pa = b.r / (a.r + b.r), pb = 1 - pa;
       a.x -= nx * e * pa; a.y -= ny * e * pa; b.x += nx * e * pb; b.y += ny * e * pb;
       var t = (((b.x - b.px) - (a.x - a.px)) * -ny + ((b.y - b.py) - (a.y - a.py)) * nx) * .04;
@@ -1255,7 +1257,7 @@
     // Ajustes en vivo: otro tamaño de bolita empieza de nuevo; más revelado suma bolitas y menos saca las de arriba.
     window.pfVivo = function (N) {
       var antes = O; O = N;
-      if (N.base !== antes.base) { fondo(); B.forEach(function (b) { b.color = b.y > limite; }); }
+      if (N.base !== antes.base || N.borde !== antes.borde) { fondo(); B.forEach(function (b) { b.color = b.y > limite; }); }
       if (N.bolita !== antes.bolita || N.diferencia !== antes.diferencia) { B = []; area = 0; sueltas = false; }
       else if (N.revelado !== antes.revelado) {
         sueltas = area >= pedida();
@@ -1291,7 +1293,7 @@
   // Los de Urea 2, igual.
   function opcionesUrea2(s) { return { llenado: +s.llenado, grano: +s.grano, mano: +s.mano }; }
   // Los de Urea que revela, con los módulos del fondo.
-  function opcionesRevela(s) { return { base: s.base, revelado: +s.revelado, bolita: +s.bolita, diferencia: +s.diferencia, porClic: +s.porClic, modulos: MODULOS }; }
+  function opcionesRevela(s) { return { base: s.base, borde: s.borde, revelado: +s.revelado, bolita: +s.bolita, diferencia: +s.diferencia, porClic: +s.porClic, modulos: MODULOS }; }
   // La línea ética cambia el HTML: si se prende o se apaga, la vista se rearma en vez de ir en vivo.
   var eticaCargada;
 
@@ -1349,7 +1351,8 @@
       { id: "llenado", tipo: "rango", etiqueta: "Llenado", solo: ["urea2"], unidad: "%", min: 10, max: 80, def: 45, desc: "Hasta qué altura del campo llega la pila. La cantidad de granos sale del área: en pantallas chicas caen menos. Con granos muy chicos en pantallas grandes, el tope es de 4000." },
       { id: "grano", tipo: "rango", etiqueta: "Grano", solo: ["urea2"], unidad: "px", min: 10, max: 40, def: 16, desc: "Diámetro de cada grano (varía un 15% para arriba o abajo). Cambiarlo vacía el campo y lo vuelve a llenar." },
       { id: "mano", tipo: "rango", etiqueta: "Mano", solo: ["urea2"], unidad: "px", min: 40, max: 320, def: 140, desc: "Diámetro de la mano: lo que aparta al pasar y lo que agarra al apretar." },
-      { id: "base", tipo: "seg", etiqueta: "Bolitas", solo: ["revela"], def: "tiza", opciones: [["tiza", "Tiza"], ["color", "Color"]], desc: "Tiza: caen como la urea y se pintan al chocar con el piso o con la parte de color de otra; por encima de los módulos quedan en tiza. Color: ya caen con el color del módulo que tienen debajo, que sigue hasta arriba." },
+      { id: "base", tipo: "seg", etiqueta: "Bolitas", solo: ["revela"], def: "tiza", opciones: [["tiza", "Tiza"], ["color", "Color"]], desc: "Tiza: caen como la urea y se pintan al chocar con el piso o con otra de color; por encima de los módulos quedan en tiza. Color: ya caen con el color del módulo que tienen debajo, que sigue hasta arriba." },
+      { id: "borde", tipo: "seg", etiqueta: "Borde", solo: ["revela"], def: "entero", opciones: [["entero", "Entero"], ["recto", "Recto"]], desc: "Con las bolitas en tiza, cómo termina el dibujo arriba. Entero: cada bolita es toda de color o toda tiza, y el borde lo dibujan ellas. Recto: el color se corta en la línea de los módulos y hay bolitas mitad y mitad." },
       { id: "revelado", tipo: "rango", etiqueta: "Revelado", solo: ["revela"], unidad: "%", min: 20, max: 110, paso: 5, def: 85, desc: "Cuánto del fondo queda a la vista con las bolitas que caen solas. Lo que falta lo completan los clics." },
       { id: "bolita", tipo: "rango", etiqueta: "Bolita", solo: ["revela"], unidad: "%", min: 15, max: 60, def: 30, desc: "Diámetro de la bolita más grande, en relación al ancho de un módulo. Más chicas, el dibujo se lee antes. Cambiarlo vuelve a empezar." },
       { id: "diferencia", tipo: "rango", etiqueta: "Diferencia", solo: ["revela"], unidad: "%", min: 0, max: 80, paso: 5, def: 35, desc: "Cuánto más chica es la bolita más chica que la más grande. En 0 son todas iguales; en 50 la más chica mide la mitad. Cambiarlo vuelve a empezar." },
