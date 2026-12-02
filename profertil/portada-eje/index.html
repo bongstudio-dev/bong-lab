@@ -484,14 +484,20 @@ h1, h2, h3, p, figure { margin: 0; }
    tramo del dibujo con las puntas (unos 223 px del diseño), sin el color pleno de arriba, que ya lo pone la frase.
    Los dos cortes verticales caen en 360 y 1080 del diseño: siguen en los filetes de la lista de cuatro columnas.
    Sube sobre el cuadro de la frase y arranca justo debajo del texto. --cf-junta: cuánto sube (lo mide medirCierre). */
-.pe-cf__empalme { position: relative; z-index: 2; margin-top: calc(var(--cf-junta, 28svh) * -1); overflow: clip; height: calc(232 * var(--e) - var(--cf-corte));
+.pe-cf__empalme { position: relative; z-index: 3; margin-top: calc(var(--cf-junta, 28svh) * -1); view-timeline: --pe-cf-empalme block; height: calc(232 * var(--e) - var(--cf-corte));
   background: linear-gradient(var(--par-2) 4px, var(--bg) 4px); /* arriba, el mismo color de las Formas: el borde no deja una línea marfil */ }
 /* En pantallas angostas solo se ve la punta del medio, que cae más abajo: se corta el color pleno de arriba y sube (--cf-corte). */
 .pe-cf__empalme { --cf-corte: 0px; }
 @media (max-aspect-ratio: 13/20) { .pe-cf__empalme { --cf-corte: calc(100 * var(--e)); } }
-.pe-cf__empalme .pe-borde { top: calc((231 - 1383.03) * var(--e) - var(--cf-corte)); }
-.pe-cf__empalme .pe-borde--a { left: calc(360 * var(--e)); }
-.pe-cf__empalme .pe-borde--b { left: calc(-113.03 * var(--e)); }
+/* Las Formas nacen agrandadas (--cf-escala) y se achican hasta su tamaño mientras el empalme sube: su borde de arriba queda
+   quieto y lo que cuelga de más pasa por delante de la lista. Es una caja pintada con clip-path (en WebKit, un dibujo con
+   transform), con la curva calculada en px, como el resto de las transiciones con Formas. La arma medirCierre.
+   --cf-escala-fin: cuánto subió el empalme desde el borde de abajo de la pantalla cuando llega a su tamaño. */
+.pe-cf__empalme { --cf-escala: 1.5; --cf-escala-fin: 78svh; }
+.pe-cf__formas { position: absolute; left: 0; top: 0; width: 100%; overflow: hidden; color: var(--par-2); background: currentColor; }
+.pe-cf__formas path { display: none; fill: currentColor; transform-box: view-box; transform-origin: 0 0; }
+.pe-cf__formas--dibujo { background: none; }
+.pe-cf__formas--dibujo path { display: block; }
 .pe-cf__lista { position: relative; z-index: 2; margin-top: -1px; background: var(--bg); color: var(--par-tinta); display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); min-height: 82svh; }
 /* Arriba y no centrado: así las Formas y los títulos de todas las columnas arrancan a la misma altura. */
 .pe-cf__item { --cf-aire: clamp(48px, 7svh, 80px); display: flex; overflow: clip; color: inherit; text-decoration: none; text-align: center; -webkit-tap-highlight-color: transparent; }
@@ -823,7 +829,7 @@ main + .pf-pie { position: relative; z-index: 3; margin-top: -26px; }
         <h2 class="pe-h2 pe-cf__frase" id="t-cf">Producir bien también es cuidar. Recorré cómo lo hacemos en la planta, junto a la comunidad y en cada certificación que nos avala.</h2>
       </div>
     </div>
-    <div class="pe-cf__empalme" aria-hidden="true"><div class="pe-escena"><div class="pe-borde pe-borde--a"></div><div class="pe-borde pe-borde--b"></div></div></div>
+    <div class="pe-cf__empalme" aria-hidden="true"><svg class="pe-cf__formas"><path/></svg></div>
     <nav class="pe-cf__lista" aria-label="Más de Sostenibilidad">
       <a class="pe-cf__item" href="#certificaciones">
         <div class="pe-cf__grupo">
@@ -1427,6 +1433,33 @@ main + .pf-pie { position: relative; z-index: 3; margin-top: -26px; }
   // scroll de la pista, mientras el cuadro está pegado.
   var cfPista = document.querySelector(".pe-cf__pista"), cfCapa = document.querySelector(".pe-cf__capa"), estiloCierre = document.createElement("style");
   if (cfCapa) { cfCapa.querySelector("path").setAttribute("d", "M-20000 -20000H20000V20000H-20000Z" + FD); document.head.appendChild(estiloCierre); cfCapa.classList.toggle("pe-cf__capa--recorte", !webkit); }
+  // Las dos Formas del empalme en píxeles del diseño, desde el centro (x) y desde el borde de arriba del empalme (y): cada
+  // una es una caja con dos arcos abajo; la segunda es la misma, corrida 473,03 a la izquierda.
+  var cfFormas = document.querySelector(".pe-cf__formas");
+  function empalme(cx, esc, corte) {
+    var una = [["M", 0, -1152], ["L", 0, 231], ["L", 33.56, 231], ["C", 344.455, 231, 596.49, -11.72, 596.49, -311.12], ["C", 596.49, -11.72, 848.52, 231, 1159.42, 231],
+      ["L", 1193.03, 231], ["L", 1193.03, -1152]];
+    return [-360, -833.03].map(function (x0) {
+      return una.map(function (c) {
+        return c[0] + c.slice(1).map(function (v, i) { return (i % 2 ? (v - corte) * esc : cx + (x0 + v) * esc).toFixed(2); }).join(" ");
+      }).join("") + "Z";
+    }).join("");
+  }
+  function medirEmpalme() {
+    var caja = cfFormas.parentNode, W = caja.offsetWidth, u = Math.max(innerWidth, 1.3 * H) / 1440, corte = Math.max(0, 232 - caja.offsetHeight / u);
+    if (corte < 1) corte = 0;
+    var K = parseFloat(getComputedStyle(caja).getPropertyValue("--cf-escala")) || 1, alto = Math.ceil((231 - corte) * u * Math.max(1, K)) + 2;
+    cfFormas.setAttribute("width", W); cfFormas.setAttribute("height", alto); cfFormas.style.height = alto + "px";
+    cfFormas.classList.toggle("pe-cf__formas--dibujo", webkit);
+    if (webkit) cfFormas.firstElementChild.setAttribute("d", empalme(0, 1, corte));
+    function t(k) {
+      return webkit ? "transform: translate(" + (W / 2).toFixed(2) + "px, 0px) scale(" + (u * k).toFixed(5) + ")" : "clip-path: path('" + empalme(W / 2, u * k, corte) + "')";
+    }
+    var pieza = webkit ? ".pe-cf__formas path" : ".pe-cf__formas";
+    return pieza + " { " + t(1) + "; } @keyframes pe-cf-formas { from { " + t(K) + "; } to { " + t(1) + "; } }" +
+      "@media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {" + pieza +
+      " { animation: pe-cf-formas cubic-bezier(.4, .3, .6, 1) both; animation-timeline: --pe-cf-empalme; animation-range: cover 0% cover var(--cf-escala-fin); }}}";
+  }
   function medirCierre() {
     REV_CF = null;
     if (!cfCapa || raiz.dataset.cierre !== "formas") return;
@@ -1440,7 +1473,7 @@ main + .pf-pie { position: relative; z-index: 3; margin-top: -26px; }
     var s1 = hi, ax1 = W / 2;
     // El empalme arranca debajo del texto: el grupo está centrado en el cuadro, así que su borde de abajo sale del de arriba.
     var cc = getComputedStyle(cuadro), abajo = parseFloat(cc.paddingTop) + cuadro.offsetHeight - parseFloat(cc.paddingBottom) - ay0;
-    cfPista.parentNode.style.setProperty("--cf-junta", Math.max(0, Math.round(cuadro.offsetHeight - abajo - Math.min(40, Math.max(20, H * .03)))) + "px");
+    cfPista.parentNode.style.setProperty("--cf-junta", Math.max(0, Math.round(cuadro.offsetHeight - abajo - Math.min(72, Math.max(28, H * .062)))) + "px");
     // Mientras la Forma es más ancha que la pantalla su lado recto queda arriba, fuera de la vista; cuando los costados
     // empiezan a entrar (gw), baja con ellos hasta su lugar: el claro se cierra por todos lados a la vez.
     var P = cfPista.offsetHeight, pegado = (P - H) * .75;
@@ -1464,7 +1497,7 @@ main + .pf-pie { position: relative; z-index: 3; margin-top: -26px; }
     }
     // Sin contracción (movimiento reducido o sin animaciones atadas al scroll), la Forma queda en su lugar final.
     var pieza = webkit ? ".pe-cf__capa path" : ".pe-cf__capa", tramo = " animation-timeline: --pe-cf-pista; animation-range: contain 0% contain 75%; }";
-    estiloCierre.textContent = pieza + " { " + t(1) + "; }" +
+    estiloCierre.textContent = medirEmpalme() + pieza + " { " + t(1) + "; }" +
       "@keyframes pe-cf-junta {" + cuadros + "} @keyframes pe-cf-pinta { from, to { visibility: visible; } }" +
       "@media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {" +
       ".pe-cf__capa { visibility: hidden; animation: pe-cf-pinta linear forwards;" + tramo +
