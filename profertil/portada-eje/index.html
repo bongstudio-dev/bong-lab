@@ -79,9 +79,9 @@
   // ocupa el mismo carril) y con movimiento reducido.
   (function () { try { var q = new URLSearchParams(location.search), a = q.get("ancla");
     if (q.get("forma") !== "0" && a !== "b" && a !== "b2" && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.dataset.forma = ""; } catch (e) {} })();
-  // Cierre: por defecto un solo link (el Reporte). ?cierre=formas cambia a una columna por página interna del eje,
-  // cada foto recortada con una Forma del sistema.
-  (function () { try { if (new URLSearchParams(location.search).get("cierre") === "formas") document.documentElement.dataset.cierre = "formas"; } catch (e) {} })();
+  // Cierre: por defecto, una columna por página interna del eje, con su foto recortada en una Forma del sistema.
+  // ?cierre=simple muestra el cierre de un solo link, para ejes con un único destino.
+  (function () { try { if (new URLSearchParams(location.search).get("cierre") !== "simple") document.documentElement.dataset.cierre = "formas"; } catch (e) {} })();
   // Filas como cards apiladas en escritorio, guardadas para comparar: ?pila=alterna (fondo oscuro y claro alternado)
   // o ?pila=uno (todas las cards del mismo color).
   (function () { try { var p = new URLSearchParams(location.search).get("pila");
