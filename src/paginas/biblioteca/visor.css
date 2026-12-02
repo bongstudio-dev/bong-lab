@@ -30,6 +30,8 @@ html { scroll-padding-top: 96px; }
 .pf-v-pag.pf-lista canvas { opacity: 1; }
 .pf-v-pag.pf-esqueleto { background: linear-gradient(100deg, transparent 35%, color-mix(in srgb, var(--color-blanco) 70%, transparent) 50%, transparent 65%) var(--card); background-size: 250% 100%; animation: pf-brillo 1.5s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .pf-v-pag canvas, .pf-v-cuenta, .pf-aviso { transition: none; } }
+/* pdf.js agrega al final del body un lienzo vacío para medir textos. Suelto ocupa un renglón y deja aire debajo del pie. */
+.hiddenCanvasElement { display: none; }
 .pf-v-num { position: absolute; z-index: 2; right: 10px; bottom: 8px; padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 62%, transparent); color: var(--tiza); font-size: var(--texto-mini); font-variant-numeric: tabular-nums; opacity: 0; transition: opacity 200ms ease; pointer-events: none; }
 @media (hover: hover) and (pointer: fine) { .pf-v-pag:hover .pf-v-num { opacity: 1; } }
 
