@@ -1360,7 +1360,7 @@
       { id: "mano", tipo: "rango", etiqueta: "Mano", solo: ["urea2"], unidad: "px", min: 40, max: 320, def: 140, desc: "Diámetro de la mano: lo que aparta al pasar y lo que agarra al apretar." },
       { id: "base", tipo: "seg", etiqueta: "Bolitas", solo: ["revela"], def: "tiza", opciones: [["tiza", "Tiza"], ["color", "Color"]], desc: "Tiza: caen como la urea y se pintan al chocar con el piso o con otra de color. Color: ya caen con el color del módulo que tienen debajo." },
       { id: "revelado", tipo: "rango", etiqueta: "Revelado", solo: ["revela"], unidad: "%", min: 20, max: 100, paso: 5, def: 85, desc: "Cuánto del fondo queda a la vista con las bolitas que caen solas. Lo que falta lo completan los clics." },
-      { id: "bolita", tipo: "rango", etiqueta: "Bolita", solo: ["revela"], unidad: "%", min: 15, max: 60, def: 23, desc: "Diámetro de la bolita más grande, en relación al ancho de un módulo. Más chicas, el dibujo se lee antes. Cambiarlo vuelve a empezar." },
+      { id: "bolita", tipo: "rango", etiqueta: "Bolita", solo: ["revela"], unidad: "%", min: 15, max: 60, def: 15, desc: "Diámetro de la bolita más grande, en relación al ancho de un módulo. Más chicas, el dibujo se lee antes. Cambiarlo vuelve a empezar." },
       { id: "diferencia", tipo: "rango", etiqueta: "Diferencia", solo: ["revela"], unidad: "%", min: 0, max: 80, paso: 5, def: 35, desc: "Cuánto más chica es la bolita más chica que la más grande. En 0 son todas iguales; en 50 la más chica mide la mitad. Cambiarlo vuelve a empezar." },
       { id: "porClic", tipo: "rango", etiqueta: "Por clic", solo: ["revela"], unidad: "bolitas", min: 1, max: 12, def: 4, desc: "Cuántas bolitas salen en cada clic o toque. Con el botón apretado siguen saliendo de a una." },
       "---",
