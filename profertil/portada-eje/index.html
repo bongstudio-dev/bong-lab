@@ -445,9 +445,9 @@ h1, h2, h3, p, figure { margin: 0; }
 /* ── Cierre con Formas (?cierre=formas) ──
    Tres pasos de color: el dominante de las secciones (--par-1) se junta en una Forma sobre el claro del par (--par-2),
    con la frase; ese claro termina en el empalme de Formas del cierre, que cuelga sobre el marfil de fondo del sitio
-   (--bg); y en el marfil va la lista, una columna por página interna del eje, separadas por filetes que
-   se dibujan al llegar. Cada foto va recortada con una Forma del sistema (máscara armada desde formas.js) que
-   crece del 50% a su tamaño cuando entra en pantalla, una vez, con una curva que sale rápido y frena largo. La foto, más
+   (--bg); y en el marfil va la lista, una columna por página interna del eje, separadas por filetes.
+   Cada columna sube entera cuando entra en pantalla, una vez, con una curva que sale rápido y frena largo. Cada foto va
+   recortada con una Forma del sistema (máscara armada desde formas.js), siempre a tamaño completo. La foto, más
    alta que la Forma, se corre atada al scroll mientras cruza la pantalla. Todo lo atado al scroll lo mueve el navegador (animation-timeline), sin JS
    por cuadro. Toda la columna es el link. --cf-alto: alto del escenario de la Forma; --cf-ancho: ancho máximo. */
 .pe-cf { display: none; }
@@ -481,12 +481,13 @@ h1, h2, h3, p, figure { margin: 0; }
 .pe-cf__empalme .pe-borde--b { left: calc(-113.03 * var(--e)); }
 .pe-cf__lista { background: var(--bg); color: var(--par-tinta); display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); min-height: 82svh; }
 /* Arriba y no centrado: así las Formas y los títulos de todas las columnas arrancan a la misma altura. */
-.pe-cf__item { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: clamp(24px, 3.4svh, 40px); padding: var(--cf-aire) clamp(16px, 2.4vw, 40px) clamp(72px, 10svh, 120px);
-  color: inherit; text-decoration: none; text-align: center; -webkit-tap-highlight-color: transparent; view-timeline: --pe-cf-item block; }
+.pe-cf__item { --cf-aire: clamp(48px, 7svh, 80px); display: flex; overflow: clip; color: inherit; text-decoration: none; text-align: center; -webkit-tap-highlight-color: transparent; }
+.pe-cf__grupo { position: relative; flex: 1; min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: clamp(24px, 3.4svh, 40px); padding: var(--cf-aire) clamp(16px, 2.4vw, 40px) clamp(72px, 10svh, 120px); }
 /* La Forma va centrada en un escenario de alto fijo: los títulos quedan alineados aunque cada Forma tenga otra proporción. */
 .pe-cf__escena { display: flex; align-items: center; justify-content: center; width: 100%; height: var(--cf-alto); }
-.pe-cf__forma { --t: 50%; position: relative; overflow: hidden; width: min(100%, var(--cf-ancho), calc(var(--cf-alto) * var(--ar))); aspect-ratio: var(--ar);
-  -webkit-mask: var(--mascara) center / var(--t) auto no-repeat; mask: var(--mascara) center / var(--t) auto no-repeat; }
+.pe-cf__forma { --t: 100%; position: relative; overflow: hidden; width: min(100%, var(--cf-ancho), calc(var(--cf-alto) * var(--ar))); aspect-ratio: var(--ar);
+  -webkit-mask: var(--mascara) center / var(--t) auto no-repeat; mask: var(--mascara) center / var(--t) auto no-repeat;
+  clip-path: inset(1px); /* en Safari, sin esto asoma un hilo de la foto en el borde de la caja mientras la columna sube */ }
 .pe-cf__forma img { position: absolute; left: 0; top: -12%; width: 100%; height: 124%; object-fit: cover; }
 .pe-cf__forma, .pe-cf__toca { pointer-events: none; }
 .pe-cf__toca { position: absolute; inset: 0; width: 100%; height: 100%; fill: transparent; }
@@ -496,59 +497,45 @@ h1, h2, h3, p, figure { margin: 0; }
 .pe-cf .pf-boton-color { background: var(--par-tinta); color: var(--tiza); }
 .pe-cf .pf-boton-color:active { background: color-mix(in srgb, var(--par-tinta) 72%, var(--ink)); }
 .pe-cf__item:focus-visible { outline: 2px solid var(--par-tinta); outline-offset: -8px; }
-/* Entrada de la lista, por tiempo y una sola vez. Cada columna nace desde abajo: la foto sube desde fuera de su lugar
-   mientras su Forma crece, y el filete crece con ella de abajo hacia arriba; de izquierda a derecha, con --cf-d de retraso
-   (.is-dentro en la columna, lo pone el JS cuando su borde de arriba pasa un poco más abajo del medio de la pantalla).
-   El título sube palabra por palabra y detrás va el botón, cuando el título asoma (.is-texto), así se ven entrar aunque
-   queden más abajo. Terminada la entrada (.is-quieta) no hay retrasos, para que el hover responda enseguida.
-   Los filetes van a la izquierda de cada columna salvo la primera y arrancan a la altura de las fotos, sin tocar el empalme. */
-.pe-cf__item { --cf-aire: clamp(48px, 7svh, 80px); overflow: clip; }
-.pe-cf__item + .pe-cf__item::before { content: ""; position: absolute; left: 0; top: var(--cf-aire); bottom: 0; width: 1px; background: color-mix(in srgb, var(--par-tinta) 35%, transparent); transform-origin: 50% 100%; }
-@keyframes pe-cf-linea-x { from { scale: 0 1; } to { scale: 1 1; } }
+/* Filetes: a la izquierda de cada columna salvo la primera; arrancan a la altura de las fotos, sin tocar el empalme. */
+.pe-cf__item + .pe-cf__item .pe-cf__grupo::before { content: ""; position: absolute; left: 0; top: var(--cf-aire); bottom: 0; width: 1px; background: color-mix(in srgb, var(--par-tinta) 35%, transparent); }
+/* Entrada de la lista, por tiempo y una sola vez: cada columna (filete, foto, título y botón) sube entera, como una sola
+   pieza, de izquierda a derecha. La columna (.pe-cf__item) queda quieta y recorta; viaja el grupo de adentro. El JS pone
+   .is-dentro cuando la columna ya asomó lo suficiente para que se vea el movimiento completo.
+   --cf-sube: cuánto sube. --cf-paso: retraso entre una columna y la siguiente. */
 @keyframes pe-cf-foto { from { translate: 0 -9.5%; } to { translate: 0 9.5%; } }
 @media (prefers-reduced-motion: no-preference) {
-  .pe-cf__item { --cf-d: 0s; --cf-curva: cubic-bezier(.19, 1, .22, 1); }
+  .pe-cf__lista { --cf-sube: 22svh; --cf-paso: .1s; --cf-curva: cubic-bezier(.19, 1, .22, 1); }
+  .pe-cf__grupo { translate: 0 var(--cf-sube); transition: translate 1s var(--cf-curva); }
+  .is-dentro .pe-cf__grupo { translate: 0 0; }
   @media (min-width: 761px) {
-    .pe-cf__item:nth-child(2) { --cf-d: .16s; }
-    .pe-cf__item:nth-child(3) { --cf-d: .32s; }
-    .pe-cf__item:nth-child(4) { --cf-d: .48s; }
-    .pe-cf__item + .pe-cf__item::before { scale: 1 0; transition: scale 1.5s cubic-bezier(.45, 0, .15, 1) var(--cf-d); }
-    .pe-cf__item.is-dentro::before { scale: 1 1; }
+    .pe-cf__item:nth-child(2) .pe-cf__grupo { transition-delay: var(--cf-paso); }
+    .pe-cf__item:nth-child(3) .pe-cf__grupo { transition-delay: calc(var(--cf-paso) * 2); }
+    .pe-cf__item:nth-child(4) .pe-cf__grupo { transition-delay: calc(var(--cf-paso) * 3); }
   }
-  .pe-cf__item.is-quieta { --cf-d: 0s; }
-  .pe-cf__escena { translate: 0 55svh; transition: translate 1.5s var(--cf-curva) var(--cf-d); }
-  .is-dentro .pe-cf__escena { translate: 0 0; }
-  .pe-cf__forma { transition: -webkit-mask-size 2s var(--cf-curva) var(--cf-d), mask-size 2s var(--cf-curva) var(--cf-d); }
+  /* Respuesta al mouse (ver abajo). */
+  .pe-cf__forma { transition: -webkit-mask-size 2s var(--cf-curva), mask-size 2s var(--cf-curva); }
   .pe-cf__forma img { transition: scale 3s var(--cf-curva); }
-  .pe-cf__item .pf-sr__w { clip-path: inset(-1em -1em -.15em -1em); }
-  .pe-cf__item .pf-sr__p { translate: 0 125%; transition: translate .9s var(--cf-curva) calc(var(--cf-d) + .15s + var(--i, 0) * .09s); }
-  .is-texto .pf-sr__p { translate: 0 0; }
-  .pe-cf .pf-boton-color { opacity: 0; translate: 0 28px; transition: background 200ms ease, opacity .5s ease calc(var(--cf-d) + .4s), translate .9s var(--cf-curva) calc(var(--cf-d) + .4s); }
-  .pe-cf .is-texto .pf-boton-color { opacity: 1; translate: 0 0; }
   @supports (animation-timeline: view()) {
     .pe-cf__forma img { animation: pe-cf-foto linear both; animation-timeline: view(); animation-range: cover 0% cover 100%; }
   }
 }
-@media (prefers-reduced-motion: reduce) { .pe-cf__forma { --t: 100%; } }
-.is-dentro .pe-cf__forma { --t: 100%; }
 @media (hover: hover) and (pointer: fine) {
   /* La foto responde solo con el mouse sobre la Forma, no sobre su caja ni la columna: la máscara no recorta el puntero,
      así que lo recibe un dibujo transparente de la misma Forma (.pe-cf__toca), siempre a tamaño completo. */
-  .is-dentro .pe-cf__forma:hover { --t: 92%; }
+  .pe-cf__forma:hover { --t: 92%; }
   .pe-cf__forma:hover img { scale: 1.08; }
   /* El botón responde con el mouse sobre el botón: si cambiara con toda la columna, al llegar a él no pasaría nada. */
   .pe-cf .pf-boton-color:hover { background: color-mix(in srgb, var(--par-tinta) 72%, var(--ink)); }
 }
-/* Celular y tablet vertical: las columnas se apilan, cada una casi una pantalla, y cada una nace al llegar; el filete va
-   arriba y se dibuja de izquierda a derecha con el scroll. */
+/* Celular y tablet vertical: las columnas se apilan, cada una casi una pantalla, y cada una sube al llegar, con su filete
+   arriba, horizontal. */
 @media (max-width: 760px) {
   [data-cierre="formas"] .pe-cf { --cf-alto: 36svh; --cf-ancho: 64vw; }
   .pe-cf__lista { grid-auto-flow: row; }
-  .pe-cf__item { min-height: 86svh; box-sizing: border-box; padding: 80px 20px; justify-content: center; }
-  .pe-cf__item + .pe-cf__item::before { top: 0; right: 0; bottom: auto; width: auto; height: 1px; transform-origin: 0 50%; }
-  @media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
-    .pe-cf__item + .pe-cf__item::before { animation: pe-cf-linea-x linear both; animation-timeline: --pe-cf-item; animation-range: entry 10% entry 60%; }
-  } }
+  .pe-cf__item { min-height: 86svh; }
+  .pe-cf__grupo { padding: 80px 20px; justify-content: center; }
+  .pe-cf__item + .pe-cf__item .pe-cf__grupo::before { top: 0; right: 0; bottom: auto; width: auto; height: 1px; }
 }
 
 /* ── Pie del sitio ── el componente de la librería con la variante del sitio (pie-sitio.js), armado en el navegador. */
@@ -809,24 +796,32 @@ main + .pf-pie { position: relative; z-index: 3; margin-top: -26px; }
     <div class="pe-cf__empalme" aria-hidden="true"><div class="pe-escena"><div class="pe-borde pe-borde--a"></div><div class="pe-borde pe-borde--b"></div></div></div>
     <nav class="pe-cf__lista" aria-label="Más de Sostenibilidad">
       <a class="pe-cf__item" href="#certificaciones">
-        <div class="pe-cf__escena"><div class="pe-cf__forma" data-forma-cierre="industria"><img src="media/fila-certificaciones.webp" alt="" loading="lazy"></div></div>
-        <h3 class="pe-h2">Certificaciones</h3>
-        <span class="pf-boton-color">Ver más<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
+        <div class="pe-cf__grupo">
+          <div class="pe-cf__escena"><div class="pe-cf__forma" data-forma-cierre="industria"><img src="media/fila-certificaciones.webp" alt="" loading="lazy"></div></div>
+          <h3 class="pe-h2">Certificaciones</h3>
+          <span class="pf-boton-color">Ver más<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
+        </div>
       </a>
       <a class="pe-cf__item" href="#cuidado-ambiental">
-        <div class="pe-cf__escena"><div class="pe-cf__forma" data-forma-cierre="hoja"><img src="media/fila-ambiente.webp" alt="" loading="lazy"></div></div>
-        <h3 class="pe-h2">Cuidado ambiental</h3>
-        <span class="pf-boton-color">Ver más<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
+        <div class="pe-cf__grupo">
+          <div class="pe-cf__escena"><div class="pe-cf__forma" data-forma-cierre="hoja"><img src="media/fila-ambiente.webp" alt="" loading="lazy"></div></div>
+          <h3 class="pe-h2">Cuidado ambiental</h3>
+          <span class="pf-boton-color">Ver más<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
+        </div>
       </a>
       <a class="pe-cf__item" href="#comunidad">
-        <div class="pe-cf__escena"><div class="pe-cf__forma" data-forma-cierre="plantas"><img src="media/fila-comunidad.webp" alt="" loading="lazy"></div></div>
-        <h3 class="pe-h2">Comunidad</h3>
-        <span class="pf-boton-color">Ver más<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
+        <div class="pe-cf__grupo">
+          <div class="pe-cf__escena"><div class="pe-cf__forma" data-forma-cierre="plantas"><img src="media/fila-comunidad.webp" alt="" loading="lazy"></div></div>
+          <h3 class="pe-h2">Comunidad</h3>
+          <span class="pf-boton-color">Ver más<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
+        </div>
       </a>
       <a class="pe-cf__item" href="https://rs.profertil.com.ar" target="_blank" rel="noopener">
-        <div class="pe-cf__escena"><div class="pe-cf__forma" data-forma-cierre="lupa"><img src="media/fila-reporte.webp" alt="" loading="lazy"></div></div>
-        <h3 class="pe-h2">Reporte de Sostenibilidad</h3>
-        <span class="pf-boton-color">Ver el reporte<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
+        <div class="pe-cf__grupo">
+          <div class="pe-cf__escena"><div class="pe-cf__forma" data-forma-cierre="lupa"><img src="media/fila-reporte.webp" alt="" loading="lazy"></div></div>
+          <h3 class="pe-h2">Reporte de Sostenibilidad</h3>
+          <span class="pf-boton-color">Ver el reporte<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
+        </div>
       </a>
     </nav>
   </section>
@@ -883,7 +878,7 @@ main + .pf-pie { position: relative; z-index: 3; margin-top: -26px; }
     lugar.outerHTML = P.html(pieza, new URL("../", location.href).pathname, location.pathname);
   })();
 
-  // Cierre con Formas: cada caja toma la Forma del sistema como máscara y su proporción. La Forma crece al entrar.
+  // Cierre con Formas: cada caja toma la Forma del sistema como máscara y su proporción.
   if (document.documentElement.dataset.cierre === "formas") {
     var cfFormas = [].slice.call(document.querySelectorAll("[data-forma-cierre]"));
     cfFormas.forEach(function (el) {
@@ -894,15 +889,11 @@ main + .pf-pie { position: relative; z-index: 3; margin-top: -26px; }
       el.style.setProperty("--mascara", 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")');
       el.insertAdjacentHTML("beforeend", '<svg class="pe-cf__toca" viewBox="' + F.vb + '" aria-hidden="true">' + F.d + "</svg>");
     });
-    // Entrada de las columnas: se mira la columna y el título, que no se mueven (se mueve lo de adentro).
-    var cfEntra = function (clase, margen, luego) {
-      var ver = new IntersectionObserver(function (es) {
-        es.forEach(function (e) { if (!e.isIntersecting) return; ver.unobserve(e.target); var it = e.target.closest(".pe-cf__item"); it.classList.add(clase); if (luego) luego(it); });
-      }, { rootMargin: "0px 0px " + margen + " 0px" });
-      return ver;
-    };
-    var cfCol = cfEntra("is-dentro", "-42%"), cfTxt = cfEntra("is-texto", "-9%", function (it) { setTimeout(function () { it.classList.add("is-quieta"); }, 2600); });
-    document.querySelectorAll(".pe-cf__item").forEach(function (it) { cfCol.observe(it); cfTxt.observe(it.querySelector(".pe-h2")); });
+    // Entrada de las columnas: se mira la columna, que no se mueve (viaja el grupo de adentro).
+    var cfVer = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { cfVer.unobserve(e.target); e.target.classList.add("is-dentro"); } });
+    }, { rootMargin: "0px 0px -56% 0px" });
+    document.querySelectorAll(".pe-cf__item").forEach(function (it) { cfVer.observe(it); });
   }
 
   var quieto = matchMedia("(prefers-reduced-motion: reduce)");
@@ -995,11 +986,6 @@ main + .pf-pie { position: relative; z-index: 3; margin-top: -26px; }
   function revelarFrase() { revelar(frase, "resaltado", frase.parentNode, "var(--par-1)"); }
   revelarFrase();
   document.querySelectorAll(".pe-cifras .pe-h2, .pe-secciones .pe-h2, .pe-h3, .pe-cierre .pe-h2").forEach(function (el) { revelar(el, "titulo"); });
-  // Los títulos de la lista del cierre entran por tiempo (ver Entrada de la lista en el CSS): acá solo se parten en palabras.
-  document.querySelectorAll(".pe-cf__item .pe-h2").forEach(function (el) {
-    partir(el, ajustes("sube", { partir: "palabras" }));
-    el.querySelectorAll(".pf-sr__p").forEach(function (w, i) { w.style.setProperty("--i", i); });
-  });
   document.querySelectorAll(".pe-cab p, .pe-fila__txt p").forEach(function (el) { revelar(el, "texto"); });
   // El título de la sección de abajo y su texto están tapados por la Forma de paso hasta que termina de crecer: su
   // revelado se ata a ese tramo y no a su lugar en pantalla (si no, se arma tapado y aparece ya completo). Se le pasa
