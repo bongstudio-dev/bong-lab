@@ -42,7 +42,7 @@
 
       BONG STUDIO · 2026 — Brutally Clear Branding — bongstudio.ar
 -->
-<html lang="es" data-par="verde">
+<html lang="es" data-par="verde" data-eje="sostenibilidad">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -343,6 +343,34 @@ h1, h2, h3, p, figure { margin: 0; }
 .pe-fila .pe-h3 { font: 600 clamp(40px, 2.8vw, 52px)/1.12 var(--f-display); letter-spacing: -.025em; text-wrap: balance; }
 .pe-fila__txt p { font: 400 23px/1.26 var(--f-body); text-wrap: pretty; }
 
+/* ── Sección clara (opcional) ──
+   Va después de las filas, sobre el marfil de fondo, cuando el eje tiene algo más para mostrar antes del cierre: una lista
+   de beneficios o los accesos a otros portales. Se monta sobre el final de las secciones con las esquinas redondeadas, y el
+   cierre se contrae sobre ella (--cf-sigue). Mide al menos 110svh, con el contenido centrado: así, aunque la lista sea corta,
+   se lee entera antes de que el marco del cierre empiece a cerrarse. Cada ítem es un título con un texto corto; si lleva a otro lado, es un link. */
+.pe-clara { position: relative; z-index: 2; display: flex; flex-direction: column; justify-content: center; box-sizing: border-box; min-height: 110svh; margin-top: -51px; padding: 160px 0; border-radius: 51px 51px 0 0; background: var(--bg); color: var(--ink); }
+.pe-clara + .pe-cf { --cf-sigue: var(--bg); }
+.pe-clara .pe-cab { padding-inline: 24px; box-sizing: border-box; }
+.pe-clara .pe-cab p { text-wrap: balance; }
+.pe-clara .pe-h2 { color: var(--par-tinta); }
+.pe-clara__lista { --m: min(3.646vw, 93px); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 72px min(2.4vw, 40px); list-style: none; margin: 112px 0 0; padding: 0 var(--m); }
+.pe-clara__item { border-top: 1px solid color-mix(in srgb, var(--par-tinta) 35%, transparent); }
+.pe-clara__caja { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 12px 20px; padding-top: 24px; color: inherit; text-decoration: none; }
+.pe-clara__item h3 { font: 600 clamp(28px, 2.3vw, 38px)/1.06 var(--f-display); letter-spacing: -.025em; color: var(--par-tinta); text-wrap: balance; }
+.pe-clara__item p { grid-column: 1; max-width: 24em; font: 400 19px/1.32 var(--f-body); text-wrap: pretty; }
+.pe-clara__caja svg { width: 30px; height: 30px; margin-top: 4px; fill: none; stroke: var(--par-tinta); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; transition: translate .35s var(--ease, ease); }
+.pe-clara__caja:focus-visible { outline: 2px solid var(--par-tinta); outline-offset: 8px; }
+@media (hover: hover) and (pointer: fine) { a.pe-clara__caja:hover svg { translate: 6px 0; } }
+@media (max-width: 900px) {
+  .pe-clara { margin-top: -32px; padding: 96px 0 112px; border-radius: 32px 32px 0 0; }
+  .pe-clara__lista { --m: 20px; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 20px; margin-top: 64px; }
+  .pe-clara__item p { font-size: 17px; }
+}
+@media (max-width: 600px) {
+  .pe-clara__lista { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .pe-clara__caja { gap: 8px 16px; padding-top: 20px; }
+}
+
 /* ── Pila de cards en escritorio (data-pila) ──
    Cada fila es una card de una pantalla de alto, pegada arriba con sticky: la mueve el navegador junto con el scroll
    (Lenis lo suaviza), sin JS por cuadro. Todas se pegan dentro de la misma lista, así la siguiente sube y tapa a la
@@ -474,7 +502,7 @@ h1, h2, h3, p, figure { margin: 0; }
 .pe-cf { --cf-envuelve: 78svh; --cf-recorrido: 80svh; --cf-forma: clamp(88px, 14svh, 140px); margin-top: calc(var(--cf-envuelve) * -1); pointer-events: none; }
 .pe-cf__lista { pointer-events: auto; }
 .pe-cf__pista { position: relative; height: calc(100svh + var(--cf-recorrido)); view-timeline: --pe-cf-pista block; }
-.pe-cf__pista::before { content: ""; position: absolute; left: 0; right: 0; top: max(0px, var(--cf-envuelve) - 2px); bottom: 0; background: var(--par-1); }
+.pe-cf__pista::before { content: ""; position: absolute; left: 0; right: 0; top: max(0px, var(--cf-envuelve) - 2px); bottom: 0; background: var(--cf-sigue, var(--par-1)); }
 .pe-cf__cuadro { position: sticky; top: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(28px, 4svh, 48px); height: 100svh; box-sizing: border-box; padding: 96px 24px 48px; }
 .pe-cf__lugar { flex: none; height: var(--cf-forma); aspect-ratio: 222.26 / 284.13; }
 .pe-cf__capa { position: absolute; left: 0; top: 0; width: 100%; overflow: hidden; pointer-events: none; color: var(--par-2); }
@@ -533,6 +561,16 @@ h1, h2, h3, p, figure { margin: 0; }
 .pe-cf__item:nth-child(2) { --n: 1; }
 .pe-cf__item:nth-child(3) { --n: 2; }
 .pe-cf__item:nth-child(4) { --n: 3; }
+.pe-cf__item:nth-child(5) { --n: 4; }
+/* Cinco columnas: el título baja de cuerpo y, en tablet, la lista se parte en tres y dos. --cf-total: cuántas columnas
+   hay (4 si no se dice nada); lo usa el mazo del celular. */
+@media (min-width: 761px) { .pe-cf__lista--5 .pe-cf__item .pe-h2 { font-size: clamp(26px, 2.1vw, 36px); } }
+@media (min-width: 761px) and (max-width: 1100px) {
+  .pe-cf__lista--5 { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .pe-cf__lista--5 .pe-cf__item { grid-column: span 2; }
+  .pe-cf__lista--5 .pe-cf__item:nth-child(4) { grid-column: 2 / span 2; }
+  .pe-cf__lista--5 .pe-cf__item:nth-child(4) .pe-cf__grupo::before { content: none; }
+}
 /* Filetes: a la izquierda de cada columna salvo la primera; arrancan a la altura de las fotos, sin tocar el empalme. */
 .pe-cf__item + .pe-cf__item .pe-cf__grupo::before { content: ""; position: absolute; left: 0; top: var(--cf-aire); bottom: 0; width: 1px; background: color-mix(in srgb, var(--par-tinta) 35%, transparent); }
 /* Entrada de la lista, atada al scroll: cada columna (filete, foto, título y botón) sube entera, como una sola pieza, de
@@ -578,7 +616,7 @@ h1, h2, h3, p, figure { margin: 0; }
   .pe-cf__item + .pe-cf__item .pe-cf__grupo::before { content: none; }
   @media (min-height: 480px) and (prefers-reduced-motion: no-preference) {
     /* El margen de abajo compensa el escalón de cada tarjeta: al terminar la lista, el mazo se va entero, con sus bordes. */
-    .pe-cf__item { position: sticky; top: calc(var(--cf-tope) + var(--n) * var(--cf-canto)); margin-bottom: calc((3 - var(--n)) * var(--cf-canto)); }
+    .pe-cf__item { position: sticky; top: calc(var(--cf-tope) + var(--n) * var(--cf-canto)); margin-bottom: calc((var(--cf-total, 4) - 1 - var(--n)) * var(--cf-canto)); }
   }
 }
 
@@ -912,7 +950,7 @@ main + .pf-pie { position: relative; z-index: 3; margin-top: -26px; }
 (function () {
   document.getElementById("logo").innerHTML = window.LOGO_BLANCO;
   // Los ítems del menú y sus links, los mismos de todas las páginas (menu-sitio.js).
-  document.getElementById("menu").innerHTML = window.MENU_SITIO.barra(new URL("../", location.href).pathname, "sostenibilidad", location.pathname.replace(/index\.html$/, ""));
+  document.getElementById("menu").innerHTML = window.MENU_SITIO.barra(new URL("../", location.href).pathname, document.documentElement.dataset.eje, location.pathname.replace(/index\.html$/, ""));
 
   // Pie del sitio: el mismo componente y la misma variante que todas las páginas (pie-sitio.js). Sus links van a las
   // páginas del sitio, que están un nivel arriba.
@@ -1033,7 +1071,7 @@ main + .pf-pie { position: relative; z-index: 3; margin-top: -26px; }
   var frase = document.querySelector(".pe-cf__frase"), fraseHTML = frase.innerHTML;
   function revelarFrase() { revelar(frase, "frase", frase.parentNode, "var(--par-1)"); }
   revelarFrase();
-  document.querySelectorAll(".pe-cifras .pe-h2, .pe-secciones .pe-h2, .pe-h3, .pe-cierre .pe-h2").forEach(function (el) { revelar(el, "titulo"); });
+  document.querySelectorAll(".pe-cifras .pe-h2, .pe-secciones .pe-h2, .pe-h3, .pe-clara .pe-h2, .pe-cierre .pe-h2").forEach(function (el) { revelar(el, "titulo"); });
   document.querySelectorAll(".pe-cab p, .pe-fila__txt p").forEach(function (el) { revelar(el, "texto"); });
   // El título de la sección de abajo y su texto están tapados por la Forma de paso hasta que termina de crecer: su
   // revelado se ata a ese tramo y no a su lugar en pantalla (si no, se arma tapado y aparece ya completo). Se le pasa
@@ -1232,7 +1270,7 @@ main + .pf-pie { position: relative; z-index: 3; margin-top: -26px; }
       pon(r.tarjeta, "transform", ty(r.y));
       if (r.n && cuenta) {
         var n = Math.round(r.n._fin * q);
-        if (r.n._v !== n) { r.n._v = n; r.n.textContent = n + r.n._suf; }
+        if (r.n._v !== n) { r.n._v = n; r.n.textContent = (r.n._dec ? (n / Math.pow(10, r.n._dec)).toFixed(r.n._dec).replace(".", ",") : n) + r.n._suf; }
       }
     });
     // Vidrio falso: la copia se corre como la foto, menos lo que se corre su pieza.
@@ -1470,8 +1508,9 @@ main + .pf-pie { position: relative; z-index: 3; margin-top: -26px; }
       "@media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {" + pieza +
       " { animation: pe-cf-formas cubic-bezier(.4, .3, .6, 1) both; animation-timeline: --pe-cf-empalme; animation-range: cover 0% cover var(--cf-escala-fin); }}}";
   }
+  var CF_BARRA = Infinity;   // cuánto se scrollea con el cuadro del cierre pegado hasta que el marco llega a la barra
   function medirCierre() {
-    REV_CF = null;
+    REV_CF = null; CF_BARRA = Infinity;
     if (!cfCapa || raiz.dataset.cierre !== "formas") return;
     var cuadro = cfCapa.parentNode, lugar = cuadro.querySelector(".pe-cf__lugar");
     var cr = cuadro.getBoundingClientRect(), lr = lugar.getBoundingClientRect(), W = cuadro.offsetWidth;
@@ -1488,6 +1527,7 @@ main + .pf-pie { position: relative; z-index: 3; margin-top: -26px; }
     // empiezan a entrar (gw), baja con ellos hasta su lugar: el claro se cierra por todos lados a la vez.
     var P = cfPista.offsetHeight, pegado = (P - H) * .75;
     var gw = Math.min(.9, Math.log(W / (FW * s1)) / Math.log(s0 / s1));
+    CF_BARRA = pegado * gw;
     // Lo que se anima, igual que en la Forma de paso: el recorte del marco, con la curva calculada en px en cada paso
     // (nítida a cualquier tamaño), o en WebKit el transform del dibujo propio.
     var borde = "M-2 -2H" + (W + 2) + "V" + (alto + 2) + "H-2Z";
@@ -1661,7 +1701,7 @@ main + .pf-pie { position: relative; z-index: 3; margin-top: -26px; }
   // valor, lineal y reversible. Con movimiento reducido queda fijo.
   var cuenta = mueve;
   [].forEach.call(document.querySelectorAll("[data-cuenta]"), function (n) {
-    var t = n.textContent.trim(), m = t.match(/^(\d+)(.*)$/); n._fin = +m[1]; n._suf = m[2]; n._v = n._fin;
+    var t = n.textContent.trim(), m = t.match(/^(\d+)(?:,(\d+))?(.*)$/), dec = m[2] || ""; n._fin = +(m[1] + dec); n._dec = dec.length; n._suf = m[3]; n._v = n._fin;
     if (!cuenta) return;
     // El lector de pantalla y el buscador leen el valor final; el número que cuenta es solo para la vista.
     var real = document.createElement("span"); real.className = "pe-oculto"; real.textContent = t;
@@ -1682,11 +1722,13 @@ main + .pf-pie { position: relative; z-index: 3; margin-top: -26px; }
   //  - azul: la de siempre, la franja azul baja al pasar el 60% de la primera pantalla.
   var navModo = "vidrio";
   try { navModo = new URLSearchParams(location.search).get("nav") === "azul" ? "azul" : "vidrio"; } catch (e) {}
-  var claros = [].slice.call(document.querySelectorAll(".pe-cifras__cab, .pe-hero, .pe-secciones, .pe-cierre, .pe-cf__empalme, .pe-cf__lista"));
+  var claros = [].slice.call(document.querySelectorAll(".pe-cifras__cab, .pe-hero, .pe-secciones, .pe-clara, .pe-cierre, .pe-cf__empalme, .pe-cf__lista"));
   function barraClara() {
     var y = barra.offsetHeight / 2, par = document.documentElement.dataset.par;
     return claros.some(function (el) {
-      if (!el.matches(".pe-cifras__cab, .pe-cf__empalme, .pe-cf__lista") && par !== "amarillo") return false;
+      if (!el.matches(".pe-cifras__cab, .pe-clara, .pe-cf__empalme, .pe-cf__lista") && par !== "amarillo") return false;
+      // Sobre la sección clara, hasta que el marco del cierre llega a la barra.
+      if (el.matches(".pe-clara") && cfPista && cfPista.getBoundingClientRect().top < -CF_BARRA) return false;
       var r = el.getBoundingClientRect(); return r.top <= y && r.bottom > y;
     });
   }

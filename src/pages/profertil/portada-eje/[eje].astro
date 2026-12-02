@@ -1,0 +1,11 @@
+---
+// Las portadas de eje armadas con la plantilla: /profertil/portada-eje/<eje>/. El contenido está en
+// src/lib/portadas-eje/contenido.mjs y la plantilla, que es también la portada de Sostenibilidad, en
+// profertil/portada-eje/index.html.
+import { PORTADAS, armar } from "../../../lib/portadas-eje/armar.mjs";
+export function getStaticPaths() {
+  return PORTADAS.map((p) => ({ params: { eje: p.id }, props: { p } }));
+}
+const html = armar(Astro.props.p);
+---
+<Fragment set:html={html} />

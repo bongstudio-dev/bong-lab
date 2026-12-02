@@ -1,0 +1,100 @@
+// Arma la portada de un eje a partir de la plantilla, profertil/portada-eje/index.html, que es también la portada de
+// Sostenibilidad. Cambia solo el contenido: el diseño, las animaciones y las medidas son los de la plantilla, así que un
+// ajuste ahí llega a todas las portadas. Si la plantilla cambia de forma y un reemplazo no encuentra su lugar, el build
+// se frena con el nombre de lo que falta. También se frena si un texto se pasa de su largo.
+import fs from "node:fs";
+import path from "node:path";
+import { PORTADAS } from "./contenido.mjs";
+export { PORTADAS };
+
+const CARPETA = path.resolve("profertil/portada-eje");
+const FLECHA = '<path d="M3 8h10M9 4l4 4-4 4"/>';
+const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+function destino(x, raiz) {
+  if (x.e) return ` href="${x.e}" target="_blank" rel="noopener"`;
+  return x.r ? ` href="${raiz}${x.r}"` : "";
+}
+
+function revisar(p) {
+  const largo = (que, t, max) => { if (t.length > max) throw new Error(`Portada ${p.id}: ${que} tiene ${t.length} caracteres y entran ${max}: "${t}"`); };
+  largo("el nombre", p.nombre, 30); largo("el título", p.titulo, 40); largo("la bajada", p.bajada.replace(/\*\*/g, ""), 140);
+  largo("el título de cifras", p.cifras.titulo, 24); largo("la línea de cifras", p.cifras.linea, 65);
+  p.cifras.datos.forEach((d) => { largo("una cifra", d.n, 5); largo("una descripción", d.d, 48); });
+  largo("el título de secciones", p.secciones.titulo, 24); largo("la línea de secciones", p.secciones.linea, 65);
+  p.filas.forEach((f) => { largo("el título de una fila", f.t, 38); largo("el párrafo de una fila", f.p, 260); });
+  if (p.clara) { largo("el título de la sección clara", p.clara.titulo, 30); largo("la línea de la sección clara", p.clara.linea, 65); }
+  largo("la frase del cierre", p.cierre.frase, 130); p.cierre.columnas.forEach((c) => largo("el título de una columna", c.t, 30));
+}
+
+export function armar(p) {
+  revisar(p);
+  const raiz = "../../", media = `../media/${p.id}/`;
+  // Rutas: la portada vive un nivel más adentro que la plantilla. Las fotos son las de su carpeta; los dibujos de las
+  // Formas (borde y máscara), los de la plantilla. Va primero: el contenido que se suma después ya trae sus rutas.
+  let html = fs.readFileSync(path.join(CARPETA, "index.html"), "utf8")
+    .replace(/\b(href|src|srcset)="([^"]*)"/g, (todo, a, v) => v.includes("media/") ? `${a}="${v.replace(/media\//g, media)}"`
+      : /^(\.\.\/|vendor\/)/.test(v) ? `${a}="../${v}"` : todo)
+    .replace(/url\(media\/(borde|mascara)\.svg\)/g, "url(../media/$1.svg)")
+    .replace(/url\(media\/cifras-vidrio\.webp\)/g, `url(${media}cifras-vidrio.webp)`)
+    .replace(/new URL\("\.\.\/", location\.href\)/g, 'new URL("../../", location.href)');
+  const cambiar = (que, patron, nuevo) => {
+    const n = (html.match(new RegExp(patron.source, patron.flags.replace("g", "") + "g")) || []).length;
+    if (n !== 1) throw new Error(`Portada ${p.id}: la plantilla tiene ${n} lugares para "${que}" y tiene que haber uno.`);
+    html = html.replace(patron, (...a) => (typeof nuevo === "function" ? nuevo(...a) : nuevo));
+  };
+  const entre = (que, desde, hasta, nuevo) => cambiar(que, new RegExp(`(${desde})[\\s\\S]*?(${hasta})`), (_, a, b) => a + nuevo + b);
+
+  // Cabecera
+  cambiar("html", /<html lang="es" data-par="verde" data-eje="sostenibilidad">/, `<html lang="es" data-par="${p.par}" data-eje="${p.seccion}">`);
+  const titulo = `${p.nombre} · Profertil`, descripcion = p.bajada.replace(/\*\*/g, "");
+  entre("title", "<title>", "</title>", esc(titulo));
+  entre("description", '<meta name="description" content="', '">', esc(descripcion));
+  entre("firma", "PROFERTIL · ", "\\n\\n      Hola\\.", `${p.nombre.toUpperCase()}\n      Portada del eje ${p.nombre}, armada con la plantilla de portadas de eje.`);
+  entre("contexto", "Desde 2019\\.\\n      ", "\\n", "Prototipo de portada de eje para la web de Profertil.");
+
+  // Hero
+  entre("nombre del eje", '<p class="pe-hero__eje pe-espera">', "</p>", esc(p.nombre));
+  entre("título", '<h1 class="pe-h1 pe-espera" id="titulo">', "</h1>", esc(p.titulo));
+  entre("bajada", '<p class="pe-bajada">', "</p>", esc(p.bajada).replace(/\*\*(.+?)\*\*/, "<strong>$1</strong>"));
+
+  // Cifras
+  entre("cifras", '<h2 class="pe-h2" id="t-cifras">', "\\n      </div>", `${esc(p.cifras.titulo)}</h2>\n        <p>${esc(p.cifras.linea)}</p>`);
+  entre("datos", '<li class="pe-linea" aria-hidden="true">.*?</li>', "\\n      </ul>", p.cifras.datos.map((d) =>
+    `\n        <li class="pe-dato"><i class="pe-dato__punto pe-vidrio" aria-hidden="true"></i><div class="pe-dato__tarjeta pe-vidrio"><figure><strong class="pe-dato__n"${d.fijo ? "" : " data-cuenta"}>${esc(d.n)}</strong></figure><p class="pe-dato__desc">${esc(d.d)}</p></div></li>`).join(""));
+
+  // Filas y sección clara
+  entre("secciones", '<h2 class="pe-h2" id="t-secciones">', "\\n    </div>", `${esc(p.secciones.titulo)}</h2>\n      <p>${esc(p.secciones.linea)}</p>`);
+  entre("filas", '<ul class="pe-filas">', "\\n    </ul>", p.filas.map((f) =>
+    `\n      <li class="pe-fila"><div class="pe-fila__foto"><img src="${media}fila-${f.foto}.webp" alt="" loading="lazy"${f.foco ? ` style="--foco: ${f.foco}"` : ""}></div><article class="pe-fila__txt" data-vel="1.16"><h3 class="pe-h3">${esc(f.t)}</h3><p>${esc(f.p)}</p></article></li>`).join(""));
+  if (p.clara) cambiar("sección clara", /\n  <section class="pe-cf"/, `
+  <section class="pe-clara" aria-labelledby="t-clara">
+    <div class="pe-cab">
+      <h2 class="pe-h2" id="t-clara">${esc(p.clara.titulo)}</h2>
+      <p>${esc(p.clara.linea)}</p>
+    </div>
+    <ul class="pe-clara__lista">${p.clara.items.map((x) => {
+      const link = destino(x, raiz), caja = link ? "a" : "div";
+      return `\n      <li class="pe-clara__item"><${caja} class="pe-clara__caja"${link}><h3>${esc(x.t)}</h3>${link ? `<svg viewBox="0 0 16 16" aria-hidden="true">${FLECHA}</svg>` : ""}<p>${esc(x.p)}</p></${caja}></li>`;
+    }).join("")}
+    </ul>
+  </section>
+
+  <section class="pe-cf"`);
+
+  // Cierre
+  const cols = p.cierre.columnas;
+  entre("frase del cierre", '<h2 class="pe-h2 pe-cf__frase" id="t-cf">', "</h2>", esc(p.cierre.frase));
+  entre("lista del cierre", '<nav class="pe-cf__lista"', "\\n    </nav>", ` aria-label="Más de ${esc(p.nombre)}" style="--cf-total: ${cols.length}">` + cols.map((c) => `
+      <a class="pe-cf__item"${destino(c, raiz)}>
+        <div class="pe-cf__grupo">
+          <div class="pe-cf__escena"><div class="pe-cf__forma" data-forma-cierre="${c.forma}"><div class="pe-cf__foto"><img src="${media}cierre-${c.foto}.webp" alt="" loading="lazy"></div></div></div>
+          <h3 class="pe-h2">${esc(c.t)}</h3>
+          <span class="pf-boton-color">${esc(c.b || "Ver más")}<svg viewBox="0 0 16 16" aria-hidden="true">${FLECHA}</svg></span>
+        </div>
+      </a>`).join(""));
+  if (cols.length === 5) cambiar("cinco columnas", /<nav class="pe-cf__lista"/, '<nav class="pe-cf__lista pe-cf__lista--5"');
+  cambiar("cierre simple", /\n  <section class="pe-cierre"[\s\S]*?<\/section>/, "");
+
+  return html;
+}
