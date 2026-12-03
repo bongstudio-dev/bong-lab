@@ -29,7 +29,7 @@ export const PORTADAS = [
     filas: [
       { foto: "produccion", forma: "industria", foco: "38% 50%", t: "Del gas natural a la urea", p: "En Ingeniero White transformamos gas natural, agua y aire en amoníaco, y después en urea granulada. Es un proceso continuo que seguimos desde la sala de control las 24 horas, todos los días del año." },
       { foto: "distribucion", forma: "ondas", foco: "68% 50%", t: "Cerca de cada zona productiva", p: "Almacenamos y despachamos desde Bahía Blanca, Necochea, San Nicolás y Puerto General San Martín. Así el fertilizante ya está cerca del lote cuando llega el momento de aplicarlo." },
-      { foto: "equipo", forma: "casco", foco: "71% 50%", t: "Un equipo que se hace cargo", p: "Detrás de cada tonelada hay gente de operaciones, laboratorio, logística y administración. Compartimos una forma de trabajar que se apoya en la ética, el respeto, el compromiso y el profesionalismo." },
+      { foto: "equipo", forma: "casco", foco: "71% 50%", t: "Un equipo que se hace cargo", p: "Detrás de cada tonelada hay gente de operaciones, laboratorio, logística y administración. Compartimos una forma de trabajar que se apoya en el compromiso, el profesionalismo, la seguridad y la cercanía." },
       { foto: "integridad", forma: "escudo", t: "Reglas claras y a la vista", p: "El Programa de Integridad reúne el Código de Conducta Ética y las políticas que guían nuestras decisiones. Si ves algo que no corresponde, tenés una línea ética externa y anónima para contarlo." },
     ],
     cierre: { frase: "Detrás de cada grano hay una planta y mucha gente. Conocé quiénes somos, cómo producimos y hasta dónde llegamos.", columnas: [
@@ -43,7 +43,7 @@ export const PORTADAS = [
   {
     id: "comercial", seccion: "comercial", par: "verde", fotos: "paginas", nombre: "Comercial",
     titulo: "El nutriente justo para cada cultivo",
-    bajada: "Fertilizantes para el agro y la industria, con un equipo que te acompaña a elegir qué aplicar, cuánto, cuándo **y dónde.**",
+    bajada: "Fertilizantes para el agro y la industria, con un equipo que te acompaña a elegir qué aplicar, cuánto, cuándo **y cómo.**",
     cifras: { titulo: "Lo que tenés a mano", linea: "Productos, gente y conocimiento para decidir en cada lote", datos: [
       { n: "29", d: "productos para el agro y la industria" },
       { n: "8", d: "zonas con atención regional" },
@@ -53,7 +53,7 @@ export const PORTADAS = [
     secciones: { titulo: "Cómo te acompañamos", linea: "Antes de la siembra, durante el cultivo y en la próxima campaña" },
     filas: [
       { foto: "productos", forma: "urea", t: "Un producto para cada necesidad", p: "Nitrogenados, fosfatados, azufrados, potásicos y soluciones líquidas. Podés buscarlos por línea, por cultivo o por nutriente, y abrir la ficha de cada uno con su composición y su forma de uso." },
-      { foto: "dosis", forma: "suelo", foco: "62% 50%", t: "La dosis que el lote necesita", p: "Trabajamos con el criterio de las 4R, que es elegir la fuente, la dosis, el momento y el lugar correctos. Con esas cuatro decisiones bien tomadas, el cultivo aprovecha mejor cada nutriente." },
+      { foto: "dosis", forma: "suelo", foco: "62% 50%", t: "La dosis que el lote necesita", p: "Trabajamos con el criterio de las 4R, que es elegir las fuentes correctas, la dosis justa, el momento ideal y la forma adecuada. Con esas cuatro decisiones bien tomadas, el cultivo aprovecha mejor cada nutriente." },
       { foto: "ensayos", forma: "grafico", foco: "68% 50%", t: "Ensayos para decidir con datos", p: "Medimos a campo cómo responden los cultivos y compartimos los resultados. En la Biblioteca Virtual están las publicaciones técnicas, abiertas para que las leas o las descargues." },
       { foto: "zona", forma: "trigo", t: "Alguien que conoce tu zona", p: "En cada región tenés con quién hablar de ventas, créditos, administración y consultas técnicas. Son personas que conocen los cultivos y los tiempos de tu lugar." },
     ],
