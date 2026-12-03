@@ -54,12 +54,21 @@ const TR_ANIM = (() => {
     .replaceAll(".pf-tp__velo", ".pf-tr-velo").replaceAll(".pf-entra .pf-la", ".pf-tr-velo.pf-entra .pf-la")
     .replaceAll("var(--color)", "var(--pf-tr-color)").replaceAll("var(--pf-dur)", "var(--pf-tr-dur)");
 })();
+// Las páginas con transición, para saber en qué links usarla: las de src/pages/profertil/ (una página nueva entra sola) y
+// los listados de producto, que salen de [linea].astro.
+const PAGINAS = (() => {
+  const sin = ["componentes", "buscador"];
+  const carpetas = fs.readdirSync(path.join(RAIZ, "src", "pages", "profertil"), { withFileTypes: true })
+    .filter((e) => e.isDirectory() && !sin.includes(e.name)).map((e) => e.name === "portadas" ? "portadas/[^/]+" : e.name);   // /portadas/ es el comparador
+  const lineas = leerJson("profertil", "productos", "fuente", "vistas.json").filter((v) => v.tipo === "linea").map((v) => v.ruta);
+  return [...carpetas, ...lineas].join("|").replace(/\//g, "\\/");
+})();
 export function transicion(variante) {
   const d = `transicion/${variante}`;
   return {
     css: compartido(`${d}/transicion.css`) + "\n" + TR_ANIM,
     cabeza: compartido(`${d}/transicion-cabeza.js`),
-    js: compartido(`${d}/transicion.js`),
+    js: armar(compartido(`${d}/transicion.js`), { __PAGINAS__: PAGINAS }),
     velo: '<div class="pf-tr-velo" id="pf-tr-velo" aria-hidden="true"><svg class="pf-tr-logo" viewBox="0 0 1458 1021"><use href="#pf-logo-blanco"/></svg>'
       + LOGO_ANIMADO + "</div>\n",
   };

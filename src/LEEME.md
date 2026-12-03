@@ -81,6 +81,9 @@ carpeta de `novedades/`, como `fotos` o `notas`).
   `componentes/pie-sitio-anima.js`, un solo archivo para todas las páginas.
 - El pie y la transición se toman de la librería al armar (`c/pie.js` y `c/transicion-navegacion.js`): un ajuste en la
   librería llega a las páginas en el próximo build.
+- La portada de eje no pasa por `Pagina.astro`: carga la transición con `componentes/transicion-sitio.js`, justo después de
+  `<body>`. Otra página estática del sitio la suma igual. Los links con transición son los que van a las páginas de
+  `pages/profertil/`, que se leen al armar. Un script que cambia de página sin un link usa `PF_TR.ir(url)`.
 - Los datos los siguen armando los `prep-*.py` de cada `fuente/` y `bajar-miniaturas.py`. Después de correrlos,
   `npm run build`.
 

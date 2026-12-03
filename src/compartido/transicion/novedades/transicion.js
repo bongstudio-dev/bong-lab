@@ -43,20 +43,33 @@
     if (esPersiana()) { velo.className = "pf-tr-velo pf-entra"; await espera(sostiene()); }
     else { d.classList.add("pf-tr-fuera"); await espera(c.dur * .7); }
   }
+  // Solo hacia páginas que también tienen la transición (la lista la arma el build) y no hacia archivos.
+  function esDelSitio(u) {
+    return u.origin === location.origin && /\/profertil\/(?:__PAGINAS__)\//.test(u.pathname) && !/\.[a-z0-9]{2,5}$/i.test(u.pathname.replace(/index\.html$/, ""));
+  }
+  function ir(url) {
+    ocupado = true;
+    tapar().then(function () {
+      try { sessionStorage.setItem("pf-tr-llega", c.v); } catch (err) {}
+      location.href = url;
+    });
+  }
+  // Para los scripts que cambian de página sin un link (el buscador con Enter).
+  T.ir = function (url) {
+    if (ocupado) return;
+    if (c.v === "ninguna" || quieto || (c.v === "fundido" && T.vt) || !esDelSitio(new URL(url, location.href))) location.href = url;
+    else ir(url);
+  };
   document.addEventListener("click", function (e) {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     var a = e.target.closest("a[href]");
     if (!a || (a.target && a.target !== "_self") || a.hasAttribute("download")) return;
     var u = new URL(a.href, location.href);
-    if (u.origin !== location.origin || !/\/(novedades|biblioteca|hojas-de-seguridad|inversores|legajo-impositivo|proveedores|sala-de-prensa|productos|productos-proterra(?:-zn)?|proterra-ar|proterra-ds-2)\//.test(u.pathname)) return;
+    if (!esDelSitio(u)) return;
     if (u.pathname === location.pathname && u.search === location.search) return;
     if (c.v === "ninguna" || quieto || ocupado) return;
     if (c.v === "fundido" && T.vt) return;
-    e.preventDefault(); ocupado = true;
-    tapar().then(function () {
-      try { sessionStorage.setItem("pf-tr-llega", c.v); } catch (err) {}
-      location.href = u.href;
-    });
+    e.preventDefault(); ir(u.href);
   });
   // Al volver con el botón del navegador la página puede venir congelada tal cual quedó.
   addEventListener("pageshow", function (e) {

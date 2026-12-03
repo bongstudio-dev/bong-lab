@@ -265,7 +265,7 @@
       if (PREVIA && e.key === "Enter") {
         var q = input.value.trim(); if (!q) return;
         e.preventDefault();
-        (indice ? Promise.resolve() : cargar() || Promise.resolve()).then(function () { var u = urlResultados(q); if (u) location.href = u; });
+        (indice ? Promise.resolve() : cargar() || Promise.resolve()).then(function () { var u = urlResultados(q); if (!u) return; if (window.PF_TR && PF_TR.ir) PF_TR.ir(u); else location.href = u; });
         return;
       }
       if (!amplio && !PREVIA) return;
