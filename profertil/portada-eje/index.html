@@ -129,14 +129,19 @@
 html { background: var(--par-1); }
 body { margin: 0; overflow-x: clip; background: var(--bg); color: var(--ink); font: 400 var(--texto-cuerpo)/1.5 var(--f-body); -webkit-font-smoothing: antialiased; }
 h1, h2, h3, p, figure { margin: 0; }
+/* Cortes de línea, un criterio para toda la página: títulos y textos cortos, líneas parejas; párrafos, el ancho completo
+   con el final cuidado. Las palabras cortas van junto a la que sigue (cortes.js). */
+.pe-h1, .pe-h2, .pe-h3, .pe-cab p { text-wrap: balance; }
+@media (min-width: 761px) { .pe-dato__desc { text-wrap: balance; } }
+.pe-bajada, .pe-fila__txt p { text-wrap: pretty; }
 .pe-cab { display: flex; flex-direction: column; align-items: center; gap: 24px; width: min(720px, 100%); margin-inline: auto; text-align: center; }
 .pe-cab p { width: min(480px, 100%); font: 400 24px/28px var(--f-body); }
 /* Hero: el h1 escala con la pantalla. Su línea más larga ("de forma sostenible") mide 7,87 veces el cuerpo, así que
    4,83vw la deja en el 38% del ancho en cualquier pantalla; 8,6vh la frena en pantallas bajas. El nombre del eje y la
    bajada van atados al mismo valor (--h1). El ancho máximo en em mantiene el corte en dos líneas a cualquier tamaño. */
 .pe-hero { --h1: max(44px, min(4.83vw, 8.6vh)); }
-.pe-h1 { max-width: 8.6em; font: 600 var(--h1)/.94 var(--f-display); letter-spacing: -.04em; text-wrap: balance; }
-.pe-h2 { font: 600 60px/61px var(--f-display); letter-spacing: -.035em; text-wrap: balance; }
+.pe-h1 { max-width: 9.6em; font: 600 var(--h1)/.94 var(--f-display); letter-spacing: -.04em; }
+.pe-h2 { font: 600 60px/61px var(--f-display); letter-spacing: -.035em; }
 .pe-h3 { font: 600 40px/40px var(--f-display); letter-spacing: -.035em; }
 /* Piezas que parte el Revelado con scroll de la librería. */
 .pf-sr__w, .pf-sr__p { display: inline-block; }
@@ -246,7 +251,7 @@ h1, h2, h3, p, figure { margin: 0; }
 .pe-foto::after { content: ""; position: absolute; inset: 0; background: rgb(0 0 0 / .28); }
 .pe-hero__enc { position: absolute; left: 0; right: 0; top: calc(560 * var(--e)); transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; gap: 18px; width: min(1000px, 100% - 40px); margin-inline: auto; color: var(--tiza); }
 .pe-hero__eje { font: 600 max(16px, calc(var(--h1) * .22))/1 var(--f-body); }
-.pe-bajada { position: relative; width: min(18em, 100%); margin: 0 auto; font: 500 max(26px, calc(var(--h1) * .5))/1.04 var(--f-display); letter-spacing: -.02em; text-wrap: pretty; }
+.pe-bajada { position: relative; width: min(18em, 100%); margin: 0 auto; font: 500 max(26px, calc(var(--h1) * .5))/1.04 var(--f-display); letter-spacing: -.02em; }
 .pe-bajada .pe-fuerte { font-weight: 700; }
 /* Salida del h1: cada palabra sube y se apaga en su tramo de scroll (el JS le pone animation-range en px). */
 @keyframes pe-sale { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-40%); } }
@@ -310,7 +315,7 @@ h1, h2, h3, p, figure { margin: 0; }
    Las cuatro tarjetas miden lo mismo y los colores del contenedor se alternan, como en las fotos a pantalla completa. */
 [data-cifras="palabras"] .pe-dato__tarjeta { width: max(210px, calc(340 * var(--u))); gap: calc(18 * var(--u)); }
 [data-cifras="palabras"] .pe-dato__n { font-size: max(26px, calc(42 * var(--u))); line-height: 1; margin: 0; }
-[data-cifras="palabras"] .pe-dato__desc { max-width: 260px; text-wrap: balance; }
+[data-cifras="palabras"] .pe-dato__desc { max-width: 260px; }
 .pe-dato__icono { --lado: max(48px, calc(76 * var(--u))); display: grid; place-items: center; flex: none; width: var(--lado); height: var(--lado);
   border-radius: 32.4%; background: var(--par-1); color: var(--par-2); }
 .pe-dato:nth-child(odd) .pe-dato__icono { background: var(--par-2); color: var(--par-1); }
@@ -354,8 +359,8 @@ h1, h2, h3, p, figure { margin: 0; }
 }
 .pe-fila__txt { grid-area: b; display: flex; flex-direction: column; gap: 32px; }
 /* Mismo peso que el h2 de la sección (600). */
-.pe-fila .pe-h3 { font: 600 clamp(40px, 2.8vw, 52px)/1.12 var(--f-display); letter-spacing: -.025em; text-wrap: balance; }
-.pe-fila__txt p { font: 400 23px/1.26 var(--f-body); text-wrap: pretty; }
+.pe-fila .pe-h3 { font: 600 clamp(40px, 2.8vw, 52px)/1.12 var(--f-display); letter-spacing: -.025em; }
+.pe-fila__txt p { font: 400 23px/1.26 var(--f-body); }
 
 /* ── Sección clara (opcional, entre las filas y el cierre) ──
    La lista es el componente Lista apilada de la librería (componentes/c/lista-apilada.js), en la variante que elige cada eje
@@ -992,6 +997,7 @@ main + .pf-pie { position: relative; z-index: 3; margin-top: -26px; }
   window.Libreria = { piezas: {}, sumar: function (d) { this.piezas[d.id] = d; } };
 </script>
 <script src="../componentes/c/revela-scroll.js"></script>
+<script src="../componentes/cortes.js"></script>
 <script src="../componentes/c/pie.js"></script>
 <script src="../componentes/pie-sitio.js"></script>
 <script src="../componentes/menu-sitio.js"></script>
@@ -1068,6 +1074,9 @@ main + .pf-pie { position: relative; z-index: 3; margin-top: -26px; }
         else recorrer(h, fuerte || h.nodeName === "STRONG");
       });
     })(el, false);
+    // Las que llevan un espacio duro detrás: al partir se pierde, y cortes.js las vuelve a juntar.
+    var fijas = [];
+    (el.textContent.match(/\S+\s*/g) || []).forEach(function (w, i) { if (/\u00a0/.test(w)) fijas.push(i); });
     s.txt = el.textContent.trim().replace(/\s+/g, " ");
     var tmp = document.createElement("div");
     tmp.innerHTML = RS.html(s);
@@ -1075,6 +1084,7 @@ main + .pf-pie { position: relative; z-index: 3; margin-top: -26px; }
     el.classList.add("pf-sr__t");
     var ws = el.querySelectorAll(".pf-sr__w");
     fuertes.forEach(function (i) { if (ws[i]) ws[i].classList.add("pe-fuerte"); });
+    CORTES.juntar(el, fijas);
   }
   function ajustes(variante, pisar) {
     var s = {};
@@ -1156,6 +1166,12 @@ main + .pf-pie { position: relative; z-index: 3; margin-top: -26px; }
       return { top: top, bottom: top + h, height: h, left: r.left, right: r.right, width: r.width, x: r.left, y: top };
     };
   })();
+
+  // Los textos que no se revelan por palabras: los del hero antes de entrar, los datos, los ítems de la lista, las columnas
+  // del cierre y los de las fotos a pantalla completa. Los demás ya pasaron por partir().
+  document.querySelectorAll(".pe-h1, .pe-h2, .pe-h3, .pe-dato__desc, .pe-fila__txt p, .pf-lp__item h3, .pf-lp__item p").forEach(function (el) {
+    if (!el.querySelector(".pf-sr__w")) CORTES.juntar(el);
+  });
 
   // ── Entrada del hero ───────────────────────────────────────────────────────────────────────────
   // Lo único que corre por tiempo: la entrada de la página. La Forma arranca agrandada, como si la cámara estuviera

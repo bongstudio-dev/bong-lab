@@ -11,6 +11,10 @@ export { PORTADAS };
 
 const CARPETA = path.resolve("profertil/portada-eje");
 const FLECHA = '<path d="M3 8h10M9 4l4 4-4 4"/>';
+// En contenido.mjs, "~" entre dos palabras las deja siempre en la misma línea ("ISO~9001"). Las palabras cortas (de, tu,
+// con) no hace falta marcarlas: las junta cortes.js en todos los textos.
+const fijar = (v) => typeof v === "string" ? (/^https?:/.test(v) ? v : v.replace(/~/g, "\u00a0"))
+  : Array.isArray(v) ? v.map(fijar) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, fijar(x)])) : v;
 const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 // Íconos de la librería Profertil (Hugeicons) para la lista de la sección clara y las tarjetas con palabras.
@@ -42,7 +46,8 @@ function revisar(p) {
   largo("la frase del cierre", p.cierre.frase, 130); p.cierre.columnas.forEach((c) => largo("el título de una columna", c.t, 30));
 }
 
-export function armar(p) {
+export function armar(original) {
+  const p = fijar(original);
   revisar(p);
   const raiz = "../../", media = `../media/${p.id}/`;
   // Rutas: la portada vive un nivel más adentro que la plantilla. Las fotos son las de su carpeta; los dibujos de las
@@ -62,7 +67,7 @@ export function armar(p) {
 
   // Cabecera
   cambiar("html", /<html lang="es" data-par="verde" data-eje="sostenibilidad">/, `<html lang="es" data-par="${p.par}" data-eje="${p.seccion}"${p.fotos ? ` data-fotos="${p.fotos}"` : ""}${p.cifras.tipo ? ` data-cifras="${p.cifras.tipo}"` : ""}>`);
-  const titulo = `${p.nombre} · Profertil`, descripcion = p.bajada.replace(/\*\*/g, "");
+  const titulo = `${p.nombre} · Profertil`, descripcion = p.bajada.replace(/\*\*/g, "").replace(/\u00a0/g, " ");
   entre("title", "<title>", "</title>", esc(titulo));
   entre("description", '<meta name="description" content="', '">', esc(descripcion));
   entre("firma", "PROFERTIL · ", "\\n\\n      Hola\\.", `${p.nombre.toUpperCase()}\n      Portada del eje ${p.nombre}, armada con la plantilla de portadas de eje.`);
