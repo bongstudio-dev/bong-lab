@@ -360,8 +360,8 @@ h1, h2, h3, p, figure { margin: 0; }
    --cl-tope: dónde se pega la primera. --cl-canto: cuánto asoma cada filete. --cl-banda: alto del ítem;
    tiene que alcanzar para el texto más largo, así todos miden lo mismo y ninguno asoma por debajo del que lo tapa.
    --cl-aire: cuánto marfil sigue debajo de la pila, para que el último se lea antes de que se cierre el marco.
-   --cl-apagado: el color de los ítems fuera de foco. */
-.pe-clara { --cl-m: min(3.646vw, 93px); --cl-tope: 112px; --cl-canto: 10px; --cl-banda: 176px; --cl-aire: 38svh; --cl-apagado: color-mix(in srgb, var(--ink) 34%, var(--bg)); position: relative; z-index: 2; margin-top: -51px; padding: 160px 0 var(--cl-aire); border-radius: 51px 51px 0 0; background: var(--bg); color: var(--ink); }
+   --cl-apagado: el color de los ítems fuera de foco. --cl-ancho: ancho máximo de la lista, centrada (en celular va de lado a lado). */
+.pe-clara { --cl-ancho: 1120px; --cl-m: max(min(3.646vw, 93px), (100% - var(--cl-ancho)) / 2); --cl-tope: 112px; --cl-canto: 10px; --cl-banda: 176px; --cl-aire: 38svh; --cl-apagado: color-mix(in srgb, var(--ink) 34%, var(--bg)); position: relative; z-index: 2; margin-top: -51px; padding: 160px 0 var(--cl-aire); border-radius: 51px 51px 0 0; background: var(--bg); color: var(--ink); }
 .pe-clara + .pe-cf { --cf-sigue: var(--bg); }
 .pe-clara .pe-cab { padding-inline: 24px; box-sizing: border-box; }
 .pe-clara .pe-cab p { text-wrap: balance; }
@@ -370,9 +370,13 @@ h1, h2, h3, p, figure { margin: 0; }
 .pe-clara__item { position: relative; background: var(--bg); color: var(--par-tinta); }
 .pe-clara__item::before { content: ""; position: absolute; top: 0; left: var(--cl-m); right: var(--cl-m); height: 1px; background: currentColor; }
 .pe-clara__item p { color: var(--ink); }
-.pe-clara__caja { box-sizing: border-box; min-height: var(--cl-banda); display: grid; grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1fr) 34px; align-items: center; column-gap: min(2.4vw, 40px); padding: 32px var(--cl-m); color: inherit; text-decoration: none; }
-.pe-clara__item h3 { font: 600 clamp(40px, 2.8vw, 52px)/1.08 var(--f-display); letter-spacing: -.025em; text-wrap: balance; }
-.pe-clara__item p { max-width: 22em; font: 400 23px/1.26 var(--f-body); text-wrap: pretty; }
+.pe-clara__caja { box-sizing: border-box; min-height: var(--cl-banda); display: grid; grid-template-columns: 36px calc(50% - 46px) minmax(0, 1fr) 30px; align-items: center; column-gap: min(2.4vw, 28px); padding: 32px var(--cl-m); color: inherit; text-decoration: none; }
+.pe-clara__item h3 { font: 600 clamp(36px, 3.4vw, 44px)/1.08 var(--f-display); letter-spacing: -.025em; text-wrap: balance; }
+.pe-clara__item p { max-width: 23em; font: 400 23px/1.26 var(--f-body); text-wrap: pretty; }
+@media (min-width: 901px) {
+  div.pe-clara__caja { grid-template-columns: 36px calc(50% - 46px) minmax(0, 1fr); }   /* sin link no hay flecha: ese lugar es del texto */
+  .pe-clara__item p { text-wrap: balance; }
+}
 .pe-clara__caja svg { width: 100%; height: auto; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .pe-clara__flecha { transition: translate .35s var(--ease, ease); }
 .pe-clara__caja:focus-visible { outline: 2px solid currentColor; outline-offset: -8px; }
