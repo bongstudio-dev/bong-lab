@@ -5,6 +5,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { FORMAS_CON_FONDO } from "../formas-con-fondo.mjs";
+import { listaApilada } from "../piezas.mjs";
 import { PORTADAS } from "./contenido.mjs";
 export { PORTADAS };
 
@@ -34,6 +35,8 @@ function revisar(p) {
   largo("el título de secciones", p.secciones.titulo, 24); largo("la línea de secciones", p.secciones.linea, 65);
   p.filas.forEach((f) => { largo("el título de una fila", f.t, 38); largo("el párrafo de una fila", f.p, 260); });
   if (p.clara) { largo("el título de la sección clara", p.clara.titulo, 30); largo("la línea de la sección clara", p.clara.linea, 65); }
+  if (p.clara && !["beneficios", "enlaces"].includes(p.clara.variante)) throw new Error(`Portada ${p.id}: la sección clara necesita variante "beneficios" o "enlaces".`);
+  if (p.clara && p.clara.variante === "enlaces" && !p.clara.items.some((x) => x.e || x.r)) throw new Error(`Portada ${p.id}: la variante "enlaces" necesita al menos un link.`);
   if (p.fotos && p.fotos !== "paginas") throw new Error(`Portada ${p.id}: no existe el modo de fotos "${p.fotos}".`);
   largo("la frase del cierre", p.cierre.frase, 130); p.cierre.columnas.forEach((c) => largo("el título de una columna", c.t, 30));
 }
@@ -78,20 +81,12 @@ export function armar(p) {
   entre("secciones", '<h2 class="pe-h2" id="t-secciones">', "\\n    </div>", `${esc(p.secciones.titulo)}</h2>\n      <p>${esc(p.secciones.linea)}</p>`);
   entre("filas", '<ul class="pe-filas">', "\\n    </ul>", p.filas.map((f) =>
     `\n      <li class="pe-fila"><div class="pe-fila__foto">${p.fotos ? `<picture><source media="(max-width: 760px)" srcset="${media}fila-${f.foto}-chica.webp">` : ""}<img src="${media}fila-${f.foto}.webp" alt="" loading="lazy"${f.foco ? ` style="--foco: ${f.foco}"` : ""}>${p.fotos ? "</picture>" : ""}</div><article class="pe-fila__txt" data-vel="1.16">${p.fotos && f.forma ? forma(f.forma) : ""}<h3 class="pe-h3">${esc(f.t)}</h3><p>${esc(f.p)}</p></article></li>`).join(""));
-  if (p.clara) cambiar("sección clara", /\n  <section class="pe-cf"/, `
-  <section class="pe-clara${p.clara.items.some((x) => destino(x, raiz)) ? " pe-clara--enlaces" : ""}" aria-labelledby="t-clara">
-    <div class="pe-cab">
-      <h2 class="pe-h2" id="t-clara">${esc(p.clara.titulo)}</h2>
-      <p>${esc(p.clara.linea)}</p>
-    </div>
-    <ul class="pe-clara__lista" style="--cl-total: ${p.clara.items.length}">${p.clara.items.map((x, n) => {
-      const link = destino(x, raiz), caja = link ? "a" : "div";
-      return `\n      <li class="pe-clara__item" style="--n: ${n}"><${caja} class="pe-clara__caja"${link}>${icono(x.i)}<h3>${esc(x.t)}</h3><p>${esc(x.p)}</p>${link ? `<svg class="pe-clara__flecha" viewBox="0 0 16 16" aria-hidden="true">${FLECHA}</svg>` : ""}</${caja}></li>`;
-    }).join("")}
-    </ul>
-  </section>
-
-  <section class="pe-cf"`);
+  if (p.clara) {
+    const lista = listaApilada({ ...p.clara, id: "t-clara", clase: "pe-clara", claseCab: "pe-cab", claseTitulo: "pe-h2",
+      items: p.clara.items.map((x) => ({ icono: icono(x.i), t: x.t, p: x.p, href: x.e || (x.r ? raiz + x.r : ""), externo: !!x.e })) });
+    cambiar("sección clara", /\n  <section class="pe-cf"/, `\n  ${lista.html.replace(/\n/g, "\n  ")}\n\n  <section class="pe-cf"`);
+    cambiar("CSS de la sección clara", /<style>\n\/\* ── Pares de color/, `<style>\n/* Lista apilada, de la librería de componentes */\n${lista.css}\n</style>\n<style>\n/* ── Pares de color`);
+  }
 
   // Cierre
   const cols = p.cierre.columnas;

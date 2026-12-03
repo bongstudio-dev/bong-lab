@@ -348,94 +348,14 @@ h1, h2, h3, p, figure { margin: 0; }
 .pe-fila .pe-h3 { font: 600 clamp(40px, 2.8vw, 52px)/1.12 var(--f-display); letter-spacing: -.025em; text-wrap: balance; }
 .pe-fila__txt p { font: 400 23px/1.26 var(--f-body); text-wrap: pretty; }
 
-/* ── Sección clara (opcional) ──
-   Va después de las filas, sobre el marfil de fondo, cuando el eje tiene algo más para mostrar antes del cierre: una lista
-   de beneficios o los accesos a otros portales. Se monta sobre el final de las secciones con las esquinas redondeadas, y el
-   cierre se contrae sobre ella (--cf-sigue).
-   Cada ítem tiene un filete, un ícono, un título y un texto corto; si lleva a otro lado, es un link. Se apilan: cada uno se
-   pega (sticky) debajo del menú, un poco más abajo que el anterior, así el siguiente lo tapa y los filetes de los que
-   quedaron atrás siguen a la vista. El fondo es siempre el mismo. Lo que cambia es el foco: el ítem que llega a la pila toma
-   el color del eje mientras el anterior se apaga, atado al scroll y reversible. Todo lo mueve el navegador.
-   Con movimiento reducido, o en pantallas muy bajas, van uno debajo de otro, todos con su color.
-   --cl-tope: dónde se pega la primera. --cl-canto: cuánto asoma cada filete. --cl-banda: alto del ítem;
-   tiene que alcanzar para el texto más largo, así todos miden lo mismo y ninguno asoma por debajo del que lo tapa.
-   --cl-aire: cuánto marfil sigue debajo de la pila, para que el último se lea antes de que se cierre el marco.
-   --cl-apagado: el color de los ítems fuera de foco. --cl-ancho: ancho máximo de la lista, centrada (en celular va de lado a lado). */
-.pe-clara { --cl-ancho: 1120px; --cl-m: max(min(3.646vw, 93px), (100% - var(--cl-ancho)) / 2); --cl-tope: 112px; --cl-canto: 10px; --cl-banda: 176px; --cl-aire: 38svh; --cl-apagado: color-mix(in srgb, var(--ink) 34%, var(--bg)); position: relative; z-index: 2; margin-top: -51px; padding: 160px 0 var(--cl-aire); border-radius: 51px 51px 0 0; background: var(--bg); color: var(--ink); }
+/* ── Sección clara (opcional, entre las filas y el cierre) ──
+   La lista es el componente Lista apilada de la librería (componentes/c/lista-apilada.js), en la variante que elige cada eje
+   (beneficios o enlaces). Su CSS lo suma el build (src/lib/portadas-eje/armar.mjs). Acá va solo cómo se apoya en la página:
+   sube sobre las filas con el borde redondeado, toma el color del par y deja --aire de marfil debajo, para que el último
+   ítem se lea antes de que se cierre el marco. */
+.pf-lp.pe-clara { --aire: 38svh; --lp-color: var(--par-tinta); z-index: 2; margin-top: -51px; padding-block: 160px var(--aire); border-radius: 51px 51px 0 0; }
 .pe-clara + .pe-cf { --cf-sigue: var(--bg); }
-.pe-clara .pe-cab { padding-inline: 24px; box-sizing: border-box; }
-.pe-clara .pe-cab p { text-wrap: balance; }
-.pe-clara .pe-h2 { color: var(--par-tinta); }
-.pe-clara__lista { list-style: none; margin: 112px 0 0; padding: 0; }
-.pe-clara__item { position: relative; background: var(--bg); color: var(--par-tinta); }
-.pe-clara__item::before { content: ""; position: absolute; top: 0; left: var(--cl-m); right: var(--cl-m); height: 1px; background: currentColor; }
-.pe-clara__item p { color: var(--ink); }
-.pe-clara__caja { box-sizing: border-box; min-height: var(--cl-banda); display: grid; grid-template-columns: 36px calc(50% - 46px) minmax(0, 1fr) 30px; align-items: center; column-gap: min(2.4vw, 28px); padding: 32px var(--cl-m); color: inherit; text-decoration: none; }
-.pe-clara__item h3 { font: 600 clamp(36px, 3.4vw, 44px)/1.08 var(--f-display); letter-spacing: -.025em; text-wrap: balance; }
-.pe-clara__item p { max-width: 23em; font: 400 23px/1.26 var(--f-body); text-wrap: pretty; }
-@media (min-width: 901px) {
-  div.pe-clara__caja { grid-template-columns: 36px calc(50% - 46px) minmax(0, 1fr); }   /* sin link no hay flecha: ese lugar es del texto */
-  .pe-clara__item p { text-wrap: balance; }
-}
-/* top: baja el dibujo al centro de las mayúsculas del título; el centro de la línea queda 3 px más arriba. */
-.pe-clara__caja svg { position: relative; top: 3px; width: 100%; height: auto; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-.pe-clara__flecha { transition: translate .35s var(--ease, ease); }
-.pe-clara__caja:focus-visible { outline: 2px solid currentColor; outline-offset: -8px; }
-@media (hover: hover) and (pointer: fine) { a.pe-clara__caja:hover .pe-clara__flecha { translate: 6px 0; } }
-@media (max-width: 900px) {
-  .pe-clara { --cl-m: 20px; --cl-tope: 92px; --cl-canto: 8px; --cl-banda: 196px; margin-top: -32px; padding-top: 96px; border-radius: 32px 32px 0 0; }
-  .pe-clara__lista { margin-top: 64px; }
-  .pe-clara__caja { grid-template-columns: 30px minmax(0, 1fr) 26px; column-gap: 14px; row-gap: 10px; align-items: start; align-content: center; padding: 28px 20px; }
-  .pe-clara__item h3 { font-size: 32px; }
-  .pe-clara__item p { grid-column: 2 / -1; grid-row: 2; margin: 0; font-size: 19px; }
-  .pe-clara__caja svg { top: 0; margin-top: 4.6px; }
-  .pe-clara__caja .pe-clara__flecha { grid-column: 3; grid-row: 1; margin-top: 6.6px; }
-}
-@media (min-height: 480px) and (prefers-reduced-motion: no-preference) {
-  /* El margen de abajo compensa el escalón de cada ítem: al terminar la lista, la pila se va entera, con sus filetes. */
-  .pe-clara__item { position: sticky; top: calc(var(--cl-tope) + var(--n) * var(--cl-canto)); margin-bottom: calc((var(--cl-total) - 1 - var(--n)) * var(--cl-canto)); }
-  .pe-clara__item + .pe-clara__item { margin-top: calc((var(--cl-total) - var(--n)) * var(--cl-canto) * -1); }
-  /* Foco. Se mide contra la lista, que no se pega: exit-crossing 0% es su borde de arriba en el borde de la pantalla.
-     --cl-llega: cuánto falta desde ahí para que este ítem quede pegado. Se prende en el tramo en que empieza a tapar al
-     anterior, y ese mismo tramo apaga al anterior. El último queda prendido. */
-  @supports (animation-timeline: view()) {
-    .pe-clara { timeline-scope: --cl; }
-    .pe-clara__lista { view-timeline: --cl block; }
-    .pe-clara__item { --cl-paso: calc(var(--cl-banda) - var(--cl-canto)); --cl-llega: calc(var(--n) * var(--cl-paso) - var(--cl-tope)); }
-    .pe-clara__item, .pe-clara__item p {
-      animation: pe-cl-prende linear both, pe-cl-apaga linear forwards; animation-timeline: --cl, --cl;
-      animation-range: exit-crossing calc(var(--cl-llega) - .85 * var(--cl-paso)) exit-crossing calc(var(--cl-llega) - .62 * var(--cl-paso)),
-        exit-crossing calc(var(--cl-llega) + .15 * var(--cl-paso)) exit-crossing calc(var(--cl-llega) + .38 * var(--cl-paso));
-    }
-    .pe-clara__item:last-child, .pe-clara__item:last-child p { animation-name: pe-cl-prende, none; }
-  }
-}
-/* Con enlaces (pe-clara--enlaces, la pone el build si algún ítem es un link): los accesos se leen y se usan todos juntos,
-   así que van siempre con su color, sin foco. En escritorio, el título a la izquierda y la lista a la derecha, al 60% del
-   ancho. Al salir se apilan igual que la otra lista, con el título pegado al lado. Al pasar el mouse el título y la flecha
-   se oscurecen, la misma regla de los botones. */
-.pe-clara--enlaces .pe-clara__item::before { background: color-mix(in srgb, var(--par-tinta) 35%, var(--bg)); }
-.pe-clara--enlaces .pe-clara__item, .pe-clara--enlaces .pe-clara__item p { animation: none; }
-@media (max-width: 900px) {   /* más bajos, así los tres entran juntos en un celular chico */
-  .pe-clara--enlaces { --cl-banda: 168px; }
-  .pe-clara--enlaces .pe-clara__caja { padding-block: 20px; }
-}
-@media (min-width: 901px) {
-  .pe-clara--enlaces { --cl-banda: 172px; display: grid; grid-template-columns: minmax(0, 1fr) 60%; align-items: start; padding-inline: min(3.646vw, 93px); }
-  .pe-clara--enlaces .pe-cab { align-items: flex-start; width: auto; margin: 0; padding: 0 40px 0 0; text-align: left; }
-  .pe-clara--enlaces .pe-clara__lista { --cl-m: 0px; margin: 0; }
-  .pe-clara--enlaces .pe-clara__caja { grid-template-columns: 36px minmax(0, 1fr) 30px; row-gap: 8px; align-content: center; transition: color .25s var(--ease, ease); }
-  .pe-clara--enlaces .pe-clara__item p { grid-column: 2; grid-row: 2; max-width: none; }
-  .pe-clara--enlaces .pe-clara__flecha { grid-column: 3; grid-row: 1; }
-}
-@media (min-width: 901px) and (min-height: 480px) and (prefers-reduced-motion: no-preference) {
-  .pe-clara--enlaces .pe-cab { position: sticky; top: var(--cl-tope); }
-}
-@media (min-width: 901px) and (hover: hover) and (pointer: fine) {
-  .pe-clara--enlaces a.pe-clara__caja:hover { color: color-mix(in srgb, var(--par-tinta) 72%, var(--ink)); }
-}
-@keyframes pe-cl-prende { from { color: var(--cl-apagado); } }
-@keyframes pe-cl-apaga { to { color: var(--cl-apagado); } }
+@media (max-width: 900px) { .pf-lp.pe-clara { margin-top: -32px; padding-top: 96px; border-radius: 32px 32px 0 0; } }
 
 /* ── Pila de cards en escritorio (data-pila) ──
    Cada fila es una card de una pantalla de alto, pegada arriba con sticky: la mueve el navegador junto con el scroll

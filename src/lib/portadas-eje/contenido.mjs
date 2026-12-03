@@ -8,7 +8,8 @@
 // fotos    opcional: "paginas", las filas como fotos a pantalla completa. Sin esto, foto y texto al lado.
 // filas    forma: la Forma del sistema que va arriba del título (con fotos a pantalla completa).
 //          foto: el nombre del archivo fila-<foto>.webp. foco: qué parte se conserva al recortar.
-// clara    sección opcional sobre el marfil, entre las filas y el cierre. i es su ícono (src/lib/iconos-portadas). Un ítem con r o e es un link.
+// clara    sección opcional sobre el marfil, entre las filas y el cierre: el componente Lista apilada. variante: "beneficios" (se leen de
+//          a uno) o "enlaces" (accesos, siempre en color; en escritorio, a dos columnas). i es el ícono (src/lib/iconos-portadas). Un ítem con r o e es un link.
 // cierre   columnas: forma, foto cierre-<foto>.webp y destino. r: ruta desde /profertil/; e: dirección externa, en otra
 //          pestaña. Sin ninguna, la página todavía no tiene prototipo.
 // Largos máximos, con espacios: nombre 30, título 40, bajada 140, títulos de sección 24 (clara 30), líneas 65, número 5,
@@ -56,7 +57,7 @@ export const PORTADAS = [
       { foto: "ensayos", forma: "grafico", foco: "68% 50%", t: "Ensayos para decidir con datos", p: "Medimos a campo cómo responden los cultivos y compartimos los resultados. En la Biblioteca Virtual están las publicaciones técnicas, abiertas para que las leas o las descargues." },
       { foto: "zona", forma: "trigo", t: "Alguien que conoce tu zona", p: "En cada región tenés con quién hablar de ventas, créditos, administración y consultas técnicas. Son personas que conocen los cultivos y los tiempos de tu lugar." },
     ],
-    clara: { titulo: "Si ya sos cliente", linea: "Los accesos para tu gestión de todos los días", items: [
+    clara: { variante: "enlaces", titulo: "Si ya sos cliente", linea: "Los accesos para tu gestión de todos los días", items: [
       { i: "cuenta", t: "Portal de clientes", p: "Entrá a tu cuenta y seguí tus operaciones.", e: "https://profertilprd.cpp.cfapps.eu10.hana.ondemand.com/site/PortalClientes" },
       { i: "camion", t: "Gestión de transportistas", p: "Para coordinar los retiros en nuestras plantas.", e: "https://logistica.profertil.com.ar/logistica/pages/login.php" },
       { i: "atencion", t: "Atención regional", p: "Encontrá a quién llamar según dónde producís." },
@@ -85,7 +86,7 @@ export const PORTADAS = [
       { foto: "movilidad", forma: "barras", t: "Lugar para moverte y crecer", p: "Cuando se abre una búsqueda, miramos primero hacia adentro. Muchas vacantes se cubren con personas del equipo que cambian de área o toman un desafío nuevo." },
       { foto: "clima", forma: "circulos", t: "Una vez por año, preguntamos", p: "Todos los años hacemos una encuesta de clima. Lo que el equipo cuenta ahí nos ayuda a ver qué funciona y qué tenemos que mejorar." },
     ],
-    clara: { titulo: "Lo que suma trabajar acá", linea: "Beneficios para tu tiempo, tu salud y tu familia", items: [
+    clara: { variante: "beneficios", titulo: "Lo que suma trabajar acá", linea: "Beneficios para tu tiempo, tu salud y tu familia", items: [
       { i: "cumple", t: "Tu cumpleaños, libre", p: "Un día para festejarlo como quieras." },
       { i: "horario", t: "Horario flexible", p: "Margen para elegir a qué hora entrás y salís." },
       { i: "verano", t: "Horario de verano", p: "Más flexibilidad cuando los días son largos." },
@@ -142,7 +143,7 @@ export const PORTADAS = [
       { foto: "ariba", t: "Cotizás en Ariba", p: "Las licitaciones pasan por Ariba. Ahí recibís la invitación, presentás tu propuesta y seguís cada etapa desde la misma plataforma." },
       { foto: "ingreso", t: "Entrás a planta con todo en regla", p: "La documentación de tu personal y de tu empresa se carga en Certronic. Con los papeles al día, el ingreso es más ágil y más seguro para todos." },
     ],
-    clara: { titulo: "Si ya trabajamos juntos", linea: "Los portales para tu gestión de todos los días", items: [
+    clara: { variante: "enlaces", titulo: "Si ya trabajamos juntos", linea: "Los portales para tu gestión de todos los días", items: [
       { i: "documentos", t: "Certronic", p: "La documentación de tu personal y de tu empresa.", e: "https://certronic.io/portal/pages/login.php" },
       { i: "pagos", t: "Checkpagos", p: "El estado de tus facturas y tus pagos.", e: "https://checkpagos.com/" },
       { i: "camion", t: "Gestión de transportistas", p: "Turnos y documentación para el transporte.", e: "https://logistica.profertil.com.ar/logistica/pages/login.php" },

@@ -10,7 +10,7 @@ import { RAIZ } from "./sistema.mjs";
 
 const COMP = path.join(RAIZ, "profertil", "componentes");
 const ARCHIVOS = ["formas.js", "c/sistema.js", "c/cifras.js", "c/carrusel.js", "c/scroll-fotos.js", "c/revela-scroll.js",
-  "c/lista-valores.js", "c/boton-fijo.js", "c/fondos-motor.js", "c/fondos.js"];
+  "c/lista-valores.js", "c/lista-apilada.js", "c/boton-fijo.js", "c/fondos-motor.js", "c/fondos.js"];
 
 const ctx = { console, Libreria: { lista: [], sumar(c) { this.lista.push(c); } } };
 ctx.window = ctx;
@@ -53,6 +53,12 @@ export function pieza(id, { variante, ...ajustes } = {}) {
   // El HTML de muestra con los atributos puestos: sirve tal cual en los componentes cuyo texto es un ajuste (Revelado con scroll).
   const html = () => c.html(s).replace(/data-c="([^"]+)"/, `data-c="$1"${a.attrs}${a.style ? ` style="${a.style}"` : ""}`);
   return { css: c.css(s), js: c.js ? c.js(s) : "", s, html, ...a };
+}
+
+/** La Lista apilada con contenido real: { css, html }. Los datos son los de marcado() en c/lista-apilada.js. */
+export function listaApilada(datos) {
+  const p = pieza("lista-apilada", { variante: datos.variante });
+  return { css: p.css, html: LISTA.find((x) => x.id === "lista-apilada").marcado({ ...datos, variante: p.s.variante }) };
 }
 
 /** Un fondo generativo (c/fondos.js) atado a un lienzo por id. `tapa` es el id de lo que lo tapa al subir (o null). */
