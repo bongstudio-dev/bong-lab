@@ -5,7 +5,7 @@
 // seccion  el id de la sección en el menú del sitio (componentes/menu-sitio.js).
 // bajada   lo que va entre ** lleva la negrita.
 // cifras   datos: número y descripción. El número cuenta desde cero con el scroll; con fijo, no (los años).
-//          tipo: "palabras", opcional, para un eje sin cifras que digan algo: n es una palabra y forma, la Forma que va arriba.
+//          tipo: "palabras", opcional, para un eje sin cifras que digan algo: n es una palabra e i, el ícono que va arriba.
 // fotos    opcional: "paginas", las filas como fotos a pantalla completa. Sin esto, foto y texto al lado.
 // filas    forma: la Forma del sistema que va arriba del título (con fotos a pantalla completa).
 //          foto: el nombre del archivo fila-<foto>.webp. foco: qué parte se conserva al recortar.
@@ -132,10 +132,10 @@ export const PORTADAS = [
     titulo: "Trabajemos juntos desde el primer día",
     bajada: "Registrarte, cotizar, presentar la documentación y seguir tus pagos. Todo para trabajar con nosotros **está acá.**",
     cifras: { tipo: "palabras", titulo: "Lo que nos importa", linea: "Así trabajamos con proveedores y contratistas", datos: [
-      { forma: "escudo", n: "Seguridad", d: "Cuidamos a todos los que participan del trabajo" },
-      { forma: "circulos", n: "Respeto", d: "Trato cordial e información clara, a tiempo" },
-      { forma: "sol", n: "Transparencia", d: "Competencia justa y honesta entre proveedores" },
-      { forma: "c", n: "Confianza", d: "La información del trabajo queda entre nosotros" },
+      { i: "seguridad", n: "Seguridad", d: "Cuidamos a todos los que participan del trabajo" },
+      { i: "acuerdo", n: "Respeto", d: "Trato cordial e información clara, a tiempo" },
+      { i: "balanza", n: "Transparencia", d: "Competencia justa y honesta entre proveedores" },
+      { i: "candado", n: "Confianza", d: "La información del trabajo queda entre nosotros" },
     ] },
     secciones: { titulo: "Cómo se empieza", linea: "Del alta al ingreso a planta, en cuatro pasos" },
     filas: [

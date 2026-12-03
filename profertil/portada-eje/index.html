@@ -306,15 +306,15 @@ h1, h2, h3, p, figure { margin: 0; }
 .pe-dato:nth-child(odd) .pe-dato__tarjeta { grid-column: 3; justify-self: end; }
 .pe-dato__n { font: 600 max(46px, calc(85 * var(--u)))/.78 var(--f-display); letter-spacing: -.03em; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .pe-dato__desc { font: 400 15px/17px var(--f-body); color: var(--foto-texto); }
-/* Variante con palabras (data-cifras="palabras"): una Forma con fondo, una palabra y una línea en lugar del número. Las
-   cuatro tarjetas miden lo mismo y los colores de la Forma se alternan, como en las fotos a pantalla completa. */
+/* Variante con palabras (data-cifras="palabras"): un ícono en su contenedor, una palabra y una línea en lugar del número.
+   Las cuatro tarjetas miden lo mismo y los colores del contenedor se alternan, como en las fotos a pantalla completa. */
 [data-cifras="palabras"] .pe-dato__tarjeta { width: max(210px, calc(340 * var(--u))); gap: calc(18 * var(--u)); }
 [data-cifras="palabras"] .pe-dato__n { font-size: max(26px, calc(42 * var(--u))); line-height: 1; margin: 0; }
 [data-cifras="palabras"] .pe-dato__desc { max-width: 260px; text-wrap: balance; }
-.pe-dato__forma { display: block; flex: none; width: max(48px, calc(76 * var(--u))); aspect-ratio: 1; fill: var(--par-2); }
-.pe-dato__forma rect { fill: var(--par-1); }
-.pe-dato:nth-child(odd) .pe-dato__forma { fill: var(--par-1); }
-.pe-dato:nth-child(odd) .pe-dato__forma rect { fill: var(--par-2); }
+.pe-dato__icono { --lado: max(48px, calc(76 * var(--u))); display: grid; place-items: center; flex: none; width: var(--lado); height: var(--lado);
+  border-radius: 32.4%; background: var(--par-1); color: var(--par-2); }
+.pe-dato:nth-child(odd) .pe-dato__icono { background: var(--par-2); color: var(--par-1); }
+.pe-dato__icono svg { display: block; width: 66%; height: 66%; fill: none; stroke: currentColor; stroke-width: 2.0625; stroke-linecap: round; stroke-linejoin: round; }
 .pe-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* ── Secciones del eje ── */
 /* Se monta sobre la foto de Cifras (margen negativo = --solape de .pe-datos): la foto sigue debajo a su velocidad. */
@@ -675,7 +675,7 @@ main + .pf-pie { position: relative; z-index: 3; margin-top: -26px; }
   [data-forma] .pe-dato__desc { font-size: 13px; line-height: 15px; }
   [data-cifras="palabras"] .pe-dato .pe-dato__tarjeta { width: auto; padding: 18px 8px 16px; gap: 12px; border-radius: 20px; }
   [data-cifras="palabras"] .pe-dato__n { font-size: clamp(14px, 4.5vw, 30px); letter-spacing: -.02em; }
-  .pe-dato__forma { width: 48px; }
+  .pe-dato__icono { --lado: 48px; }
   .pe-secciones { margin-top: -96px; padding: 96px 0 112px; border-radius: 32px 32px 0 0; }
   .pe-cierre { padding-inline: 20px; }
   /* Filas: pila de cards. Cada card mide una pantalla (o más, si su texto no entra) y lleva la foto arriba y su texto

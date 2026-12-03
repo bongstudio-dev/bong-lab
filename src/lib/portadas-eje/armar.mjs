@@ -13,13 +13,13 @@ const CARPETA = path.resolve("profertil/portada-eje");
 const FLECHA = '<path d="M3 8h10M9 4l4 4-4 4"/>';
 const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-// Íconos de la librería Profertil (Hugeicons) para la lista de la sección clara.
+// Íconos de la librería Profertil (Hugeicons) para la lista de la sección clara y las tarjetas con palabras.
 const icono = (n) => fs.readFileSync(path.resolve("src/lib/iconos-portadas", `${n}.svg`), "utf8").trim();
 
-// La Forma con fondo que va arriba del título en las fotos a pantalla completa y en las tarjetas con palabras.
-function forma(n, clase = "pe-fila__forma") {
+// La Forma con fondo que va arriba del título en las fotos a pantalla completa.
+function forma(n) {
   const F = FORMAS_CON_FONDO[n]; if (!F) throw new Error(`Portadas de eje: no existe la Forma "${n}".`);
-  return `<svg class="${clase}" viewBox="0 0 452 452" aria-hidden="true"><rect width="452" height="452" rx="146.375"/><g>${F}</g></svg>`;
+  return `<svg class="pe-fila__forma" viewBox="0 0 452 452" aria-hidden="true"><rect width="452" height="452" rx="146.375"/><g>${F}</g></svg>`;
 }
 
 function destino(x, raiz) {
@@ -76,7 +76,7 @@ export function armar(p) {
   // Cifras
   entre("cifras", '<h2 class="pe-h2" id="t-cifras">', "\\n      </div>", `${esc(p.cifras.titulo)}</h2>\n        <p>${esc(p.cifras.linea)}</p>`);
   entre("datos", '<li class="pe-linea" aria-hidden="true">.*?</li>', "\\n      </ul>", p.cifras.datos.map((d) =>
-    `\n        <li class="pe-dato"><i class="pe-dato__punto pe-vidrio" aria-hidden="true"></i><div class="pe-dato__tarjeta pe-vidrio">${p.cifras.tipo ? `${forma(d.forma, "pe-dato__forma")}<h3 class="pe-dato__n">${esc(d.n)}</h3>`
+    `\n        <li class="pe-dato"><i class="pe-dato__punto pe-vidrio" aria-hidden="true"></i><div class="pe-dato__tarjeta pe-vidrio">${p.cifras.tipo ? `<span class="pe-dato__icono" aria-hidden="true">${icono(d.i)}</span><h3 class="pe-dato__n">${esc(d.n)}</h3>`
       : `<figure><strong class="pe-dato__n"${d.fijo ? "" : " data-cuenta"}>${esc(d.n)}</strong></figure>`}<p class="pe-dato__desc">${esc(d.d)}</p></div></li>`).join(""));
 
   // Filas y sección clara
