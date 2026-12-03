@@ -410,19 +410,23 @@ h1, h2, h3, p, figure { margin: 0; }
     .pe-clara__item:last-child, .pe-clara__item:last-child p { animation-name: pe-cl-prende, none; }
   }
 }
-/* Con enlaces (pe-clara--enlaces, la pone el build si algún ítem es un link), en escritorio: el título a la izquierda y la
-   lista a la derecha, al 60% del ancho. Los accesos se leen y se usan todos juntos, así que van siempre con su color, sin
-   foco. Al salir se apilan igual que la otra lista, con el título pegado al lado. Al pasar el mouse el título y la flecha
+/* Con enlaces (pe-clara--enlaces, la pone el build si algún ítem es un link): los accesos se leen y se usan todos juntos,
+   así que van siempre con su color, sin foco. En escritorio, el título a la izquierda y la lista a la derecha, al 60% del
+   ancho. Al salir se apilan igual que la otra lista, con el título pegado al lado. Al pasar el mouse el título y la flecha
    se oscurecen, la misma regla de los botones. */
+.pe-clara--enlaces .pe-clara__item::before { background: color-mix(in srgb, var(--par-tinta) 35%, var(--bg)); }
+.pe-clara--enlaces .pe-clara__item, .pe-clara--enlaces .pe-clara__item p { animation: none; }
+@media (max-width: 900px) {   /* más bajos, así los tres entran juntos en un celular chico */
+  .pe-clara--enlaces { --cl-banda: 168px; }
+  .pe-clara--enlaces .pe-clara__caja { padding-block: 20px; }
+}
 @media (min-width: 901px) {
   .pe-clara--enlaces { --cl-banda: 172px; display: grid; grid-template-columns: minmax(0, 1fr) 60%; align-items: start; padding-inline: min(3.646vw, 93px); }
   .pe-clara--enlaces .pe-cab { align-items: flex-start; width: auto; margin: 0; padding: 0 40px 0 0; text-align: left; }
   .pe-clara--enlaces .pe-clara__lista { --cl-m: 0px; margin: 0; }
-  .pe-clara--enlaces .pe-clara__item::before { background: color-mix(in srgb, var(--par-tinta) 35%, var(--bg)); }
   .pe-clara--enlaces .pe-clara__caja { grid-template-columns: 36px minmax(0, 1fr) 30px; row-gap: 8px; align-content: center; transition: color .25s var(--ease, ease); }
   .pe-clara--enlaces .pe-clara__item p { grid-column: 2; grid-row: 2; max-width: none; }
   .pe-clara--enlaces .pe-clara__flecha { grid-column: 3; grid-row: 1; }
-  .pe-clara--enlaces .pe-clara__item, .pe-clara--enlaces .pe-clara__item p { animation: none; }
 }
 @media (min-width: 901px) and (min-height: 480px) and (prefers-reduced-motion: no-preference) {
   .pe-clara--enlaces .pe-cab { position: sticky; top: var(--cl-tope); }
