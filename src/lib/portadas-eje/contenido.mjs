@@ -5,6 +5,7 @@
 // seccion  el id de la sección en el menú del sitio (componentes/menu-sitio.js).
 // bajada   lo que va entre ** lleva la negrita.
 // cifras   datos: número y descripción. El número cuenta desde cero con el scroll; con fijo, no (los años).
+//          tipo: "palabras", opcional, para un eje sin cifras que digan algo: n es una palabra y forma, la Forma que va arriba.
 // fotos    opcional: "paginas", las filas como fotos a pantalla completa. Sin esto, foto y texto al lado.
 // filas    forma: la Forma del sistema que va arriba del título (con fotos a pantalla completa).
 //          foto: el nombre del archivo fila-<foto>.webp. foco: qué parte se conserva al recortar.
@@ -12,7 +13,7 @@
 //          a uno) o "enlaces" (accesos, siempre en color; en escritorio, a dos columnas). i es el ícono (src/lib/iconos-portadas). Un ítem con r o e es un link.
 // cierre   columnas: forma, foto cierre-<foto>.webp y destino. r: ruta desde /profertil/; e: dirección externa, en otra
 //          pestaña. Sin ninguna, la página todavía no tiene prototipo.
-// Largos máximos, con espacios: nombre 30, título 40, bajada 140, títulos de sección 24 (clara 30), líneas 65, número 5,
+// Largos máximos, con espacios: nombre 30, título 40, bajada 140, títulos de sección 24 (clara 30), líneas 65, número 5, palabra 13,
 // descripción 48, título de fila 38, párrafo 260, frase del cierre 130, título de columna 30.
 export const PORTADAS = [
   {
@@ -130,11 +131,11 @@ export const PORTADAS = [
     id: "proveedores", seccion: "proveedores", par: "naranja", nombre: "Proveedores",
     titulo: "Trabajemos juntos desde el primer día",
     bajada: "Registrarte, cotizar, presentar la documentación y seguir tus pagos. Todo para trabajar con nosotros **está acá.**",
-    cifras: { titulo: "Lo que hay que saber", linea: "Un proceso corto, con la información publicada", datos: [
-      { n: "1", d: "planilla para darte de alta" },
-      { n: "3", d: "documentos para leer antes de empezar" },
-      { n: "4", d: "portales para gestionar todo online" },
-      { n: "33", d: "constancias impositivas para descargar" },
+    cifras: { tipo: "palabras", titulo: "Lo que nos importa", linea: "Así trabajamos con proveedores y contratistas", datos: [
+      { forma: "escudo", n: "Seguridad", d: "Cuidamos a todos los que participan del trabajo" },
+      { forma: "circulos", n: "Respeto", d: "Trato cordial e información clara, a tiempo" },
+      { forma: "sol", n: "Transparencia", d: "Competencia justa y honesta entre proveedores" },
+      { forma: "c", n: "Confianza", d: "La información del trabajo queda entre nosotros" },
     ] },
     secciones: { titulo: "Cómo se empieza", linea: "Del alta al ingreso a planta, en cuatro pasos" },
     filas: [

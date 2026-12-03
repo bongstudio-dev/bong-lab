@@ -16,10 +16,10 @@ const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, 
 // Íconos de la librería Profertil (Hugeicons) para la lista de la sección clara.
 const icono = (n) => fs.readFileSync(path.resolve("src/lib/iconos-portadas", `${n}.svg`), "utf8").trim();
 
-// La Forma con fondo que va arriba del título en las fotos a pantalla completa.
-function forma(n) {
+// La Forma con fondo que va arriba del título en las fotos a pantalla completa y en las tarjetas con palabras.
+function forma(n, clase = "pe-fila__forma") {
   const F = FORMAS_CON_FONDO[n]; if (!F) throw new Error(`Portadas de eje: no existe la Forma "${n}".`);
-  return `<svg class="pe-fila__forma" viewBox="0 0 452 452" aria-hidden="true"><rect width="452" height="452" rx="146.375"/><g>${F}</g></svg>`;
+  return `<svg class="${clase}" viewBox="0 0 452 452" aria-hidden="true"><rect width="452" height="452" rx="146.375"/><g>${F}</g></svg>`;
 }
 
 function destino(x, raiz) {
@@ -31,7 +31,8 @@ function revisar(p) {
   const largo = (que, t, max) => { if (t.length > max) throw new Error(`Portada ${p.id}: ${que} tiene ${t.length} caracteres y entran ${max}: "${t}"`); };
   largo("el nombre", p.nombre, 30); largo("el título", p.titulo, 40); largo("la bajada", p.bajada.replace(/\*\*/g, ""), 140);
   largo("el título de cifras", p.cifras.titulo, 24); largo("la línea de cifras", p.cifras.linea, 65);
-  p.cifras.datos.forEach((d) => { largo("una cifra", d.n, 5); largo("una descripción", d.d, 48); });
+  if (p.cifras.tipo && p.cifras.tipo !== "palabras") throw new Error(`Portada ${p.id}: no existe el tipo de cifras "${p.cifras.tipo}".`);
+  p.cifras.datos.forEach((d) => { if (p.cifras.tipo) largo("una palabra", d.n, 13); else largo("una cifra", d.n, 5); largo("una descripción", d.d, 48); });
   largo("el título de secciones", p.secciones.titulo, 24); largo("la línea de secciones", p.secciones.linea, 65);
   p.filas.forEach((f) => { largo("el título de una fila", f.t, 38); largo("el párrafo de una fila", f.p, 260); });
   if (p.clara) { largo("el título de la sección clara", p.clara.titulo, 30); largo("la línea de la sección clara", p.clara.linea, 65); }
@@ -60,7 +61,7 @@ export function armar(p) {
   const entre = (que, desde, hasta, nuevo) => cambiar(que, new RegExp(`(${desde})[\\s\\S]*?(${hasta})`), (_, a, b) => a + nuevo + b);
 
   // Cabecera
-  cambiar("html", /<html lang="es" data-par="verde" data-eje="sostenibilidad">/, `<html lang="es" data-par="${p.par}" data-eje="${p.seccion}"${p.fotos ? ` data-fotos="${p.fotos}"` : ""}>`);
+  cambiar("html", /<html lang="es" data-par="verde" data-eje="sostenibilidad">/, `<html lang="es" data-par="${p.par}" data-eje="${p.seccion}"${p.fotos ? ` data-fotos="${p.fotos}"` : ""}${p.cifras.tipo ? ` data-cifras="${p.cifras.tipo}"` : ""}>`);
   const titulo = `${p.nombre} · Profertil`, descripcion = p.bajada.replace(/\*\*/g, "");
   entre("title", "<title>", "</title>", esc(titulo));
   entre("description", '<meta name="description" content="', '">', esc(descripcion));
@@ -75,7 +76,8 @@ export function armar(p) {
   // Cifras
   entre("cifras", '<h2 class="pe-h2" id="t-cifras">', "\\n      </div>", `${esc(p.cifras.titulo)}</h2>\n        <p>${esc(p.cifras.linea)}</p>`);
   entre("datos", '<li class="pe-linea" aria-hidden="true">.*?</li>', "\\n      </ul>", p.cifras.datos.map((d) =>
-    `\n        <li class="pe-dato"><i class="pe-dato__punto pe-vidrio" aria-hidden="true"></i><div class="pe-dato__tarjeta pe-vidrio"><figure><strong class="pe-dato__n"${d.fijo ? "" : " data-cuenta"}>${esc(d.n)}</strong></figure><p class="pe-dato__desc">${esc(d.d)}</p></div></li>`).join(""));
+    `\n        <li class="pe-dato"><i class="pe-dato__punto pe-vidrio" aria-hidden="true"></i><div class="pe-dato__tarjeta pe-vidrio">${p.cifras.tipo ? `${forma(d.forma, "pe-dato__forma")}<h3 class="pe-dato__n">${esc(d.n)}</h3>`
+      : `<figure><strong class="pe-dato__n"${d.fijo ? "" : " data-cuenta"}>${esc(d.n)}</strong></figure>`}<p class="pe-dato__desc">${esc(d.d)}</p></div></li>`).join(""));
 
   // Filas y sección clara
   entre("secciones", '<h2 class="pe-h2" id="t-secciones">', "\\n    </div>", `${esc(p.secciones.titulo)}</h2>\n      <p>${esc(p.secciones.linea)}</p>`);
