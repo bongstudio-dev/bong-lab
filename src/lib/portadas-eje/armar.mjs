@@ -79,7 +79,7 @@ export function armar(p) {
   entre("filas", '<ul class="pe-filas">', "\\n    </ul>", p.filas.map((f) =>
     `\n      <li class="pe-fila"><div class="pe-fila__foto">${p.fotos ? `<picture><source media="(max-width: 760px)" srcset="${media}fila-${f.foto}-chica.webp">` : ""}<img src="${media}fila-${f.foto}.webp" alt="" loading="lazy"${f.foco ? ` style="--foco: ${f.foco}"` : ""}>${p.fotos ? "</picture>" : ""}</div><article class="pe-fila__txt" data-vel="1.16">${p.fotos && f.forma ? forma(f.forma) : ""}<h3 class="pe-h3">${esc(f.t)}</h3><p>${esc(f.p)}</p></article></li>`).join(""));
   if (p.clara) cambiar("sección clara", /\n  <section class="pe-cf"/, `
-  <section class="pe-clara" aria-labelledby="t-clara">
+  <section class="pe-clara${p.clara.items.some((x) => destino(x, raiz)) ? " pe-clara--enlaces" : ""}" aria-labelledby="t-clara">
     <div class="pe-cab">
       <h2 class="pe-h2" id="t-clara">${esc(p.clara.titulo)}</h2>
       <p>${esc(p.clara.linea)}</p>

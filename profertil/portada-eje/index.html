@@ -377,7 +377,8 @@ h1, h2, h3, p, figure { margin: 0; }
   div.pe-clara__caja { grid-template-columns: 36px calc(50% - 46px) minmax(0, 1fr); }   /* sin link no hay flecha: ese lugar es del texto */
   .pe-clara__item p { text-wrap: balance; }
 }
-.pe-clara__caja svg { width: 100%; height: auto; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+/* top: baja el dibujo al centro de las mayúsculas del título; el centro de la línea queda 3 px más arriba. */
+.pe-clara__caja svg { position: relative; top: 3px; width: 100%; height: auto; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .pe-clara__flecha { transition: translate .35s var(--ease, ease); }
 .pe-clara__caja:focus-visible { outline: 2px solid currentColor; outline-offset: -8px; }
 @media (hover: hover) and (pointer: fine) { a.pe-clara__caja:hover .pe-clara__flecha { translate: 6px 0; } }
@@ -387,8 +388,8 @@ h1, h2, h3, p, figure { margin: 0; }
   .pe-clara__caja { grid-template-columns: 30px minmax(0, 1fr) 26px; column-gap: 14px; row-gap: 10px; align-items: start; align-content: center; padding: 28px 20px; }
   .pe-clara__item h3 { font-size: 32px; }
   .pe-clara__item p { grid-column: 2 / -1; grid-row: 2; margin: 0; font-size: 19px; }
-  .pe-clara__caja svg { margin-top: 2px; }
-  .pe-clara__flecha { grid-column: 3; grid-row: 1; }
+  .pe-clara__caja svg { top: 0; margin-top: 4.6px; }
+  .pe-clara__caja .pe-clara__flecha { grid-column: 3; grid-row: 1; margin-top: 6.6px; }
 }
 @media (min-height: 480px) and (prefers-reduced-motion: no-preference) {
   /* El margen de abajo compensa el escalón de cada ítem: al terminar la lista, la pila se va entera, con sus filetes. */
@@ -408,6 +409,26 @@ h1, h2, h3, p, figure { margin: 0; }
     }
     .pe-clara__item:last-child, .pe-clara__item:last-child p { animation-name: pe-cl-prende, none; }
   }
+}
+/* Con enlaces (pe-clara--enlaces, la pone el build si algún ítem es un link), en escritorio: el título a la izquierda y la
+   lista a la derecha, al 60% del ancho. Los accesos se leen y se usan todos juntos, así que van siempre con su color, sin
+   foco. Al salir se apilan igual que la otra lista, con el título pegado al lado. Al pasar el mouse el título y la flecha
+   se oscurecen, la misma regla de los botones. */
+@media (min-width: 901px) {
+  .pe-clara--enlaces { --cl-banda: 172px; display: grid; grid-template-columns: minmax(0, 1fr) 60%; align-items: start; padding-inline: min(3.646vw, 93px); }
+  .pe-clara--enlaces .pe-cab { align-items: flex-start; width: auto; margin: 0; padding: 0 40px 0 0; text-align: left; }
+  .pe-clara--enlaces .pe-clara__lista { --cl-m: 0px; margin: 0; }
+  .pe-clara--enlaces .pe-clara__item::before { background: color-mix(in srgb, var(--par-tinta) 35%, var(--bg)); }
+  .pe-clara--enlaces .pe-clara__caja { grid-template-columns: 36px minmax(0, 1fr) 30px; row-gap: 8px; align-content: center; transition: color .25s var(--ease, ease); }
+  .pe-clara--enlaces .pe-clara__item p { grid-column: 2; grid-row: 2; max-width: none; }
+  .pe-clara--enlaces .pe-clara__flecha { grid-column: 3; grid-row: 1; }
+  .pe-clara--enlaces .pe-clara__item, .pe-clara--enlaces .pe-clara__item p { animation: none; }
+}
+@media (min-width: 901px) and (min-height: 480px) and (prefers-reduced-motion: no-preference) {
+  .pe-clara--enlaces .pe-cab { position: sticky; top: var(--cl-tope); }
+}
+@media (min-width: 901px) and (hover: hover) and (pointer: fine) {
+  .pe-clara--enlaces a.pe-clara__caja:hover { color: color-mix(in srgb, var(--par-tinta) 72%, var(--ink)); }
 }
 @keyframes pe-cl-prende { from { color: var(--cl-apagado); } }
 @keyframes pe-cl-apaga { to { color: var(--cl-apagado); } }
