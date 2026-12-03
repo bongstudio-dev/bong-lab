@@ -18,7 +18,7 @@ export const PORTADAS = [
   {
     id: "empresa", seccion: "empresa", par: "azul", fotos: "paginas", nombre: "Empresa",
     titulo: "Hacemos crecer al campo argentino",
-    bajada: "Somos la única productora de urea granulada del país. Damos vida a la tierra para que genere más y mejores **alimentos.**",
+    bajada: "Somos la principal empresa argentina de fertilizantes. Damos vida a la tierra para que genere más y mejores **alimentos.**",
     cifras: { titulo: "Lo que producimos", linea: "La escala de una planta que trabaja todos los días del año", datos: [
       { n: "1,3 M", d: "de toneladas de urea al año" },
       { n: "790", d: "mil toneladas de amoníaco al año" },
