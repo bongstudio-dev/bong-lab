@@ -17,7 +17,7 @@ const nut = nutrientes(producto);
       {imagen && <img src={sitio(imagen)} alt="" loading="lazy" decoding="async" />}
     </span>
     <span class="pr-tarjeta__txt">
-      {(g || p.familia || p.archivada) && <span class="pr-tarjeta__meta">
+      {(g || p.familia || p.archivada) && <span class="pr-tarjeta__meta" data-sin-cortes>
         {p.familia && <span>{p.familia}</span>}
         {g && <span class="pr-tarjeta__grado">{g}</span>}
         {p.archivada && <span>Ficha de archivo</span>}

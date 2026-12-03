@@ -36,7 +36,7 @@
 
   function plano(s) { return String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-  function resaltar(texto, q) { return PF_BUSCA.resaltar(texto, q); }   // la regla de búsqueda del sitio: buscador/regla.js
+  function resaltar(texto, q) { return CORTES.marcar(PF_BUSCA.resaltar(texto, q)); }   // la regla de búsqueda del sitio: buscador/regla.js
   var MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
   var MES_C = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
   var BAJAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v13M6 13l6 6 6-6"/></svg>';

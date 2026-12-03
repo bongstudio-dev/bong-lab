@@ -245,6 +245,9 @@ a.pf-etiqueta { text-decoration: none; }
 /* @pieza oculto
    Texto solo para lectores de pantalla. */
 /* Cortes de línea (cortes.js): una palabra corta va junto a la que sigue. Las de tres letras o más, solo en pantallas anchas. */
+/* Reparto entre líneas, para todo el sitio: títulos con líneas parejas, textos con el final cuidado. Cada pieza lo puede cambiar. */
+:where(h1, h2, h3, h4) { text-wrap-style: balance; }
+:where(p, li, dd, blockquote, figcaption) { text-wrap-style: pretty; }
 .pf-juntas { white-space: nowrap; }
 @media (max-width: 760px) { .pf-juntas--anchas { white-space: normal; } }
 .pf-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

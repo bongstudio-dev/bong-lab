@@ -53,7 +53,7 @@
 
   function plano(s) { return s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); }
   function esc(s) { return s.replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-  function resaltar(texto, q) { return PF_BUSCA.resaltar(texto, q); }   // la regla de búsqueda del sitio: buscador/regla.js
+  function resaltar(texto, q) { return CORTES.marcar(PF_BUSCA.resaltar(texto, q)); }   // la regla de búsqueda del sitio: buscador/regla.js
   function prepararDocs() {
     DOCS.forEach(function (d, k) {
       d.k = k;
@@ -204,7 +204,7 @@
   }
   function pintarIntro() {
     var el = $("pf-sec-intro"); if (!el) return;
-    var s = seccion || {}, h = s.intro ? "<p>" + esc(s.intro) + "</p>" : "";
+    var s = seccion || {}, h = s.intro ? "<p>" + CORTES.marcar(esc(s.intro)) + "</p>" : "";
     if (s.accion) h += '<a class="pf-boton' + (s.accion.verde ? " pf-boton--verde" : "") + (s.accion.descarga ? " pf-boton--descarga" : "") + '" href="' + esc(s.accion.href) + '"' + (s.accion.descarga ? " download" : "") + ">" + (s.accion.descarga ? BAJAR : "") + esc(s.accion.texto) + "</a>";
     el.innerHTML = h; el.hidden = !h;
   }

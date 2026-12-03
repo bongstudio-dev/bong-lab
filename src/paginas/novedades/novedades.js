@@ -562,8 +562,8 @@
       '<div class="pf-d-art">' + escena(n, k) + "</div>" +
       '<div class="pf-d-txt"><div class="pf-wrap"><div class="pf-d-in">' +
       '<div class="pf-d-kick">' + etq(n.tp, { dato: fechaDato(n.f) }) + "</div>" +
-      "<h2" + (n.t.length > 80 ? ' class="pf-largo"' : "") + ">" + esc(n.t) + "</h2>" +
-      (n.b ? '<p class="pf-d-bajada">' + esc(n.b) + "</p>" : "") +
+      "<h2" + (n.t.length > 80 ? ' class="pf-largo"' : "") + ">" + CORTES.marcar(esc(n.t)) + "</h2>" +
+      (n.b ? '<p class="pf-d-bajada">' + CORTES.marcar(esc(conPunto(n.b))) + "</p>" : "") +
       '<a class="pf-d-cta" href="' + encodeURIComponent(n.ar) + '/">Leer la nota ' + FLECHA_CTA + "</a>" +
       "</div></div></div></article>";
   }).join("");

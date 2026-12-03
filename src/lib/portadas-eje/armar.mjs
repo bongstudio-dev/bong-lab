@@ -36,7 +36,12 @@ function revisar(p) {
   largo("el nombre", p.nombre, 30); largo("el título", p.titulo, 40); largo("la bajada", p.bajada.replace(/\*\*/g, ""), 140);
   largo("el título de cifras", p.cifras.titulo, 24); largo("la línea de cifras", p.cifras.linea, 65);
   if (p.cifras.tipo && p.cifras.tipo !== "palabras") throw new Error(`Portada ${p.id}: no existe el tipo de cifras "${p.cifras.tipo}".`);
-  p.cifras.datos.forEach((d) => { if (p.cifras.tipo) largo("una palabra", d.n, 13); else largo("una cifra", d.n, 5); largo("una descripción", d.d, 48); });
+  p.cifras.datos.forEach((d) => { if (p.cifras.tipo) largo("una palabra", d.n, 13); else largo("una cifra", d.n, 5); largo("una descripción", d.d.replace(/\.$/, ""), 48); });
+  // Toda bajada termina en punto. Las descripciones de los números no: completan la cifra.
+  const punto = (que, t) => { if (!/[.!?]$/.test(t.replace(/\*\*/g, ""))) throw new Error(`Portada ${p.id}: ${que} tiene que terminar en punto: "${t}"`); };
+  punto("la bajada", p.bajada); punto("la línea de cifras", p.cifras.linea); punto("la línea de secciones", p.secciones.linea);
+  if (p.clara) punto("la línea de la sección clara", p.clara.linea);
+  if (p.cifras.tipo) p.cifras.datos.forEach((d) => punto("la línea de una palabra", d.d));
   largo("el título de secciones", p.secciones.titulo, 24); largo("la línea de secciones", p.secciones.linea, 65);
   p.filas.forEach((f) => { largo("el título de una fila", f.t, 38); largo("el párrafo de una fila", f.p, 260); });
   if (p.clara) { largo("el título de la sección clara", p.clara.titulo, 30); largo("la línea de la sección clara", p.clara.linea, 65); }

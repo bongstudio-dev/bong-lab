@@ -62,7 +62,7 @@
   /* --- Cabecera y datos -------------------------------------------------------------- */
   $("pf-cabIn").innerHTML =
     (suLista ? '<a class="pf-v-volver" href="' + suLista.href + '">' + FLECHA_IZQ + suLista.nombre + "</a>" : "") + etq(d.c, d.y || "") +
-    "<h1" + (d.t.length > 90 ? ' class="pf-largo"' : "") + ">" + esc(d.t) + "</h1>";
+    "<h1" + (d.t.length > 90 ? ' class="pf-largo"' : "") + ">" + CORTES.marcar(esc(d.t)) + "</h1>";
   var bajarHref = url || d.u;
   function datos(paginas) {
     $("pf-datos").innerHTML =
@@ -104,7 +104,7 @@
     var li = document.createElement("li");
     li.className = "pf-doc";
     var bajar = x.l ? 'href="' + esc(copia(x)) + '" download' : 'href="' + esc(x.u) + '" target="_blank" rel="noopener"';
-    li.innerHTML = etq(x.c) + '<h3 class="pf-doc__t"><a href="../' + encodeURIComponent(x.id) + '/">' + esc(x.t) + "</a></h3>" +
+    li.innerHTML = etq(x.c) + '<h3 class="pf-doc__t"><a href="../' + encodeURIComponent(x.id) + '/">' + CORTES.marcar(esc(x.t)) + "</a></h3>" +
       '<span class="pf-doc__y">' + (x.y || "") + "</span>" +
       '<a class="pf-doc__d" ' + bajar + ' aria-label="Descargar PDF: ' + esc(x.t) + '">' + BAJAR + "</a>";
     return li;

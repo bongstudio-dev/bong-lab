@@ -48,7 +48,9 @@
 
   function plano(s) { return s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); }
   function esc(s) { return s.replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-  function resaltar(texto, q) { return PF_BUSCA.resaltar(texto, q); }   // la regla de búsqueda del sitio: buscador/regla.js
+  // Una bajada siempre termina en punto, aunque la nota se haya cargado sin él.
+  function conPunto(t) { t = t.trim(); return /[\wáéíóúñüÁÉÍÓÚÑ)”"»]$/.test(t) && !/[.!?…][)”"»]$/.test(t) ? t + "." : t; }
+  function resaltar(texto, q) { return CORTES.marcar(PF_BUSCA.resaltar(texto, q)); }   // la regla de búsqueda del sitio: buscador/regla.js
 
   // Una sola categorizacion: donde WordPress ya tiene categoria, manda esa
   // (es la del cliente); el resto queda con el tipo de nota de la plantilla.

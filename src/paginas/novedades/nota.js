@@ -23,8 +23,8 @@
     var h = '<a class="pf-n-volver" href="../">' + FLECHA_IZQ + "Novedades</a>";
     h += etq(n.tp, { dato: n.anio });
     if (d.ante) h += '<p class="pf-n-ante">' + esc(d.ante) + "</p>";
-    h += "<h1" + (n.t.length > 80 ? ' class="pf-largo"' : "") + ">" + esc(n.t) + "</h1>";
-    if (d.b) h += '<p class="pf-n-bajada">' + esc(d.b) + "</p>";
+    h += "<h1" + (n.t.length > 80 ? ' class="pf-largo"' : "") + ">" + CORTES.marcar(esc(n.t)) + "</h1>";
+    if (d.b) h += '<p class="pf-n-bajada">' + CORTES.marcar(esc(conPunto(d.b))) + "</p>";
     $("pf-cabIn").innerHTML = h;
     // El título toma el color del texto de la etiqueta (el del tipo de nota), así acompaña al campo de la cabecera.
     var e = $("pf-cabIn").querySelector(".pf-etiqueta"), tx = e && e.style.getPropertyValue("--tx").trim();
@@ -67,6 +67,7 @@
     var t = $("pf-texto");
     if (!d.cuerpo) { t.innerHTML = '<p class="pf-n-vacio">Esta nota no tiene texto en el sitio actual.</p>'; return; }
     t.innerHTML = d.cuerpo;
+    t.querySelectorAll("p, h2, h3, h4, li, blockquote, figcaption").forEach(function (el) { CORTES.juntar(el); });
     // La foto de la cabecera no se repite en el cuerpo (en cualquier tamaño: -800x450, -scaled...).
     var arriba = baseFoto(d.imgG || d.img);
     [].forEach.call(t.querySelectorAll("figure img"), function (im) { if (arriba && baseFoto(im.getAttribute("src")) === arriba) im.closest("figure").remove(); });
@@ -165,7 +166,7 @@
     var img = x.mi ? "../fotos/mini/" + encodeURIComponent(x.ar) + ".webp" : x.imgL ? "../" + x.imgL : x.img;
     var m = img ? '<img src="' + esc(img) + '" alt="" loading="lazy" decoding="async">' : arte(x, 240, 180, x.id * 7919 + 13);
     return '<a class="pf-n-mini" href="' + url(x) + '"><div class="pf-n-mini__img">' + m + etq(x.tp, { dato: x.anio }) + "</div>" +
-      '<div class="pf-n-mini__txt"><p class="pf-when">' + fecha(x.f) + '</p><p class="pf-ttl">' + esc(x.t) + "</p></div></a>";
+      '<div class="pf-n-mini__txt"><p class="pf-when">' + fecha(x.f) + '</p><p class="pf-ttl">' + CORTES.marcar(esc(x.t)) + "</p></div></a>";
   }
 
   // Relacionadas: comparten temas de WordPress, cultivo, pilar o tipo; a igual puntaje, la más cercana en el tiempo.

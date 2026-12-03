@@ -4,6 +4,8 @@
    text-wrap balance en títulos y bajadas cortas, pretty en párrafos.
 
    CORTES.juntar(elemento) sirve con texto común y con texto ya partido por el Revelado con scroll (.pf-sr__w).
+   CORTES.marcar(html) hace lo mismo sobre un texto antes de ponerlo en la página: lo usan las listas y tarjetas que arma
+   un script y, en el build, src/middleware.mjs, que lo aplica a los títulos y párrafos de todas las páginas.
    Para un caso puntual ("ISO 9001") alcanza un espacio duro (&nbsp;) entre las dos palabras.
    El estilo (.pf-juntas) está en base.css. */
 (function () {
@@ -57,5 +59,27 @@
     });
   }
 
-  window.CORTES = { juntar: juntar };
+  // html: texto ya escapado, con o sin etiquetas adentro (<mark>, <a>). No junta palabras de los dos lados de una etiqueta.
+  function marcar(html) {
+    return String(html).split(/(<[^>]*>)/).map(function (parte, i) {
+      if (i % 2) return parte;
+      var t = parte.split(/([ \n\t]+)/), salida = "", hay = false;   // palabras en los pares, espacios en los impares
+      for (var k = t.length - 1; k >= 0; k -= 2) {
+        var n = k + 2 < t.length && t[k + 2] ? nivel(t[k]) : 0;
+        // Lo que sigue hasta el primer corte posible ya está armado adelante: la caja abre acá y cierra donde cerraba.
+        if (n) { salida = { abre: n, txt: t[k] + t[k + 1], sigue: salida }; hay = true; }
+        else salida = { txt: t[k] + (k + 1 < t.length ? t[k + 1] : ""), sigue: salida };
+      }
+      if (!hay) return parte;
+      var r = "", cierra = 0;
+      for (var x = salida; x; x = x.sigue) {
+        if (x.abre) { r += '<span class="pf-juntas' + (x.abre === 2 ? " pf-juntas--anchas" : "") + '">' + x.txt; cierra++; continue; }
+        var m = /^(\S*)(\s*)$/.exec(x.txt);
+        r += m[1]; while (cierra) { r += "</span>"; cierra--; } r += m[2];
+      }
+      return r;
+    }).join("");
+  }
+
+  window.CORTES = { juntar: juntar, marcar: marcar };
 })();

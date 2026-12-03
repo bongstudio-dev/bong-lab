@@ -377,3 +377,6 @@ a.pf-card, a.pf-d-cta { text-decoration: none; }
 @media (prefers-reduced-motion: reduce) {
   .pf-d-desliz { transform: none; }
 }
+
+/* En celular las tarjetas van de a dos y son muy angostas: juntar palabras dejaría líneas de una sola. */
+@media (max-width: 760px) { .pf-card .pf-juntas { white-space: normal; } }

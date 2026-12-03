@@ -182,7 +182,7 @@
       // La muestra agrega el aire que en el sitio pone la página. data-variante lo escribe la librería.
       return '<div style="padding: 24vh 0 70vh">\n' + marcado({
         variante: s.variante, titulo: enlaces ? "Si ya sos cliente" : "Lo que suma trabajar acá",
-        linea: enlaces ? "Los accesos para tu gestión de todos los días" : "Beneficios para tu tiempo, tu salud y tu familia",
+        linea: enlaces ? "Los accesos para tu gestión de todos los días." : "Beneficios para tu tiempo, tu salud y tu familia.",
         items: enlaces ? ENLACES : BENEFICIOS
       }).replace(' data-variante="' + s.variante + '"', "") + '\n</div>';
     },

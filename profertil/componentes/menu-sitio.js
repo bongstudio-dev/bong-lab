@@ -15,7 +15,7 @@
 
   window.MENU_SITIO = {
     secciones: [
-      { id: "empresa", nombre: "Empresa", bajada: "Quiénes somos, cómo y dónde producimos, y las reglas con las que trabajamos.", breve: "Quiénes somos y cómo producimos", foto: BA + "01.webp",
+      { id: "empresa", nombre: "Empresa", bajada: "Quiénes somos, cómo y dónde producimos, y las reglas con las que trabajamos.", breve: "Quiénes somos y cómo producimos.", foto: BA + "01.webp",
         items: [
           { n: "Quiénes somos", d: "Nuestra historia, el propósito y el equipo directivo.", f: BA + "02.webp" },
           { n: "Producción", d: "El proceso, la planta de Ingeniero White y su capacidad.", f: PL + "14.webp" },
@@ -23,7 +23,7 @@
           { n: "Personas, Cultura y Tecnología", d: "Cómo trabajamos y quiénes lo hacen posible.", f: PL + "07.webp" },
           { n: "Compliance", d: "Integridad, ética y canales de denuncia.", f: BA + "03.webp", h: [{ n: "Código de conducta ética para terceros" }] }
         ] },
-      { id: "comercial", nombre: "Comercial", bajada: "Nuestros productos, cómo se usan y con quién hablar en cada zona.", breve: "Productos, servicios y clientes", foto: CA + "04.webp", r: "productos/",
+      { id: "comercial", nombre: "Comercial", bajada: "Nuestros productos, cómo se usan y con quién hablar en cada zona.", breve: "Productos, servicios y clientes.", foto: CA + "04.webp", r: "productos/",
         items: [
           { n: "Productos", d: "El catálogo para el agro y la industria, por línea y por cultivo.", f: UR + "03.webp", r: "productos/", h: [{ n: "Agro", r: "productos/" }, { n: "Industrial", r: "productos/#industrial" }] },
           { n: "Servicios", d: "Acompañamiento técnico para usar mejor cada producto.", f: CA + "05.webp" },
@@ -33,7 +33,7 @@
           { n: "Innovación y desarrollo", d: "Ensayos, publicaciones técnicas y herramientas para el campo.", f: VI + "16.webp",
             h: [{ n: "Red de ensayos", e: "https://fauno.ai/ensayos/?company=Profertil" }, { n: "Biblioteca Virtual", r: "biblioteca/" }, { n: "AgroHub" }] }
         ] },
-      { id: "sostenibilidad", nombre: "Sostenibilidad", bajada: "El cuidado del ambiente, el suelo y la comunidad que nos rodea.", breve: "Ambiente, suelo y comunidad", foto: VI + "15.webp",
+      { id: "sostenibilidad", nombre: "Sostenibilidad", bajada: "El cuidado del ambiente, el suelo y la comunidad que nos rodea.", breve: "Ambiente, suelo y comunidad.", foto: VI + "15.webp",
         items: [
           { n: "Reporte de Sostenibilidad", d: "Los resultados y compromisos del último año.", f: VI + "01.webp", e: "https://rs.profertil.com.ar/" },
           { n: "Certificaciones", d: "Las normas y programas que avalan cómo trabajamos.", f: PL + "15.webp" },
@@ -41,20 +41,20 @@
           { n: "Comunidad", d: "Programas con escuelas, huertas y vecinos.", f: N + "segunda-edicion-programa-de-huertas.webp",
             h: [{ n: "Club de Huertas" }, { n: "Visitas a Planta" }, { n: "Creciendo en Comunidad" }, { n: "Mesa de Proyectos" }] }
         ] },
-      { id: "empleo", nombre: "Empleo y Formación", bajada: "Trabajar en Profertil, con becas, beneficios y búsquedas abiertas.", breve: "Becas, beneficios y búsquedas", foto: PL + "06.webp",
+      { id: "empleo", nombre: "Empleo y Formación", bajada: "Trabajar en Profertil, con becas, beneficios y búsquedas abiertas.", breve: "Becas, beneficios y búsquedas.", foto: PL + "06.webp",
         items: [
           { n: "Becas", d: "Programas para estudiar y hacer las primeras prácticas.", f: N + "educar-para-transformar.webp", h: [{ n: "Educar para Transformar" }, { n: "Experiencia UP" }] },
           { n: "Beneficios empleados", d: "Lo que suma trabajar en Profertil.", f: PL + "08.webp" },
           { n: "Portal de empleo", d: "Las búsquedas abiertas y cómo postularte.", f: PL + "19.webp", e: "https://profertil.hiringroom.com/jobs" }
         ] },
-      { id: "finanzas", nombre: "Finanzas", bajada: "Los balances, el gobierno societario y los títulos de deuda de la compañía.", breve: "Balances, gobierno y deuda", foto: BA + "04.webp", r: "inversores/",
+      { id: "finanzas", nombre: "Finanzas", bajada: "Los balances, el gobierno societario y los títulos de deuda de la compañía.", breve: "Balances, gobierno y deuda.", foto: BA + "04.webp", r: "inversores/",
         items: [
           { n: "Situación financiera", d: "Balances anuales y trimestrales.", f: PL + "09.webp", r: "inversores/#situacion-financiera" },
           { n: "Gobierno societario", d: "Estatuto y documentos de la sociedad.", f: BA + "04.webp", r: "inversores/#gobierno-societario" },
           { n: "Títulos de deuda", d: "Emisiones y calificaciones.", f: PL + "05.webp", r: "inversores/#titulos-de-deuda" },
           { n: "Memoria y balances", d: "Las memorias de cada ejercicio.", f: CA + "01.webp" }
         ] },
-      { id: "proveedores", nombre: "Proveedores", bajada: "Cómo registrarte, la documentación y los accesos para trabajar con nosotros.", breve: "Registro, documentación y accesos", foto: TN + "02.webp", r: "proveedores/",
+      { id: "proveedores", nombre: "Proveedores", bajada: "Cómo registrarte, la documentación y los accesos para trabajar con nosotros.", breve: "Registro, documentación y accesos.", foto: TN + "02.webp", r: "proveedores/",
         items: [
           { n: "Quiero ser proveedor", d: "El alta y las condiciones para trabajar con nosotros.", f: PL + "01.webp", r: "proveedores/#quiero-ser-proveedor" },
           { n: "Legajo impositivo", d: "Las constancias nacionales y provinciales al día.", f: PL + "06.webp", r: "legajo-impositivo/" },
@@ -62,7 +62,7 @@
           { n: "Checkpagos", d: "El estado de tus facturas y pagos.", f: BA + "02.webp", e: "https://checkpagos.com/" },
           { n: "Gestión de transportistas", d: "Turnos y documentación para el transporte.", f: TN + "03.webp" }
         ] },
-      { id: "novedades", nombre: "Novedades", bajada: "Lo último de la empresa, el campo y la comunidad.", breve: "Empresa, campo y comunidad", r: "novedades/",
+      { id: "novedades", nombre: "Novedades", bajada: "Lo último de la empresa, el campo y la comunidad.", breve: "Empresa, campo y comunidad.", r: "novedades/",
         notas: [
           nota("¡Ya está disponible nuestro Reporte de Sostenibilidad 2025!", "31 jul 2026", "comunicacion-institucional--ya-esta-disponible-nuestro-reporte-de-sostenibilidad-2025"),
           nota("La urea granulada de Profertil obtiene la Verificación de su Huella de carbono", "30 jul 2026", "la-urea-granulada-de-profertil-obtiene-la-verificacion-de-su-huella-de-carbono"),
