@@ -1,17 +1,17 @@
 
 /* --- Entrada de la página (a prueba, con ?entrada en la dirección; ver entrada.js). Se arma una sola vez, al llegar:
-   1. la hoja sube desde abajo del borde de la pantalla, entera, con sus solapas; las primeras tarjetas llegan escalonadas;
+   1. la hoja sube un tramo corto (ya asoma al empezar), entera, con sus solapas; las primeras tarjetas llegan escalonadas;
    2. la tarjeta de la cabecera sube con opacidad;
    3. el título sube palabra por palabra y la bajada se aclara palabra por palabra, los efectos de las portadas de eje.
    Nada cambia de escala. Todo espera en pausa hasta que la persiana empieza a irse. */
-.pr-entrada { --en-hoja: 1150ms; --en-tarjeta: 900ms; --en-paso: 22ms; --en-espera: 0ms; }
-.pr-entrada--persiana { --en-espera: 240ms; } /* la persiana destapa primero el borde de abajo: la hoja sale cuando ya se la ve */
-.pr-entrada .pf-hoja { animation: en-sube var(--en-hoja) var(--ease) calc(var(--en-espera) + 120ms) backwards; --en-y: calc(100lvh - 74svh + 72px); }
+.pr-entrada { --en-hoja: 850ms; --en-tarjeta: 800ms; --en-paso: 11ms; --en-espera: 0ms; }
+.pr-entrada--persiana { --en-espera: 200ms; } /* la persiana destapa primero el borde de abajo: la hoja sale cuando ya se la ve */
+.pr-entrada .pf-hoja { animation: en-sube var(--en-hoja) var(--ease) calc(var(--en-espera) + 120ms) backwards; --en-y: 13svh; }
 .pr-entrada .pf-bh { animation: en-sube var(--en-tarjeta) var(--ease) calc(var(--en-espera) + 320ms) backwards, en-aparece 500ms ease-out calc(var(--en-espera) + 320ms) backwards; --en-y: 72px; }
-.pr-entrada .en-p { animation: en-aclara 500ms linear calc(var(--en-espera) + 700ms + var(--i) * var(--en-paso)) backwards; }
-.pr-entrada h1 .en-p { display: inline-block; --en-y: .4em; animation: en-sube 900ms cubic-bezier(.33, 1, .68, 1) calc(var(--en-espera) + 480ms + var(--i) * 90ms) backwards, en-aparece 420ms ease-out calc(var(--en-espera) + 480ms + var(--i) * 90ms) backwards; }
+.pr-entrada .en-p { animation: en-aclara 360ms linear calc(var(--en-espera) + 520ms + var(--i) * var(--en-paso)) backwards; }
+.pr-entrada h1 .en-p { display: inline-block; --en-y: .4em; animation: en-sube 750ms cubic-bezier(.33, 1, .68, 1) calc(var(--en-espera) + 400ms + var(--i) * 90ms) backwards, en-aparece 420ms ease-out calc(var(--en-espera) + 400ms + var(--i) * 90ms) backwards; }
 @media (min-width: 641px) {
-  .pr-entrada .pr-tarjeta:nth-child(-n + 4) { animation: en-sube var(--en-hoja) var(--ease) calc(var(--en-espera) + 200ms) backwards; --en-y: calc(var(--col, 0) * 56px); }
+  .pr-entrada .pr-tarjeta:nth-child(-n + 4) { animation: en-sube var(--en-hoja) var(--ease) calc(var(--en-espera) + 200ms) backwards; --en-y: calc(var(--col, 0) * 36px); }
   .pr-entrada .pr-tarjeta:nth-child(2) { --col: 1; }
   .pr-entrada .pr-tarjeta:nth-child(3) { --col: 2; }
   .pr-entrada .pr-tarjeta:nth-child(4) { --col: 3; }
