@@ -97,10 +97,6 @@ export const PIE = {
   js: PIE_SITIO.js(PIE_COMP),
 };
 
-// --- Las 18 Formas del sistema (componentes/formas.js): { nombre: { vb, d } } ---
-export const FORMAS = (() => { const ctx = {}; ctx.window = ctx; vm.createContext(ctx);
-  vm.runInContext(fs.readFileSync(path.join(COMP, "formas.js"), "utf8"), ctx); return ctx.FORMAS; })();
-
 // --- Menú del sitio: profertil/componentes/menu-sitio.js, que comparten la portada de eje y la navegación en dock ---
 export const MENU = (() => { const ctx = {}; ctx.window = ctx; vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(path.join(COMP, "menu-sitio.js"), "utf8"), ctx); return ctx.MENU_SITIO; })();
