@@ -12,9 +12,10 @@ interface Props {
   transicion: "novedades" | "biblioteca";
   css: string;
   campo?: "css+js" | "js";        // cabecera con campo de Formas (novedades/fuente/campo, hoy en src/compartido/campo)
+  pie?: boolean;                  // false: la página no lleva el pie del sitio (el inicio provisorio)
   entrada?: boolean | "hash";     // la página se arma al llegar a la sección (compartido/entrada); "hash": también con una solapa en el #
 }
-const { css, campo } = Astro.props;
+const { css, campo, pie = true } = Astro.props;
 const tr = transicion(Astro.props.transicion);
 const en = Astro.props.entrada ? entrada({ hash: Astro.props.entrada === "hash" }) : null;
 // La ruta del script del pie va relativa a la página, así el build le marca la versión (?v=).
@@ -45,7 +46,7 @@ const PIE_VISTO = `
 <style is:inline set:html={css + "\n" + tr.css}></style>
 <script is:inline set:html={"\n" + tr.cabeza + (en ? "\n" + en.cabeza : "")}></script>
 {campo === "css+js" && <style is:inline set:html={"\n" + CAMPO.css}></style>}
-<style id="pf-pie-css" is:inline set:html={PIE.css}></style>
+{pie && <style id="pf-pie-css" is:inline set:html={PIE.css}></style>}
 {en && <style is:inline set:html={"\n" + en.css}></style>}
 </head>
 <body>
@@ -55,7 +56,7 @@ const PIE_VISTO = `
 {campo && <script is:inline set:html={"\n" + CAMPO.js}></script>}
 {en && <script is:inline set:html={"\n" + en.js}></script>}
 <script is:inline set:html={PIE_VISTO}></script>
-{PIE.js && <script is:inline defer src={pieAnima}></script>}
+{pie && PIE.js && <script is:inline defer src={pieAnima}></script>}
 <i id="pf-fin" hidden></i>
 </body>
 </html>

@@ -1,12 +1,10 @@
 ---
-// Inicio provisorio de /profertil/: el cartel de "Work in progress" y el árbol de las páginas que ya tienen prototipo.
-// El árbol se arma solo: las secciones y sus páginas salen de componentes/menu-sitio.js (las que tienen r) y las
+// Inicio provisorio de /profertil/: el cartel de "Work in progress" y abajo, en una fila, los enlaces a
+// las portadas y a las páginas que ya tienen prototipo. Sin barra ni pie. La fila se arma sola: las secciones y sus páginas salen de componentes/menu-sitio.js (las que tienen r) y las
 // portadas, de lib/portadas-eje. Lo que no está en el menú (fichas y notas de ejemplo, herramientas) se suma acá.
 import Pagina from "../../componentes/Pagina.astro";
 import Cabeza from "../../componentes/Cabeza.astro";
 import Simbolos from "../../componentes/Simbolos.astro";
-import Barra from "../../componentes/Barra.astro";
-import Pie from "../../componentes/Pie.astro";
 import { MENU } from "../../lib/sistema.mjs";
 import { PORTADAS } from "../../lib/portadas-eje/contenido.mjs";
 import { sitio } from "../../lib/productos";
@@ -38,21 +36,18 @@ arbol.push({ n: "Herramientas", h: [
   { n: "Todos los experimentos", url: sitio("").replace(/profertil\/$/, ""), h: [] },
 ] });
 const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
-const FLECHA = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>';
-const lista = (ns: Nodo[]): string => ns.length
-  ? "<ul>" + ns.map((x) => `<li><a href="${x.url}">${esc(x.n)}</a>${lista(x.h)}</li>`).join("") + "</ul>" : "";
-const html = arbol.map((s) => "<li>" + (s.url ? `<div><a class="in-arbol__eje" href="${s.url}">${esc(s.n)}${FLECHA}</a></div>` : `<p>${esc(s.n)}</p>`) + lista(s.h) + "</li>").join("\n");
+const link = (x: Nodo, clase = "") => `<a${clase && ` class="${clase}"`} href="${x.url}">${esc(x.n.replace(/ \(.+\)$/, ""))}</a>`;
+const hojas = (ns: Nodo[]): Nodo[] => ns.flatMap((x) => [x, ...hojas(x.h)]);
+const html = arbol.map((s) => "<li>" + (s.url ? link(s, "in-fila__eje") : `<p class="in-fila__eje">${esc(s.n)}</p>`)
+  + (s.h.length ? "<ul>" + hojas(s.h).map((x) => `<li>${link(x)}</li>`).join("") + "</ul>" : "") + "</li>").join("\n");
 ---
-<Pagina firma={{ nombre: "PROFERTIL · INICIO", que: "Inicio provisorio: el árbol de las páginas que ya tienen prototipo.", contexto: "Prototipo de la web de Profertil." }} transicion="biblioteca" css={CSS}>
+<Pagina firma={{ nombre: "PROFERTIL · INICIO", que: "Inicio provisorio: los enlaces a las páginas que ya tienen prototipo.", contexto: "Prototipo de la web de Profertil." }} transicion="biblioteca" css={CSS} pie={false}>
   <Cabeza slot="head" titulo="Work in progress · Profertil" descripcion="Las portadas y las páginas de la web de Profertil que ya tienen prototipo." raiz="./" temaColor alcance={{ seccion: "", nombre: "Inicio", previa: true }}>
     <meta name="robots" content="noindex" />
   </Cabeza>
   <Simbolos />
-  <a class="pf-saltar" href="#in-arbol">Ir a las páginas</a>
-  <Barra solida busca={{ etiqueta: "Buscar en el sitio", placeholder: "Buscá en todo el sitio" }} />
   <main class="in">
-    <h1 class="in__cartel"><img src={sitio("inicio/work-in-progress.svg")} width="728" height="552" alt="Work in progress" fetchpriority="high" /></h1>
-    <nav id="in-arbol" tabindex="-1" aria-label="Páginas con prototipo"><ul class="in-arbol" set:html={html} /></nav>
+    <h1 class="in__cartel"><img src={sitio("inicio/work-in-progress.svg")} width="728" height="552" alt="Work in progress. Muy pronto" fetchpriority="high" /></h1>
+    <nav aria-label="Páginas con prototipo"><ul class="in-fila" set:html={html} /></nav>
   </main>
-  <Pie />
 </Pagina>

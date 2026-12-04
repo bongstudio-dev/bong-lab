@@ -1,38 +1,27 @@
-/* Inicio provisorio: la imagen a un lado, quieta, y al otro el árbol de las páginas con prototipo. */
-.in { display: grid; gap: 28px; width: min(100% - 32px, 1320px); margin-inline: auto; padding: calc(76px + env(safe-area-inset-top, 0px) + 16px) 0 72px; }
-.in__cartel { margin: 0; }
-.in__cartel img { display: block; width: 100%; height: auto; border-radius: var(--radio-tarjeta); }
-
-.in-arbol, .in-arbol ul { list-style: none; margin: 0; padding: 0; }
-.in-arbol > li { display: grid; gap: 4px; padding: 14px 0; border-top: 1px solid var(--line); }
-.in-arbol > li:first-child { border-top: 0; }
-.in-arbol a { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; color: var(--ink); text-decoration: none; font-size: var(--texto-cuerpo); line-height: 1.25; }
-.in-arbol a svg { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: translate 260ms var(--ease); }
-.in-arbol .in-arbol__eje { color: var(--titulo); font: 600 var(--texto-subtitulo)/1.1 var(--f-display); letter-spacing: -0.02em; }
-.in-arbol p { margin: 0; display: flex; align-items: center; min-height: 36px; color: var(--titulo); font: 600 var(--texto-subtitulo)/1.1 var(--f-display); letter-spacing: -0.02em; }
-
-/* Las ramas: cada hijo dibuja su tramo de la línea y su codo; el último corta en el codo. */
-.in-arbol li > ul { --codo: 18px; padding-left: 6px; }
-.in-arbol ul ul { padding-left: 4px; }
-.in-arbol ul li { position: relative; padding-left: calc(var(--codo) + 8px); }
-.in-arbol ul li::before { content: ""; position: absolute; left: 0; top: 0; width: var(--codo); height: 18px; border: solid color-mix(in srgb, var(--azul) 34%, transparent); border-width: 0 0 1px 1px; border-bottom-left-radius: 8px; }
-.in-arbol ul li:not(:last-child)::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; border-left: 1px solid color-mix(in srgb, var(--azul) 34%, transparent); }
-.in-arbol ul li:not(:last-child)::before { border-left: 0; border-bottom-left-radius: 0; }
-
-@media (hover: hover) and (pointer: fine) {
-  .in-arbol a:hover { color: var(--celeste); }
-  .in-arbol a:hover svg { translate: 4px 0; }
+/* Inicio provisorio: el cartel en el centro de la pantalla, lo más grande que entra, y abajo los enlaces en una fila. */
+.in { box-sizing: border-box; min-height: 100svh; display: flex; flex-direction: column; gap: 28px; padding: max(24px, env(safe-area-inset-top)) 32px max(28px, env(safe-area-inset-bottom)); }
+.in__cartel { flex: 1 1 0; min-height: 320px; margin: 0; position: relative; }
+.in__cartel img { position: absolute; inset: 0; margin: auto; display: block; width: auto; height: auto; max-width: 100%; max-height: 100%; min-height: 0; aspect-ratio: 728 / 552; border-radius: var(--radio-tarjeta); }
+@supports (width: 1cqw) {
+  .in__cartel { container-type: size; }
+  .in__cartel img { width: min(100cqw, 100cqh * 728 / 552); }
 }
-@media (hover: none) { .in-arbol a { min-height: 44px; } .in-arbol ul li::before { height: 22px; } }
-@media (min-width: 560px) {
-  .in-arbol > li { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: 20px; align-items: start; }
-  /* Con los hijos al costado, la línea sale derecha desde el título: no hay tramo suelto por encima del primero. */
-  .in-arbol > li > ul > li:first-child::before { border-left: 0; border-bottom-left-radius: 0; }
-  .in-arbol > li > ul > li:first-child::after { top: 17px; }
+
+.in-fila, .in-fila ul { list-style: none; margin: 0; padding: 0; }
+.in-fila { display: flex; justify-content: space-between; gap: 24px 14px; width: 100%; max-width: 1480px; margin-inline: auto; }
+.in-fila a, .in-fila p { display: flex; align-items: center; min-height: 26px; margin: 0; white-space: nowrap; text-decoration: none; }
+.in-fila a { color: var(--ink-2); font-size: var(--texto-chico); line-height: 1.2; }
+.in-fila .in-fila__eje { color: var(--titulo); font: 600 17px/1.2 var(--f-display); letter-spacing: -0.01em; }
+@media (hover: hover) and (pointer: fine) { .in-fila a:hover { color: var(--celeste); } }
+
+@media (max-width: 1239px) { .in-fila { display: grid; grid-template-columns: repeat(5, auto); } }
+@media (max-width: 860px) {
+  .in { padding-inline: 16px; }
+  .in__cartel { flex: none; min-height: 0; container-type: normal; }
+  .in__cartel img { position: static; width: 100%; }
+  .in-fila { grid-template-columns: repeat(3, auto); }
 }
-@media (min-width: 1000px) {
-  .in { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 4vw, 64px); align-items: start; padding-top: 100px; }
-  .in__cartel { position: sticky; top: 100px; }
-  .in-arbol > li:first-child { padding-top: 0; }
+@media (max-width: 620px) {
+  .in-fila { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .in-fila a, .in-fila p { min-height: 36px; white-space: normal; }
 }
-@media (prefers-reduced-motion: reduce) { .in-arbol a svg { transition: none; } }
