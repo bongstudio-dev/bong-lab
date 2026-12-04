@@ -5,7 +5,7 @@
    3. el título sube palabra por palabra y la bajada se aclara palabra por palabra, los efectos de las portadas de eje.
    Nada cambia de escala. Todo espera en pausa hasta que la persiana empieza a irse. */
 .pr-entrada { --en-hoja: 850ms; --en-tarjeta: 800ms; --en-paso: 11ms; --en-espera: 0ms; }
-.pr-entrada--persiana { --en-espera: 200ms; } /* la persiana destapa primero el borde de abajo: la hoja sale cuando ya se la ve */
+.pr-entrada--persiana { --en-espera: 60ms; } /* la tarjeta aparece justo detrás del borde de la persiana */
 .pr-entrada .pf-hoja { animation: en-sube var(--en-hoja) var(--ease) calc(var(--en-espera) + 120ms) backwards; --en-y: 13svh; }
 .pr-entrada .pf-bh { animation: en-sube var(--en-tarjeta) var(--ease) calc(var(--en-espera) + 320ms) backwards, en-aparece 500ms ease-out calc(var(--en-espera) + 320ms) backwards; --en-y: 72px; }
 .pr-entrada .en-p { animation: en-aclara 360ms linear calc(var(--en-espera) + 520ms + var(--i) * var(--en-paso)) backwards; }
@@ -16,6 +16,10 @@
   .pr-entrada .pr-tarjeta:nth-child(3) { --col: 2; }
   .pr-entrada .pr-tarjeta:nth-child(4) { --col: 3; }
 }
+/* Con la persiana, la hoja y sus tarjetas van atadas a ella: salen en el mismo cuadro, con su misma duración y su misma curva, y
+   llegan juntas. En cada instante la hoja lleva hecha la misma parte de su recorrido que la persiana. */
+.pr-entrada--persiana .pf-hoja { animation: en-sube var(--pf-tr-dur) var(--pf-tr-curva) backwards; --en-y: 18svh; }
+@media (min-width: 641px) { .pr-entrada--persiana .pr-tarjeta:nth-child(-n + 4) { animation: en-sube var(--pf-tr-dur) var(--pf-tr-curva) backwards; } }
 .pr-entrada:not(.pr-entrada--va) :is(.pf-hoja, .pf-bh, .en-p, .pr-tarjeta) { animation-play-state: paused; }
 .pr-entrada:not(.pr-entrada--va) .pf-filters { transition: none; } /* el dock arranca escondido, sin asomarse */
 @keyframes en-sube { from { translate: 0 var(--en-y); } }
