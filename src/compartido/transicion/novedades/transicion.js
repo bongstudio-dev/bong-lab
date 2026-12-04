@@ -57,7 +57,7 @@
   // Para los scripts que cambian de página sin un link (el buscador con Enter).
   T.ir = function (url) {
     if (ocupado) return;
-    if (c.v === "ninguna" || quieto || (c.v === "fundido" && T.vt) || !esDelSitio(new URL(url, location.href))) location.href = url;
+    if (c.v === "ninguna" || quieto || (c.v === "fundido" && T.vt) || !esDelSitio(new URL(url, location.href)) || T.interna(location.href, url)) location.href = url;
     else ir(url);
   };
   document.addEventListener("click", function (e) {
@@ -69,6 +69,7 @@
     if (u.pathname === location.pathname && u.search === location.search) return;
     if (c.v === "ninguna" || quieto || ocupado) return;
     if (c.v === "fundido" && T.vt) return;
+    if (T.interna(location.href, u.href)) return;   // adentro de la sección, el fundido corto (secciones.js)
     e.preventDefault(); ir(u.href);
   });
   // Al volver con el botón del navegador la página puede venir congelada tal cual quedó.

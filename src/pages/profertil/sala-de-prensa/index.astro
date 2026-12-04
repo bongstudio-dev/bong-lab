@@ -15,7 +15,7 @@ import CSS from "../../../paginas/sala-de-prensa/sala.css?raw";
 import JS from "../../../paginas/sala-de-prensa/sala.js?raw";
 const script = armar(JS, { "/*__PRENSA__*/{}": js(PRENSA), "/*__ASSETS__*/{}": js(assets()) });
 ---
-<Pagina firma={{ nombre: "PROFERTIL · SALA DE PRENSA", que: "Maqueta de la Sala de prensa: gacetillas, fotos y logos reales del sitio actual.", contexto: "Prototipo de la Sala de prensa para la web de Profertil." }} transicion="biblioteca" css={CSS} campo="js">
+<Pagina firma={{ nombre: "PROFERTIL · SALA DE PRENSA", que: "Maqueta de la Sala de prensa: gacetillas, fotos y logos reales del sitio actual.", contexto: "Prototipo de la Sala de prensa para la web de Profertil." }} transicion="biblioteca" css={CSS} campo="js" entrada>
 <Cabeza slot="head" titulo="Sala de prensa Profertil" descripcion="Maqueta de la Sala de prensa de profertil.com.ar sobre el concepto web del manual de marca: las gacetillas, fotos y logos reales del sitio actual, en una sola página con pestañas, filtros y el contacto de prensa." raiz="../" temaColor mono barraVista solapas alcance={{ seccion: "prensa", nombre: "Prensa", en: "la Sala de prensa" }} />
 
 <Simbolos badge />

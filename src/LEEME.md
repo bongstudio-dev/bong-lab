@@ -68,6 +68,17 @@ carpeta de `novedades/`, como `fotos` o `notas`).
 - `integraciones/estaticos.mjs`: publica lo estático tal cual y marca la versión (`?v=<huella>`) de los CSS y JS
   locales que cargan las páginas, para que la caché del navegador nunca mezcle una página nueva con un `base.css` viejo.
 
+## Cuándo hay persiana, fundido y entrada
+
+- **De una sección a otra, o desde una portada:** persiana, y la página que llega se arma (la hoja sube atada a la persiana,
+  después la tarjeta y los textos). También se arma al entrar directo a la página, sin persiana.
+- **Adentro de una sección** (una lista y sus fichas, notas o documentos, ida, vuelta y botón atrás): fundido corto que hace el
+  navegador, sin entrada. Los documentos de la Biblioteca cuentan como adentro de cualquier lista que los abra.
+- **Al recargar o con movimiento reducido:** nada.
+
+La regla está en `compartido/transicion/secciones.js` y la entrada en `compartido/entrada/`. Una página con fondo fijo, tarjeta
+de cabecera (`.pf-bh`) y hoja (`.pf-hoja`) la suma con `entrada` en `Pagina.astro`; con `entrada="hash"` si el # solo elige solapa.
+
 ## Lo que no cambió
 
 - `profertil/componentes/tokens.css` y `base.css` siguen en su lugar: los leen las páginas, la librería y

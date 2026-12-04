@@ -6,15 +6,17 @@
 // Orden del <head>: lo de la página, su CSS junto al de la transición, el script de la transición (antes de pintar:
 // si se llega con la persiana, deja el paño tapando), el CSS de la cabecera con campo si lo lleva y el del pie.
 import { firma } from "../lib/firma.mjs";
-import { transicion, CAMPO, PIE } from "../lib/sistema.mjs";
+import { transicion, entrada, CAMPO, PIE } from "../lib/sistema.mjs";
 interface Props {
   firma: { nombre: string; que: string; contexto: string };
   transicion: "novedades" | "biblioteca";
   css: string;
   campo?: "css+js" | "js";        // cabecera con campo de Formas (novedades/fuente/campo, hoy en src/compartido/campo)
+  entrada?: boolean | "hash";     // la página se arma al llegar a la sección (compartido/entrada); "hash": también con una solapa en el #
 }
 const { css, campo } = Astro.props;
 const tr = transicion(Astro.props.transicion);
+const en = Astro.props.entrada ? entrada({ hash: Astro.props.entrada === "hash" }) : null;
 // La ruta del script del pie va relativa a la página, así el build le marca la versión (?v=).
 const hondo = Astro.url.pathname.split("/profertil/")[1]?.split("/").filter(Boolean).length ?? 0;
 const pieAnima = (hondo ? "../".repeat(hondo) : "./") + "componentes/pie-sitio-anima.js";
@@ -41,16 +43,19 @@ const PIE_VISTO = `
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <slot name="head" />
 <style is:inline set:html={css + "\n" + tr.css}></style>
-<script is:inline set:html={"\n" + tr.cabeza}></script>
+<script is:inline set:html={"\n" + tr.cabeza + (en ? "\n" + en.cabeza : "")}></script>
 {campo === "css+js" && <style is:inline set:html={"\n" + CAMPO.css}></style>}
 <style id="pf-pie-css" is:inline set:html={PIE.css}></style>
+{en && <style is:inline set:html={"\n" + en.css}></style>}
 </head>
 <body>
 <Fragment set:html={tr.velo} />
 <slot />
 <script is:inline set:html={"\n" + tr.js}></script>
 {campo && <script is:inline set:html={"\n" + CAMPO.js}></script>}
+{en && <script is:inline set:html={"\n" + en.js}></script>}
 <script is:inline set:html={PIE_VISTO}></script>
 {PIE.js && <script is:inline defer src={pieAnima}></script>}
+<i id="pf-fin" hidden></i>
 </body>
 </html>

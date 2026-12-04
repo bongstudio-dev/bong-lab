@@ -39,7 +39,7 @@ const script = armar(JS, {
   "/*__ASSETS__*/{}": js(assets()), "/*__PAG__*/{}": p.pag ? js(p.pag) : "{}",
 });
 ---
-<Pagina firma={p.firma} transicion="biblioteca" css={CSS + (p.css || "")} campo="js">
+<Pagina firma={p.firma} transicion="biblioteca" css={CSS + (p.css || "")} campo="js" entrada="hash">
 <Cabeza slot="head" titulo={p.titulo} descripcion={p.descripcion} raiz="../" temaColor mono barraVista solapas={SECCIONES.length > 0} alcance={p.alcance} />
 
 <Simbolos badge />

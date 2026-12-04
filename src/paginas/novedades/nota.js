@@ -19,12 +19,15 @@
   function lectura(w) { return Math.max(1, Math.round(w / 200)) + " min de lectura"; }
   var ICO_CAL = A.iconos && A.iconos.calendario ? '<svg viewBox="' + A.iconos.calendario.vb + '" aria-hidden="true">' + A.iconos.calendario.d + "</svg>" : "";
 
+  var cabAntes = "";
   function cabecera(d) {
     var h = '<a class="pf-n-volver" href="../">' + FLECHA_IZQ + "Novedades</a>";
     h += etq(n.tp, { dato: n.anio });
     if (d.ante) h += '<p class="pf-n-ante">' + esc(d.ante) + "</p>";
     h += "<h1" + (n.t.length > 80 ? ' class="pf-largo"' : "") + ">" + CORTES.marcar(esc(n.t)) + "</h1>";
     if (d.b) h += '<p class="pf-n-bajada">' + CORTES.marcar(esc(conPunto(d.b))) + "</p>";
+    if (h === cabAntes) return;   // al llegar el texto se vuelve a armar: si no cambió nada, queda la que está
+    cabAntes = h;
     $("pf-cabIn").innerHTML = h;
     // El título toma el color del texto de la etiqueta (el del tipo de nota), así acompaña al campo de la cabecera.
     var e = $("pf-cabIn").querySelector(".pf-etiqueta"), tx = e && e.style.getPropertyValue("--tx").trim();

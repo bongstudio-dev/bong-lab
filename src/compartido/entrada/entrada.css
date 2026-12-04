@@ -1,0 +1,33 @@
+
+/* --- Entrada de la página: cómo se arma al llegar a una sección (cuándo, en entrada-cabeza.js). La usan todas las páginas con fondo
+   fijo, tarjeta de cabecera y hoja que sube:
+   1. la hoja sube un tramo corto (ya asoma al empezar), entera, con sus solapas; las primeras tarjetas llegan escalonadas;
+   2. la tarjeta de la cabecera sube con opacidad;
+   3. el título sube palabra por palabra y la bajada se aclara palabra por palabra, los efectos de las portadas de eje.
+   Nada cambia de escala. Todo espera en pausa hasta que la persiana empieza a irse. */
+.pf-entrada { --en-hoja: 850ms; --en-tarjeta: 800ms; --en-paso: 11ms; --en-espera: 0ms; }
+.pf-entrada--persiana { --en-espera: 60ms; } /* la tarjeta aparece justo detrás del borde de la persiana */
+.pf-entrada :is(.pf-hoja, #pf-nota) { animation: en-sube var(--en-hoja) var(--ease) calc(var(--en-espera) + 120ms) backwards; --en-y: 13svh; }
+.pf-entrada :is(.pf-bh, .pf-campo-cab .pf-n-in) { animation: en-sube var(--en-tarjeta) var(--ease) calc(var(--en-espera) + 320ms) backwards, en-aparece 500ms ease-out calc(var(--en-espera) + 320ms) backwards; --en-y: 72px; }
+.pf-entrada .en-p { animation: en-aclara 360ms linear calc(var(--en-espera) + 520ms + var(--i) * var(--en-paso)) backwards; }
+.pf-entrada h1 .en-p { display: inline-block; --en-y: .4em; animation: en-sube 750ms cubic-bezier(.33, 1, .68, 1) calc(var(--en-espera) + 400ms + var(--i) * var(--en-paso-t, 90ms)) backwards, en-aparece 420ms ease-out calc(var(--en-espera) + 400ms + var(--i) * var(--en-paso-t, 90ms)) backwards; }
+@media (min-width: 641px) {
+  .pf-entrada .pr-tarjeta:nth-child(-n + 4) { animation: en-sube var(--en-hoja) var(--ease) calc(var(--en-espera) + 200ms) backwards; --en-y: calc(var(--col, 0) * 36px); }
+  .pf-entrada .pr-tarjeta:nth-child(2) { --col: 1; }
+  .pf-entrada .pr-tarjeta:nth-child(3) { --col: 2; }
+  .pf-entrada .pr-tarjeta:nth-child(4) { --col: 3; }
+}
+/* Con la persiana, la hoja y sus tarjetas van atadas a ella: salen en el mismo cuadro, con su misma duración y su misma curva, y
+   llegan juntas. En cada instante la hoja lleva hecha la misma parte de su recorrido que la persiana. */
+.pf-entrada--persiana :is(.pf-hoja, #pf-nota) { animation: en-sube var(--pf-tr-dur) var(--pf-tr-curva) backwards; --en-y: 18svh; }
+@media (min-width: 641px) { .pf-entrada--persiana .pr-tarjeta:nth-child(-n + 4) { animation: en-sube var(--pf-tr-dur) var(--pf-tr-curva) backwards; } }
+.pf-entrada:not(.pf-entrada--va) :is(.pf-hoja, #pf-nota, .pf-bh, .pf-n-in, .en-p, .pr-tarjeta, .pf-campo-seguir) { animation-play-state: paused; }
+.pf-entrada:not(.pf-entrada--va) .pf-filters { transition: none; } /* el dock arranca escondido, sin asomarse */
+.pf-entrada .pf-campo-seguir { animation: en-aparece 400ms ease-out calc(var(--en-espera) + 700ms) backwards; }
+/* La fila de herramientas va fixed y la mueve el scroll. Adentro de una hoja que se está moviendo, fixed deja de ser la pantalla:
+   mientras dura la entrada va en su lugar de la página y viaja con la hoja. */
+.pf-entrada :is(.pf-herramientas, .pf-pest).pf-atada { position: relative !important; left: auto !important; width: auto !important; animation: none !important; transform: none !important; transition: none !important; }
+.pf-entrada .pf-herr-lugar { display: none !important; }
+@keyframes en-sube { from { translate: 0 var(--en-y); } }
+@keyframes en-aparece { from { opacity: 0; } }
+@keyframes en-aclara { from { opacity: .15; } }

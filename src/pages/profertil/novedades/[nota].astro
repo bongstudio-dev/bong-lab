@@ -25,7 +25,7 @@ const aqui = new URL(Astro.url.pathname, Astro.site).href;
 const foto = n.mi ? new URL("../fotos/mini/" + encodeURIComponent(n.ar) + ".webp", aqui).href : n.imgL ? new URL("../" + n.imgL, aqui).href : n.img || "";
 const descripcion = n.b || "Plantilla de nota de profertil.com.ar sobre el concepto web del manual de marca, con el texto, las fotos y las etiquetas reales de cada nota del sitio actual.";
 ---
-<Pagina firma={{ nombre: "PROFERTIL · NOTA", que: "Plantilla de nota de Novedades, con las notas reales del sitio actual y la cabecera sobre un campo de Formas.", contexto: "Prototipo de la página de nota para la web de Profertil." }} transicion="novedades" css={CSS} campo="css+js">
+<Pagina firma={{ nombre: "PROFERTIL · NOTA", que: "Plantilla de nota de Novedades, con las notas reales del sitio actual y la cabecera sobre un campo de Formas.", contexto: "Prototipo de la página de nota para la web de Profertil." }} transicion="novedades" css={CSS} campo="css+js" entrada>
 <Cabeza slot="head" titulo={n.t + " · Novedades Profertil"} descripcion={descripcion} raiz="../../" alcance={{ seccion: "notas", nombre: "Novedades", previa: true }}>
 <link rel="canonical" href={aqui}>
 <meta property="og:type" content="article">

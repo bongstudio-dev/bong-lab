@@ -56,22 +56,29 @@ const TR_ANIM = (() => {
 })();
 // Las páginas con transición, para saber en qué links usarla: las de src/pages/profertil/ (una página nueva entra sola) y
 // los listados de producto, que salen de [linea].astro.
+const LINEAS = leerJson("profertil", "productos", "fuente", "vistas.json").filter((v) => v.tipo === "linea").map((v) => v.ruta);
 const PAGINAS = (() => {
   const sin = ["componentes", "buscador"];
   const carpetas = fs.readdirSync(path.join(RAIZ, "src", "pages", "profertil"), { withFileTypes: true })
     .filter((e) => e.isDirectory() && !sin.includes(e.name)).map((e) => e.name === "portadas" ? "portadas/[^/]+" : e.name);   // /portadas/ es el comparador
-  const lineas = leerJson("profertil", "productos", "fuente", "vistas.json").filter((v) => v.tipo === "linea").map((v) => v.ruta);
-  return [...carpetas, ...lineas].join("|").replace(/\//g, "\\/");
+  return [...carpetas, ...LINEAS].join("|").replace(/\//g, "\\/");
 })();
 export function transicion(variante) {
   const d = `transicion/${variante}`;
   return {
     css: compartido(`${d}/transicion.css`) + "\n" + TR_ANIM,
-    cabeza: compartido(`${d}/transicion-cabeza.js`),
+    cabeza: compartido(`${d}/transicion-cabeza.js`) + "\n" + armar(compartido("transicion/secciones.js"), { __LINEAS__: LINEAS.join("|") }),
     js: armar(compartido(`${d}/transicion.js`), { __PAGINAS__: PAGINAS }),
     velo: '<div class="pf-tr-velo" id="pf-tr-velo" aria-hidden="true"><svg class="pf-tr-logo" viewBox="0 0 1458 1021"><use href="#pf-logo-blanco"/></svg>'
       + LOGO_ANIMADO + "</div>\n",
   };
+}
+
+// --- Entrada de la página: cómo se arma al llegar a una sección (hoja, tarjeta de cabecera y textos) ---
+// hash: en esa página el # de la dirección solo elige una solapa, sin bajar hasta la hoja.
+export function entrada({ hash = false } = {}) {
+  return { css: compartido("entrada/entrada.css"), js: compartido("entrada/entrada.js"),
+    cabeza: armar(compartido("entrada/entrada-cabeza.js"), { __HASH__: hash ? "si" : "no" }) };
 }
 
 // --- Cabecera con campo de Formas (Nota, Biblioteca, Hojas de seguridad, Sala de prensa) ---
