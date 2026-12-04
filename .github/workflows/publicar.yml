@@ -31,6 +31,8 @@ jobs:
       - name: Checkpoints (una página por versión y versiones.html con el changelog)
         run: node scripts/checkpoints.mjs
       - run: npm run build
+        env:
+          AVANCE_PROYECTO: ${{ secrets.AVANCE_PROYECTO }}
       - name: Peso del sitio (Pages admite hasta 1 GB)
         run: |
           du -sh dist

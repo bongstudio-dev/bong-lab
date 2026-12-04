@@ -4,7 +4,7 @@ body { background: var(--amarillo); }
 .in__arriba { position: relative; display: grid; }
 .in__fondo { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 .in__cartel { position: relative; display: grid; place-items: center; margin: 0; padding: 28px 16px calc(var(--monta) + 28px); }
-.in__cartel img { display: block; width: clamp(260px, (100svh - max(30svh, 270px) - var(--monta) - 56px) * 1.319, 520px); height: auto; border-radius: 16px; }
+.in__cartel img { display: block; width: clamp(260px, (100svh - max(30svh, 308px) - var(--monta) - 56px) * 1.319, 520px); height: auto; border-radius: 16px; }
 .in__abajo { box-sizing: border-box; display: grid; align-content: space-between; gap: 30px; padding: 0 32px max(32px, env(safe-area-inset-bottom)); background: var(--azul); }
 
 /* Avance: una tarjeta montada entre el amarillo y el azul, con una sola barra que se llena. Lo terminado va en azul pleno
@@ -17,6 +17,12 @@ body { background: var(--amarillo); }
 .in-av__titulo svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: translate 260ms var(--ease); }
 .in-av__cifra { color: var(--azul); font-size: 52px; font-weight: 600; line-height: .8; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
 .in-av__pie { display: flex; justify-content: space-between; gap: 16px; color: var(--ink-2); font-size: var(--texto-chico); line-height: 1; }
+
+/* El proyecto general: una línea más fina, debajo. */
+.in-av__proyecto { display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: 14px; padding-top: 16px; border-top: 1px solid var(--bg); color: var(--ink-2); font-size: var(--texto-chico); line-height: 1; }
+.in-av__proyecto > i { height: 8px; border-radius: 99px; background: var(--bg); }
+.in-av__proyecto i i { display: block; height: 100%; border-radius: 99px; background: var(--verde); animation: in-av-llena 1100ms var(--ease) 450ms backwards; }
+.in-av__proyecto b { color: var(--verde); font-size: 18px; font-weight: 600; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 
 .in-av__barra { position: relative; display: flex; height: 28px; border-radius: 99px; background: var(--bg); transition: background-color 200ms ease; }
 .in-av__lleno { position: absolute; inset: 0 auto 0 0; border-radius: 99px; background: var(--c); transition: background-color 200ms ease; animation: in-av-llena 1100ms var(--ease) 250ms backwards; }
@@ -37,11 +43,12 @@ body { background: var(--amarillo); }
 .in-av__panel ul { margin: 0; padding: 0; list-style: none; }
 .in-av__panel li { padding: 3px 0; break-inside: avoid; }
 .in-av__panel--dos ul { columns: 2; column-gap: 24px; }
+@media (min-width: 761px) { .in-av__panel--dos { max-width: 700px; } .in-av__panel--dos ul { columns: 3; } }
 .in-av__etapa:last-child .in-av__panel { left: auto; right: 0; }
 .in-av__etapa:is(:hover, :focus-within) .in-av__panel { opacity: 1; visibility: visible; translate: 0 0; transition-delay: 0s; }
 .in-av__barra:has(.in-av__etapa:hover) .in-av__etapa:not(:hover) .in-av__panel { opacity: 0; visibility: hidden; }
 @media (hover: hover) and (pointer: fine) { .in-av__titulo a:hover svg { translate: 4px 0; } }
-@media (prefers-reduced-motion: reduce) { .in-av__lleno { animation: none; } .in-av__panel, .in-av__titulo svg { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .in-av__lleno, .in-av__proyecto i i { animation: none; } .in-av__panel, .in-av__titulo svg { transition: none; } }
 
 .in-fila, .in-fila ul { list-style: none; margin: 0; padding: 0; }
 .in-fila { display: flex; justify-content: space-between; gap: 20px 14px; width: 100%; max-width: 1200px; margin-inline: auto; }
@@ -59,9 +66,12 @@ body { background: var(--amarillo); }
   .in__abajo { padding-inline: 16px; }
   .in-av { padding: 20px; }
   .in-av__cifra { font-size: 44px; }
+  .in-av__titulo { font-size: 20px; white-space: nowrap; }
+  .in-av__proyecto { grid-template-columns: 1fr auto auto; }
+  .in-av__proyecto > i { grid-area: 2 / 1 / 3 / -1; }
   /* La lista sale debajo de la tarjeta, a todo el ancho. */
   .in-av__etapa { position: static; display: flex; }
-  .in-av__etapa .in-av__panel.in-av__panel { left: -20px; right: -20px; top: calc(100% + 58px); bottom: auto; width: auto; max-width: none; }
+  .in-av__etapa .in-av__panel.in-av__panel { left: -20px; right: -20px; top: calc(100% + 130px); bottom: auto; width: auto; max-width: none; }
   .in-av__etapa button { position: relative; inset: auto; height: 48px; margin-block: -10px; }
   .in__cartel img { width: 260px; }
   .in-fila { grid-template-columns: repeat(2, minmax(0, 1fr)); }

@@ -7,7 +7,7 @@ import Cabeza from "../../componentes/Cabeza.astro";
 import Simbolos from "../../componentes/Simbolos.astro";
 import { MENU } from "../../lib/sistema.mjs";
 import { PORTADAS } from "../../lib/portadas-eje/contenido.mjs";
-import { leerAvance } from "../../lib/avance.mjs";
+import { leerAvance, leerProyecto } from "../../lib/avance.mjs";
 import { sitio } from "../../lib/productos";
 import CSS from "../../paginas/inicio/inicio.css?raw";
 
@@ -45,6 +45,7 @@ const FONDO = { modo: "patron", color: "amarillo", forma: "trigo", disposicion: 
   cursor: false, clic: false };
 // La barra de progreso: un bloque por etapa, con los datos del mapa de arquitectura.
 const av = await leerAvance();
+const proyecto = await leerProyecto(), pctProyecto = Math.round(proyecto.hechos / proyecto.total * 100);
 const ETAPAS = av ? [
   { id: "listo", nombre: "Prototipo listo", n: av.listo }, { id: "ajuste", nombre: "Ajuste fino", n: av.ajuste },
   { id: "diseno", nombre: "En diseño", n: av.diseno }, { id: "sin", nombre: "Sin empezar", n: av.sin },
@@ -68,7 +69,7 @@ const html = arbol.map((s) => "<li>" + (s.url ? link(s, "in-fila__eje") : `<p cl
     <div class="in__abajo">
       {av && <section class="in-av" aria-labelledby="in-av-t">
         <div class="in-av__cab">
-          <h2 class="in-av__titulo" id="in-av-t"><a href="https://entregables.bongstudio.ar/profertil/arquitectura/"><span>Avance del sitio</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></h2>
+          <h2 class="in-av__titulo" id="in-av-t"><a href="https://entregables.bongstudio.ar/profertil/arquitectura/"><span>Avance de producción</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></h2>
           <p class="in-av__cifra">{Math.round(av.listo.length / av.total * 100)}%</p>
         </div>
         <div class="in-av__barra">
@@ -82,6 +83,12 @@ const html = arbol.map((s) => "<li>" + (s.url ? link(s, "in-fila__eje") : `<p cl
           </div>)}
         </div>
         <p class="in-av__pie"><span>{av.listo.length} de {av.total} prototipos listos</span><span>{av.ajuste.length + av.diseno.length} en camino</span></p>
+        <div class="in-av__proyecto">
+          <span>Avance del proyecto</span>
+          <i aria-hidden="true"><i style={`width:${pctProyecto}%`}></i></i>
+          <span>{proyecto.hechos} de {proyecto.total} hitos</span>
+          <b>{pctProyecto}%</b>
+        </div>
       </section>}
       <nav aria-label="Páginas con prototipo"><ul class="in-fila" set:html={html} /></nav>
     </div>
