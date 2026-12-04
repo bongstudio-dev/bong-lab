@@ -33,10 +33,10 @@ FOTOS = {
     cierre={"becas": ("plantas", E62, .48, .4, 1.1), "pasantias": ("lupa", "S155", .47, .42, 1), "empleo": ("casco", "S200", .5, .3, 1.4)}),
   "finanzas": dict(hero=("S54", .5, .5, 1), cifras=(BA+"01", .42, .5, 1),
     filas=dict(balances=("S26", .5, .5, 1), gobierno=("S58", .5, .5, 1), deuda=("S45", .5, .5, 1)),
-    cierre={"situacion": ("grafico", "S24", .45, .5, 1.1), "gobierno": ("escudo", "S87", .5, .5, 1.1), "deuda": ("barras", "S42", .8, .4, 1), "memoria": ("capas", "S64", .5, .4, 1.1)}),
+    cierre={"situacion": ("grafico", "S24", .45, .5, 1.1), "gobierno": ("escudo", "S44", .5, .5, 1), "deuda": ("barras", "S42", .8, .4, 1), "memoria": ("capas", "S25", .35, .5, 1)}),
   "proveedores": dict(hero=("P21", .5, .5, 1), cifras=("P84", .42, .5, 1),
     filas=dict(alta=("S136", .5, .5, 1), condiciones=("S115", .5, .5, 1), ariba=("S60", .5, .5, 1), ingreso=("S203", .5, .5, 1)),
-    cierre={"alta": ("casco", PL+"16", .55, .4, 1.1), "ariba": ("lupa", "S99", .35, .5, 1), "legajo": ("capas", "S126", .7, .42, 1.1)}),
+    cierre={"alta": ("casco", "S5", .5, .5, 1.1), "ariba": ("lupa", "S99", .35, .5, 1), "legajo": ("capas", "S126", .7, .42, 1.1)}),
 }
 # Sostenibilidad es la plantilla: sus fotos viven sueltas en media/. Acá solo los recortes del cierre que salen de la biblioteca.
 SUELTAS = {"cierre-certificaciones": ("industria", "S150", .7, .45, 1.1), "cierre-comunidad": ("plantas", "H38", .45, .5, 1.1), "cierre-reporte": ("lupa", "C28", .5, .45, 1.2)}
