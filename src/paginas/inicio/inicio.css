@@ -1,29 +1,35 @@
 /* Inicio provisorio: arriba, el cartel centrado sobre el patrón de trigos, naranja sobre amarillo; el 30% de abajo, en azul, con los enlaces en una fila. */
 body { background: var(--amarillo); }
-.in { min-height: 100svh; display: grid; grid-template-rows: 1fr minmax(30svh, auto); }
+.in { --monta: 88px; min-height: 100svh; display: grid; grid-template-rows: 1fr minmax(30svh, auto); }
 .in__arriba { position: relative; display: grid; }
 .in__fondo { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
-.in__cartel { position: relative; display: grid; place-items: center; margin: 0; padding: 32px 16px; }
-.in__cartel img { display: block; width: clamp(260px, (100svh - max(30svh, 290px) - 64px) * 1.319, 520px); height: auto; border-radius: 16px; }
-.in__abajo { box-sizing: border-box; display: grid; align-content: center; gap: 30px; padding: 28px 32px max(28px, env(safe-area-inset-bottom)); background: var(--azul); }
+.in__cartel { position: relative; display: grid; place-items: center; margin: 0; padding: 28px 16px calc(var(--monta) + 28px); }
+.in__cartel img { display: block; width: clamp(260px, (100svh - max(30svh, 270px) - var(--monta) - 56px) * 1.319, 520px); height: auto; border-radius: 16px; }
+.in__abajo { box-sizing: border-box; display: grid; align-content: space-between; gap: 30px; padding: 0 32px max(32px, env(safe-area-inset-bottom)); background: var(--azul); }
 
-/* Barra de progreso: una franja por etapa, del ancho de lo que hay en cada una. Lleva al mapa de arquitectura. */
-.in-av { display: grid; gap: 10px; width: min(100%, 520px); margin-inline: auto; color: var(--tiza); text-decoration: none; border-radius: 12px; }
-.in-av__cifra { font-size: var(--texto-chico); line-height: 1; text-align: center; }
-.in-av__cifra b { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.in-av__barra { display: flex; gap: 3px; height: 12px; border-radius: 999px; overflow: hidden; clip-path: inset(0 round 999px); animation: in-av-llena 1100ms var(--ease) backwards 250ms; }
-.in-av__barra i { flex: 1 1 0; min-width: 6px; background: var(--c); }
-.in-av__etapas { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; color: color-mix(in srgb, var(--tiza) 78%, var(--azul)); font-size: 12px; line-height: 1.2; font-variant-numeric: tabular-nums; }
-.in-av__etapas span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
-.in-av__etapas span::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
-.in-av--listo { --c: var(--verde-claro); }
-.in-av--ajuste { --c: var(--celeste); }
-.in-av--diseno { --c: var(--amarillo); }
-.in-av--sin { --c: color-mix(in srgb, var(--tiza) 22%, var(--azul)); }
-.in-av:focus-visible { outline-color: var(--tiza); outline-offset: 8px; }
-@media (hover: hover) and (pointer: fine) { .in-av:hover .in-av__cifra { text-decoration: underline; text-underline-offset: 4px; } }
-@keyframes in-av-llena { from { clip-path: inset(0 100% 0 0 round 999px); } }
-@media (prefers-reduced-motion: reduce) { .in-av__barra { animation: none; } }
+/* Avance: una tarjeta montada entre el amarillo y el azul. La barra lleva un bloque por etapa, cada uno con su dupla de
+   color, y un trigo por prototipo. Entera es el link al mapa de arquitectura. */
+.in-av { position: relative; box-sizing: border-box; display: grid; gap: 18px; width: min(100%, 840px); margin: calc(var(--monta) * -1) auto 0; padding: 22px 24px 20px;
+  border-radius: var(--radio-tarjeta); background: var(--tiza); color: var(--azul); text-decoration: none; transition: translate 420ms var(--ease); }
+.in-av__cab { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.in-av__titulo { font: 600 26px/1 var(--f-display); letter-spacing: -0.03em; }
+.in-av__cifra { display: flex; align-items: baseline; gap: 8px; color: var(--ink-2); font-size: var(--texto-chico); line-height: 1; }
+.in-av__cifra b { color: var(--azul); font-size: 44px; font-weight: 600; line-height: .8; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.in-av__barra { display: flex; gap: 5px; }
+.in-av__etapa { flex: var(--n) 1 0; min-width: 0; display: grid; gap: 10px; }
+.in-av__bloque { display: flex; align-items: center; justify-content: space-around; height: 54px; padding: 0 4px; border-radius: 16px; background: var(--c1); color: var(--c2); overflow: hidden; }
+.in-av__bloque svg { flex: 0 1 15px; min-width: 0; height: 18px; fill: currentColor; animation: in-av-crece 620ms var(--ease) backwards calc(200ms + var(--i) * 26ms); }
+.in-av__rotulo { color: var(--ink-2); font-size: 13px; line-height: 1.2; white-space: nowrap; }
+.in-av__rotulo b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.in-av--listo { --c1: var(--verde); --c2: var(--amarillo); }
+.in-av--ajuste { --c1: var(--azul); --c2: var(--celeste); }
+.in-av--diseno { --c1: var(--amarillo); --c2: var(--naranja); }
+.in-av--sin { --c1: var(--bg); --c2: color-mix(in srgb, var(--bg) 84%, var(--ink)); }
+.in-av--sin svg { scale: .55; }
+.in-av:focus-visible { outline-color: var(--celeste); outline-offset: 4px; }
+@media (hover: hover) and (pointer: fine) { .in-av:hover { translate: 0 -4px; } }
+@keyframes in-av-crece { from { scale: 0; } }
+@media (prefers-reduced-motion: reduce) { .in-av { transition: none; } .in-av__bloque svg { animation: none; } }
 
 .in-fila, .in-fila ul { list-style: none; margin: 0; padding: 0; }
 .in-fila { display: flex; justify-content: space-between; gap: 20px 14px; width: 100%; max-width: 1200px; margin-inline: auto; }
@@ -37,7 +43,14 @@ body { background: var(--amarillo); }
 @media (max-width: 1159px) { .in-fila { display: grid; grid-template-columns: repeat(5, auto); } }
 @media (max-width: 760px) { .in-fila { grid-template-columns: repeat(3, auto); } }
 @media (max-width: 620px) {
+  .in { --monta: 48px; }
   .in__abajo { padding-inline: 16px; }
+  .in-av { padding: 20px 16px 18px; }
+  .in-av__cab { flex-direction: column; gap: 14px; }
+  /* Los bloques quedan angostos: van de a dos, con los trigos en filas. */
+  .in-av__barra { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 10px; }
+  .in-av__bloque { flex-wrap: wrap; align-content: center; justify-content: flex-start; gap: 5px 4px; height: 64px; padding: 0 10px; }
+  .in-av__bloque svg { flex: none; width: 11px; height: 13px; }
   .in__cartel img { width: 260px; }
   .in-fila { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .in-fila a, .in-fila p { min-height: 36px; white-space: normal; }
