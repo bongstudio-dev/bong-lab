@@ -1,7 +1,9 @@
-/* Inicio provisorio: arriba, en tiza, el cartel centrado; el 30% de abajo, en azul, con los enlaces en una fila. */
+/* Inicio provisorio: arriba, el cartel centrado sobre el patrón de trigos en tiza; el 30% de abajo, en azul, con los enlaces en una fila. */
 body { background: var(--tiza); }
 .in { min-height: 100svh; display: grid; grid-template-rows: 1fr minmax(30svh, auto); }
-.in__cartel { display: grid; place-items: center; margin: 0; padding: 32px 16px; }
+.in__arriba { position: relative; display: grid; }
+.in__fondo { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.in__cartel { position: relative; display: grid; place-items: center; margin: 0; padding: 32px 16px; }
 .in__cartel img { display: block; width: clamp(260px, (70svh - 96px) * 1.319, 520px); height: auto; border-radius: 16px; }
 .in nav { box-sizing: border-box; display: grid; align-items: center; padding: 28px 32px max(28px, env(safe-area-inset-bottom)); background: var(--azul); }
 

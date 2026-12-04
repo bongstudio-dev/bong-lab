@@ -14,7 +14,8 @@ window.PFFondo = function PFFondo(cv, C) {
     azul:     ["#003DA5", "#4086FF", "#2D8035"],
     verde:    ["#2D8035", "#5EB53A", "#EABA2C"],
     amarillo: ["#EABA2C", "#E57F19", "#2D8035"],
-    terra:    ["#8A4818", "#E57F19", "#EABA2C"]
+    terra:    ["#8A4818", "#E57F19", "#EABA2C"],
+    tiza:     ["#FFFEEF", "#4086FF", "#2D8035"]   // la combinación azul sobre fondo claro
   };
   var pal = PALETAS[C.color] || PALETAS.azul;
   var FORMAS = window.FORMAS || {};
