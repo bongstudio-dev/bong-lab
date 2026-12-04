@@ -27,8 +27,8 @@
   function esc(t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 
   var VARIANTES = [
-    ["beneficios", "Beneficios", "Una columna centrada. El ítem que llega a la pila toma el color y los demás quedan apagados: se leen de a uno.", { alto: 176, altoChico: 196 }],
-    ["enlaces", "Enlaces", "Título a la izquierda y lista a la derecha. Todos los accesos van siempre en color, para verlos y usarlos juntos.", { alto: 172, altoChico: 168 }]
+    ["beneficios", "Beneficios", "Una columna centrada. El ítem que llega a la pila toma el color y los demás quedan apagados: se leen de a uno.", { alto: 176, altoChico: 168 }],
+    ["enlaces", "Enlaces", "Título a la izquierda y lista a la derecha. Todos los accesos van siempre en color, para verlos y usarlos juntos.", { alto: 172, altoChico: 148 }]
   ];
   var CONTROLES = [
     { id: "acento", tipo: "seg", etiqueta: "Color", def: "azul", aplica: { attr: "data-acento" }, opciones: [["azul", "Azul"], ["verde", "Verde"], ["naranja", "Naranja"]], desc: "Color de títulos, íconos y flechas. Una página con color propio define --lp-color y no usa este atributo." },
@@ -37,7 +37,7 @@
     { id: "titulo", tipo: "rango", etiqueta: "Título del ítem", unidad: "px", min: 32, max: 56, def: 44, aplica: { var: "--lp-titulo", unidad: "px" }, desc: "Cuerpo máximo en escritorio; baja con el ancho hasta el 82%." },
     { id: "cuerpo", tipo: "rango", etiqueta: "Texto del ítem", unidad: "px", min: 17, max: 26, def: 23, aplica: { var: "--lp-cuerpo", unidad: "px" }, desc: "Cuerpo del texto en escritorio." },
     { id: "alto", tipo: "rango", etiqueta: "Alto del ítem", unidad: "px", min: 140, max: 240, paso: 2, def: 176, aplica: { var: "--lp-alto", unidad: "px" }, desc: "En escritorio. Tiene que alcanzar para el texto más largo." },
-    { id: "altoChico", tipo: "rango", etiqueta: "Alto del ítem en celular", unidad: "px", min: 140, max: 240, paso: 2, def: 196, aplica: { var: "--lp-alto-chico", unidad: "px" }, desc: "Hasta 900 px de ancho." },
+    { id: "altoChico", tipo: "rango", etiqueta: "Alto del ítem en celular", unidad: "px", min: 140, max: 240, paso: 2, def: 168, aplica: { var: "--lp-alto-chico", unidad: "px" }, desc: "Hasta 900 px de ancho." },
     { id: "tope", tipo: "rango", etiqueta: "Dónde se pega", unidad: "px", min: 0, max: 180, paso: 2, def: 112, aplica: { var: "--lp-tope", unidad: "px" }, desc: "Distancia al borde de arriba en escritorio: el alto del menú más el aire." },
     { id: "canto", tipo: "rango", etiqueta: "Filete a la vista", unidad: "px", min: 0, max: 24, def: 10, aplica: { var: "--lp-canto", unidad: "px" }, desc: "Cuánto asoma cada ítem de la pila en escritorio." },
     { id: "apagado", tipo: "rango", etiqueta: "Ítems apagados", unidad: "%", min: 15, max: 70, def: 34, solo: ["beneficios"], aplica: { var: "--lp-apagado", unidad: "%" }, desc: "Cuánta tinta llevan los ítems fuera de foco." },
@@ -95,7 +95,7 @@
         ".pf-lp { " + fabrica(DEF),
         "  --lp-color: var(--azul); --lp-tinta: var(--ink); --lp-fondo: var(--bg); --lp-margen: min(3.646vw, 93px); --lp-margen-chico: 20px;",
         "  --lp-titular: 60px; --lp-titular-chico: 38px; --lp-separa: 112px; --lp-separa-chico: 64px; --lp-filete: 35%;",
-        "  --lp-titulo-chico: 32px; --lp-cuerpo-chico: 19px; --lp-tope-chico: 92px; --lp-canto-chico: 8px; }",
+        "  --lp-titulo-chico: 26px; --lp-cuerpo-chico: 16px; --lp-tope-chico: 92px; --lp-canto-chico: 8px; }",
         VARIANTES.slice(1).map(function (v) { return '.pf-lp[data-variante="' + v[0] + '"] { ' + fabrica(v[3]) + ' }'; }).join("\n"),
         Object.keys(ACENTOS).map(function (k) { return '.pf-lp[data-acento="' + k + '"] { --lp-color: ' + ACENTOS[k] + '; }'; }).join("\n"),
         "",
@@ -127,10 +127,10 @@
         "  .pf-lp__item p { text-wrap: balance; }",
         "}",
         "@media (max-width: 900px) {",
-        "  .pf-lp { --_tope: var(--lp-tope-chico); --_canto: var(--lp-canto-chico); --_alto: var(--lp-alto-chico); --_titulo: var(--lp-titulo-chico); --_cuerpo: var(--lp-cuerpo-chico); --_icono: 30px; --_flecha: 26px; --_lado: var(--lp-margen-chico); }",
+        "  .pf-lp { --_tope: var(--lp-tope-chico); --_canto: var(--lp-canto-chico); --_alto: var(--lp-alto-chico); --_titulo: var(--lp-titulo-chico); --_cuerpo: var(--lp-cuerpo-chico); --_icono: 26px; --_flecha: 22px; --_lado: var(--lp-margen-chico); }",
         "  .pf-lp__cab { gap: 16px; } .pf-lp__titular { font-size: var(--lp-titular-chico); line-height: 1.0264; } .pf-lp__cab p { font-size: 18px; line-height: 24px; }",
         "  .pf-lp__lista { margin-top: var(--lp-separa-chico); }",
-        "  .pf-lp__caja { grid-template-columns: var(--_icono) minmax(0, 1fr) var(--_flecha); column-gap: 14px; row-gap: 10px; align-items: start; align-content: center; padding-block: 28px; }",
+        "  .pf-lp__caja { grid-template-columns: var(--_icono) minmax(0, 1fr) var(--_flecha); column-gap: 14px; row-gap: 8px; align-items: start; align-content: center; padding-block: 28px; }",
         "  .pf-lp__item p { grid-column: 2 / -1; grid-row: 2; }",
         "  /* Con el título en dos líneas, el ícono y la flecha van con la primera. */",
         "  .pf-lp__caja svg { margin-top: calc((var(--_titulo) * 1.08 - var(--_icono)) / 2); }",
