@@ -8,7 +8,8 @@
 //          tipo: "palabras", opcional, para un eje sin cifras que digan algo: n es una palabra e i, el ícono que va arriba.
 // fotos    opcional: "paginas", las filas como fotos a pantalla completa. Sin esto, foto y texto al lado.
 // filas    forma: la Forma del sistema que va arriba del título (con fotos a pantalla completa).
-//          foto: el nombre del archivo fila-<foto>.webp. foco: qué parte se conserva al recortar.
+//          foto: el nombre del archivo fila-<foto>.webp. foco: qué parte se conserva al recortar en
+//          escritorio; el encuadre de celular está en scripts/portadas-fotos.py (CELULAR).
 // clara    sección opcional sobre el marfil, entre las filas y el cierre: el componente Lista apilada. variante: "beneficios" (se leen de
 //          a uno) o "enlaces" (accesos, siempre en color; en escritorio, a dos columnas). i es el ícono (src/lib/iconos-portadas). Un ítem con r o e es un link.
 // cierre   columnas: forma, foto cierre-<foto>.webp y destino. r: ruta desde /profertil/; e: dirección externa, en otra

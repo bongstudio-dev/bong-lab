@@ -233,7 +233,9 @@ h1, h2, h3, p, figure { margin: 0; }
     top: calc(-116.97 * var(--e) - var(--sube)); height: calc(var(--h0) + var(--sube));
     -webkit-mask-position: calc((859.02 - 641.93 * var(--k)) * var(--e)) calc((264.1 - 694.69 * var(--k)) * var(--e) + var(--sube));
     mask-position: calc((859.02 - 641.93 * var(--k)) * var(--e)) calc((264.1 - 694.69 * var(--k)) * var(--e) + var(--sube)); }
-  .pe-hero .pe-foto img { top: calc(var(--sube) - .22 * var(--h0)); height: calc(1.44 * var(--h0)); }
+  /* La imagen llega justo hasta donde se ve (pie de la pantalla grande en la entrada, pie del arco después): cuanto más
+     alta, más se amplía la foto y menos se ve de ella. */
+  .pe-hero .pe-foto img { top: calc(var(--sube) - .22 * var(--h0)); height: max(1.12 * var(--h0), .22 * var(--h0) + 1180 * var(--e)); }
 }
 /* Teléfono: la escena se ancla al pie de la pantalla visible (100svh), no a una bajada fija. Así el arco termina siempre
    a la misma distancia del borde de abajo y deja ver la franja verde, aunque el navegador tape más o menos alto con sus
@@ -351,10 +353,16 @@ h1, h2, h3, p, figure { margin: 0; }
 .pe-fila__foto img[src*="certificaciones"] { --foco: 50% 30%; --corre: 8%; }
 .pe-fila__foto img[src*="ambiente"] { --foco: 100% 50%; --sobra: 8%; --viaje: 6.89%; }
 .pe-fila__foto img[src*="comunidad"] { --foco: 20% 50%; }
+/* En celular cada foto es una copia con su propio encuadre (scripts/portadas-fotos.py, CELULAR): se muestra centrada,
+   con menos sobrante para el paralaje, así se ve más de la foto y no se cortan las cabezas. --llega: la foto
+   termina su recorrido cuando la card se pega, con la parte de arriba a la vista, porque el menú la tapa en parte. */
+@media (max-width: 760px) {
+  .pe-filas .pe-fila__foto picture img { --sobra: 10%; --corre: 0%; --viaje: 8.33%; --llega: 100svh; object-position: 50% 50%; }
+}
 @keyframes pe-foto-fila { from { translate: 0 calc(var(--viaje, 11.54%) * -1); } to { translate: 0 var(--viaje, 11.54%); } }
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    .pe-fila__foto img { animation: pe-foto-fila linear both; animation-timeline: --pe-fila; animation-range: cover 0% cover 100%; }
+    .pe-fila__foto img { animation: pe-foto-fila linear both; animation-timeline: --pe-fila; animation-range: cover 0% cover var(--llega, 100%); }
   }
 }
 .pe-fila__txt { grid-area: b; display: flex; flex-direction: column; gap: 32px; }
@@ -801,6 +809,7 @@ main + .pf-pie { position: relative; z-index: 3; margin-top: -26px; }
 :root[data-fotos] .pe-filas .pe-fila { container-type: normal; display: block; position: relative; top: auto; min-height: 0; height: calc(100svh + var(--fo-pausa)); padding: 0; color: var(--tiza); clip-path: inset(0); }
 :root[data-fotos] .pe-filas .pe-fila .pe-fila__foto { position: fixed; left: 0; top: 0; width: 100%; height: var(--fo-alto); margin: 0; border-radius: 0; clip-path: none; view-timeline: none; background: var(--ink); }
 :root[data-fotos] .pe-filas .pe-fila__foto img { left: 0; top: -7%; width: 100%; height: 114%; object-position: var(--foco); animation: none; }
+@media (max-width: 760px) { :root[data-fotos] .pe-filas .pe-fila__foto img { object-position: 50% 50%; } }
 :root[data-fotos] .pe-filas .pe-fila__foto::after { content: ""; position: absolute; inset: 0; background: rgb(0 0 0 / var(--fo-filtro)); }
 :root[data-fotos] .pe-filas .pe-fila .pe-fila__txt { position: fixed; left: 0; top: 0; width: 100%; height: 100svh; justify-content: center; box-sizing: border-box; margin: 0; padding: 0 min(3.646vw, 93px); display: flex; flex-direction: column; gap: 24px; background: none; animation: none; translate: none; }
 :root[data-fotos] .pe-filas .pe-fila .pe-h3 { max-width: 12em; font-size: clamp(56px, 5.2vw, 100px); line-height: 1; }
@@ -897,7 +906,7 @@ main + .pf-pie { position: relative; z-index: 3; margin-top: -26px; }
       </div>
     </div>
     <div class="pe-datos">
-      <img class="pe-datos__foto" src="media/cifras-chica.webp" srcset="media/cifras-chica.webp 1400w, media/cifras.webp 2560w" sizes="100vw" alt="" loading="lazy">
+      <picture><source media="(max-width: 760px)" srcset="media/cifras-chica.webp"><img class="pe-datos__foto" src="media/cifras.webp" alt="" loading="lazy"></picture>
       <ul class="pe-datos__lista">
         <li class="pe-linea" aria-hidden="true"><i class="pe-linea__trazo pe-vidrio"></i></li>
         <li class="pe-dato"><i class="pe-dato__punto pe-vidrio" aria-hidden="true"></i><div class="pe-dato__tarjeta pe-vidrio"><figure><strong class="pe-dato__n" data-cuenta>66%</strong></figure><p class="pe-dato__desc">de la producción con energía renovable</p></div></li>
@@ -915,10 +924,10 @@ main + .pf-pie { position: relative; z-index: 3; margin-top: -26px; }
       <p>Cuatro frentes ordenan nuestra gestión sostenible.</p>
     </div>
     <ul class="pe-filas">
-      <li class="pe-fila"><div class="pe-fila__foto"><img src="media/fila-reporte.webp" alt="" loading="lazy"></div><article class="pe-fila__txt" data-vel="1.16"><h3 class="pe-h3">Rendimos cuentas cada año</h3><p>Cada año publicamos nuestro Reporte de Sostenibilidad, donde contamos con datos cómo producimos, cuánta energía y agua usamos y qué hacemos junto a la comunidad. Lo elaboramos con estándares internacionales para que cualquiera pueda seguir nuestro avance.</p></article></li>
-      <li class="pe-fila"><div class="pe-fila__foto"><img src="media/fila-certificaciones.webp" alt="" loading="lazy"></div><article class="pe-fila__txt" data-vel="1.16"><h3 class="pe-h3">Normas que auditan cada proceso</h3><p>Trabajamos con sistemas de gestión certificados en calidad, ambiente, seguridad y salud ocupacional y energía, bajo las normas ISO 9001, 14001, 45001 y 50001. Adherimos a Cuidado Responsable y a Protect &amp; Sustain, y participamos del Programa de Carbono Neutro.</p></article></li>
-      <li class="pe-fila"><div class="pe-fila__foto"><img src="media/fila-ambiente.webp" alt="" loading="lazy"></div><article class="pe-fila__txt" data-vel="1.16"><h3 class="pe-h3">Menos impacto en cada tonelada</h3><p>Medimos de forma continua las emisiones, el uso de agua y los residuos de la planta, y trabajamos para reducirlos año a año. Hoy el 66% de nuestra producción se abastece con energía renovable.</p></article></li>
-      <li class="pe-fila"><div class="pe-fila__foto"><img src="media/fila-comunidad.webp" alt="" loading="lazy"></div><article class="pe-fila__txt" data-vel="1.16"><h3 class="pe-h3">Crecemos junto a nuestra comunidad</h3><p>Sostenemos programas que nacen del diálogo con los vecinos de Bahía Blanca e Ingeniero White, como Club de Huertas, Visitas a Planta, Creciendo en Comunidad y Mesa de Proyectos. Así construimos la licencia social que nos permite operar.</p></article></li>
+      <li class="pe-fila"><div class="pe-fila__foto"><picture><source media="(max-width: 760px)" srcset="media/fila-reporte-chica.webp"><img src="media/fila-reporte.webp" alt="" loading="lazy"></picture></div><article class="pe-fila__txt" data-vel="1.16"><h3 class="pe-h3">Rendimos cuentas cada año</h3><p>Cada año publicamos nuestro Reporte de Sostenibilidad, donde contamos con datos cómo producimos, cuánta energía y agua usamos y qué hacemos junto a la comunidad. Lo elaboramos con estándares internacionales para que cualquiera pueda seguir nuestro avance.</p></article></li>
+      <li class="pe-fila"><div class="pe-fila__foto"><picture><source media="(max-width: 760px)" srcset="media/fila-certificaciones-chica.webp"><img src="media/fila-certificaciones.webp" alt="" loading="lazy"></picture></div><article class="pe-fila__txt" data-vel="1.16"><h3 class="pe-h3">Normas que auditan cada proceso</h3><p>Trabajamos con sistemas de gestión certificados en calidad, ambiente, seguridad y salud ocupacional y energía, bajo las normas ISO 9001, 14001, 45001 y 50001. Adherimos a Cuidado Responsable y a Protect &amp; Sustain, y participamos del Programa de Carbono Neutro.</p></article></li>
+      <li class="pe-fila"><div class="pe-fila__foto"><picture><source media="(max-width: 760px)" srcset="media/fila-ambiente-chica.webp"><img src="media/fila-ambiente.webp" alt="" loading="lazy"></picture></div><article class="pe-fila__txt" data-vel="1.16"><h3 class="pe-h3">Menos impacto en cada tonelada</h3><p>Medimos de forma continua las emisiones, el uso de agua y los residuos de la planta, y trabajamos para reducirlos año a año. Hoy el 66% de nuestra producción se abastece con energía renovable.</p></article></li>
+      <li class="pe-fila"><div class="pe-fila__foto"><picture><source media="(max-width: 760px)" srcset="media/fila-comunidad-chica.webp"><img src="media/fila-comunidad.webp" alt="" loading="lazy"></picture></div><article class="pe-fila__txt" data-vel="1.16"><h3 class="pe-h3">Crecemos junto a nuestra comunidad</h3><p>Sostenemos programas que nacen del diálogo con los vecinos de Bahía Blanca e Ingeniero White, como Club de Huertas, Visitas a Planta, Creciendo en Comunidad y Mesa de Proyectos. Así construimos la licencia social que nos permite operar.</p></article></li>
     </ul>
   </section>
 
@@ -1539,7 +1548,6 @@ main + .pf-pie { position: relative; z-index: 3; margin-top: -26px; }
   var cabS = document.querySelector(".pe-secciones > .pe-cab"), FC = null, TIT = .86;
   var estiloForma = document.createElement("style"), estiloAparece = document.createElement("style");
   document.head.appendChild(estiloForma); document.head.appendChild(estiloAparece);
-  if (conForma) fotoC.sizes = "(max-width: 900px) 280vw, 150vw";   // la foto queda más alta: se recorta más de los lados
   function formaPath(ox, oy, s) {
     var i = 0;
     return "path('" + FD.replace(/-?[\d.]+(e-?\d+)?/g, function () { var v = FN[i], par = i % 2; i++; return (par ? oy + v * s : ox + v * s).toFixed(2); }) + "')";
@@ -1679,7 +1687,7 @@ main + .pf-pie { position: relative; z-index: 3; margin-top: -26px; }
       ":root[data-fotos][data-forma] .pe-filas .pe-fila:first-child > * { animation: pe-fo-aparece linear both; animation-timeline: scroll(root); animation-range: " + px(fa - H * .1) + " " + px(fa + H * .2) + "; }}}";
     else estiloAparece.textContent = "@media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: scroll()) {" +
       "[data-forma] .pe-filas > .pe-fila:first-child .pe-fila__foto img { animation: pe-foto-fila linear both, pe-foto-aparece cubic-bezier(.33, 1, .68, 1) both;" +
-      " animation-timeline: --pe-fila, scroll(root); animation-range: cover 0% cover 100%, " + px(fa) + " " + px(fb) + "; }}}";
+      " animation-timeline: --pe-fila, scroll(root); animation-range: cover 0% cover var(--llega, 100%), " + px(fa) + " " + px(fb) + "; }}}";
     if (!lineaCSS && !capaWK) { porJS(); return; }
     var paso = capaWK
       ? "[data-forma] .pe-crece path { animation: pe-crece linear both; animation-timeline: scroll(root); animation-range: " + px(yE - 1) + " " + px(yE + G) + "; }" +

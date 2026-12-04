@@ -92,7 +92,7 @@ export function armar(original) {
   // Filas y sección clara
   entre("secciones", '<h2 class="pe-h2" id="t-secciones">', "\\n    </div>", `${esc(p.secciones.titulo)}</h2>\n      <p>${esc(p.secciones.linea)}</p>`);
   entre("filas", '<ul class="pe-filas">', "\\n    </ul>", p.filas.map((f) =>
-    `\n      <li class="pe-fila"><div class="pe-fila__foto">${p.fotos ? `<picture><source media="(max-width: 760px)" srcset="${media}fila-${f.foto}-chica.webp">` : ""}<img src="${media}fila-${f.foto}.webp" alt="" loading="lazy"${f.foco ? ` style="--foco: ${f.foco}"` : ""}>${p.fotos ? "</picture>" : ""}</div><article class="pe-fila__txt" data-vel="1.16">${p.fotos && f.forma ? forma(f.forma) : ""}<h3 class="pe-h3">${esc(f.t)}</h3><p>${esc(f.p)}</p></article></li>`).join(""));
+    `\n      <li class="pe-fila"><div class="pe-fila__foto"><picture><source media="(max-width: 760px)" srcset="${media}fila-${f.foto}-chica.webp"><img src="${media}fila-${f.foto}.webp" alt="" loading="lazy"${f.foco ? ` style="--foco: ${f.foco}"` : ""}></picture></div><article class="pe-fila__txt" data-vel="1.16">${p.fotos && f.forma ? forma(f.forma) : ""}<h3 class="pe-h3">${esc(f.t)}</h3><p>${esc(f.p)}</p></article></li>`).join(""));
   if (p.clara) {
     const lista = listaApilada({ ...p.clara, id: "t-clara", clase: "pe-clara", claseCab: "pe-cab", claseTitulo: "pe-h2",
       items: p.clara.items.map((x) => ({ icono: icono(x.i), t: x.t, p: x.p, href: x.e || (x.r ? raiz + x.r : ""), externo: !!x.e })) });
