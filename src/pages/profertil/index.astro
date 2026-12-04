@@ -38,15 +38,15 @@ arbol.push({ n: "Herramientas", h: [
 const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 const link = (x: Nodo, clase = "") => `<a${clase && ` class="${clase}"`} href="${x.url}">${esc(x.n.replace(/ \(.+\)$/, ""))}</a>`;
 const hojas = (ns: Nodo[]): Nodo[] => ns.flatMap((x) => [x, ...hojas(x.h)]);
-// Fondo de patrón de la librería (c/fondos-motor.js): matriz de trigos en onda, con la combinación azul sobre tiza.
-const FONDO = { modo: "patron", color: "tiza", forma: "trigo", disposicion: "matriz", mov: "onda", celda: 32, ritmoX: 76, ritmoY: 74,
-  solapamiento: 13, direccion: 1, direccionImpar: 3, desfase: 37, semilla: 78, velocidad: 40, angulo: 30, intensidad: 100, acento: 40,
-  cursor: true, clic: false };
+// Fondo de patrón de la librería (c/fondos-motor.js): matriz de trigos en onda, en dos colores, naranja sobre amarillo (sin acento).
+const FONDO = { modo: "patron", color: "amarillo", forma: "trigo", disposicion: "matriz", mov: "onda", celda: 32, ritmoX: 76, ritmoY: 74,
+  solapamiento: 13, direccion: 1, direccionImpar: 3, desfase: 37, semilla: 78, velocidad: 40, angulo: 30, intensidad: 100, acento: 0,
+  cursor: false, clic: false };
 const html = arbol.map((s) => "<li>" + (s.url ? link(s, "in-fila__eje") : `<p class="in-fila__eje">${esc(s.n)}</p>`)
   + (s.h.length ? "<ul>" + hojas(s.h).map((x) => `<li>${link(x)}</li>`).join("") + "</ul>" : "") + "</li>").join("\n");
 ---
 <Pagina firma={{ nombre: "PROFERTIL · INICIO", que: "Inicio provisorio: los enlaces a las páginas que ya tienen prototipo.", contexto: "Prototipo de la web de Profertil." }} transicion="biblioteca" css={CSS} pie={false}>
-  <Cabeza slot="head" titulo="Work in progress · Profertil" descripcion="Las portadas y las páginas de la web de Profertil que ya tienen prototipo." raiz="./" temaColor="#FFFEEF" alcance={{ seccion: "", nombre: "Inicio", previa: true }}>
+  <Cabeza slot="head" titulo="Work in progress · Profertil" descripcion="Las portadas y las páginas de la web de Profertil que ya tienen prototipo." raiz="./" temaColor="#EABA2C" alcance={{ seccion: "", nombre: "Inicio", previa: true }}>
     <meta name="robots" content="noindex" />
   </Cabeza>
   <Simbolos />
@@ -60,7 +60,7 @@ const html = arbol.map((s) => "<li>" + (s.url ? link(s, "in-fila__eje") : `<p cl
   <script is:inline src={sitio("componentes/formas.js")}></script>
   <script is:inline src={sitio("componentes/c/fondos-motor.js")}></script>
   <script is:inline define:vars={{ FONDO }}>
-    // Sin WebGL 2 queda la tiza lisa; con movimiento reducido, un solo cuadro quieto.
+    // Sin WebGL 2 queda el amarillo liso; con movimiento reducido, un solo cuadro quieto.
     if (window.PFFondo) window.PFFondo(document.querySelector(".in__fondo"), FONDO);
   </script>
 </Pagina>
