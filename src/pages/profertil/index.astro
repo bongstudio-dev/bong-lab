@@ -78,7 +78,7 @@ const html = arbol.map((s) => "<li>" + (s.url ? link(s, "in-fila__eje") : `<p cl
             <button type="button" aria-label={`${e.nombre}, ${e.n.length}`} aria-describedby={"in-av-" + e.id}></button>
             <div class:list={["in-av__panel", { "in-av__panel--dos": e.n.length > 8 }]}>
               <p><span>{e.nombre}</span><span>{e.n.length}</span></p>
-              <ul id={"in-av-" + e.id}>{e.n.map((n) => <li>{n}</li>)}</ul>
+              <ul id={"in-av-" + e.id}>{e.n.map((n, i) => <li style={`--i:${i}`}>{n}</li>)}</ul>
             </div>
           </div>)}
         </div>
