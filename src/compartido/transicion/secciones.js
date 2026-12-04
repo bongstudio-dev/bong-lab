@@ -20,6 +20,11 @@
     if (!x || !y) return false;
     return x.sec === y.sec || (x.doc && CON_DOCUMENTOS.test(y.sec)) || (y.doc && CON_DOCUMENTOS.test(x.sec));
   };
+  // Al ir a una portada de eje, su foto empieza a bajar mientras la persiana tapa.
+  T.precarga = function (url) {
+    var m = /^(.*\/portada-eje\/)(?:([a-z-]+)\/)?(?:index\.html)?$/.exec(new URL(url, location.href).pathname);
+    if (m) new Image().src = m[1] + "media/" + (m[2] ? m[2] + "/" : "") + (matchMedia("(max-width: 760px)").matches ? "hero-chica.webp" : "hero.webp");
+  };
   if (T.c.v === "fundido" || !lugar(location.href)) return;
   var s = document.createElement("style");
   s.textContent = "@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }" +

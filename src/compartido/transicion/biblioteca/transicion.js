@@ -12,10 +12,12 @@
   /* Llegada: la persiana sigue de largo; el fundido sin View Transitions termina de subir. */
   function llegar() {
     if (d.classList.contains("pf-tr-tapa")) {
-      requestAnimationFrame(function () { requestAnimationFrame(function () {
+      var abrir = function () { requestAnimationFrame(function () { requestAnimationFrame(function () {
         velo.className = "pf-tr-velo pf-sale"; d.classList.remove("pf-tr-tapa");
         setTimeout(function () { velo.className = "pf-tr-velo"; }, c.dur + 40);
-      }); });
+      }); }); };
+      // Las portadas de eje avisan cuándo su foto está lista: la persiana la espera tapando.
+      if (window.PF_LISTA) window.PF_LISTA.then(abrir); else abrir();
     }
     if (d.classList.contains("pf-tr-llega")) setTimeout(function () { d.classList.remove("pf-tr-llega"); }, c.dur + 40);
   }
@@ -32,6 +34,7 @@
   }
   function ir(url) {
     ocupado = true;
+    T.precarga(url);
     tapar().then(function () {
       try { sessionStorage.setItem("pf-tr-llega", c.v); } catch (err) {}
       location.href = url;

@@ -49,6 +49,9 @@
 <title>Portada de eje</title>
 <meta name="description" content="Plantilla de portada de eje para la web de Profertil: una sola estructura que cambia de par de color según el eje.">
 <link rel="icon" href="../../favicon.svg">
+<link rel="preload" as="image" href="media/hero.webp" media="(min-width: 761px)" fetchpriority="high">
+<link rel="preload" as="image" href="media/hero-chica.webp" media="(max-width: 760px)" fetchpriority="high">
+<script>document.documentElement.dataset.foto = document.documentElement.dataset.entrada = "espera";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
@@ -92,8 +95,6 @@
     if (f === "paginas") d.fotos = f; else if (f === "filas") delete d.fotos; } catch (e) {}
     if (d.fotos) { delete d.ancla; delete d.pila; } })();
 </script>
-<link rel="preload" as="image" href="media/hero.webp" media="(min-width: 761px)">
-<link rel="preload" as="image" href="media/hero-chica.webp" media="(max-width: 760px)">
 <style>
 /* ── Pares de color ─────────────────────────────────────────────────────────
    La plantilla trabaja con las secundarias 70/30 del sistema (04 · Paleta del Master).
@@ -169,9 +170,13 @@ h1, h2, h3, p, figure { margin: 0; }
 .pe-hero, .pe-cierre, .pe-cf__empalme { --e: calc(max(100vw, 130svh) / 1440); }
 .pe-escena { position: absolute; top: 0; left: 50%; width: calc(1440 * var(--e)); height: 100%; transform: translateX(-50%); pointer-events: none; }
 .pe-borde { position: absolute; width: calc(1193.03 * var(--e)); height: calc(1383.03 * var(--e)); background: var(--par-2);
-  -webkit-mask: url(media/borde.svg) 0 0 / 100% 100% no-repeat; mask: url(media/borde.svg) 0 0 / 100% 100% no-repeat; }
+  -webkit-mask: var(--dib-borde) 0 0 / 100% 100% no-repeat; mask: var(--dib-borde) 0 0 / 100% 100% no-repeat; }
 
 /* ── Hero ── */
+/* Los dos dibujos que recortan el hero van adentro de la página (salen de media/borde.svg y media/mascara.svg): como
+   archivos sueltos llegaban después del fondo y la primera carga aparecía por partes. */
+:root { --dib-borde: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1193.03 1383.03' preserveAspectRatio='none'%3E%3Cpath transform='translate(1193.03 0) rotate(90)' d='M585.246 1193.03C581.587 1193.03 577.989 1192.76 574.466 1192.25V1193.03C499.026 1193.03 424.325 1177.6 354.628 1147.63C284.931 1117.65 221.602 1073.71 168.258 1018.32C114.914 962.924 72.5976 897.165 43.7281 824.792C14.8588 752.42 6.59513e-06 674.852 0 596.516C-3.29786e-06 518.181 14.8587 440.613 43.728 368.241C72.5976 295.868 114.914 230.109 168.258 174.717C221.602 119.325 284.931 75.3843 354.628 45.4066C424.325 15.4291 499.026 1.0272e-05 574.465 0V0.837102C577.989 0.324472 581.587 0.0500389 585.246 0.0499753L1383.03 0.0499028V33.6089C1383.03 344.508 1140.31 596.541 840.907 596.541C1140.31 596.541 1383.03 848.575 1383.03 1159.47V1193.03L585.246 1193.03Z'/%3E%3C/svg%3E");
+  --dib-mascara: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1283.85 1389.37' preserveAspectRatio='none'%3E%3Cpath d='M0 299.548C721.417 -374.435 1283.85 299.548 1283.85 299.548C1200.34 382.866 1118.57 446.284 1039.25 493.325C1193.68 580.635 1283.85 689.923 1283.85 689.923C1200.3 774.242 1118.49 838.41 1039.14 886.001C1193.55 972.273 1283.75 1080.29 1283.85 1080.41C664.512 1698.33 141.072 1222.3 0 1080.41C87.5829 998.588 172.823 936.631 254.997 890.924C135.101 821.781 46.6455 737.381 0 689.923C87.5782 607.157 172.814 544.483 254.984 498.248C135.094 429.897 46.6438 346.463 0 299.548Z'/%3E%3C/svg%3E"); }
 /* El título va sobre la foto, centrado en la Forma; la bajada empieza debajo de la Forma. */
 .pe-hero { position: relative; overflow: clip; background: var(--par-1); color: var(--par-1-texto); padding: calc(842 * var(--e) + clamp(48px, 142 * var(--e), 160px)) 24px 128px; text-align: center; }
 /* Las dos Formas del borde, simétricas respecto del centro (la máscara de la foto también está centrada). */
@@ -180,11 +185,19 @@ h1, h2, h3, p, figure { margin: 0; }
 .pe-hero .pe-borde--b { left: calc(-139.02 * var(--e)); }
 /* Foto recortada con la Forma, quieta. --k escala la máscara desde su centro (1 = la Forma del diseño). */
 .pe-foto { --k: 1; position: absolute; left: calc(-139.02 * var(--e)); top: calc(-116.97 * var(--e)); width: calc(1647.93 * var(--e)); height: calc(1098.75 * var(--e)); overflow: hidden;
-  -webkit-mask-image: url(media/mascara.svg); mask-image: url(media/mascara.svg); -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  -webkit-mask-image: var(--dib-mascara); mask-image: var(--dib-mascara); -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
   -webkit-mask-size: calc(1283.85 * var(--e) * var(--k)) calc(1389.37 * var(--e) * var(--k)); mask-size: calc(1283.85 * var(--e) * var(--k)) calc(1389.37 * var(--e) * var(--k));
   -webkit-mask-position: calc((859.02 - 641.93 * var(--k)) * var(--e)) calc((264.1 - 694.69 * var(--k)) * var(--e)); mask-position: calc((859.02 - 641.93 * var(--k)) * var(--e)) calc((264.1 - 694.69 * var(--k)) * var(--e)); }
 /* La foto es más alta que la Forma que la recorta: baja más lenta que la página (capa 0,65x) sin dejar borde. */
 .pe-foto img { position: absolute; left: 0; top: -22%; width: 100%; height: 144%; object-fit: cover; }
+/* Primera carga: la foto y las Formas esperan a que la foto esté lista. Mientras tanto tapa la persiana del sitio o, al
+   recargar y con ?carga=color, queda el color pleno del eje y la foto entra con un fundido corto. data-foto y data-entrada
+   los pone un script en la cabeza y los saca el script del hero. */
+.pe-hero .pe-foto { transition: opacity .3s linear; }
+.pe-hero .pe-borde { transition: visibility 0s .3s; }
+.pf-tr-tapa .pe-hero .pe-foto, .pf-tr-tapa .pe-hero .pe-borde { transition: none; }   /* tapada por la persiana, la foto ya está entera cuando se levanta */
+[data-foto="espera"] .pe-hero .pe-foto { opacity: 0; }
+[data-foto="espera"] .pe-hero .pe-borde { visibility: hidden; }
 /* Entrada: la Forma arranca agrandada (la cámara adentro de la foto) y se aleja hasta su tamaño, una sola vez al cargar.
    La foto acompaña con un leve zoom out. Curva larga y suave, sin rebote. */
 @property --k { syntax: "<number>"; inherits: false; initial-value: 1; }
@@ -197,6 +210,8 @@ h1, h2, h3, p, figure { margin: 0; }
     .pe-foto img[data-vel] { animation: pe-capa-arriba linear both, pe-aleja 2.4s cubic-bezier(.45, 0, .15, 1) both;
       animation-timeline: scroll(root), auto; animation-range: 0px 2000px, normal; }
   }
+  [data-entrada="espera"] .pe-foto, [data-entrada="espera"] .pe-foto img { animation-play-state: paused; }
+  @supports (animation-timeline: view()) { [data-entrada="espera"] .pe-foto img[data-vel] { animation-play-state: running, paused; } }
   .pe-espera { opacity: 0; }
   .pe-bajada-caja { transition: opacity .9s ease; }
   /* Terminada la entrada (clase que pone el JS), la Forma queda en su tamaño final sin animación y la foto solo con la
@@ -867,6 +882,16 @@ main + .pf-pie { position: relative; z-index: 3; margin-top: -26px; }
 <body>
 <!-- Transición entre páginas, la misma de todo el sitio. Va acá para tapar antes de que se pinte la portada. -->
 <script src="../componentes/transicion-sitio.js"></script>
+<script>
+  // Primera vez que se abre esta portada en la sesión, entrando directo: la persiana arranca tapando, igual que al llegar
+  // desde otra página. Al recargar o volver no. Para comparar: ?carga=color (sin persiana) y ?carga=persiana (siempre).
+  (function () {
+    var c = new URLSearchParams(location.search).get("carga"), n = performance.getEntriesByType("navigation")[0], ya = false;
+    try { ya = !!sessionStorage.getItem("pf-hero:" + location.pathname); } catch (e) {}
+    if (c === "color" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (c === "persiana" || (!ya && (!n || n.type === "navigate"))) document.documentElement.classList.add("pf-tr-tapa");
+  })();
+</script>
 
 <header class="pf-barra" id="pf-top">
   <div class="pf-barra__in">
@@ -888,6 +913,21 @@ main + .pf-pie { position: relative; z-index: 3; margin-top: -26px; }
       <div class="pe-borde pe-borde--b" data-vel=".85" data-arriba></div>
       <div class="pe-foto"><picture><source media="(max-width: 760px)" srcset="media/hero-chica.webp"><img src="media/hero.webp" alt="" fetchpriority="high" data-vel=".65" data-arriba></picture></div>
     </div>
+    <script>
+      // PF_LISTA: la foto del hero está lista para pintarse (o pasó el tope, o falló) y la página está leída. La esperan la
+      // entrada del hero y la persiana. El tope es más largo con la persiana puesta, que tapa la espera.
+      (function () {
+        var d = document.documentElement, f = document.querySelector(".pe-hero .pe-foto img");
+        var tope = d.classList.contains("pf-tr-tapa") ? 2500 : 1000;
+        function mostrar() { delete d.dataset.foto; }
+        function vista() { try { sessionStorage.setItem("pf-hero:" + location.pathname, "1"); } catch (e) {} mostrar(); }
+        if (f.complete && f.naturalWidth) { f.decoding = "sync"; vista(); }
+        var foto = f.decode().then(vista, mostrar);
+        var leida = new Promise(function (r) { document.addEventListener("DOMContentLoaded", r); });
+        window.PF_LISTA = Promise.all([leida, Promise.race([foto, new Promise(function (r) { setTimeout(r, tope); })])])
+          .then(function () { delete d.dataset.entrada; });
+      })();
+    </script>
     <div class="pe-hero__enc" data-vel="1.18" data-arriba>
       <p class="pe-hero__eje pe-espera">Sostenibilidad</p>
       <h1 class="pe-h1 pe-espera" id="titulo">Nutrimos la tierra de forma sostenible</h1>
@@ -1199,9 +1239,11 @@ main + .pf-pie { position: relative; z-index: 3; margin-top: -26px; }
   var formaLugar = document.querySelector(".pe-forma-lugar");
   if (quieto.matches) { [eje, h1Entrada, bajada].forEach(function (el) { el.classList.remove("pe-espera"); }); if (formaLugar) formaLugar.classList.remove("pe-espera-celu"); }
   else {
-    entrar(eje, 600);
-    entrar(h1Entrada, 850);
-    setTimeout(function () { bajada.classList.remove("pe-espera"); if (formaLugar) formaLugar.classList.remove("pe-espera-celu"); }, 2000);
+    PF_LISTA.then(function () {   // junto con el alejamiento de la foto, que arranca en el mismo momento
+      entrar(eje, 600);
+      entrar(h1Entrada, 850);
+      setTimeout(function () { bajada.classList.remove("pe-espera"); if (formaLugar) formaLugar.classList.remove("pe-espera-celu"); }, 2000);
+    });
   }
 
   // ── Capas: un solo reloj, el scroll de la página ────────────────────────────────────────────────

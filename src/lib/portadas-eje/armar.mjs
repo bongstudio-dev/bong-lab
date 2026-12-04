@@ -55,12 +55,11 @@ export function armar(original) {
   const p = fijar(original);
   revisar(p);
   const raiz = "../../", media = `../media/${p.id}/`;
-  // Rutas: la portada vive un nivel más adentro que la plantilla. Las fotos son las de su carpeta; los dibujos de las
-  // Formas (borde y máscara), los de la plantilla. Va primero: el contenido que se suma después ya trae sus rutas.
+  // Rutas: la portada vive un nivel más adentro que la plantilla. Las fotos son las de su carpeta.
+  // Va primero: el contenido que se suma después ya trae sus rutas.
   let html = fs.readFileSync(path.join(CARPETA, "index.html"), "utf8")
     .replace(/\b(href|src|srcset)="([^"]*)"/g, (todo, a, v) => v.includes("media/") ? `${a}="${v.replace(/media\//g, media)}"`
       : /^(\.\.\/|vendor\/)/.test(v) ? `${a}="../${v}"` : todo)
-    .replace(/url\(media\/(borde|mascara)\.svg\)/g, "url(../media/$1.svg)")
     .replace(/url\(media\/cifras-vidrio\.webp\)/g, `url(${media}cifras-vidrio.webp)`)
     .replace(/new URL\("\.\.\/", location\.href\)/g, 'new URL("../../", location.href)');
   const cambiar = (que, patron, nuevo) => {
