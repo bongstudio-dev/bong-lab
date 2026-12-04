@@ -183,14 +183,9 @@ h1, h2, h3, p, figure { margin: 0; }
 .pe-hero .pe-borde { top: calc(-663.51 * var(--e)); }
 .pe-hero .pe-borde--a { left: calc(386.02 * var(--e)); }
 .pe-hero .pe-borde--b { left: calc(-139.02 * var(--e)); }
-/* El dibujo va en una capa interna, que escala con la entrada; la de afuera se mueve con el scroll. Van separadas porque
-   Safari ignora la escala en un elemento que ya tiene una animación de scroll. Escala desde el centro de la máscara de la
-   foto: --formas-centro es su altura medida desde el pie de la Forma, en píxeles propios de la Forma. */
-.pe-hero .pe-borde { --formas-centro: calc(572.39 * var(--e)); background: none; -webkit-mask: none; mask: none; }
-.pe-hero .pe-borde::before { content: ""; position: absolute; inset: 0; background: var(--par-2);
-  -webkit-mask: var(--dib-borde) 0 0 / 100% 100% no-repeat; mask: var(--dib-borde) 0 0 / 100% 100% no-repeat; }
-.pe-hero .pe-borde--a::before { transform-origin: calc(333.98 * var(--e)) calc(100% - var(--formas-centro)); }
-.pe-hero .pe-borde--b::before { transform-origin: calc(859.02 * var(--e)) calc(100% - var(--formas-centro)); }
+/* Escalan desde el eje del centro de la escena, así siguen simétricas. */
+.pe-hero .pe-borde--a { transform-origin: calc(333.98 * var(--e)) 100%; }
+.pe-hero .pe-borde--b { transform-origin: calc(859.02 * var(--e)) 100%; }
 /* Foto recortada con la Forma, quieta. --k escala la máscara desde su centro (1 = la Forma del diseño). */
 .pe-foto { --k: 1; position: absolute; left: calc(-139.02 * var(--e)); top: calc(-116.97 * var(--e)); width: calc(1647.93 * var(--e)); height: calc(1098.75 * var(--e)); overflow: hidden;
   -webkit-mask-image: var(--dib-mascara); mask-image: var(--dib-mascara); -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
@@ -210,6 +205,8 @@ h1, h2, h3, p, figure { margin: 0; }
    La foto acompaña con un leve zoom out. Curva larga y suave, sin rebote. */
 @property --k { syntax: "<number>"; inherits: false; initial-value: 1; }
 @keyframes pe-acerca { from { --k: var(--k0, 2.6); } to { --k: var(--k1, 1); } }
+:root { --formas-desde: 1.5; --formas-dura: 1.5s; --formas-espera: 1.2s; }
+@keyframes pe-formas { from { transform: translateY(-40%) scale(var(--formas-desde)) translateY(40%); } to { transform: translateY(-40%) scale(1) translateY(40%); } }
 @keyframes pe-aleja { from { scale: 1.12; } to { scale: 1; } }
 @media (prefers-reduced-motion: no-preference) {
   .pe-foto { animation: pe-acerca 2.2s cubic-bezier(.45, 0, .15, 1) both; }
@@ -218,11 +215,16 @@ h1, h2, h3, p, figure { margin: 0; }
     .pe-foto img[data-vel] { animation: pe-capa-arriba linear both, pe-aleja 2.4s cubic-bezier(.45, 0, .15, 1) both;
       animation-timeline: scroll(root), auto; animation-range: 0px 2000px, normal; }
   }
-  /* Las dos Formas acento van en el mismo zoom que la foto: corren su misma animación (igual arranque, duración y curva),
-     con su misma proporción (--k sobre --k1) y desde el mismo centro. Al terminar no queda nada aplicado. */
-  .pe-hero:not(.pe-hero--quieta) .pe-borde::before { animation: pe-acerca 2.2s cubic-bezier(.45, 0, .15, 1) both; transform: scale(calc(var(--k) / var(--k1, 1))); }
-  [data-entrada="espera"] .pe-foto, [data-entrada="espera"] .pe-foto img, [data-entrada="espera"] .pe-hero:not(.pe-hero--quieta) .pe-borde::before { animation-play-state: paused; }
-  @supports (animation-timeline: view()) { [data-entrada="espera"] .pe-foto img[data-vel] { animation-play-state: running, paused; } }
+  /* Las dos Formas acento también se achican por tiempo: nacen a --formas-desde veces su tamaño final y llegan a 1 medio segundo
+     después que la foto, para que la escala se vea cuando quedan a la vista. Va en transform, aparte de la propiedad scale
+     (la composición en celular) y de translate (el scroll): al terminar no queda nada aplicado. */
+  .pe-hero .pe-borde[data-vel] { animation: pe-formas var(--formas-dura) cubic-bezier(.3, 0, .15, 1) var(--formas-espera) backwards; }
+  @supports (animation-timeline: view()) {
+    .pe-hero .pe-borde[data-vel] { animation: pe-capa-arriba linear both, pe-formas var(--formas-dura) cubic-bezier(.3, 0, .15, 1) var(--formas-espera) backwards;
+      animation-timeline: scroll(root), auto; animation-range: 0px 2000px, normal; }
+  }
+  [data-entrada="espera"] .pe-foto, [data-entrada="espera"] .pe-foto img, [data-entrada="espera"] .pe-hero .pe-borde[data-vel] { animation-play-state: paused; }
+  @supports (animation-timeline: view()) { [data-entrada="espera"] .pe-foto img[data-vel], [data-entrada="espera"] .pe-hero .pe-borde[data-vel] { animation-play-state: running, paused; } }
   .pe-espera { opacity: 0; }
   .pe-bajada-caja { transition: opacity .9s ease; }
   /* Terminada la entrada (clase que pone el JS), la Forma queda en su tamaño final sin animación y la foto solo con la
@@ -248,9 +250,6 @@ h1, h2, h3, p, figure { margin: 0; }
   /* Tamaño final de la entrada (en ?tweaker): --foto-esc agranda o achica la Forma que recorta la foto (desde su centro);
      --formas-esc, las dos Formas acento, desde el pie del centro de la escena, así siguen simétricas. 1 = el diseño. */
   .pe-hero .pe-foto { --k1: var(--foto-esc); }
-  .pe-hero .pe-borde { --k0: 3.2; --k1: var(--foto-esc); --formas-centro: calc((572.39 + var(--formas-baja)) / var(--formas-esc) * var(--e)); }
-  .pe-hero .pe-borde--a { transform-origin: calc(333.98 * var(--e)) 100%; }
-  .pe-hero .pe-borde--b { transform-origin: calc(859.02 * var(--e)) 100%; }
   .pe-hero .pe-borde { scale: var(--formas-esc); top: calc((-663.51 + var(--formas-baja)) * var(--e)); }   /* --formas-baja: las baja, en píxeles del diseño */
   /* El título va en el lóbulo de abajo de la foto, entre la cintura de la Forma y el arco (591 = centro de ese tramo),
      y en el teléfono baja de cuerpo para entrar ahí; en tablet queda como estaba (7,8vw). */
