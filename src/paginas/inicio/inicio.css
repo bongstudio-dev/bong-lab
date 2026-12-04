@@ -1,26 +1,23 @@
-/* Inicio provisorio: el cartel chico en el centro exacto de la pantalla y abajo los enlaces en una fila. */
-.in { box-sizing: border-box; min-height: 100svh; display: grid; grid-template-rows: 1fr auto 1fr; padding: 28px 32px; }
-.in__cartel { grid-row: 2; justify-self: center; margin: 0; }
-.in__cartel img { display: block; width: clamp(300px, (100svh - 400px) * 1.319, 520px); height: auto; border-radius: 16px; }
-.in nav { grid-row: 3; align-self: end; padding-top: 28px; }
+/* Inicio provisorio: arriba, en tiza, el cartel centrado; el 30% de abajo, en azul, con los enlaces en una fila. */
+body { background: var(--tiza); }
+.in { min-height: 100svh; display: grid; grid-template-rows: 1fr minmax(30svh, auto); }
+.in__cartel { display: grid; place-items: center; margin: 0; padding: 32px 16px; }
+.in__cartel img { display: block; width: clamp(260px, (70svh - 96px) * 1.319, 520px); height: auto; border-radius: 16px; }
+.in nav { box-sizing: border-box; display: grid; align-items: center; padding: 28px 32px max(28px, env(safe-area-inset-bottom)); background: var(--azul); }
 
 .in-fila, .in-fila ul { list-style: none; margin: 0; padding: 0; }
-.in-fila { display: flex; justify-content: space-between; gap: 24px 14px; width: 100%; max-width: 1480px; margin-inline: auto; }
-.in-fila a, .in-fila p { display: flex; align-items: center; min-height: 26px; margin: 0; white-space: nowrap; text-decoration: none; }
-.in-fila a { color: var(--ink-2); font-size: var(--texto-chico); line-height: 1.2; }
-.in-fila .in-fila__eje { color: var(--titulo); font: 600 17px/1.2 var(--f-display); letter-spacing: -0.01em; }
-@media (hover: hover) and (pointer: fine) { .in-fila a:hover { color: var(--celeste); } }
+.in-fila { display: flex; justify-content: space-between; gap: 20px 14px; width: 100%; max-width: 1200px; margin-inline: auto; }
+.in-fila a, .in-fila p { display: flex; align-items: center; min-height: 24px; margin: 0; white-space: nowrap; text-decoration: none; }
+.in-fila a { color: color-mix(in srgb, var(--tiza) 78%, var(--azul)); font-size: 13px; line-height: 1.2; }
+.in-fila .in-fila__eje { color: var(--tiza); font: 600 15px/1.2 var(--f-display); letter-spacing: -0.01em; }
+.in-fila a:focus-visible { outline-color: var(--tiza); }
+@media (hover: hover) and (pointer: fine) { .in-fila a:hover { color: var(--tiza); text-decoration: underline; text-underline-offset: 3px; } }
 
-/* Sin lugar para una sola fila, los enlaces van en columnas y el cartel se centra en el espacio que queda arriba. */
-@media (max-width: 1239px) {
-  .in { grid-template-rows: 1fr auto; }
-  .in__cartel { grid-row: 1; align-self: center; }
-  .in nav { grid-row: 2; }
-  .in-fila { display: grid; grid-template-columns: repeat(5, auto); }
-}
-@media (max-width: 860px) { .in-fila { grid-template-columns: repeat(3, auto); } }
+/* Sin lugar para una sola fila, los enlaces van en columnas y la franja azul crece lo que haga falta. */
+@media (max-width: 1159px) { .in-fila { display: grid; grid-template-columns: repeat(5, auto); } }
+@media (max-width: 760px) { .in-fila { grid-template-columns: repeat(3, auto); } }
 @media (max-width: 620px) {
-  .in { padding-inline: 16px; }
+  .in nav { padding-inline: 16px; }
   .in__cartel img { width: 260px; }
   .in-fila { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .in-fila a, .in-fila p { min-height: 36px; white-space: normal; }

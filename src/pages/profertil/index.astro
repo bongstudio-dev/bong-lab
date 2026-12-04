@@ -42,7 +42,7 @@ const html = arbol.map((s) => "<li>" + (s.url ? link(s, "in-fila__eje") : `<p cl
   + (s.h.length ? "<ul>" + hojas(s.h).map((x) => `<li>${link(x)}</li>`).join("") + "</ul>" : "") + "</li>").join("\n");
 ---
 <Pagina firma={{ nombre: "PROFERTIL · INICIO", que: "Inicio provisorio: los enlaces a las páginas que ya tienen prototipo.", contexto: "Prototipo de la web de Profertil." }} transicion="biblioteca" css={CSS} pie={false}>
-  <Cabeza slot="head" titulo="Work in progress · Profertil" descripcion="Las portadas y las páginas de la web de Profertil que ya tienen prototipo." raiz="./" temaColor alcance={{ seccion: "", nombre: "Inicio", previa: true }}>
+  <Cabeza slot="head" titulo="Work in progress · Profertil" descripcion="Las portadas y las páginas de la web de Profertil que ya tienen prototipo." raiz="./" temaColor="#FFFEEF" alcance={{ seccion: "", nombre: "Inicio", previa: true }}>
     <meta name="robots" content="noindex" />
   </Cabeza>
   <Simbolos />
