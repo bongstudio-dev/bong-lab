@@ -7,6 +7,7 @@ import Cabeza from "../../componentes/Cabeza.astro";
 import Simbolos from "../../componentes/Simbolos.astro";
 import { MENU } from "../../lib/sistema.mjs";
 import { PORTADAS } from "../../lib/portadas-eje/contenido.mjs";
+import { leerAvance } from "../../lib/avance.mjs";
 import { sitio } from "../../lib/productos";
 import CSS from "../../paginas/inicio/inicio.css?raw";
 
@@ -42,6 +43,12 @@ const hojas = (ns: Nodo[]): Nodo[] => ns.flatMap((x) => [x, ...hojas(x.h)]);
 const FONDO = { modo: "patron", color: "amarillo", forma: "trigo", disposicion: "matriz", mov: "onda", celda: 32, ritmoX: 76, ritmoY: 74,
   solapamiento: 13, direccion: 1, direccionImpar: 3, desfase: 37, semilla: 78, velocidad: 40, angulo: 30, intensidad: 100, acento: 0,
   cursor: false, clic: false };
+// La barra de progreso: los prototipos por etapa, con los números del mapa de arquitectura.
+const av = await leerAvance();
+const ETAPAS = av ? [
+  { id: "listo", nombre: "Prototipo listo", n: av.listo }, { id: "ajuste", nombre: "Ajuste fino", n: av.ajuste },
+  { id: "diseno", nombre: "En diseño", n: av.diseno }, { id: "sin", nombre: "Sin empezar", n: av.sin },
+].filter((e) => e.n) : [];
 const html = arbol.map((s) => "<li>" + (s.url ? link(s, "in-fila__eje") : `<p class="in-fila__eje">${esc(s.n)}</p>`)
   + (s.h.length ? "<ul>" + hojas(s.h).map((x) => `<li>${link(x)}</li>`).join("") + "</ul>" : "") + "</li>").join("\n");
 ---
@@ -55,7 +62,14 @@ const html = arbol.map((s) => "<li>" + (s.url ? link(s, "in-fila__eje") : `<p cl
     <canvas class="in__fondo" aria-hidden="true"></canvas>
     <h1 class="in__cartel"><img src={sitio("inicio/work-in-progress.svg")} width="728" height="552" alt="Work in progress. Muy pronto" fetchpriority="high" /></h1>
     </div>
-    <nav aria-label="Páginas con prototipo"><ul class="in-fila" set:html={html} /></nav>
+    <div class="in__abajo">
+      {av && <a class="in-av" href="https://entregables.bongstudio.ar/profertil/arquitectura/">
+        <span class="in-av__cifra"><b>{av.listo}</b> de {av.total} prototipos listos</span>
+        <span class="in-av__barra" aria-hidden="true">{ETAPAS.map((e) => <i class={"in-av--" + e.id} style={`flex-grow:${e.n}`}></i>)}</span>
+        <span class="in-av__etapas">{ETAPAS.map((e) => <span class={"in-av--" + e.id}>{e.nombre} {e.n}</span>)}</span>
+      </a>}
+      <nav aria-label="Páginas con prototipo"><ul class="in-fila" set:html={html} /></nav>
+    </div>
   </main>
   <script is:inline src={sitio("componentes/formas.js")}></script>
   <script is:inline src={sitio("componentes/c/fondos-motor.js")}></script>

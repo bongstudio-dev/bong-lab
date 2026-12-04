@@ -4,8 +4,26 @@ body { background: var(--amarillo); }
 .in__arriba { position: relative; display: grid; }
 .in__fondo { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 .in__cartel { position: relative; display: grid; place-items: center; margin: 0; padding: 32px 16px; }
-.in__cartel img { display: block; width: clamp(260px, (70svh - 96px) * 1.319, 520px); height: auto; border-radius: 16px; }
-.in nav { box-sizing: border-box; display: grid; align-items: center; padding: 28px 32px max(28px, env(safe-area-inset-bottom)); background: var(--azul); }
+.in__cartel img { display: block; width: clamp(260px, (100svh - max(30svh, 290px) - 64px) * 1.319, 520px); height: auto; border-radius: 16px; }
+.in__abajo { box-sizing: border-box; display: grid; align-content: center; gap: 30px; padding: 28px 32px max(28px, env(safe-area-inset-bottom)); background: var(--azul); }
+
+/* Barra de progreso: una franja por etapa, del ancho de lo que hay en cada una. Lleva al mapa de arquitectura. */
+.in-av { display: grid; gap: 10px; width: min(100%, 520px); margin-inline: auto; color: var(--tiza); text-decoration: none; border-radius: 12px; }
+.in-av__cifra { font-size: var(--texto-chico); line-height: 1; text-align: center; }
+.in-av__cifra b { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.in-av__barra { display: flex; gap: 3px; height: 12px; border-radius: 999px; overflow: hidden; clip-path: inset(0 round 999px); animation: in-av-llena 1100ms var(--ease) backwards 250ms; }
+.in-av__barra i { flex: 1 1 0; min-width: 6px; background: var(--c); }
+.in-av__etapas { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; color: color-mix(in srgb, var(--tiza) 78%, var(--azul)); font-size: 12px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.in-av__etapas span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.in-av__etapas span::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+.in-av--listo { --c: var(--verde-claro); }
+.in-av--ajuste { --c: var(--celeste); }
+.in-av--diseno { --c: var(--amarillo); }
+.in-av--sin { --c: color-mix(in srgb, var(--tiza) 22%, var(--azul)); }
+.in-av:focus-visible { outline-color: var(--tiza); outline-offset: 8px; }
+@media (hover: hover) and (pointer: fine) { .in-av:hover .in-av__cifra { text-decoration: underline; text-underline-offset: 4px; } }
+@keyframes in-av-llena { from { clip-path: inset(0 100% 0 0 round 999px); } }
+@media (prefers-reduced-motion: reduce) { .in-av__barra { animation: none; } }
 
 .in-fila, .in-fila ul { list-style: none; margin: 0; padding: 0; }
 .in-fila { display: flex; justify-content: space-between; gap: 20px 14px; width: 100%; max-width: 1200px; margin-inline: auto; }
@@ -19,7 +37,7 @@ body { background: var(--amarillo); }
 @media (max-width: 1159px) { .in-fila { display: grid; grid-template-columns: repeat(5, auto); } }
 @media (max-width: 760px) { .in-fila { grid-template-columns: repeat(3, auto); } }
 @media (max-width: 620px) {
-  .in nav { padding-inline: 16px; }
+  .in__abajo { padding-inline: 16px; }
   .in__cartel img { width: 260px; }
   .in-fila { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .in-fila a, .in-fila p { min-height: 36px; white-space: normal; }
