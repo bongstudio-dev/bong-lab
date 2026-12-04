@@ -1,0 +1,58 @@
+---
+// Inicio provisorio de /profertil/: el cartel de "Work in progress" y el árbol de las páginas que ya tienen prototipo.
+// El árbol se arma solo: las secciones y sus páginas salen de componentes/menu-sitio.js (las que tienen r) y las
+// portadas, de lib/portadas-eje. Lo que no está en el menú (fichas y notas de ejemplo, herramientas) se suma acá.
+import Pagina from "../../componentes/Pagina.astro";
+import Cabeza from "../../componentes/Cabeza.astro";
+import Simbolos from "../../componentes/Simbolos.astro";
+import Barra from "../../componentes/Barra.astro";
+import Pie from "../../componentes/Pie.astro";
+import { MENU } from "../../lib/sistema.mjs";
+import { PORTADAS } from "../../lib/portadas-eje/contenido.mjs";
+import { sitio } from "../../lib/productos";
+import CSS from "../../paginas/inicio/inicio.css?raw";
+
+type Nodo = { n: string; url?: string; h: Nodo[] };
+const portada: Record<string, string> = { sostenibilidad: "portada-eje/" };
+for (const p of PORTADAS) portada[p.seccion] = "portada-eje/" + p.id + "/";
+
+// Deja las páginas con prototipo; un grupo sin página propia sube sus hijos. Una solapa de la página de su padre sobra.
+const ramas = (items: any[] = [], padre = ""): Nodo[] => items.flatMap((x) => {
+  const h = ramas(x.h, x.r);
+  if (!x.r) return h;
+  return x.r.split("#")[0] === padre ? h : [{ n: x.n, url: sitio(x.r), h }];
+});
+const EJEMPLOS: Record<string, Nodo[]> = {
+  novedades: [{ n: "Nota", url: sitio(MENU.secciones.find((s: any) => s.id === "novedades").notas[0].r), h: [] }],
+};
+const arbol: Nodo[] = MENU.secciones.map((s: any) => ({
+  n: s.nombre, url: sitio(portada[s.id] ?? s.r), h: [...ramas(s.items), ...(EJEMPLOS[s.id] ?? [])],
+}));
+const productos = arbol.flatMap((s) => s.h).find((x) => x.url === sitio("productos/"));
+productos?.h.push({ n: "Ficha de producto", url: sitio("productos/urea/"), h: [] });
+arbol.push(...ramas(MENU.utilidad));
+arbol.push({ n: "Herramientas", h: [
+  { n: "Librería de componentes", url: sitio("componentes/"), h: [] },
+  { n: "Navegación en dock", url: sitio("navegacion/"), h: [] },
+  { n: "Arquitectura del sitio", url: "https://entregables.bongstudio.ar/profertil/arquitectura/", h: [] },
+  { n: "Todos los experimentos", url: sitio("").replace(/profertil\/$/, ""), h: [] },
+] });
+const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+const FLECHA = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>';
+const lista = (ns: Nodo[]): string => ns.length
+  ? "<ul>" + ns.map((x) => `<li><a href="${x.url}">${esc(x.n)}</a>${lista(x.h)}</li>`).join("") + "</ul>" : "";
+const html = arbol.map((s) => "<li>" + (s.url ? `<div><a class="in-arbol__eje" href="${s.url}">${esc(s.n)}${FLECHA}</a></div>` : `<p>${esc(s.n)}</p>`) + lista(s.h) + "</li>").join("\n");
+---
+<Pagina firma={{ nombre: "PROFERTIL · INICIO", que: "Inicio provisorio: el árbol de las páginas que ya tienen prototipo.", contexto: "Prototipo de la web de Profertil." }} transicion="biblioteca" css={CSS}>
+  <Cabeza slot="head" titulo="Work in progress · Profertil" descripcion="Las portadas y las páginas de la web de Profertil que ya tienen prototipo." raiz="./" temaColor alcance={{ seccion: "", nombre: "Inicio", previa: true }}>
+    <meta name="robots" content="noindex" />
+  </Cabeza>
+  <Simbolos />
+  <a class="pf-saltar" href="#in-arbol">Ir a las páginas</a>
+  <Barra solida busca={{ etiqueta: "Buscar en el sitio", placeholder: "Buscá en todo el sitio" }} />
+  <main class="in">
+    <h1 class="in__cartel"><img src={sitio("inicio/work-in-progress.svg")} width="728" height="552" alt="Work in progress" fetchpriority="high" /></h1>
+    <nav id="in-arbol" tabindex="-1" aria-label="Páginas con prototipo"><ul class="in-arbol" set:html={html} /></nav>
+  </main>
+  <Pie />
+</Pagina>
