@@ -1,34 +1,31 @@
 ---
-// Barra del sitio: logo, menú, buscador en la lupa y cerrar. La pieza "barra" de componentes/base.css.
+// Barra del sitio: logo (lleva al inicio), menú, buscador en la lupa y cerrar. La pieza "barra" de componentes/base.css.
 // Los ítems del menú y sus links salen de profertil/componentes/menu-sitio.js.
 // El buscador con alcance (profertil/buscador/alcance.js) se engancha a sus ids: pf-busca, pf-q, pf-nav, pf-goSearch, pf-qClose.
 import { MENU } from "../lib/sistema.mjs";
 import { sitio } from "../lib/productos";
 interface Props {
   solida?: boolean;                               // fondo azul desde arriba (páginas sin cabecera de color)
-  logo?: { href: string; etiqueta: string };      // a dónde lleva el logo (por defecto, al sitio actual)
   actual?: string;                                // el id de la sección donde se está (empresa, comercial, sostenibilidad…)
   busca: { etiqueta: string; placeholder: string; simple?: boolean };
   cuenta?: boolean;                               // contador de resultados dentro del campo
   progreso?: boolean;                             // franja de avance de lectura bajo la barra
 }
-const { solida = false, logo, actual, busca, cuenta = false, progreso = false } = Astro.props;
+const { solida = false, actual, busca, cuenta = false, progreso = false } = Astro.props;
 const raiz = sitio("");
 if (actual && !MENU.secciones.some((s) => s.id === actual)) throw new Error("La sección " + actual + " no está en menu-sitio.js");
 const pagina = Astro.url.pathname.replace(/\/?$/, "/");
-// Páginas internas (con logo propio): la lupa no se anuncia dos veces.
-const interna = Boolean(logo);
 ---
 <header class:list={["pf-barra", { "pf-barra--solida": solida }]} id="pf-top">
   <div class="pf-barra__in">
     <nav class="pf-barra__nav" id="pf-nav" aria-label="Sitio">
-      <a class="pf-barra__logo" href={logo ? logo.href : "https://www.profertil.com.ar/"} aria-label={logo ? logo.etiqueta : "Profertil"}>
+      <a class="pf-barra__logo" href={raiz} aria-label="Profertil, ir al inicio">
         <svg viewBox="0 0 1458 1021" aria-hidden="true"><use href="#pf-logo-blanco"/></svg>
       </a>
       <div class="pf-barra__menu" set:html={MENU.barra(raiz, actual, pagina)} />
       <span class="pf-barra__menu-mobile" aria-hidden="true"><i><b></b><b></b><b></b><b></b></i>Menú</span>
       <div class="pf-barra__busca" id="pf-busca" role="search">
-        <button class="pf-barra__lupa" id="pf-goSearch" type="button" aria-label={busca.etiqueta} aria-expanded="false" aria-controls="pf-q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden={interna ? "true" : undefined}><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg></button>
+        <button class="pf-barra__lupa" id="pf-goSearch" type="button" aria-label={busca.etiqueta} aria-expanded="false" aria-controls="pf-q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg></button>
         {busca.simple
           ? <input id="pf-q" type="search" autocomplete="off" placeholder={busca.placeholder} aria-label={busca.etiqueta} tabindex="-1">
           : <input id="pf-q" name="q" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder={busca.placeholder} aria-label={busca.etiqueta} tabindex="-1">}
