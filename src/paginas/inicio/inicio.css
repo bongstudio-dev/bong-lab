@@ -8,7 +8,8 @@ body { background: var(--amarillo); }
 .in__abajo { box-sizing: border-box; display: grid; align-content: space-between; gap: 30px; padding: 0 32px max(32px, env(safe-area-inset-bottom)); background: var(--azul); }
 
 /* Avance: una tarjeta montada entre el amarillo y el azul, con una sola barra que se llena. Lo terminado va en azul pleno
-   y lo que está en camino, en tonos más claros. Con el mouse o el teclado sobre un tramo, se marca y salen sus páginas. */
+   y lo que está en camino, en tonos más claros. Con el mouse o el teclado sobre un tramo, se marca y
+   salen sus páginas (es-abierta); con un clic la ventana queda fija (es-fija) y los nombres se pueden usar. Ver avance.js. */
 .in-av { --rebote: linear(0, .32 10%, .74 22%, 1.02 35%, 1.07 45%, 1.04 58%, .995 75%, 1); position: relative; z-index: 2; box-sizing: border-box; display: grid; gap: 16px; width: min(100%, 840px); margin: calc(var(--monta) * -1) auto 0; padding: 24px 28px; border-radius: var(--radio-tarjeta); background: var(--tiza); }
 .in-av p { margin: 0; }
 .in-av__cab { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; height: 40px; }
@@ -26,34 +27,45 @@ body { background: var(--amarillo); }
 
 .in-av__barra { position: relative; display: flex; height: 28px; }
 .in-av__barra::before { content: ""; position: absolute; inset: 0; border-radius: 99px; background: var(--bg); transition: background-color 200ms ease, inset 520ms var(--rebote); }
-.in-av__barra:has(.in-av__etapa:is(:hover, :focus-within)) .in-av__lleno, .in-av__barra:has(.in-av__etapa:is(:hover, :focus-within))::before { inset-block: -4px; }
+.in-av__barra:has(.in-av__etapa.es-abierta) .in-av__lleno, .in-av__barra:has(.in-av__etapa.es-abierta)::before { inset-block: -4px; }
 .in-av__lleno { position: absolute; inset: 0 auto 0 0; border-radius: 99px; background: var(--c); transition: background-color 200ms ease, inset 520ms var(--rebote); animation: in-av-llena 1100ms var(--ease) 250ms backwards; }
 .in-av__lleno--listo { --c: var(--azul); }
 .in-av__lleno--ajuste { --c: color-mix(in srgb, var(--azul) 45%, var(--tiza)); }
 .in-av__lleno--diseno { --c: color-mix(in srgb, var(--azul) 20%, var(--tiza)); }
 @keyframes in-av-llena { from { clip-path: inset(0 100% 0 0 round 99px); } to { clip-path: inset(0 0 0 0 round 99px); } }
 .in-av__etapa { position: relative; flex: var(--n) 1 0; }
-.in-av__etapa button { position: absolute; inset: -10px 0; width: 100%; margin: 0; padding: 0; border: 0; background: none; cursor: default; outline: none; }
-.in-av__barra:has(.in-av--listo:is(:hover, :focus-within)) .in-av__lleno--listo,
-.in-av__barra:has(.in-av--ajuste:is(:hover, :focus-within)) .in-av__lleno--ajuste,
-.in-av__barra:has(.in-av--diseno:is(:hover, :focus-within)) .in-av__lleno--diseno { background: var(--amarillo); }
-.in-av__barra:has(.in-av--sin:is(:hover, :focus-within))::before { background: color-mix(in srgb, var(--ink) 18%, var(--tiza)); }
+.in-av__tramo { position: absolute; inset: -10px 0; width: 100%; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
+.in-av__tramo:focus-visible { border-radius: 99px; outline: 2px solid var(--azul); outline-offset: -2px; }
+.in-av__barra:has(.in-av--listo.es-abierta) .in-av__lleno--listo,
+.in-av__barra:has(.in-av--ajuste.es-abierta) .in-av__lleno--ajuste,
+.in-av__barra:has(.in-av--diseno.es-abierta) .in-av__lleno--diseno { background: var(--amarillo); }
+.in-av__barra:has(.in-av--sin.es-abierta)::before { background: color-mix(in srgb, var(--ink) 18%, var(--tiza)); }
 
 .in-av__panel { position: absolute; left: 0; bottom: calc(100% + 88px); z-index: 1; box-sizing: border-box; width: max-content; min-width: 190px; max-width: min(460px, 100vw - 64px); padding: 16px 18px; border-radius: 18px;
   background: var(--tiza); color: var(--ink); font-size: 13px; line-height: 1.3; pointer-events: none; transform-origin: 32px 100%;
   opacity: 0; visibility: hidden; translate: 0 20px; scale: .86; transition: opacity 140ms ease, translate 180ms ease-in, scale 180ms ease-in, visibility 0s 180ms; }
-.in-av__panel p { display: flex; justify-content: space-between; gap: 24px; margin-bottom: 8px; color: var(--azul); font-size: 15px; font-weight: 600; }
+.in-av__panel p { display: flex; justify-content: space-between; gap: 24px; margin-bottom: 8px; color: var(--ink); font-size: 15px; font-weight: 600; }
 .in-av__panel ul { margin: 0; padding: 0; list-style: none; }
 .in-av__panel li { padding: 3px 0; break-inside: avoid; opacity: 0; translate: 0 12px; }
 /* Las páginas entran de a una, detrás del panel. */
-.in-av__etapa:is(:hover, :focus-within) li { opacity: 1; translate: 0 0; transition: opacity 220ms ease, translate 480ms var(--rebote); transition-delay: calc(90ms + var(--i) * 22ms); }
+.in-av__etapa.es-abierta li { opacity: 1; translate: 0 0; transition: opacity 220ms ease, translate 480ms var(--rebote); transition-delay: calc(90ms + var(--i) * 22ms); }
 .in-av__panel--dos ul { columns: 2; column-gap: 24px; }
-@media (min-width: 761px) { .in-av__panel--dos { max-width: 700px; } .in-av__panel--dos ul { columns: 3; } }
+@media (min-width: 761px) { .in-av__panel--tres { max-width: 784px; } .in-av__panel--tres ul { columns: 3; } }
 .in-av__etapa:last-child .in-av__panel { left: auto; right: 0; transform-origin: calc(100% - 32px) 100%; }
-.in-av__etapa:is(:hover, :focus-within) .in-av__panel { opacity: 1; visibility: visible; translate: 0 0; scale: 1; transition: opacity 160ms ease, translate 520ms var(--rebote), scale 520ms var(--rebote), visibility 0s; }
-.in-av__barra:has(.in-av__etapa:hover) .in-av__etapa:not(:hover) .in-av__panel { opacity: 0; visibility: hidden; }
+.in-av__etapa.es-abierta .in-av__panel { opacity: 1; visibility: visible; translate: 0 0; scale: 1; transition: opacity 160ms ease, translate 520ms var(--rebote), scale 520ms var(--rebote), visibility 0s; }
+.in-av__etapa.es-fija .in-av__panel { pointer-events: auto; animation: in-av-fija 420ms var(--ease); }
+@keyframes in-av-fija { 35% { scale: 1.035; } }
+.in-av__panel a { color: var(--azul); text-decoration: underline transparent; text-underline-offset: 3px; transition: text-decoration-color 160ms ease; }
+.in-av__panel a:is(:hover, :focus-visible) { text-decoration-color: currentColor; }
+/* El pie de la ventana: primero avisa que se puede fijar; ya fija, ofrece cerrarla. */
+.in-av__acciones { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 24px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--bg); color: var(--ink-2); white-space: nowrap; }
+.in-av__ayuda { grid-area: 1 / 1 / 2 / -1; }
+.in-av__nota { grid-area: 1 / 1; }
+.in-av__cerrar { grid-area: 1 / 2; display: inline-flex; align-items: center; gap: 6px; margin: -8px; padding: 8px; border: 0; background: none; color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
+.in-av__cerrar svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.es-fija .in-av__ayuda, .in-av__etapa:not(.es-fija) :is(.in-av__nota, .in-av__cerrar) { visibility: hidden; }
 @media (hover: hover) and (pointer: fine) { .in-av__titulo a:hover svg { translate: 4px 0; } }
-@media (prefers-reduced-motion: reduce) { .in-av__lleno, .in-av__proyecto i i { animation: none; } .in-av__barra::before, .in-av__barra .in-av__lleno, .in-av__panel, .in-av__etapa:is(:hover, :focus-within) :is(.in-av__panel, li), .in-av__titulo svg { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .in-av__lleno, .in-av__proyecto i i, .in-av__etapa.es-fija .in-av__panel { animation: none; } .in-av__barra::before, .in-av__barra .in-av__lleno, .in-av__panel, .in-av__etapa.es-abierta :is(.in-av__panel, li), .in-av__titulo svg { transition: none; } }
 
 .in-fila, .in-fila ul { list-style: none; margin: 0; padding: 0; }
 .in-fila { display: flex; justify-content: space-between; gap: 20px 14px; width: 100%; max-width: 1200px; margin-inline: auto; }
@@ -77,7 +89,10 @@ body { background: var(--amarillo); }
   /* La lista sale debajo de la tarjeta, a todo el ancho. */
   .in-av__etapa { position: static; display: flex; }
   .in-av__etapa .in-av__panel.in-av__panel { left: -20px; right: -20px; top: calc(100% + 130px); bottom: auto; width: auto; max-width: none; transform-origin: 50% 0; }
-  .in-av__etapa button { position: relative; inset: auto; height: 48px; margin-block: -10px; }
+  .in-av__tramo { position: relative; inset: auto; height: 48px; margin-block: -10px; }
+  .in-av__panel li { padding: 0; }
+  .in-av__panel a { display: block; padding: 8px 0; }
+  .in-av__panel li:not(:has(a)) { padding: 8px 0; }
   .in__cartel img { width: 260px; }
   .in-fila { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .in-fila a, .in-fila p { min-height: 36px; white-space: normal; }

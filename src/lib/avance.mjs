@@ -1,6 +1,6 @@
 import PROYECTO from "./avance-proyecto.json" with { type: "json" };
 
-// El avance del sitio según el mapa de arquitectura: los nombres de las páginas y plantillas por etapa, la misma cuenta que la tarjeta
+// El avance del sitio según el mapa de arquitectura: las páginas y plantillas por etapa, con su nombre y sus direcciones, la misma cuenta que la tarjeta
 // "Avance A + B" de la herramienta. Se lee al armar el sitio, así que los números son los de la última publicación.
 // Si el mapa no responde, devuelve null y la página sale sin la barra: el build no se frena.
 const MAPA = "https://entregables.bongstudio.ar/api/arquitectura?mapa=profertil-v1";
@@ -14,7 +14,7 @@ export async function leerAvance() {
     (function rec(ns) {
       for (const n of ns || []) {
         if (n.tipo === "fuera") continue;   // lo que está fuera del mapa no cuenta, tampoco sus hijos
-        if (n.tipo === "pagina" || n.tipo === "plantilla") { c.total++; c[ETAPA[n.avance] || "sin"].push(n.nombre); }
+        if (n.tipo === "pagina" || n.tipo === "plantilla") { c.total++; c[ETAPA[n.avance] || "sin"].push({ n: n.nombre, urls: n.urls || [] }); }
         rec(n.hijos);
       }
     })(doc.roots);

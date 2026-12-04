@@ -10,6 +10,7 @@ import { PORTADAS } from "../../lib/portadas-eje/contenido.mjs";
 import { leerAvance, leerProyecto } from "../../lib/avance.mjs";
 import { sitio } from "../../lib/productos";
 import CSS from "../../paginas/inicio/inicio.css?raw";
+import JS from "../../paginas/inicio/avance.js?raw";
 
 type Nodo = { n: string; url?: string; h: Nodo[] };
 const portada: Record<string, string> = { sostenibilidad: "portada-eje/" };
@@ -50,6 +51,16 @@ const ETAPAS = av ? [
   { id: "listo", nombre: "Prototipo listo", n: av.listo }, { id: "ajuste", nombre: "Ajuste fino", n: av.ajuste },
   { id: "diseno", nombre: "En diseño", n: av.diseno }, { id: "sin", nombre: "Sin empezar", n: av.sin },
 ].filter((e) => e.n.length) : [];
+// A dónde lleva cada nombre: su prototipo (por el menú o por la dirección anotada en el mapa) o, si todavía no empezó, la página del
+// sitio actual, en otra pestaña. Sin ninguna de las dos queda como texto.
+const LAB = "https://bongstudio-dev.github.io/bong-lab/profertil/";
+const DESTINOS: Record<string, string> = { "Galería con filtros": sitio("sala-de-prensa/#fotos") };
+for (const x of hojas(arbol)) if (x.url) DESTINOS[x.n] ??= x.url;
+const destino = (x: { n: string; urls: string[] }, sin: boolean) => {
+  if (sin) return x.urls.find((u) => u.startsWith("https://www.profertil.com.ar/"));
+  const lab = x.urls.find((u) => u.startsWith(LAB));
+  return DESTINOS[x.n] ?? (lab && sitio(lab.slice(LAB.length)));
+};
 // Los rellenos se apilan desde el mismo borde: el más largo atrás, lo terminado adelante.
 let suma = 0;
 const RELLENOS = ETAPAS.filter((e) => e.id !== "sin").map((e) => ({ id: e.id, hasta: ((suma += e.n.length) / av.total * 100).toFixed(2) })).reverse();
@@ -75,10 +86,18 @@ const html = arbol.map((s) => "<li>" + (s.url ? link(s, "in-fila__eje") : `<p cl
         <div class="in-av__barra">
           {RELLENOS.map((r) => <i class={"in-av__lleno in-av__lleno--" + r.id} style={`width:${r.hasta}%`} aria-hidden="true"></i>)}
           {ETAPAS.map((e) => <div class={"in-av__etapa in-av--" + e.id} style={`--n:${e.n.length}`}>
-            <button type="button" aria-label={`${e.nombre}, ${e.n.length}`} aria-describedby={"in-av-" + e.id}></button>
-            <div class:list={["in-av__panel", { "in-av__panel--dos": e.n.length > 8 }]}>
+            <button class="in-av__tramo" type="button" aria-label={`${e.nombre}, ${e.n.length}`} aria-expanded="false" aria-controls={"in-av-" + e.id}></button>
+            <div class:list={["in-av__panel", { "in-av__panel--dos": e.n.length > 6, "in-av__panel--tres": e.n.length > 12 }]} id={"in-av-" + e.id}>
               <p><span>{e.nombre}</span><span>{e.n.length}</span></p>
-              <ul id={"in-av-" + e.id}>{e.n.map((n, i) => <li style={`--i:${i}`}>{n}</li>)}</ul>
+              <ul>{e.n.map((x, i) => {
+                const url = destino(x, e.id === "sin");
+                return <li style={`--i:${i}`}>{url ? <a href={url} {...(e.id === "sin" ? { target: "_blank", rel: "noopener" } : {})}>{x.n}</a> : x.n}</li>;
+              })}</ul>
+              <div class="in-av__acciones">
+                <span class="in-av__ayuda">Hacé clic para dejarla abierta</span>
+                <span class="in-av__nota">{e.id === "sin" ? "Abren la página del sitio actual" : "Elegí una página"}</span>
+                <button class="in-av__cerrar" type="button">Cerrar<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+              </div>
             </div>
           </div>)}
         </div>
@@ -95,6 +114,7 @@ const html = arbol.map((s) => "<li>" + (s.url ? link(s, "in-fila__eje") : `<p cl
   </main>
   <script is:inline src={sitio("componentes/formas.js")}></script>
   <script is:inline src={sitio("componentes/c/fondos-motor.js")}></script>
+  <script is:inline set:html={JS}></script>
   <script is:inline define:vars={{ FONDO }}>
     // Sin WebGL 2 queda el amarillo liso; con movimiento reducido, un solo cuadro quieto.
     if (window.PFFondo) window.PFFondo(document.querySelector(".in__fondo"), FONDO);
