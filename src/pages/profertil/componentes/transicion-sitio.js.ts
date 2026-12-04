@@ -9,6 +9,11 @@ export function GET() {
   var e = document.createElement("style"); e.textContent = ${js(t.css)}; document.head.appendChild(e);
 })();
 ${t.cabeza}
+// Entrada del catálogo a prueba: ?entrada en una portada la deja prendida para toda la pestaña.
+(function () {
+  var q = new URLSearchParams(location.search).get("entrada");
+  if (q !== null) try { sessionStorage.setItem("pf-entrada", q === "0" ? "0" : "1"); } catch (e) {}
+})();
 document.body.insertAdjacentHTML("afterbegin", ${js(t.velo)});
 document.addEventListener("DOMContentLoaded", function () {
 ${t.js}

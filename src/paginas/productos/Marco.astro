@@ -10,6 +10,8 @@ import Barra from "../../componentes/Barra.astro";
 import Pie from "../../componentes/Pie.astro";
 import { sitio } from "../../lib/productos";
 import CSS from "./productos.css?raw";
+import ENTRADA_CSS from "./entrada.css?raw";
+import ENTRADA_JS from "./entrada.js?raw";
 
 interface Props {
   titulo: string;
@@ -20,8 +22,9 @@ interface Props {
   saltar: string;
   lista?: boolean;                 // el catálogo filtra con el buscador de la barra; la ficha muestra la vista previa
   fondo?: "foto" | "paisaje" | "dither";
+  entrada?: boolean;               // la página se arma al llegar; a prueba, con ?entrada en la dirección
 }
-const { titulo, descripcion, raiz, foto, imagen, saltar, lista = false, fondo = "foto" } = Astro.props;
+const { titulo, descripcion, raiz, foto, imagen, saltar, lista = false, fondo = "foto", entrada = false } = Astro.props;
 // Configuración del motor de fondos para cada caso (los mismos valores que la comparación del Lab).
 const COMUN = { modo: "dither", tonos: "tres", color: "verde", acento: 1, cursor: true, clic: false, radioCursor: 160, tapa: "pf-hoja",
   ignorar: "a, button, input, select, textarea, label, summary, [role=button], .pf-bh, .pf-hoja, #pf-top" };
@@ -35,10 +38,27 @@ const FONDOS = {
 const cfgFondo = fondo === "foto" ? null : FONDOS[fondo];
 const url = new URL(Astro.url.pathname, Astro.site);
 ---
-<Pagina firma={{ nombre: "PROFERTIL · PRODUCTOS", que: "Catálogo y fichas de productos de Profertil.", contexto: "Prototipo del catálogo de productos para la web de Profertil." }} transicion="biblioteca" css={CSS}>
+<Pagina firma={{ nombre: "PROFERTIL · PRODUCTOS", que: "Catálogo y fichas de productos de Profertil.", contexto: "Prototipo del catálogo de productos para la web de Profertil." }} transicion="biblioteca" css={entrada ? CSS + ENTRADA_CSS : CSS}>
   <Cabeza slot="head" titulo={titulo + " · Profertil"} {descripcion} {raiz} temaColor="#2D8035" solapas alcance={{ seccion: "productos", nombre: "Productos", previa: !lista }}>
     <link rel="canonical" href={url} />
     <slot name="precarga" />
+    {entrada && <script is:inline>
+      // Entrada a prueba: ?entrada la prende y queda prendida en la pestaña; ?entrada=0 la apaga. No corre con movimiento reducido,
+      // al volver con el botón del navegador ni si se llega a un filtro o a una solapa puntual.
+      (function () {
+        var q = new URLSearchParams(location.search).get("entrada"), si = q !== null && q !== "0";
+        try { if (q === null) si = sessionStorage.getItem("pf-entrada") === "1"; else sessionStorage.setItem("pf-entrada", si ? "1" : "0"); } catch (e) {}
+        var nav = performance.getEntriesByType("navigation")[0], y = 0;
+        // Al recargar: con la página bajada no hay entrada; arriba de todo, el navegador no restaura el scroll mientras la página se
+        // arma (lo calcula con las piezas corridas y la deja unos píxeles abajo).
+        try { if (nav && nav.type === "reload") y = +sessionStorage.getItem("pf-entrada-y") || 0; } catch (e) {}
+        addEventListener("pagehide", function () { try { sessionStorage.setItem("pf-entrada-y", Math.round(scrollY)); } catch (e) {} });
+        if (si && y <= 40 && !location.hash && !(nav && nav.type === "back_forward") && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          history.scrollRestoration = "manual";
+          document.documentElement.classList.add("pr-entrada");
+        }
+      })();
+    </script>}
     {cfgFondo ? <link rel="preload" as="script" href={sitio("componentes/c/fondos-motor.js")} /> : <link rel="preload" as="image" href={sitio(foto)} fetchpriority="high" />}
     <meta property="og:title" content={titulo} />
     <meta property="og:description" content={descripcion} />
@@ -57,6 +77,7 @@ const url = new URL(Astro.url.pathname, Astro.site);
     <Pie />
   </div>
   <slot name="fin" />
+  {entrada && <script is:inline set:html={"\n" + ENTRADA_JS}></script>}
   {cfgFondo && <script is:inline src={sitio("componentes/formas.js")}></script>}
   {cfgFondo && <script is:inline src={sitio("componentes/c/fondos-motor.js")}></script>}
   {cfgFondo && <script is:inline define:vars={{ cfgFondo }}>
