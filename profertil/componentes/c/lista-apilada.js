@@ -52,18 +52,19 @@
 
   /* El marcado, el mismo para la muestra y para las páginas (src/lib/piezas.mjs lo expone como listaApilada).
      d: { variante, id, titulo, linea, items: [{ icono: "<svg…>", t, p, href, externo }], clase, claseCab, claseTitulo }
-     Un ítem con href es un link, con su flecha; externo lo abre en otra pestaña. Las clases extra son para la página. */
+     Un ítem con href es un link, con su flecha; externo lo abre en otra pestaña. En Enlaces todos son accesos y llevan flecha,
+     también el que todavía no tiene página: va como <a> sin href hasta que la tenga. Las clases extra son para la página. */
   function marcado(d) {
     var id = d.id || "lista-apilada", mas = function (c) { return c ? " " + c : ""; };
     return '<section class="pf-lp' + mas(d.clase) + '" data-c="lista-apilada" data-variante="' + d.variante + '" aria-labelledby="' + id + '">\n' +
       '  <div class="pf-lp__cab' + mas(d.claseCab) + '">\n    <h2 class="pf-lp__titular' + mas(d.claseTitulo) + '" id="' + id + '">' + esc(d.titulo) + '</h2>\n' +
       (d.linea ? '    <p>' + esc(d.linea) + '</p>\n' : '') + '  </div>\n' +
       '  <ul class="pf-lp__lista" style="--total: ' + d.items.length + '">\n' + d.items.map(function (x, n) {
-        var caja = x.href ? "a" : "div";
+        var acceso = x.href || d.variante === "enlaces", caja = acceso ? "a" : "div";
         return '    <li class="pf-lp__item" style="--n: ' + n + '"><' + caja + ' class="pf-lp__caja"' +
           (x.href ? ' href="' + esc(x.href) + '"' + (x.externo ? ' target="_blank" rel="noopener"' : '') : '') + '>' +
           x.icono + '<h3>' + esc(x.t) + '</h3><p>' + esc(x.p) + '</p>' +
-          (x.href ? FLECHA + (x.externo ? '<span class="pf-lp__aviso">(se abre en otra pestaña)</span>' : '') : '') + '</' + caja + '></li>';
+          (acceso ? FLECHA + (x.href && x.externo ? '<span class="pf-lp__aviso">(se abre en otra pestaña)</span>' : '') : '') + '</' + caja + '></li>';
       }).join("\n") + '\n  </ul>\n</section>';
   }
 
@@ -77,7 +78,7 @@
       "Beneficios es para leer: hay un solo ítem en foco. Enlaces es para usar: todos en color y a la vista antes de apilarse.",
       "Enlaces se recomienda con hasta tres accesos: así entran juntos en una notebook y en un celular chico.",
       "Todos los ítems miden lo mismo. Si un texto no entra, se sube el alto de todos: uno más alto asomaría por debajo del que lo tapa.",
-      "Un ítem con link lleva flecha y se oscurece al pasar el mouse; sin link no lleva ninguna de las dos cosas.",
+      "En Enlaces todos los ítems llevan flecha y se oscurecen al pasar el mouse. En Beneficios, solo los que tienen link.",
       "El fondo de la lista es liso y es el mismo de la sección (--lp-fondo), porque cada ítem tapa al anterior.",
       "Los íconos y las flechas se centran con las mayúsculas del título, no con su línea.",
       "El componente no trae aire arriba ni abajo: lo pone la página. Debajo de la lista conviene dejar lugar para leer el último ítem.",
