@@ -72,9 +72,46 @@
   sec.appendChild(cab);
   sec.insertAdjacentHTML("beforeend", '<span class="pf-campo-seguir" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span>');
   main.parentNode.insertBefore(sec, main);
-  // Alto de la cabecera (campo.css): en escritorio 64% de la pantalla con la tarjeta centrada; en celular, el de su tarjeta. Para probar otro, ?alto=56 (de 40 a 100).
+  // Alto de la cabecera, en % de la pantalla: lo fija el CSS de cada página (70; Productos 74). ?alto=60 prueba otro (de 40 a 100)
+  // y ?tweaker muestra un panel para moverlo en vivo.
   var alto = +Q.get("alto");
   if (alto) document.documentElement.style.setProperty("--pf-campo-alto", Math.max(40, Math.min(100, Math.round(alto))) + "svh");
+  if (Q.has("tweaker")) tweaker();
+
+  // --- Tweaker (solo con ?tweaker): un control para el alto de la cabecera en % de la pantalla. Se ve en vivo y queda en el link
+  // (?tweaker&alto=62), así el link copiado muestra lo mismo.
+  function tweaker() {
+    var raiz = document.documentElement;
+    var actual = function () { return Math.round(sec.getBoundingClientRect().height ? parseFloat(getComputedStyle(sec).minHeight) / window.innerHeight * 100 : 70); };
+    var val = alto ? Math.max(40, Math.min(100, Math.round(alto))) : actual();
+    var css = document.createElement("style");
+    css.textContent = ".pf-campo-tw { position: fixed; z-index: 80; right: 16px; bottom: 16px; width: 248px; box-sizing: border-box; padding: 12px 14px 14px;" +
+      " border-radius: 16px; background: #fff; border: 1px solid rgb(10 30 74 / .14); color: #111; font: 400 13px/1.3 system-ui, sans-serif; display: grid; gap: 8px; }" +
+      ".pf-campo-tw__fila { display: flex; justify-content: space-between; gap: 8px; } .pf-campo-tw b { font-weight: 600; }" +
+      ".pf-campo-tw input { width: 100%; } .pf-campo-tw output { font-variant-numeric: tabular-nums; }" +
+      ".pf-campo-tw button { font: inherit; cursor: pointer; border: 1px solid rgb(10 30 74 / .18); background: transparent; border-radius: 999px; padding: 3px 10px; justify-self: end; }";
+    document.head.appendChild(css);
+    var p = document.createElement("aside");
+    p.className = "pf-campo-tw"; p.setAttribute("aria-label", "Ajuste del alto de la cabecera");
+    p.innerHTML = '<span class="pf-campo-tw__fila"><b>Alto de la cabecera</b><output></output></span>' +
+      '<input type="range" min="40" max="100" step="1" aria-label="Alto de la cabecera en % de la pantalla">' +
+      '<button type="button">Copiar link</button>';
+    document.body.appendChild(p);
+    var inp = p.querySelector("input"), out = p.querySelector("output"), btn = p.querySelector("button");
+    var link = function () { var q = new URLSearchParams(location.search); q.delete("tweaker"); q.set("alto", val); return location.pathname + "?tweaker&" + q + location.hash; };
+    var poner = function () {
+      raiz.style.setProperty("--pf-campo-alto", val + "svh");
+      inp.value = val; out.textContent = val + "%";
+      try { history.replaceState(null, "", link()); } catch (e) {}
+    };
+    inp.addEventListener("input", function () { val = +inp.value; poner(); });
+    btn.addEventListener("click", function () {
+      var txt = location.origin + link();
+      var listo = function () { btn.textContent = "Copiado"; setTimeout(function () { btn.textContent = "Copiar link"; }, 1400); };
+      if (navigator.clipboard) navigator.clipboard.writeText(txt).then(listo, function () { prompt("Link", txt); }); else prompt("Link", txt);
+    });
+    poner();
+  }
 
   // Escritorio: la tarjeta toma el ancho y la posición de la columna central (la del texto).
   function alinear() {
