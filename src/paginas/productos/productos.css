@@ -14,7 +14,6 @@
 .pf-selector button[aria-pressed="true"], .pf-solapas__tinta { color: var(--pr-tinta); }
 @media (hover: hover) and (pointer: fine) { .pf-barra__cerrar:hover { color: var(--pr-tinta); } }
 .pf-barra__cerrar:active { color: var(--pr-tinta); }
-.pf-barra--solida::before { box-shadow: 0 10px 30px -18px rgb(10 40 15 / .7); }
 .pf-pastilla { --pc: var(--pr-tinta); }
 @media (hover: hover) and (pointer: fine) { .pf-chip:hover { background: color-mix(in srgb, var(--pr-tinta) 28%, #fff); } }
 @media (hover: none) { .pf-chip:active { background: color-mix(in srgb, var(--pr-tinta) 28%, #fff); } }
