@@ -1,0 +1,179 @@
+---
+// Plantilla B de las páginas internas de cada eje: editorial y calma.
+// Una idea por pantalla. Cada bloque abre igual (el título a la izquierda y, si lo trae, su línea a la derecha) y debajo va
+// su contenido a lo ancho: así todos los bloques hablan el mismo idioma y la página se lee en orden, sin apuro.
+// Encabezado partido: la foto a la izquierda, limpia, y el título con la bajada en un panel claro a la derecha.
+// El color del eje va en la barra, los títulos, los números y el panel del cierre. El resto es papel.
+// Sin efectos atados al scroll: la página se arma al llegar (entrada del sistema) y después queda quieta.
+import Pagina from "../../componentes/Pagina.astro";
+import Cabeza from "../../componentes/Cabeza.astro";
+import Simbolos from "../../componentes/Simbolos.astro";
+import Barra from "../../componentes/Barra.astro";
+import Pie from "../../componentes/Pie.astro";
+import { sitio } from "../../lib/productos";
+import { MENU } from "../../lib/sistema.mjs";
+import { conMarcado } from "../../lib/piezas.mjs";
+import { COLORES, PAGINAS_EJE } from "../../lib/paginas-eje/contenido.mjs";
+import { FOTOS } from "./fotos.mjs";
+import CSS from "./pagina-eje-terra.css?raw";
+import fs from "node:fs";
+import path from "node:path";
+
+interface Props { p: (typeof PAGINAS_EJE)[number] }
+const { p } = Astro.props;
+const [c1, c2, tema] = COLORES[p.eje];
+const fotos = FOTOS[p.id] || {};
+const seccion = MENU.secciones.find((s) => s.id === p.eje);
+const portada = p.eje === "sostenibilidad" ? "portada-eje/" : "portada-eje/" + p.eje + "/";
+const FLECHA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const BAJAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v13M6 13l6 6 6-6"/></svg>';
+const icono = (n) => fs.readFileSync(path.join(process.cwd(), "src/lib/iconos-portadas", n + ".svg"), "utf8");
+
+// Cómo se reparte cada bloque: "ancho" (el título arriba y el contenido a lo ancho) o "partido" (el título a la izquierda y el
+// contenido a la derecha, para las listas que se leen de a una: preguntas, documentos, años).
+const PARTIDO = new Set(["desplegables", "docs"]);
+const reparto = (b) => (PARTIDO.has(b.tipo) || (b.tipo === "secuencia" && b.variante === "anios") ? "partido" : "ancho");
+
+const usados = new Map();
+function comp(id, datos) {
+  const r = conMarcado(id, datos);
+  if (!usados.has(id)) usados.set(id, r);
+  return r.html;
+}
+const bloques = p.bloques.map((b) => {
+  let html = "";
+  if (b.tipo === "secuencia") html = comp("secuencia", { variante: b.variante, id: "pt-" + b.id, items: b.items, llena: false });
+  if (b.tipo === "fichas") html = comp("fichas", { variante: b.variante, id: "pt-" + b.id, items: b.items });
+  if (b.tipo === "desplegables") html = comp("desplegables", { variante: "libre", id: "pt-" + b.id, items: b.items });
+  if (b.tipo === "formulario") html = comp("formulario", { variante: b.variante, id: "pt-" + b.id, boton: "Pedir turno", gracias: b.gracias });
+  return { ...b, html, reparto: reparto(b), foto: fotos[b.id] };
+});
+const compCss = [...usados.values()].map((r) => r.css).join("\n");
+const compJs = [...usados.values()].map((r) => r.js).filter(Boolean).join("\n");
+const raiz = sitio("");
+const otras = seccion.items;
+const idDe = (n) => PAGINAS_EJE.find((x) => x.nombre === n)?.id;
+const mini = (f) => sitio(f.includes("/mini/") ? f : f.replace(/\.webp$/, "-mini.webp"));
+const siguiente = p.cierre && (p.cierre.p ? "../" + p.cierre.p + "/" : sitio(p.cierre.r || portada));
+const fotoCab = fotos.cab || p.foto;
+const css = compCss + "\n" + CSS + `\n:root { --pe-1: ${c1}; --pe-2: ${c2}; }`;
+const url = new URL(Astro.url.pathname, Astro.site);
+---
+<Pagina firma={{ nombre: "PROFERTIL · " + p.nombre.toUpperCase(), que: "Página interna del eje " + seccion.nombre + ".", contexto: "Prototipo de la plantilla B de páginas internas para la web de Profertil." }} transicion="biblioteca" css={css} entrada>
+  <Cabeza slot="head" titulo={p.titulo + " · Profertil"} descripcion={p.bajada} raiz="../../" temaColor={tema} alcance={{ seccion: p.eje, nombre: seccion.nombre }}>
+    <link rel="canonical" href={url} />
+    <link rel="preload" as="image" href={sitio(fotoCab)} fetchpriority="high" />
+    <meta property="og:title" content={p.titulo} />
+    <meta property="og:description" content={p.bajada} />
+  </Cabeza>
+  <Simbolos />
+  <a class="pf-saltar" href="#pt-cuerpo">Ir al contenido</a>
+  <Barra solida actual={p.eje} busca={{ etiqueta: "Buscar en el sitio", placeholder: "Buscá en Profertil" }} />
+
+  <header class="pt-cab0">
+    <figure class="pt-cab0__foto"><img src={sitio(fotoCab)} alt="" fetchpriority="high" /></figure>
+    <div class="pt-cab0__panel">
+      <nav class="pt-migas" aria-label="Estás en">
+        <a href={raiz}>Inicio</a><a href={sitio(portada)}>{seccion.nombre}</a>
+      </nav>
+      <div class="pt-cab0__txt">
+        <h1 class="pt-h1">{p.titulo}</h1>
+        <p class="pt-bajada">{p.bajada}</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="pt-cuerpo" id="pt-cuerpo" tabindex="-1">
+    {bloques.map((b) => (
+      <section class="pt-bloque" data-tipo={b.tipo} data-variante={b.variante} data-reparto={b.reparto} id={b.id} aria-labelledby={b.id + "-t"}>
+        <div class="pt-bloque__cab">
+          <h2 class="pt-h2" id={b.id + "-t"}>{b.titulo}</h2>
+          {b.linea && <p class="pt-linea">{b.linea}</p>}
+        </div>
+        <div class="pt-bloque__cuerpo">
+          {b.tipo === "secuencia" && b.foto && (
+            <figure class="pt-foto pt-foto--ancha"><img src={sitio(b.foto)} alt="" loading="lazy" /></figure>
+          )}
+          {b.tipo === "formulario" ? (
+            <div class="pt-turno">
+              <div class="pt-turno__form"><Fragment set:html={b.html} /></div>
+              {b.foto && <figure class="pt-foto pt-turno__foto"><img src={sitio(b.foto)} alt="" loading="lazy" /></figure>}
+            </div>
+          ) : b.html && <Fragment set:html={b.html} />}
+          {b.tipo === "cifras" && (
+            <ul class="pt-cifras">{b.items.map((x) => <li><b>{x.n}</b><span>{x.t}</span></li>)}</ul>
+          )}
+          {b.tipo === "filas" && (
+            <div class="pt-pares" data-n={b.items.length}>{b.items.map((x) => (
+              <article class="pt-par">
+                <figure class="pt-foto"><img src={sitio(x.f)} alt="" loading="lazy" /></figure>
+                <div class="pt-par__txt"><h3>{x.t}</h3><p>{x.p}</p></div>
+              </article>
+            ))}</div>
+          )}
+          {b.tipo === "valores" && (
+            <div class="pt-valores">
+              {b.foto && <figure class="pt-foto"><img src={sitio(b.foto)} alt="" loading="lazy" /></figure>}
+              <ul>{b.items.map((x) => <li>{x}</li>)}</ul>
+            </div>
+          )}
+          {b.tipo === "lista" && (
+            <ul class="pt-lista">{b.items.map((x) => (
+              <li><span class="pt-lista__ic" set:html={icono(x.i)} /><h3>{x.t}</h3><p>{x.p}</p></li>
+            ))}</ul>
+          )}
+          {b.tipo === "docs" && (
+            <ul class="pf-docs pt-docs">{b.items.map((d) => (
+              <li class="pf-doc" data-sin={d.u ? undefined : ""}>
+                <h3 class="pf-doc__t">{d.u ? <a href={d.u} target="_blank" rel="noopener">{d.t}</a> : d.t}</h3>
+                {d.u
+                  ? <a class="pf-doc__d" href={d.u} target="_blank" rel="noopener" aria-label={"Descargar PDF: " + d.t}><Fragment set:html={BAJAR} /></a>
+                  : <span class="pf-doc__d" aria-hidden="true"><Fragment set:html={BAJAR} /></span>}
+              </li>
+            ))}</ul>
+          )}
+        </div>
+      </section>
+    ))}
+
+    {p.cierre && (
+      <section class="pt-cierre" aria-label="Seguir">
+        <div class="pt-cierre__panel">
+          <p class="pt-cierre__frase">{p.cierre.frase}</p>
+          <a class="pf-boton pt-cierre__boton" href={siguiente}>{p.cierre.boton}<Fragment set:html={FLECHA} /></a>
+        </div>
+      </section>
+    )}
+
+    <nav class="pt-otras" aria-labelledby="pt-otras-t">
+      <div class="pt-bloque__cab"><h2 class="pt-h2" id="pt-otras-t">Más en {seccion.nombre}</h2></div>
+      <ul>
+        {otras.map((x) => {
+          const id = idDe(x.n), actual = id === p.id;
+          const href = actual ? null : id ? "../" + id + "/" : x.r ? sitio(x.r) : x.e || null;
+          const Tag = href ? "a" : "div";
+          return (
+            <li>
+              <Tag class="pt-otra" href={href} aria-current={actual ? "page" : undefined} target={x.e && !id ? "_blank" : undefined} rel={x.e && !id ? "noopener" : undefined}>
+                <img src={mini(x.f)} alt="" loading="lazy" />
+                <span class="pt-otra__n">{x.n}</span>
+                <span class="pt-otra__d">{x.d}</span>
+              </Tag>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  </main>
+  <Pie />
+
+  {compJs && <script is:inline set:html={compJs}></script>}
+  <script is:inline>
+    // El alto de la barra para el CSS: el encabezado empieza debajo de ella.
+    (function () {
+      var t = document.getElementById("pf-top"), r = document.documentElement;
+      function medir() { r.style.setProperty("--pf-barra-h", t.offsetHeight + "px"); }
+      medir(); addEventListener("resize", medir);
+    })();
+  </script>
+</Pagina>

@@ -1,0 +1,131 @@
+/* Páginas internas de cada eje (plantilla B, editorial y calma). El color del eje llega en --pe-1.
+   Un solo esqueleto para todos los bloques: mucho aire arriba y abajo, el título a la izquierda y la línea a la derecha,
+   el contenido debajo. Las fotos van limpias, en rectángulos con el radio del sistema. Nada se mueve con el scroll. */
+
+/* --- Color del eje en las piezas compartidas --- */
+:root { --titulo: var(--pe-1); --barra: var(--pe-1); --pt-aire: clamp(96px, 11vw, 176px); --pt-ancho: min(100% - 32px, 1312px); }
+body { background: var(--bg); }
+.pf-boton:not(.pf-boton--principal, .pf-boton--verde, .pf-boton--alerta)::before { background: var(--pe-1); }
+.pf-boton--principal { background: var(--pe-1); border-color: var(--pe-1); }
+.pt-cuerpo .pf-sq.pf-sq { --sq-color: var(--pe-1); --sq-numero: 44px; }
+.pt-cuerpo .pf-fi.pf-fi { --fi-color: var(--pe-1); }
+.pt-cuerpo .pf-dp.pf-dp { --dp-color: var(--pe-1); }
+.pt-cuerpo .pf-fo.pf-fo { --fo-color: var(--pe-1); }
+
+/* --- Encabezado partido: la foto a la izquierda, el panel claro con el título a la derecha --- */
+.pt-cab0 { box-sizing: border-box; height: max(640px, 100svh); padding: calc(var(--pf-barra-h, 76px) + 16px) 16px 16px;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.pt-cab0__foto { margin: 0; min-height: 0; border-radius: var(--radio-tarjeta); overflow: hidden; background: color-mix(in srgb, var(--pe-1) 10%, var(--bg)); }
+.pt-cab0__foto img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.pt-cab0__panel { display: flex; flex-direction: column; justify-content: space-between; gap: 48px; padding: clamp(28px, 4vw, 64px);
+  border-radius: var(--radio-tarjeta); background: var(--tiza); }
+.pt-migas { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: var(--texto-chico); }
+.pt-migas a { display: inline-flex; align-items: center; color: var(--ink-2); text-decoration: none; }
+.pt-migas a + a::before { content: ""; width: 4px; height: 4px; margin-right: 10px; border-radius: 50%; background: currentColor; opacity: .5; }
+@media (hover: hover) and (pointer: fine) { .pt-migas a:hover { color: var(--pe-1); } }
+.pt-cab0__txt { display: grid; gap: 24px; }
+.pt-h1 { margin: 0; font: 500 clamp(48px, 7vw, 112px)/.94 var(--f-display); letter-spacing: -.045em; color: var(--pe-1); text-wrap: balance; }
+.pt-bajada { margin: 0; max-width: 30ch; font-size: clamp(18px, 1.6vw, 22px); line-height: 1.4; color: var(--ink-2); text-wrap: pretty; }
+
+/* --- Cuerpo: cada bloque con el mismo esqueleto --- */
+.pt-cuerpo { width: var(--pt-ancho); margin-inline: auto; outline: none; }
+.pt-bloque { padding-top: var(--pt-aire); scroll-margin-top: var(--pf-barra-h, 76px); }
+.pt-bloque__cab { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: 32px; align-items: end; margin-bottom: clamp(40px, 5vw, 72px); }
+.pt-h2 { margin: 0; max-width: 16ch; font: 500 clamp(36px, 4.6vw, 64px)/1 var(--f-display); letter-spacing: -.035em; color: var(--pe-1); text-wrap: balance; }
+.pt-linea { margin: 0; max-width: 40ch; color: var(--ink-2); font-size: var(--texto-destacado); line-height: 1.5; text-wrap: pretty; }
+.pt-bloque__cuerpo { min-width: 0; }
+
+/* Partido: el título queda a la izquierda y la lista a la derecha (preguntas, documentos, años). */
+.pt-bloque[data-reparto="partido"] { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 32px; align-items: start; }
+.pt-bloque[data-reparto="partido"] .pt-bloque__cab { grid-template-columns: minmax(0, 1fr); row-gap: 20px; align-items: start; margin: 0; }
+
+/* Fotos: rectángulos limpios, el mismo radio en toda la página. */
+.pt-foto { margin: 0; border-radius: var(--radio-tarjeta); overflow: hidden; background: color-mix(in srgb, var(--pe-1) 10%, var(--bg)); }
+.pt-foto img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.pt-foto--ancha { aspect-ratio: 21 / 9; margin-bottom: clamp(40px, 5vw, 64px); }
+
+/* --- Cifras: tarjetas claras, el número arriba y lo que mide abajo --- */
+.pt-cifras { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.pt-cifras li { display: flex; flex-direction: column; justify-content: space-between; gap: 48px; min-height: clamp(200px, 20vw, 280px); padding: clamp(24px, 2.4vw, 36px);
+  border-radius: var(--radio-tarjeta); background: var(--tiza); }
+.pt-cifras b { font: 500 clamp(48px, 5.6vw, 84px)/.9 var(--f-display); letter-spacing: -.045em; color: var(--pe-1); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pt-cifras span { max-width: 24ch; color: var(--ink-2); font-size: var(--texto-cuerpo); line-height: 1.4; }
+
+/* --- Pares: foto con su texto debajo; dos van en 7 y 5, uno va con el texto al costado --- */
+.pt-pares { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 16px; align-items: start; }
+.pt-par { display: grid; gap: 28px; }
+.pt-par .pt-foto { aspect-ratio: 4 / 3; }
+.pt-par:nth-child(2) .pt-foto { aspect-ratio: auto; height: 0; padding-bottom: calc(75% * 7 / 5); position: relative; }
+.pt-par:nth-child(2) .pt-foto img { position: absolute; inset: 0; }
+.pt-par__txt { display: grid; gap: 12px; max-width: 46ch; padding-right: 16px; }
+.pt-par__txt h3 { margin: 0; font: 500 var(--texto-subtitulo)/1.15 var(--f-display); letter-spacing: -.015em; color: var(--ink); }
+.pt-par__txt p { margin: 0; color: var(--ink-2); font-size: var(--texto-cuerpo); line-height: 1.6; text-wrap: pretty; }
+.pt-pares[data-n="1"] { grid-template-columns: minmax(0, 1fr); }
+.pt-pares[data-n="1"] .pt-par { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 32px; align-items: end; }
+
+/* --- Valores: la foto a la izquierda y las palabras apiladas a la derecha --- */
+.pt-valores { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px; align-items: stretch; }
+.pt-valores .pt-foto { min-height: 420px; }
+.pt-valores ul { list-style: none; margin: 0; padding: 0; align-self: center; font: 500 clamp(36px, 4.4vw, 64px)/1.08 var(--f-display); letter-spacing: -.035em; color: var(--ink); }
+.pt-valores li + li { border-top: 1px solid var(--line); }
+.pt-valores li { padding: 6px 0 8px; }
+
+/* --- Lista con íconos: columnas parejas, el ícono arriba --- */
+.pt-lista { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.pt-lista li { display: grid; align-content: start; gap: 8px; padding: clamp(24px, 2.4vw, 32px); border-radius: var(--radio-tarjeta); background: var(--tiza); }
+.pt-lista__ic { display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 32px; border-radius: var(--radio-control); background: color-mix(in srgb, var(--pe-1) 10%, var(--tiza)); color: var(--pe-1); }
+.pt-lista__ic svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.pt-lista h3 { margin: 0; font: 500 var(--texto-destacado)/1.2 var(--f-display); letter-spacing: -.015em; color: var(--ink); }
+.pt-lista p { margin: 0; color: var(--ink-2); font-size: var(--texto-cuerpo); line-height: 1.45; }
+
+/* --- Turno: el formulario en el panel claro y la foto al lado, de la misma altura --- */
+.pt-turno { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 16px; align-items: stretch; }
+.pt-turno__form { padding: clamp(24px, 3vw, 48px); border-radius: var(--radio-tarjeta); background: var(--tiza); }
+.pt-turno__foto { min-height: 360px; }
+
+/* --- Documentos: la fila de la Biblioteca --- */
+.pt-docs .pf-doc { grid-template-columns: minmax(0, 1fr) 36px; }
+.pt-docs .pf-doc__t { color: var(--ink); }
+.pt-docs .pf-doc[data-sin] .pf-doc__d { opacity: .35; }
+
+/* --- Cierre: el único campo de color de la página, contenido en un panel --- */
+.pt-cierre { padding-top: var(--pt-aire); }
+.pt-cierre__panel { display: grid; justify-items: center; gap: 32px; padding: clamp(72px, 10vw, 152px) clamp(24px, 6vw, 96px); border-radius: var(--radio-tarjeta);
+  background: var(--pe-1); color: var(--tiza); text-align: center; }
+.pt-cierre__frase { margin: 0; max-width: 22ch; font: 500 clamp(32px, 4vw, 56px)/1.05 var(--f-display); letter-spacing: -.035em; text-wrap: balance; }
+.pt-cierre__boton.pf-boton { color: var(--tiza); border-color: color-mix(in srgb, var(--tiza) 40%, transparent); }
+.pt-cierre__boton.pf-boton::before { background: var(--tiza); }
+.pt-cierre__boton svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+@media (hover: hover) and (pointer: fine) { .pt-cierre__boton.pf-boton:hover { color: var(--pe-1); border-color: var(--tiza); } }
+
+/* --- Las demás páginas del eje --- */
+.pt-otras { padding: var(--pt-aire) 0 var(--pt-aire); }
+.pt-otras ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 40px 16px; }
+.pt-otra { display: grid; gap: 8px; color: var(--ink); text-decoration: none; }
+.pt-otra img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; margin-bottom: 8px; border-radius: var(--radio-tarjeta); background: color-mix(in srgb, var(--pe-1) 10%, var(--bg)); transition: opacity 220ms ease; }
+.pt-otra__n { font: 500 var(--texto-subtitulo)/1.15 var(--f-display); letter-spacing: -.015em; }
+.pt-otra__d { max-width: 34ch; color: var(--ink-2); font-size: var(--texto-chico); line-height: 1.45; }
+.pt-otra[aria-current] .pt-otra__n { color: var(--pe-1); }
+div.pt-otra { color: var(--ink-3); }
+div.pt-otra:not([aria-current]) img { opacity: .55; }
+@media (hover: hover) and (pointer: fine) { a.pt-otra:hover .pt-otra__n { color: var(--pe-1); } a.pt-otra:hover img { opacity: .88; } }
+a.pt-otra:focus-visible { outline: 2px solid var(--pe-1); outline-offset: 4px; border-radius: var(--radio-tarjeta); }
+
+/* --- Celular: una columna, el mismo orden --- */
+@media (max-width: 860px) {
+  :root { --pt-aire: 88px; }
+  .pt-cab0 { height: auto; grid-template-columns: minmax(0, 1fr); padding: calc(var(--pf-barra-h, 66px) + 8px) 8px 0; gap: 8px; }
+  .pt-cab0__foto { aspect-ratio: 4 / 3; }
+  .pt-cab0__panel { gap: 64px; padding: 24px 20px 28px; }
+  .pt-bloque__cab, .pt-bloque[data-reparto="partido"] { grid-template-columns: minmax(0, 1fr); row-gap: 16px; }
+  .pt-bloque__cab { margin-bottom: 32px; }
+  .pt-bloque[data-reparto="partido"] .pt-bloque__cab { margin-bottom: 32px; }
+  .pt-foto--ancha { aspect-ratio: 4 / 3; }
+  .pt-pares, .pt-pares[data-n="1"] .pt-par, .pt-valores, .pt-turno { grid-template-columns: minmax(0, 1fr); }
+  .pt-pares { gap: 56px; }
+  .pt-par:nth-child(2) .pt-foto { padding-bottom: 75%; }
+  .pt-par__txt { padding-right: 0; }
+  .pt-valores .pt-foto, .pt-turno__foto { min-height: 0; aspect-ratio: 4 / 3; }
+  .pt-cifras li { min-height: 0; gap: 32px; }
+  .pt-cierre__panel { padding: 64px 20px; }
+}
