@@ -17,11 +17,11 @@
     secciones: [
       { id: "empresa", nombre: "Empresa", bajada: "Quiénes somos, cómo y dónde producimos, y las reglas con las que trabajamos.", breve: "Quiénes somos y cómo producimos.", foto: BA + "01.webp",
         items: [
-          { n: "Quiénes somos", d: "Nuestra historia, el propósito y el equipo directivo.", f: BA + "02.webp" },
-          { n: "Producción", d: "El proceso, la planta de Ingeniero White y su capacidad.", f: PL + "14.webp" },
+          { n: "Quiénes somos", d: "Nuestra historia, el propósito y el equipo directivo.", f: BA + "02.webp", r: "pagina-eje/quienes-somos/" },
+          { n: "Producción", d: "El proceso, la planta de Ingeniero White y su capacidad.", f: PL + "14.webp", r: "pagina-eje/produccion/" },
           { n: "Ubicación y logística", d: "Plantas, puertos y cómo llega el producto.", f: TN + "01.webp" },
           { n: "Personas, Cultura y Tecnología", d: "Cómo trabajamos y quiénes lo hacen posible.", f: PL + "07.webp" },
-          { n: "Compliance", d: "Integridad, ética y canales de denuncia.", f: BA + "03.webp", h: [{ n: "Código de conducta ética para terceros" }] }
+          { n: "Compliance", d: "Integridad, ética y canales de denuncia.", f: BA + "03.webp", r: "pagina-eje/compliance/", h: [{ n: "Código de conducta ética para terceros" }] }
         ] },
       { id: "comercial", nombre: "Comercial", bajada: "Nuestros productos, cómo se usan y con quién hablar en cada zona.", breve: "Productos, servicios y clientes.", foto: CA + "04.webp", r: "productos/",
         items: [
@@ -39,7 +39,7 @@
           { n: "Certificaciones", d: "Las normas y programas que avalan cómo trabajamos.", f: PL + "15.webp" },
           { n: "Cuidado ambiental", d: "Energía, seguridad y reutilización de packaging.", f: VI + "04.webp" },
           { n: "Comunidad", d: "Programas con escuelas, huertas y vecinos.", f: N + "segunda-edicion-programa-de-huertas.webp",
-            h: [{ n: "Club de Huertas" }, { n: "Visitas a Planta" }, { n: "Creciendo en Comunidad" }, { n: "Mesa de Proyectos" }] }
+            h: [{ n: "Club de Huertas" }, { n: "Visitas a Planta", r: "pagina-eje/visitas-a-planta/" }, { n: "Creciendo en Comunidad" }, { n: "Mesa de Proyectos" }] }
         ] },
       { id: "empleo", nombre: "Empleo y Formación", bajada: "Trabajar en Profertil, con becas, beneficios y búsquedas abiertas.", breve: "Becas, beneficios y búsquedas.", foto: PL + "06.webp",
         items: [

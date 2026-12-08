@@ -10,7 +10,8 @@ import { RAIZ } from "./sistema.mjs";
 
 const COMP = path.join(RAIZ, "profertil", "componentes");
 const ARCHIVOS = ["formas.js", "c/sistema.js", "c/cifras.js", "c/carrusel.js", "c/scroll-fotos.js", "c/revela-scroll.js",
-  "c/lista-valores.js", "c/lista-apilada.js", "c/boton-fijo.js", "c/fondos-motor.js", "c/fondos.js"];
+  "c/lista-valores.js", "c/lista-apilada.js", "c/secuencia.js", "c/fichas.js", "c/desplegables.js", "c/formulario.js",
+  "c/boton-fijo.js", "c/fondos-motor.js", "c/fondos.js"];
 
 const ctx = { console, Libreria: { lista: [], sumar(c) { this.lista.push(c); } } };
 ctx.window = ctx;
@@ -101,3 +102,13 @@ export function forma(nombre, clase = "") {
 
 // Los animadores de texto (profertil/animadores-texto): se cargan desde su carpeta, como la librería.
 export const ANIMADORES = { css: "animadores-texto/animadores.css", js: "animadores-texto/animadores.js" };
+
+/** Un componente de la librería con contenido real, por su marcado(): { css, js, html }. Sirve para los que exponen
+ *  marcado (Lista apilada, Secuencia, Fichas, Desplegables, Formulario). Los datos son los que documenta cada c/<id>.js. */
+export function conMarcado(id, datos = {}) {
+  const c = LISTA.find((x) => x.id === id);
+  if (!c || !c.marcado) throw new Error("El componente " + id + " no expone marcado()");
+  const p = pieza(id, datos.variante ? { variante: datos.variante } : {});
+  return { css: p.css, js: p.js, html: c.marcado({ ...datos, variante: p.s.variante }) };
+}
+

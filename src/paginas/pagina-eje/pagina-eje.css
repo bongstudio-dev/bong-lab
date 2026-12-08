@@ -1,0 +1,146 @@
+/* Páginas internas de cada eje (plantilla A, el índice). El color del eje llega en --pe-1 (encabezado, títulos, botones, filetes)
+   y --pe-2 (acentos). Todo lo que acompaña al scroll lo mueve el navegador (animation-timeline); el JS solo mide la barra. */
+
+/* --- Color del eje en las piezas compartidas: barra, botones y componentes --- */
+:root { --titulo: var(--pe-1); --barra: color-mix(in srgb, var(--pe-1) 94%, transparent); }
+body { background: var(--pe-1); }
+.pf-boton:not(.pf-boton--principal, .pf-boton--verde, .pf-boton--alerta)::before { background: var(--pe-1); }
+.pf-boton--principal { background: var(--pe-1); border-color: var(--pe-1); }
+.pf-boton--principal:active { background: color-mix(in srgb, var(--pe-1) 86%, var(--ink)); }
+.pe-hoja .pf-sq.pf-sq { --sq-color: var(--pe-1); }
+.pe-hoja .pf-fi.pf-fi { --fi-color: var(--pe-1); }
+.pe-hoja .pf-dp.pf-dp { --dp-color: var(--pe-1); }
+.pe-hoja .pf-fo.pf-fo { --fo-color: var(--pe-1); }
+
+/* --- Encabezado: el campo de color con la ventana --- */
+.pe-cab { position: relative; z-index: 1; min-height: 92svh; padding: calc(var(--pf-barra-h, 72px) + clamp(24px, 6vh, 72px)) 0 clamp(64px, 14vh, 160px); background: var(--pe-1); color: var(--tiza); }
+.pe-cab__in { width: min(100% - 32px, 1280px); margin-inline: auto; display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); align-items: center; gap: clamp(24px, 5vw, 80px); }
+.pe-cab__txt { display: grid; gap: 20px; justify-items: start; align-content: center; }
+.pe-migas { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: var(--texto-chico); }
+.pe-migas a { display: inline-flex; align-items: center; color: color-mix(in srgb, var(--tiza) 78%, transparent); text-decoration: none; }
+.pe-migas a + a::before { content: ""; width: 4px; height: 4px; margin-right: 10px; border-radius: 50%; background: currentColor; opacity: .6; }
+@media (hover: hover) and (pointer: fine) { .pe-migas a:hover { color: var(--tiza); } }
+.pe-h1 { margin: 0; font: 600 var(--texto-display)/.95 var(--f-display); letter-spacing: -.04em; color: var(--tiza); text-wrap: balance; }
+.pe-bajada { margin: 0; max-width: 34ch; font-size: var(--texto-destacado); line-height: 1.35; color: color-mix(in srgb, var(--tiza) 88%, transparent); text-wrap: pretty; }
+/* El índice de la página: cada bloque, un link que baja hasta él. */
+.pe-indice { list-style: none; margin: 12px 0 0; padding: 0; width: min(100%, 420px); border-top: 1px solid color-mix(in srgb, var(--tiza) 28%, transparent); }
+.pe-indice a { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 11px 0; border-bottom: 1px solid color-mix(in srgb, var(--tiza) 28%, transparent);
+  color: var(--tiza); text-decoration: none; font-size: var(--texto-cuerpo); }
+.pe-indice svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: translate 320ms var(--ease); }
+@media (hover: hover) and (pointer: fine) { .pe-indice a:hover svg { translate: 0 3px; } }
+.pe-indice a:focus-visible { outline: 2px solid var(--tiza); outline-offset: 2px; border-radius: 4px; }
+
+/* La ventana: la foto va fixed (la pantalla entera) dentro de una caja recortada con clip-path, así la caja sube con la página y
+   la foto se queda quieta. Encima, un marco del color del eje con el hueco de la Forma: el borde de la foto nunca se ve. Ni la
+   ventana ni nada de lo que la contiene lleva transform, filter ni contain (romperían el fixed). */
+.pe-ventana { position: relative; aspect-ratio: 1; width: min(100%, 640px); justify-self: end; }
+.pe-ventana__clip { position: absolute; inset: 2px; clip-path: inset(0); }
+.pe-ventana__foto { position: fixed; inset: 0; width: 100%; height: 100lvh; object-fit: cover; }
+.pe-ventana__marco { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: var(--pe-1); }
+/* El acento: la misma Forma, chica, en el segundo color, que sube más rápido que la página. */
+.pe-acento { position: absolute; left: -9%; bottom: -6%; width: 22%; fill: var(--pe-2); }
+@supports (animation-timeline: scroll()) {
+  .pe-acento { animation: pe-acento linear both; animation-timeline: scroll(root); animation-range: 0 100svh; }
+}
+@keyframes pe-acento { from { translate: 0 0; rotate: 0deg; } to { translate: 0 -40svh; rotate: -14deg; } }
+
+/* --- La hoja: el papel que sube por encima del encabezado --- */
+.pe-hoja { position: relative; z-index: 2; margin-top: -48px; background: var(--pf-papel, var(--bg)); border-radius: var(--radio-tarjeta) var(--radio-tarjeta) 0 0; }
+.pe-cuerpo { width: min(100% - 32px, 1280px); margin-inline: auto; padding: clamp(40px, 8vw, 112px) 0 0; outline: none; }
+
+/* --- Índice: cada bloque en dos columnas, con el título fijo y el filete que se llena --- */
+.pe-bloque { --pe-filete: clamp(20px, 3vw, 48px); position: relative; display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: calc(var(--pe-filete) * 2);
+  padding: clamp(40px, 7vw, 96px) 0; border-top: 1px solid var(--line); scroll-margin-top: var(--pf-barra-h, 72px); view-timeline: --pe-bloque block; }
+.pe-bloque:first-child { border-top: 0; padding-top: 0; }
+.pe-bloque__cab { position: sticky; top: calc(var(--pf-barra-h, 72px) + 32px); align-self: start; display: grid; gap: 14px; }
+.pe-h2 { margin: 0; font: 600 var(--texto-titulo)/1.02 var(--f-display); letter-spacing: -.03em; color: var(--pe-1); text-wrap: balance; }
+.pe-linea { margin: 0; max-width: 32ch; color: var(--ink-2); font-size: var(--texto-cuerpo); line-height: 1.5; text-wrap: pretty; }
+/* El filete vertical entre las columnas: vacío en gris, se llena con el color del eje mientras se lee el bloque. */
+.pe-bloque::before, .pe-bloque::after { content: ""; position: absolute; top: clamp(40px, 7vw, 96px); bottom: clamp(40px, 7vw, 96px); left: calc((100% - var(--pe-filete) * 2) * 4 / 12 + var(--pe-filete)); width: 2px; border-radius: 2px; background: var(--line); }
+.pe-bloque:first-child::before, .pe-bloque:first-child::after { top: 0; }
+.pe-bloque::after { background: var(--pe-1); transform-origin: 50% 0; }
+@supports (animation-timeline: view()) {
+  .pe-bloque::after { animation: pe-llena linear both; animation-timeline: --pe-bloque; animation-range: cover 60vh cover calc(100% - 60vh); }
+}
+@keyframes pe-llena { from { scale: 1 0; } to { scale: 1 1; } }
+.pe-bloque__cuerpo { min-width: 0; }
+
+/* --- Cifras --- */
+.pe-cifras { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 32px 24px; }
+.pe-cifras li { display: grid; gap: 10px; align-content: start; padding-top: 16px; border-top: 2px solid var(--pe-1); }
+.pe-cifras b { font: 600 clamp(44px, 5.4vw, 72px)/.92 var(--f-display); letter-spacing: -.045em; color: var(--pe-1); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pe-cifras span { max-width: 22ch; color: var(--ink-2); font-size: var(--texto-cuerpo); line-height: 1.4; }
+
+/* --- Filas con foto: la foto se mueve un poco adentro de su marco, atada al scroll --- */
+.pe-filas { display: grid; gap: clamp(40px, 6vw, 80px); }
+.pe-fila { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(20px, 3vw, 40px); align-items: center; }
+.pe-fila[data-lado="der"] .pe-fila__foto { order: 2; }
+.pe-fila__foto { position: relative; margin: 0; aspect-ratio: 4 / 3; border-radius: var(--radio-media); overflow: hidden; background: color-mix(in srgb, var(--pe-1) 12%, var(--bg)); }
+.pe-fila__foto img { position: absolute; inset: -8% 0; width: 100%; height: 116%; object-fit: cover; }
+@supports (animation-timeline: view()) {
+  .pe-fila__foto img { animation: pe-foto linear both; animation-timeline: view(); }
+}
+@keyframes pe-foto { from { translate: 0 -6%; } to { translate: 0 6%; } }
+.pe-fila__txt { display: grid; gap: 12px; }
+.pe-fila__txt h3 { margin: 0; font: 600 var(--texto-subtitulo)/1.1 var(--f-display); letter-spacing: -.02em; color: var(--ink); text-wrap: balance; }
+.pe-fila__txt p { margin: 0; color: var(--ink-2); font-size: var(--texto-cuerpo); line-height: 1.55; text-wrap: pretty; }
+
+/* --- Valores: palabras grandes que se encienden con el color del eje al pasar por el centro --- */
+.pe-valores { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 .45em; font: 600 clamp(36px, 5vw, 68px)/1.08 var(--f-display); letter-spacing: -.04em; color: var(--pe-1); }
+@supports (animation-timeline: view()) {
+  .pe-valores li { animation: pe-enciende linear both; animation-timeline: view(); animation-range: cover 25% cover 45%; }
+}
+@keyframes pe-enciende { from { color: color-mix(in srgb, var(--ink) 18%, var(--bg)); } to { color: var(--pe-1); } }
+
+/* --- Lista con íconos --- */
+.pe-lista { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 32px; }
+.pe-lista li { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 16px; align-items: start; }
+.pe-lista__ic { display: grid; place-items: center; width: 48px; height: 48px; border-radius: var(--radio-control); background: color-mix(in srgb, var(--pe-1) 12%, var(--tiza)); color: var(--pe-1); }
+.pe-lista__ic svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.pe-lista h3 { margin: 4px 0 4px; font: 600 var(--texto-destacado)/1.2 var(--f-display); letter-spacing: -.015em; color: var(--ink); }
+.pe-lista p { margin: 0; color: var(--ink-2); font-size: var(--texto-cuerpo); line-height: 1.45; }
+
+/* --- Documentos: la fila de la Biblioteca, sin etiqueta ni año --- */
+.pe-docs .pf-doc { grid-template-columns: minmax(0, 1fr) 36px; }
+.pe-docs .pf-doc__t { color: var(--pe-1); }
+.pe-docs .pf-doc[data-sin] .pf-doc__d { opacity: .35; }
+
+/* --- Cierre y las demás páginas del eje --- */
+.pe-cierre { display: grid; justify-items: start; gap: 24px; padding: clamp(48px, 8vw, 112px) 0; border-top: 1px solid var(--line); }
+.pe-cierre__frase { margin: 0; max-width: 26ch; font: 600 var(--texto-titulo)/1.08 var(--f-display); letter-spacing: -.03em; color: var(--ink); text-wrap: balance; }
+.pe-otras { padding: clamp(40px, 6vw, 80px) 0 clamp(64px, 10vw, 140px); border-top: 1px solid var(--line); }
+.pe-otras__t { margin: 0 0 24px; font: 600 var(--texto-subtitulo)/1.1 var(--f-display); letter-spacing: -.02em; color: var(--pe-1); }
+.pe-otras ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 24px; }
+.pe-otra { display: grid; gap: 8px; color: var(--ink); text-decoration: none; }
+.pe-otra img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--radio-media); background: color-mix(in srgb, var(--pe-1) 12%, var(--bg)); transition: opacity 220ms ease; }
+.pe-otra__n { font: 600 var(--texto-destacado)/1.15 var(--f-display); letter-spacing: -.015em; }
+.pe-otra__d { color: var(--ink-2); font-size: var(--texto-chico); line-height: 1.4; }
+.pe-otra[aria-current] .pe-otra__n { color: var(--pe-1); }
+.pe-otra[aria-current] img { outline: 2px solid var(--pe-1); outline-offset: 3px; }
+div.pe-otra { color: var(--ink-3); }
+div.pe-otra:not([aria-current]) img { opacity: .55; }
+@media (hover: hover) and (pointer: fine) { a.pe-otra:hover .pe-otra__n { color: var(--pe-1); } a.pe-otra:hover img { opacity: .88; } }
+a.pe-otra:focus-visible { outline: 2px solid var(--pe-1); outline-offset: 4px; border-radius: var(--radio-media); }
+
+/* --- Celular: una columna; el título deja de ser fijo y el filete se llena arriba de cada bloque, de izquierda a derecha --- */
+@media (max-width: 860px) {
+  .pe-cab { min-height: 0; padding-bottom: 96px; }
+  .pe-cab__in { grid-template-columns: minmax(0, 1fr); }
+  .pe-ventana { justify-self: center; width: min(100%, 460px); }
+  .pe-acento { left: -4%; width: 20%; }
+  .pe-bloque { grid-template-columns: minmax(0, 1fr); row-gap: 24px; padding: 48px 0; }
+  .pe-bloque__cab { position: static; }
+  .pe-bloque::before, .pe-bloque::after { top: 0; bottom: auto; left: 0; right: 0; width: auto; height: 2px; }
+  .pe-bloque:first-child::before, .pe-bloque:first-child::after { display: none; }
+  .pe-bloque::after { transform-origin: 0 50%; }
+  @supports (animation-timeline: view()) { .pe-bloque::after { animation-name: pe-llena-x; animation-range: entry 40% cover 45%; } }
+  .pe-bloque { border-top: 0; }
+  .pe-fila { grid-template-columns: minmax(0, 1fr); }
+  .pe-fila[data-lado="der"] .pe-fila__foto { order: 0; }
+  .pe-lista { grid-template-columns: minmax(0, 1fr); }
+}
+@keyframes pe-llena-x { from { scale: 0 1; } to { scale: 1 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .pe-acento, .pe-bloque::after, .pe-fila__foto img, .pe-valores li { animation: none !important; }
+}
