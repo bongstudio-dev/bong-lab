@@ -124,13 +124,14 @@
     var cx = x + w / 2, cy = y + h / 2;
     return '<g transform="rotate(' + rot + " " + cx + " " + cy + ')"><use href="#pf-forma-' + f + '" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + color + '"/></g>';
   }
-  /* Color de las miniaturas: "contra" (de a varios pares distintos al de la etiqueta, la regla de la Biblioteca) o "pagina" (solo el
-     par de la página, el del campo de la cabecera: para secciones sobrias como Finanzas). La página lo elige con PAG.miniaturas;
-     ?mini=pagina|contra lo cambia para comparar. */
-  var MINI = (new URLSearchParams(location.search).get("mini") || PAG.miniaturas || "contra") === "pagina" ? "pagina" : "contra";
+  /* Color de las miniaturas: "contra" (de a varios pares distintos al de la etiqueta, la regla de la Biblioteca), "pagina" (solo el
+     par de la página, el del campo de la cabecera: para secciones sobrias como Finanzas) o el nombre de un par (azul, verde,
+     naranja, amarillo) para usar ese solo. La página lo elige con PAG.miniaturas; ?mini= lo cambia para comparar. */
+  var MINI = new URLSearchParams(location.search).get("mini") || PAG.miniaturas || "contra";
+  function parMini() { return MINI === "pagina" ? PARES[CAMPO.color] : PARES[MINI]; }
   function arte(d) {
     var W = 240, H = 240, r = rnd32(d.k * 7919 + 13);
-    var op = PARES_CONTRA[d.c], par = MINI === "pagina" && PARES[CAMPO.color] ? PARES[CAMPO.color] : PARES[op[d.k % op.length]];
+    var op = PARES_CONTRA[d.c], par = parMini() || PARES[op[d.k % op.length]];
     var inv = r() < 0.3, fig = inv ? par[1] : par[0], fondo = inv ? par[0] : par[1];
     var fs = FORMAS_CAT[d.c], f1 = fs[Math.floor(r() * fs.length)], f2 = fs[Math.floor(r() * fs.length)];
     var s = '<svg viewBox="0 0 ' + W + " " + H + '" aria-hidden="true"><rect width="' + W + '" height="' + H + '" fill="' + fondo + '"/>';
@@ -153,6 +154,7 @@
   var BAJAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v13M6 13l6 6 6-6"/></svg>';
   var vista = "lista";
   try { vista = localStorage.getItem("documentos-vista") || "lista"; } catch (e) {}
+  vista = new URLSearchParams(location.search).get("vista") || vista;   // ?vista=mini abre en esa vista (comparaciones)
   if (["compacta", "lista", "mini"].indexOf(vista) === -1) vista = "lista";
   var sinEntrada = false;
   /* Al cambiar de sección la lista es otra: las filas de la primera tanda entran una detrás de otra (pf-entra-sec, con su orden en

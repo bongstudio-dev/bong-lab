@@ -168,15 +168,16 @@
     var cx = x + w / 2, cy = y + h / 2;
     return '<g transform="rotate(' + rot + " " + cx + " " + cy + ')"><use href="#pf-forma-' + f + '" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + color + '"/></g>';
   }
-  /* Color de las miniaturas: "contra" (pares distintos al de la etiqueta) o "pagina" (solo el par de la página, el del campo).
-     ?mini=pagina|contra lo cambia para comparar, como en la plantilla de lista. */
-  var MINI = (new URLSearchParams(location.search).get("mini") || "contra") === "pagina" ? "pagina" : "contra";
+  /* Color de las miniaturas: "contra" (pares distintos al de la etiqueta), "pagina" (solo el par de la página, el del campo) o el
+     nombre de un par. ?mini= lo cambia para comparar, como en la plantilla de lista. */
+  var MINI = new URLSearchParams(location.search).get("mini") || "contra";
   var COLOR_PAG = (window.PF_CAMPO && window.PF_CAMPO.color) || "azul";
+  function parMini() { return MINI === "pagina" ? PARES[COLOR_PAG] : PARES[MINI]; }
   function arte(x) {
     var d = x.d;
     if (d.fm) return '<img src="' + esc(d.fm) + '" alt="" loading="lazy" decoding="async">';
     var W = 240, H = 240, r = rnd32(x.k * 7919 + 13);
-    var op = PARES_CONTRA[d.c], par = MINI === "pagina" && PARES[COLOR_PAG] ? PARES[COLOR_PAG] : PARES[op[x.k % op.length]];
+    var op = PARES_CONTRA[d.c], par = parMini() || PARES[op[x.k % op.length]];
     var inv = r() < 0.3, fig = inv ? par[1] : par[0], fondo = inv ? par[0] : par[1];
     var fs = FORMAS_CAT[d.c], f1 = fs[Math.floor(r() * fs.length)], f2 = fs[Math.floor(r() * fs.length)];
     var s = '<svg viewBox="0 0 ' + W + " " + H + '" aria-hidden="true"><rect width="' + W + '" height="' + H + '" fill="' + fondo + '"/>';
@@ -199,6 +200,7 @@
   // Vistas de las gacetillas (las de la Biblioteca) y tamaño de las fotos (el de Novedades); cada una se recuerda en este navegador.
   function leerVista(clave, ok, def) { var v = def; try { v = localStorage.getItem(clave) || def; } catch (e) {} return ok.indexOf(v) === -1 ? def : v; }
   var vista = leerVista("prensa-vista", ["compacta", "lista", "mini"], "lista");
+  if (["compacta", "lista", "mini"].indexOf(new URLSearchParams(location.search).get("vista")) > -1) vista = new URLSearchParams(location.search).get("vista");   // ?vista=mini (comparaciones)
   var tamFotos = leerVista("prensa-fotos-vista", ["chico", "medio", "grande"], "medio");
   // En escritorio no están las del medio: lista pasa a compacta y medianas a grandes (sin tocar lo guardado para el celular).
   function vistasDeEscritorio() {
