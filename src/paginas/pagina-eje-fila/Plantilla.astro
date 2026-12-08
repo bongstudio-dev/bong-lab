@@ -76,6 +76,14 @@ const url = new URL(Astro.url.pathname, Astro.site);
     <link rel="preload" as="image" href={sitio(p.foto)} fetchpriority="high" />
     <meta property="og:title" content={p.titulo} />
     <meta property="og:description" content={p.bajada} />
+    <script is:inline>
+      // La entrada de Productos (compartido/entrada) corre en cada carga, también al recargar: la hoja sube y el título se arma.
+      // Al recargar la página vuelve arriba (si el navegador repusiera el scroll, la entrada no se vería). Con movimiento reducido no corre.
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches && !location.hash) {
+        history.scrollRestoration = "manual";
+        document.documentElement.classList.add("pf-entrada");
+      }
+    </script>
   </Cabeza>
   <Simbolos />
   <a class="pf-saltar" href="#pd-panel">Ir al contenido</a>
