@@ -23,7 +23,7 @@
       #############        #######
 
       PROFERTIL · COLOR DE LAS MINIATURAS
-      Las miniaturas de cada lista de documentos, lado a lado con distintos pares de color.
+      Las páginas de cada lista de documentos, con cabecera y miniaturas, lado a lado con distintos pares de color.
 
       Hola. Si estás leyendo esto, te gusta ver cómo están hechas las cosas.
       A nosotros también.
@@ -31,7 +31,7 @@
       Diseño y desarrollo: Bong Studio
       Estudio de branding. Córdoba, Argentina. Desde 2019.
       Comparador del color del arte de Formas en las miniaturas de la web de Profertil.
-      Cada columna es la página real, con su lista en vista de miniaturas.
+      Cada columna es la página real, con su cabecera y la lista en vista de miniaturas.
 
       CRÉDITOS
       María Lopez / Brand Designer
@@ -53,8 +53,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600&family=DM+Sans:opsz,wght@9..40,400;9..40,500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../componentes/tokens.css">
 <style>
-/* Cada columna es la página real en un iframe (1200 de ancho, achicada para que entren lado a lado), bajada hasta la lista y
-   en vista de miniaturas. El color sale del parámetro ?mini= de la página: contra, pagina o el nombre de un par. */
+/* Cada columna es la página real en un iframe (1200 x 1080, achicada para que entren lado a lado), desde arriba: la cabecera con
+   su campo y las primeras filas de la lista en vista de miniaturas. El color sale del parámetro ?mini= de la página: contra, pagina o el nombre de un par. */
 :root { color-scheme: light; }
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 400 15px/1.5 "DM Sans", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
@@ -72,8 +72,8 @@ figcaption span { color: var(--ink-3); font-size: 13px; }
 figcaption a { margin-left: auto; color: var(--azul); font-weight: 500; font-size: 13px; }
 .muestra { display: inline-flex; flex: none; width: 22px; height: 12px; border-radius: 6px; overflow: hidden; }
 .muestra i { flex: 1; }
-.marco { position: relative; overflow: hidden; border-radius: 16px; background: var(--line); aspect-ratio: 1200 / 820; }
-.marco iframe { position: absolute; top: 0; left: 0; width: 1200px; height: 820px; border: 0; transform-origin: 0 0; transform: scale(var(--s, .3)); pointer-events: none; }
+.marco { position: relative; overflow: hidden; border-radius: 16px; background: var(--line); aspect-ratio: 1200 / 1080; }
+.marco iframe { position: absolute; top: 0; left: 0; width: 1200px; height: 1080px; border: 0; transform-origin: 0 0; transform: scale(var(--s, .3)); pointer-events: none; }
 a:focus-visible { outline: 2px solid var(--azul); outline-offset: 2px; }
 footer { padding: 32px 24px 56px; color: var(--ink-3); font-size: 13px; }
 @media (max-width: 640px) { header, section, footer { padding-inline: 16px; } }
@@ -82,7 +82,7 @@ footer { padding: 32px 24px 56px; color: var(--ink-3); font-size: 13px; }
 <body>
 <header>
   <h1>Color de las miniaturas</h1>
-  <p>Las miniaturas de las listas de documentos llevan arte de Formas. Hoy cada una toma un par de color distinto al de su etiqueta, y la lista queda variada. La otra opción es que todas usen un solo par, el de la página o uno elegido. Cada columna es la página real; "Abrir" la muestra entera.</p>
+  <p>Las miniaturas de las listas de documentos llevan arte de Formas. Hoy cada una toma un par de color distinto al de su etiqueta, y la lista queda variada. La otra opción es que todas usen un solo par, el de la página o uno elegido. Cada columna es la página real, con su cabecera y las primeras filas; "Abrir" la muestra entera.</p>
 </header>
 <main id="casos"></main>
 <footer>Finanzas ya usa el par de su página, el azul. Proveedores no entra en la comparación porque su tarjeta no muestra arte.</footer>
@@ -119,15 +119,13 @@ footer { padding: 32px 24px 56px; color: var(--ink-3); font-size: 13px; }
       fila.appendChild(f);
       var m = f.querySelector(".marco"), ifr = m.querySelector("iframe");
       marcos.push(m);
-      // Ya cargada, la página baja hasta su lista (sin animaciones de entrada) para que se vean las miniaturas.
+      // Ya cargada, la página termina sus animaciones de entrada para que se vea armada desde el principio.
       ifr.addEventListener("load", function () {
-        var w = ifr.contentWindow, n = 0;
-        (function bajar() {
-          var doc = w.document, l = doc.querySelector(".pf-docs");
-          if (!l || !l.children.length) { if (n++ < 40) setTimeout(bajar, 150); return; }
-          doc.getAnimations().forEach(function (a) { try { a.finish(); } catch (e) {} });
-          w.scrollTo(0, l.getBoundingClientRect().top + w.scrollY - 90);
-          setTimeout(function () { doc.getAnimations().forEach(function (a) { try { a.finish(); } catch (e) {} }); }, 400);
+        var n = 0;
+        (function armar() {
+          var doc = ifr.contentDocument, l = doc.querySelector(".pf-docs");
+          if (!l || !l.children.length) { if (n++ < 40) setTimeout(armar, 150); return; }
+          [0, 400, 1200].forEach(function (t) { setTimeout(function () { doc.getAnimations().forEach(function (a) { if (a.effect && a.effect.getTiming().iterations !== Infinity) try { a.finish(); } catch (e) {} }); }, t); });
         })();
       });
     });
