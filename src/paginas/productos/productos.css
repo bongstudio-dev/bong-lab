@@ -26,6 +26,8 @@
 html { scrollbar-gutter: stable; scroll-padding-block: 96px 96px; }
 
 /* --- Foto de campo: fija detrás de todo, a pantalla completa. La hoja la tapa al bajar. */
+/* --- Campo de Formas (fondo="campo", el de las otras secciones): fijo detrás de todo, lo arma compartido/campo/campo.js. */
+#pf-campo { position: fixed; inset: 0; width: 100%; height: 100lvh; z-index: 0; display: block; pointer-events: none; }
 .pr-fondo { position: fixed; inset: 0; height: 100lvh; z-index: 0; pointer-events: none; background: var(--pr-tinta); }
 .pr-fondo::after { content: ""; position: absolute; inset: 0; background: rgb(0 0 0 / .14); } /* filtro parejo: la barra se lee sobre el cielo */
 .pr-fondo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; }
@@ -296,4 +298,15 @@ html { scrollbar-gutter: stable; scroll-padding-block: 96px 96px; }
   .pr-tec__n { top: 16px; right: 18px; font-size: 32px; }
   .pr-tec__res { grid-template-columns: 1fr; padding: 22px; }
   .pr-tec__res .pr-tec__ic { grid-row: auto; margin-bottom: 8px; }
+}
+
+/* Aire simétrico: la cabecera mide lo que su tarjeta. El campo se ve igual arriba (detrás de la barra) y abajo, hasta las solapas o
+   la hoja. Sin alto mínimo por pantalla: con tarjetas cortas dejaba una franja de campo vacía que se llevaba la atención.
+   Para probar un alto fijo, ?alto=60 (campo.js fija --pf-campo-alto sólo si viene). */
+.pf-campo-cab { min-height: var(--pf-campo-alto, 0px); padding-bottom: calc(var(--pf-barra-h, 64px) + 12px); }
+.pf-campo-cab:has(+ .pf-hoja .pf-solapas) { padding-bottom: calc(var(--pf-barra-h, 64px) + 12px + var(--sol-alto, 40px)); }
+.pf-campo-seguir { display: none; }
+@media (min-width: 720px) {
+  .pf-campo-cab { padding-bottom: calc(var(--pf-barra-h, 64px) + 24px); }
+  .pf-campo-cab:has(+ .pf-hoja .pf-solapas) { padding-bottom: calc(var(--pf-barra-h, 64px) + 24px + var(--sol-alto, 48px)); }
 }

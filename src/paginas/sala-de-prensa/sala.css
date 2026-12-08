@@ -358,3 +358,14 @@ html { scrollbar-gutter: stable; scroll-padding-block: 150px 96px; }
   .pf-f-gr .pf-pastilla, .pf-f-gr .pf-chip { --h: 34px; }
   .pf-f-gr .pf-f-row { gap: 8px; }
 }
+
+/* Aire simétrico: la cabecera mide lo que su tarjeta. El campo se ve igual arriba (detrás de la barra) y abajo, hasta las solapas o
+   la hoja. Sin alto mínimo por pantalla: con tarjetas cortas dejaba una franja de campo vacía que se llevaba la atención.
+   Para probar un alto fijo, ?alto=60 (campo.js fija --pf-campo-alto sólo si viene). */
+.pf-campo-cab { min-height: var(--pf-campo-alto, 0px); padding-bottom: calc(var(--pf-barra-h, 64px) + 12px); }
+.pf-campo-cab:has(+ .pf-hoja .pf-solapas) { padding-bottom: calc(var(--pf-barra-h, 64px) + 12px + var(--sol-alto, 40px)); }
+.pf-campo-seguir { display: none; }
+@media (min-width: 720px) {
+  .pf-campo-cab { padding-bottom: calc(var(--pf-barra-h, 64px) + 24px); }
+  .pf-campo-cab:has(+ .pf-hoja .pf-solapas) { padding-bottom: calc(var(--pf-barra-h, 64px) + 24px + var(--sol-alto, 48px)); }
+}

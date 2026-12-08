@@ -51,3 +51,14 @@
 body.pf-foco #pf-campo, body.pf-foco .pf-campo-seguir { display: none; }
 body.pf-foco .pf-campo-cab { min-height: 0; padding-bottom: 0; background: var(--pf-papel, #fff); }
 body.pf-foco #pf-nota { border-radius: 0; margin-inline: 0; }
+
+/* Aire simétrico: la cabecera mide lo que su tarjeta. El campo se ve igual arriba (detrás de la barra) y abajo, hasta las solapas o
+   la hoja. Sin alto mínimo por pantalla: con tarjetas cortas dejaba una franja de campo vacía que se llevaba la atención.
+   Para probar un alto fijo, ?alto=60 (campo.js fija --pf-campo-alto sólo si viene). */
+.pf-campo-cab { min-height: var(--pf-campo-alto, 0px); padding-bottom: calc(var(--pf-barra-h, 64px) + 12px); }
+.pf-campo-cab:has(+ .pf-hoja .pf-solapas) { padding-bottom: calc(var(--pf-barra-h, 64px) + 12px + var(--sol-alto, 40px)); }
+.pf-campo-seguir { display: none; }
+@media (min-width: 720px) {
+  .pf-campo-cab { padding-bottom: calc(var(--pf-barra-h, 64px) + 24px); }
+  .pf-campo-cab:has(+ .pf-hoja .pf-solapas) { padding-bottom: calc(var(--pf-barra-h, 64px) + 24px + var(--sol-alto, 48px)); }
+}

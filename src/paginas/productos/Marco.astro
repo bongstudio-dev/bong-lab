@@ -1,5 +1,6 @@
 ---
-// Marco de las páginas de productos (catálogo y ficha): la misma estructura que la Biblioteca y la Sala de prensa. Detrás queda fijo un
+// Marco de las páginas de productos (catálogo y ficha): la misma estructura que la Biblioteca y la Sala de prensa. Detrás queda fijo el
+// campo de Formas de las otras secciones (fondo="campo", compartido/campo: pocas Formas que crecen en grupos, en verde). Queda también el
 // fondo de Formas en dither (el motor de la librería, c/fondos-motor.js): catálogo y ficha usan el dither de tres tonos en verde (Comercial va en verde, el color del agro);
 // queda también el paisaje de cielo y campo (fondo="paisaje"). Con fondo="foto" vuelve la foto de campo. La cabecera es una tarjeta sobre el fondo y la hoja sube por
 // encima al bajar. Barra, buscador, solapas, pie y transición son los del sitio.
@@ -9,6 +10,7 @@ import Simbolos from "../../componentes/Simbolos.astro";
 import Barra from "../../componentes/Barra.astro";
 import Pie from "../../componentes/Pie.astro";
 import { sitio } from "../../lib/productos";
+import { assets, js } from "../../lib/sistema.mjs";
 import CSS from "./productos.css?raw";
 
 interface Props {
@@ -19,7 +21,7 @@ interface Props {
   imagen?: string | null;
   saltar: string;
   lista?: boolean;                 // el catálogo filtra con el buscador de la barra; la ficha muestra la vista previa
-  fondo?: "foto" | "paisaje" | "dither";
+  fondo?: "foto" | "paisaje" | "dither" | "campo";
   entrada?: boolean;               // la página se arma al llegar a la sección (compartido/entrada)
 }
 const { titulo, descripcion, raiz, foto, imagen, saltar, lista = false, fondo = "foto", entrada = true } = Astro.props;
@@ -33,14 +35,17 @@ const FONDOS = {
     // La onda de las solapas en desktop (761 px o más): más corta, ancha y suave que la de mobile, con destello fuerte en el botón.
     ondaDesktop: { carga: .19, apagado: 1.7, grosor: 80, ensancha: 400, duracion: .7, frenado: .55, destello: 1.76, halo: 42, cambio: .71 } },
 };
-const cfgFondo = fondo === "foto" ? null : FONDOS[fondo];
+const cfgFondo = fondo === "foto" || fondo === "campo" ? null : FONDOS[fondo];
+const conCampo = fondo === "campo";
+// El campo de Formas (compartido/campo/campo.js): verde, el color de Comercial, con la Urea como Forma de la sección.
+const campoCfg = conCampo ? "window.PF_CAMPO = " + js({ formas: assets().formas, color: "verde", forma: "urea", tema: ["urea", "plantas", "trigo"], cab: "pf-cab", main: "pf-hoja", columna: "pf-lista" }) + ";" : "";
 const url = new URL(Astro.url.pathname, Astro.site);
 ---
-<Pagina firma={{ nombre: "PROFERTIL · PRODUCTOS", que: "Catálogo y fichas de productos de Profertil.", contexto: "Prototipo del catálogo de productos para la web de Profertil." }} transicion="biblioteca" css={CSS} entrada={entrada}>
+<Pagina firma={{ nombre: "PROFERTIL · PRODUCTOS", que: "Catálogo y fichas de productos de Profertil.", contexto: "Prototipo del catálogo de productos para la web de Profertil." }} transicion="biblioteca" css={CSS} entrada={entrada} campo={conCampo ? "js" : undefined}>
   <Cabeza slot="head" titulo={titulo + " · Profertil"} {descripcion} {raiz} temaColor="#2D8035" solapas alcance={{ seccion: "productos", nombre: "Productos", previa: !lista }}>
     <link rel="canonical" href={url} />
     <slot name="precarga" />
-    {cfgFondo ? <link rel="preload" as="script" href={sitio("componentes/c/fondos-motor.js")} /> : <link rel="preload" as="image" href={sitio(foto)} fetchpriority="high" />}
+    {cfgFondo ? <link rel="preload" as="script" href={sitio("componentes/c/fondos-motor.js")} /> : !conCampo && <link rel="preload" as="image" href={sitio(foto)} fetchpriority="high" />}
     <meta property="og:title" content={titulo} />
     <meta property="og:description" content={descripcion} />
     <meta property="og:url" content={url.href} />
@@ -48,16 +53,17 @@ const url = new URL(Astro.url.pathname, Astro.site);
   </Cabeza>
   <Simbolos badge />
   <a class="pf-saltar" href="#pf-lista">{saltar}</a>
-  <div class="pr-fondo" aria-hidden="true" data-foto={sitio(foto)}>{cfgFondo ? <canvas class="pr-fondo__lienzo"></canvas> : <img src={sitio(foto)} alt="" fetchpriority="high" />}</div>
+  {!conCampo && <div class="pr-fondo" aria-hidden="true" data-foto={sitio(foto)}>{cfgFondo ? <canvas class="pr-fondo__lienzo"></canvas> : <img src={sitio(foto)} alt="" fetchpriority="high" />}</div>}
   <Barra actual="comercial" busca={{ etiqueta: "Buscar productos", placeholder: "Buscá un producto, cultivo o nutriente" }} cuenta={lista} />
-  <section class="pf-campo-cab pr-cab">
-    <header class="pf-bh" id="pf-cab"><slot name="cab" /></header>
-  </section>
+  {conCampo
+    ? <header class="pf-bh" id="pf-cab"><slot name="cab" /></header>
+    : <section class="pf-campo-cab pr-cab"><header class="pf-bh" id="pf-cab"><slot name="cab" /></header></section>}
   <div class="pf-hoja" id="pf-hoja">
     <main class="pf-col" id="pf-lista" tabindex="-1"><slot /></main>
     <Pie />
   </div>
   <slot name="fin" />
+  {conCampo && <script is:inline set:html={campoCfg}></script>}
   {cfgFondo && <script is:inline src={sitio("componentes/formas.js")}></script>}
   {cfgFondo && <script is:inline src={sitio("componentes/c/fondos-motor.js")}></script>}
   {cfgFondo && <script is:inline define:vars={{ cfgFondo }}>
