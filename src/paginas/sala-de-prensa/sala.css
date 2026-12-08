@@ -366,6 +366,9 @@ html { scrollbar-gutter: stable; scroll-padding-block: 150px 96px; }
 .pf-campo-cab:has(+ .pf-hoja .pf-solapas) { padding-bottom: calc(var(--pf-barra-h, 64px) + 12px + var(--sol-alto, 40px)); }
 .pf-campo-seguir { display: none; }
 @media (min-width: 720px) {
-  .pf-campo-cab { padding-bottom: calc(var(--pf-barra-h, 64px) + 24px); }
+  /* Escritorio: la cabecera vuelve a tener presencia (un alto por pantalla), pero la tarjeta va centrada en ese alto: el campo sobra
+     parejo arriba y abajo en lugar de juntarse debajo. ?alto=56 prueba otro alto. */
+  .pf-campo-cab { padding-bottom: calc(var(--pf-barra-h, 64px) + 24px); min-height: var(--pf-campo-alto, 64svh);
+    display: flex; flex-direction: column; justify-content: center; }
   .pf-campo-cab:has(+ .pf-hoja .pf-solapas) { padding-bottom: calc(var(--pf-barra-h, 64px) + 24px + var(--sol-alto, 48px)); }
 }

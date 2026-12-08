@@ -72,7 +72,7 @@
   sec.appendChild(cab);
   sec.insertAdjacentHTML("beforeend", '<span class="pf-campo-seguir" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span>');
   main.parentNode.insertBefore(sec, main);
-  // Alto de la cabecera: el de su tarjeta, con el mismo aire arriba y abajo (campo.css). Para probar un alto fijo, ?alto=60 (de 40 a 100).
+  // Alto de la cabecera (campo.css): en escritorio 64% de la pantalla con la tarjeta centrada; en celular, el de su tarjeta. Para probar otro, ?alto=56 (de 40 a 100).
   var alto = +Q.get("alto");
   if (alto) document.documentElement.style.setProperty("--pf-campo-alto", Math.max(40, Math.min(100, Math.round(alto))) + "svh");
 
