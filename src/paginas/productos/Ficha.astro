@@ -93,6 +93,10 @@ const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-
     <link rel="preload" as="fetch" crossorigin="anonymous" href={bolsa3dArchivos.relieve} />
     <link rel="preload" as="fetch" crossorigin="anonymous" href={bolsa3dArchivos.estudio} />
   </Fragment>}
+  {tec && <Fragment slot="precarga">
+    <link rel="stylesheet" href={sitio("animadores-texto/animadores.css")} />
+    <script is:inline src={sitio("animadores-texto/animadores.js")} defer></script>
+  </Fragment>}
   <Fragment slot="cab">
     <div class="pr-ficha-cab">
       <div class="pr-ficha-cab__txt">

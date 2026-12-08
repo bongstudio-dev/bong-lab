@@ -1,7 +1,8 @@
 ---
 // Tecnología y producción: el relato de la norma armado con el sistema. Tres condiciones numeradas, qué hace el producto en un
 // plano verde, y al pie la calidad y la cifra de producción. Íconos de la librería Profertil (Hugeicons) y colores de las familias
-// de etiquetas. Entra suave cuando llega a la vista: cada tarjeta sube y aparece, una detrás de otra. El estilo está en productos.css.
+// de etiquetas. Entra suave cuando llega a la vista: cada tarjeta sube y aparece, una detrás de otra, y sus textos entran con los
+// animadores de la librería (data-anim, disparados a mano para que arranquen junto con su tarjeta). El estilo está en productos.css.
 interface Ic { ic: string }
 interface Props {
   tec: {
@@ -22,35 +23,46 @@ const IR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12h10M13 8l4
 // Orden de entrada de cada pieza (--i): las tres condiciones, el plano verde, la calidad y la producción.
 const n = tec.requisitos.length;
 ---
-<div class="pr-bloque pr-tec"><h2>{titulo}</h2>
-  <p class="pr-tec__intro">{tec.intro}</p>
+<div class="pr-bloque pr-tec"><h2 data-anim="ventana" data-disparo="manual">{titulo}</h2>
+  <p class="pr-tec__intro" data-anim="funde" data-disparo="manual">{tec.intro}</p>
   <ol class="pr-tec__req">{tec.requisitos.map((r, i) => <li class="pr-tec__pieza" style={(COLOR[r.color] || "") + "; --i: " + i}>
     <span class="pr-tec__ic"><Fragment set:html={IC[r.ic]} /></span>
-    <span class="pr-tec__n" aria-hidden="true">{i + 1}</span>
-    <span class="pr-tec__t">{r.t}</span><span class="pr-tec__b">{r.b}</span>
+    <span class="pr-tec__n" aria-hidden="true" data-anim="asoma" data-disparo="manual">{i + 1}</span>
+    <span class="pr-tec__t" data-anim="sube" data-disparo="manual">{r.t}</span><span class="pr-tec__b" data-anim="funde" data-disparo="manual">{r.b}</span>
   </li>)}</ol>
   <div class="pr-tec__res pr-tec__pieza" style={"--i: " + n}>
     <span class="pr-tec__ic"><Fragment set:html={IC[tec.resultado.ic]} /></span>
     <p class="pr-tec__formula" aria-label="Óxidos de nitrógeno a nitrógeno y agua">NO<sub>x</sub><Fragment set:html={IR} />N<sub>2</sub> + H<sub>2</sub>O</p>
-    <p class="pr-tec__res-t">{tec.resultado.t}</p>
+    <p class="pr-tec__res-t" data-anim="funde" data-disparo="manual">{tec.resultado.t}</p>
   </div>
   <div class="pr-tec__pie">
-    <ul class="pr-tec__cal pr-tec__pieza" style={"--i: " + (n + 1)}>{tec.calidad.map(c => <li><span class="pr-tec__ic"><Fragment set:html={IC[c.ic]} /></span><span>{c.t}</span></li>)}</ul>
+    <ul class="pr-tec__cal pr-tec__pieza" style={"--i: " + (n + 1)}>{tec.calidad.map(c => <li><span class="pr-tec__ic"><Fragment set:html={IC[c.ic]} /></span><span data-anim="desliza" data-disparo="manual">{c.t}</span></li>)}</ul>
     <div class="pr-tec__prod pr-tec__pieza" style={"--i: " + (n + 2)}>
       <span class="pr-tec__ic"><Fragment set:html={IC[tec.produccion.ic]} /></span>
-      <span class="pr-tec__t">{tec.produccion.t}</span>
-      <p class="pr-tec__cifra">{tec.produccion.cifra}<small>{tec.produccion.unidad}</small></p>
-      <p class="pr-tec__b">{tec.produccion.b}</p>
+      <span class="pr-tec__t" data-anim="sube" data-disparo="manual">{tec.produccion.t}</span>
+      <p class="pr-tec__cifra"><span data-anim="cifra" data-disparo="manual">{tec.produccion.cifra}</span><small>{tec.produccion.unidad}</small></p>
+      <p class="pr-tec__b" data-anim="funde" data-disparo="manual">{tec.produccion.b}</p>
     </div>
   </div>
 </div>
 <script is:inline>
-  // Sin JavaScript el bloque se ve quieto. Con JavaScript espera escondido y entra la primera vez que asoma en pantalla.
+  // Sin JavaScript el bloque se ve quieto. Con JavaScript espera escondido y entra la primera vez que asoma en pantalla: cada tarjeta
+  // a su turno (--i) y, apenas empieza a subir, sus textos con su animador. Con movimiento reducido no se esconde y los textos funden.
   (function (el) {
-    if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    el.classList.add("pr-tec--espera");
+    if (!("IntersectionObserver" in window)) return;
+    var quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!quieto) el.classList.add("pr-tec--espera");
+    function textos() {
+      // Los animadores se arman cuando cargan las fuentes: hasta que el texto no está partido, se espera.
+      var ts = el.querySelectorAll("[data-anim]");
+      if (!window.Animadores || [].some.call(ts, function (t) { return !t.classList.contains("ta"); })) return setTimeout(textos, 60);
+      ts.forEach(function (t) {
+        var p = t.closest(".pr-tec__pieza"), i = p ? parseFloat(getComputedStyle(p).getPropertyValue("--i")) || 0 : -1;
+        setTimeout(function () { Animadores.disparar(t); }, quieto ? 0 : i < 0 ? (t.tagName === "H2" ? 0 : 120) : 220 + i * 80);
+      });
+    }
     var io = new IntersectionObserver(function (es) {
-      es.forEach(function (e) { if (e.isIntersecting) { el.classList.add("pr-tec--dentro"); io.disconnect(); } });
+      es.forEach(function (e) { if (e.isIntersecting) { el.classList.add("pr-tec--dentro"); io.disconnect(); textos(); } });
     }, { rootMargin: "0px 0px -12% 0px" });
     io.observe(el);
   })(document.currentScript.previousElementSibling);
