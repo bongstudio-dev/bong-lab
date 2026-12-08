@@ -168,11 +168,15 @@
     var cx = x + w / 2, cy = y + h / 2;
     return '<g transform="rotate(' + rot + " " + cx + " " + cy + ')"><use href="#pf-forma-' + f + '" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + color + '"/></g>';
   }
+  /* Color de las miniaturas: "contra" (pares distintos al de la etiqueta) o "pagina" (solo el par de la página, el del campo).
+     ?mini=pagina|contra lo cambia para comparar, como en la plantilla de lista. */
+  var MINI = (new URLSearchParams(location.search).get("mini") || "contra") === "pagina" ? "pagina" : "contra";
+  var COLOR_PAG = (window.PF_CAMPO && window.PF_CAMPO.color) || "azul";
   function arte(x) {
     var d = x.d;
     if (d.fm) return '<img src="' + esc(d.fm) + '" alt="" loading="lazy" decoding="async">';
     var W = 240, H = 240, r = rnd32(x.k * 7919 + 13);
-    var op = PARES_CONTRA[d.c], par = PARES[op[x.k % op.length]];
+    var op = PARES_CONTRA[d.c], par = MINI === "pagina" && PARES[COLOR_PAG] ? PARES[COLOR_PAG] : PARES[op[x.k % op.length]];
     var inv = r() < 0.3, fig = inv ? par[1] : par[0], fondo = inv ? par[0] : par[1];
     var fs = FORMAS_CAT[d.c], f1 = fs[Math.floor(r() * fs.length)], f2 = fs[Math.floor(r() * fs.length)];
     var s = '<svg viewBox="0 0 ' + W + " " + H + '" aria-hidden="true"><rect width="' + W + '" height="' + H + '" fill="' + fondo + '"/>';
