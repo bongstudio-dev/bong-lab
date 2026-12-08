@@ -1,0 +1,138 @@
+/* Páginas internas de cada eje (plantilla C, sistema de módulos). El color del eje llega en --pe-1 y --pe-2.
+   Bordes rectos y planos a sangre, como las presentaciones; los títulos son medianos, la fuerza la ponen los planos. */
+
+:root { --titulo: var(--pe-1); --barra: var(--pe-1); --pc-m: clamp(16px, 3vw, 48px); --pc-aire: clamp(88px, 10vw, 160px);
+  --pc-crema: var(--tiza); --pc-papel: var(--bg); }
+body { background: var(--pc-crema); }
+.pf-boton:not(.pf-boton--principal, .pf-boton--verde, .pf-boton--alerta)::before { background: var(--pe-1); }
+.pf-boton--principal { background: var(--pe-1); border-color: var(--pe-1); }
+.pc-cuerpo .pf-sq.pf-sq { --sq-color: var(--pe-1); --sq-numero: 48px; }
+.pc-cuerpo .pf-fi.pf-fi { --fi-color: var(--pe-1); }
+.pc-cuerpo .pf-dp.pf-dp { --dp-color: var(--pe-1); }
+.pc-cuerpo .pf-fo.pf-fo { --fo-color: var(--pe-1); }
+.pc-cuerpo { outline: none; }
+.pc-bloque { scroll-margin-top: var(--pf-barra-h, 76px); }
+.pc-bloque[data-fondo="crema"] { background: var(--pc-crema); }
+.pc-bloque[data-fondo="papel"] { background: var(--pc-papel); }
+
+/* Foto a sangre: llena su caja, sin radio. */
+.pc-sangre { margin: 0; overflow: hidden; background: color-mix(in srgb, var(--pe-1) 12%, var(--pc-papel)); }
+.pc-sangre img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* Tipografía común: títulos medianos, nunca de portada. */
+.pc-h2 { margin: 0; max-width: 18ch; font: 500 clamp(30px, 3.4vw, 48px)/1.04 var(--f-display); letter-spacing: -.03em; color: var(--pe-1); text-wrap: balance; }
+.pc-linea { margin: 0; max-width: 40ch; color: var(--ink-2); font-size: var(--texto-destacado); line-height: 1.5; text-wrap: pretty; }
+.pc-ancho { padding: var(--pc-aire) var(--pc-m); }
+
+/* --- Encabezado: franja partida, liviana --- */
+.pc-cab { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: clamp(460px, 64svh, 720px); padding-top: var(--pf-barra-h, 76px); background: var(--pc-crema); }
+.pc-cab__txt { display: flex; flex-direction: column; justify-content: flex-end; gap: 20px; padding: clamp(32px, 4vw, 64px) var(--pc-m) clamp(40px, 5vw, 72px); }
+.pc-migas { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-bottom: auto; font-size: var(--texto-chico); }
+.pc-migas a { display: inline-flex; align-items: center; color: var(--ink-2); text-decoration: none; }
+.pc-migas a + a::before { content: ""; width: 4px; height: 4px; margin-right: 10px; border-radius: 50%; background: currentColor; opacity: .5; }
+@media (hover: hover) and (pointer: fine) { .pc-migas a:hover { color: var(--pe-1); } }
+.pc-h1 { margin: 0; font: 500 clamp(40px, 5vw, 72px)/1 var(--f-display); letter-spacing: -.035em; color: var(--pe-1); text-wrap: balance; }
+.pc-bajada { margin: 0; max-width: 36ch; font-size: clamp(17px, 1.4vw, 20px); line-height: 1.45; color: var(--ink-2); text-wrap: pretty; }
+.pc-cab__foto { min-height: 280px; }
+
+/* --- Planos: una columna por ítem, a todo el ancho y todo el alto, en la familia del eje --- */
+.pc-planos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); min-height: calc(100svh - var(--pf-barra-h, 76px)); }
+.pc-plano { --plano: var(--pe-1); --plano-txt: var(--tiza); position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 48px;
+  padding: clamp(28px, 3vw, 48px) clamp(20px, 2.2vw, 36px) clamp(32px, 3.4vw, 56px); background: var(--plano); color: var(--plano-txt); }
+.pc-plano:nth-child(4n + 2) { --plano: color-mix(in srgb, var(--pe-1) 55%, var(--pe-2)); }
+.pc-plano:nth-child(4n + 3) { --plano: var(--pe-2); }
+.pc-plano:nth-child(4n + 4) { --plano: color-mix(in srgb, var(--pe-2) 30%, var(--tiza)); --plano-txt: var(--ink); }
+.pc-planos__t { color: inherit; }
+.pc-plano__pie { display: grid; gap: 12px; margin-top: auto; }
+.pc-plano__n { font: 500 clamp(56px, 6vw, 96px)/.9 var(--f-display); letter-spacing: -.04em; font-variant-numeric: tabular-nums; margin-bottom: 12px; }
+.pc-plano__ic { display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: 16px; border-radius: var(--radio-control); background: var(--tiza); color: var(--pe-1); }
+.pc-plano__ic svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.pc-plano h3 { margin: 0; font: 500 var(--texto-subtitulo)/1.15 var(--f-display); letter-spacing: -.015em; }
+.pc-plano p { margin: 0; max-width: 30ch; font-size: var(--texto-cuerpo); line-height: 1.5; opacity: .9; text-wrap: pretty; }
+
+/* --- Mitades: tabla de cifras y foto, el lado lo pone el ritmo --- */
+.pc-mitades { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: clamp(520px, 80svh, 860px); }
+.pc-bloque[data-lado="der"] .pc-mitad--txt { order: 2; }
+.pc-mitad--txt { display: flex; flex-direction: column; justify-content: space-between; gap: 56px; padding: var(--pc-aire) var(--pc-m); }
+.pc-mitad--color { background: var(--pe-1); }
+.pc-tabla { margin: 0; display: grid; }
+.pc-tabla div { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; padding: 18px 0 14px; border-bottom: 1px solid color-mix(in srgb, var(--ink) 22%, transparent); }
+.pc-tabla div:first-child { border-top: 1px solid color-mix(in srgb, var(--ink) 22%, transparent); }
+.pc-tabla dt { max-width: 22ch; color: var(--ink-2); font-size: var(--texto-cuerpo); line-height: 1.4; }
+.pc-tabla dd { margin: 0; font: 500 clamp(40px, 4.4vw, 68px)/1 var(--f-display); letter-spacing: -.04em; color: var(--pe-1); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* --- Capítulo: el título fijo de un lado, el contenido corre del otro --- */
+.pc-capitulo { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: clamp(24px, 4vw, 80px); padding: var(--pc-aire) var(--pc-m); }
+.pc-bloque[data-lado="der"] .pc-capitulo { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+.pc-bloque[data-lado="der"] .pc-capitulo__fijo { order: 2; }
+.pc-capitulo__fijo { position: sticky; top: calc(var(--pf-barra-h, 76px) + 40px); align-self: start; display: grid; gap: 18px; }
+.pc-capitulo__corre { min-width: 0; display: grid; gap: clamp(56px, 7vw, 112px); }
+/* Filas: la foto llega hasta el borde de la pantalla del lado en que corre el contenido. */
+.pc-fila { display: grid; gap: 24px; }
+.pc-fila__foto { aspect-ratio: 3 / 2; margin-right: calc(var(--pc-m) * -1); }
+.pc-bloque[data-lado="der"] .pc-fila__foto { margin-right: 0; margin-left: calc(var(--pc-m) * -1); }
+.pc-fila__txt { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 24px; }
+.pc-fila__txt h3 { margin: 0; font: 500 var(--texto-subtitulo)/1.15 var(--f-display); letter-spacing: -.015em; color: var(--ink); }
+.pc-fila__txt p { margin: 0; color: var(--ink-2); font-size: var(--texto-cuerpo); line-height: 1.6; text-wrap: pretty; }
+/* Lista con íconos cuando no le toca ser planos. */
+.pc-lista { list-style: none; margin: 0; padding: 0; display: grid; }
+.pc-lista li { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 16px; padding: 20px 0; border-top: 1px solid var(--line); }
+.pc-lista__ic { display: grid; place-items: center; width: 48px; height: 48px; border-radius: var(--radio-control); background: color-mix(in srgb, var(--pe-1) 12%, var(--tiza)); color: var(--pe-1); }
+.pc-lista__ic svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.pc-lista h3 { margin: 2px 0 4px; font: 500 var(--texto-destacado)/1.2 var(--f-display); color: var(--ink); }
+.pc-lista p { margin: 0; color: var(--ink-2); font-size: var(--texto-cuerpo); line-height: 1.45; }
+.pc-docs .pf-doc { grid-template-columns: minmax(0, 1fr) 36px; }
+.pc-docs .pf-doc__t { color: var(--ink); }
+.pc-docs .pf-doc[data-sin] .pf-doc__d { opacity: .35; }
+
+/* --- Palabras: valores en filas a todo el ancho --- */
+.pc-cab2 { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: clamp(24px, 4vw, 80px); align-items: end; margin-bottom: clamp(40px, 5vw, 72px); }
+.pc-palabras { list-style: none; margin: 0; padding: 0; }
+.pc-palabras li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: clamp(24px, 4vw, 80px); align-items: baseline; padding: 14px 0 16px;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 22%, transparent); font: 500 clamp(32px, 4.2vw, 64px)/1.05 var(--f-display); letter-spacing: -.035em; color: var(--ink); }
+.pc-palabras li:last-child { border-bottom: 1px solid color-mix(in srgb, var(--ink) 22%, transparent); }
+.pc-palabras span { font: 500 var(--texto-chico)/1 var(--f-body); letter-spacing: 0; color: var(--pe-1); font-variant-numeric: tabular-nums; }
+
+/* --- Cierre --- */
+.pc-cierre__in { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); column-gap: 32px; align-items: end; }
+.pc-cierre__frase { margin: 0; max-width: 24ch; font: 500 clamp(28px, 3vw, 44px)/1.1 var(--f-display); letter-spacing: -.03em; color: var(--ink); text-wrap: balance; }
+.pc-cierre .pf-boton { justify-self: end; }
+.pc-cierre .pf-boton svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* --- Las demás páginas del eje --- */
+.pc-otras { border-top: 1px solid var(--line); background: var(--pc-crema); }
+.pc-otras__t { margin-bottom: 32px; font-size: clamp(24px, 2.4vw, 32px); }
+.pc-otras ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 32px 16px; }
+.pc-otra { display: grid; gap: 8px; color: var(--ink); text-decoration: none; }
+.pc-otra img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; margin-bottom: 6px; background: color-mix(in srgb, var(--pe-1) 12%, var(--pc-papel)); transition: opacity 220ms ease; }
+.pc-otra__n { font: 500 var(--texto-destacado)/1.2 var(--f-display); letter-spacing: -.01em; }
+.pc-otra__d { max-width: 34ch; color: var(--ink-2); font-size: var(--texto-chico); line-height: 1.45; }
+.pc-otra[aria-current] .pc-otra__n { color: var(--pe-1); }
+div.pc-otra { color: var(--ink-3); }
+div.pc-otra:not([aria-current]) img { opacity: .55; }
+@media (hover: hover) and (pointer: fine) { a.pc-otra:hover .pc-otra__n { color: var(--pe-1); } a.pc-otra:hover img { opacity: .88; } }
+a.pc-otra:focus-visible { outline: 2px solid var(--pe-1); outline-offset: 4px; }
+
+/* --- Celular: todo en una columna; los planos pasan a filas y el título deja de ser fijo --- */
+@media (max-width: 860px) {
+  :root { --pc-aire: 72px; --pc-m: 20px; }
+  .pc-cab { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .pc-cab__txt { padding: 28px var(--pc-m) 36px; gap: 16px; }
+  .pc-migas { margin-bottom: 40px; }
+  .pc-cab__foto { aspect-ratio: 4 / 3; min-height: 0; }
+  .pc-planos { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .pc-plano { min-height: 0; gap: 32px; padding: 32px var(--pc-m) 40px; }
+  .pc-plano:first-child { padding-top: 56px; }
+  .pc-mitades, .pc-capitulo, .pc-bloque[data-lado="der"] .pc-capitulo, .pc-cab2, .pc-cierre__in { grid-template-columns: minmax(0, 1fr); }
+  .pc-mitades { min-height: 0; }
+  .pc-bloque[data-lado="der"] .pc-mitad--txt, .pc-bloque[data-lado="der"] .pc-capitulo__fijo { order: 0; }
+  .pc-mitades .pc-sangre { aspect-ratio: 4 / 3; }
+  .pc-mitad--color { display: none; }
+  .pc-capitulo__fijo { position: static; margin-bottom: 40px; }
+  .pc-cab2 { row-gap: 16px; }
+  .pc-fila__foto, .pc-bloque[data-lado="der"] .pc-fila__foto { margin-inline: calc(var(--pc-m) * -1); }
+  .pc-fila__txt { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .pc-palabras li { grid-template-columns: 40px minmax(0, 1fr); column-gap: 8px; }
+  .pc-cierre__in { row-gap: 28px; }
+  .pc-cierre .pf-boton { justify-self: start; }
+}

@@ -1,0 +1,10 @@
+---
+// Las páginas internas de cada eje armadas con el sistema modular (plantilla C): /profertil/pagina-eje-modular/<pagina>/.
+// Mismo contenido que las plantillas A y B (src/lib/paginas-eje/contenido.mjs); la plantilla está en src/paginas/pagina-eje-modular/.
+import Plantilla from "../../../paginas/pagina-eje-modular/Plantilla.astro";
+import { PAGINAS_EJE } from "../../../lib/paginas-eje/contenido.mjs";
+export function getStaticPaths() {
+  return PAGINAS_EJE.map((p) => ({ params: { pagina: p.id }, props: { p } }));
+}
+---
+<Plantilla p={Astro.props.p} />
