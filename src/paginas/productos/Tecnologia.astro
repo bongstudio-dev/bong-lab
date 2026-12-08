@@ -1,0 +1,57 @@
+---
+// Tecnología y producción: el relato de la norma armado con el sistema. Tres condiciones numeradas, qué hace el producto en un
+// plano verde, y al pie la calidad y la cifra de producción. Íconos de la librería Profertil (Hugeicons) y colores de las familias
+// de etiquetas. Entra suave cuando llega a la vista: cada tarjeta sube y aparece, una detrás de otra. El estilo está en productos.css.
+interface Ic { ic: string }
+interface Props {
+  tec: {
+    intro: string;
+    requisitos: ({ t: string; b: string; color: string } & Ic)[];
+    resultado: { t: string } & Ic;
+    calidad: ({ t: string } & Ic)[];
+    produccion: { t: string; cifra: string; unidad: string; b: string } & Ic;
+  };
+  titulo?: string;
+}
+const { tec, titulo = "Tecnología y producción" } = Astro.props;
+const IC = Object.fromEntries(Object.entries(import.meta.glob("../../lib/iconos-arnox/*.svg", { query: "?raw", import: "default", eager: true }))
+  .map(([k, v]) => [k.split("/").pop().replace(".svg", ""), String(v).trim().replace("<svg ", '<svg aria-hidden="true" ')]));
+const COLOR = { azul: "--eb: var(--azul); --fo: var(--celeste)", verde: "--eb: var(--verde); --fo: var(--verde-claro)",
+  amarillo: "--eb: var(--amarillo); --fo: var(--naranja)", naranja: "--eb: var(--naranja); --fo: var(--terra)" };
+const IR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12h10M13 8l4 4-4 4"/></svg>';
+// Orden de entrada de cada pieza (--i): las tres condiciones, el plano verde, la calidad y la producción.
+const n = tec.requisitos.length;
+---
+<div class="pr-bloque pr-tec"><h2>{titulo}</h2>
+  <p class="pr-tec__intro">{tec.intro}</p>
+  <ol class="pr-tec__req">{tec.requisitos.map((r, i) => <li class="pr-tec__pieza" style={(COLOR[r.color] || "") + "; --i: " + i}>
+    <span class="pr-tec__ic"><Fragment set:html={IC[r.ic]} /></span>
+    <span class="pr-tec__n" aria-hidden="true">{i + 1}</span>
+    <span class="pr-tec__t">{r.t}</span><span class="pr-tec__b">{r.b}</span>
+  </li>)}</ol>
+  <div class="pr-tec__res pr-tec__pieza" style={"--i: " + n}>
+    <span class="pr-tec__ic"><Fragment set:html={IC[tec.resultado.ic]} /></span>
+    <p class="pr-tec__formula" aria-label="Óxidos de nitrógeno a nitrógeno y agua">NO<sub>x</sub><Fragment set:html={IR} />N<sub>2</sub> + H<sub>2</sub>O</p>
+    <p class="pr-tec__res-t">{tec.resultado.t}</p>
+  </div>
+  <div class="pr-tec__pie">
+    <ul class="pr-tec__cal pr-tec__pieza" style={"--i: " + (n + 1)}>{tec.calidad.map(c => <li><span class="pr-tec__ic"><Fragment set:html={IC[c.ic]} /></span><span>{c.t}</span></li>)}</ul>
+    <div class="pr-tec__prod pr-tec__pieza" style={"--i: " + (n + 2)}>
+      <span class="pr-tec__ic"><Fragment set:html={IC[tec.produccion.ic]} /></span>
+      <span class="pr-tec__t">{tec.produccion.t}</span>
+      <p class="pr-tec__cifra">{tec.produccion.cifra}<small>{tec.produccion.unidad}</small></p>
+      <p class="pr-tec__b">{tec.produccion.b}</p>
+    </div>
+  </div>
+</div>
+<script is:inline>
+  // Sin JavaScript el bloque se ve quieto. Con JavaScript espera escondido y entra la primera vez que asoma en pantalla.
+  (function (el) {
+    if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    el.classList.add("pr-tec--espera");
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { el.classList.add("pr-tec--dentro"); io.disconnect(); } });
+    }, { rootMargin: "0px 0px -12% 0px" });
+    io.observe(el);
+  })(document.currentScript.previousElementSibling);
+</script>
