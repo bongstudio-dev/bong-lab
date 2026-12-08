@@ -8,7 +8,7 @@
 
 .pf-campo-cab {
   position: relative; z-index: 1;
-  min-height: var(--pf-campo-alto, 70svh);
+  min-height: var(--pf-campo-alto, 55svh);
   padding: calc(var(--pf-barra-h, 64px) + 12px) 12px 88px;
 }
 .pf-campo-cab .pf-n-cab { width: min(100%, 1268px); margin-inline: auto; }

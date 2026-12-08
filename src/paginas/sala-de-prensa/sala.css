@@ -9,7 +9,7 @@ html { scrollbar-gutter: stable; scroll-padding-block: 150px 96px; }
 
 /* --- Cabecera: la de la Biblioteca (campo de Formas con tarjeta). La tarjeta suma el contacto de prensa. */
 #pf-campo { position: fixed; inset: 0; width: 100%; height: 100lvh; z-index: 0; display: block; pointer-events: none; }
-.pf-campo-cab { position: relative; z-index: 1; min-height: var(--pf-campo-alto, 70svh); padding: calc(var(--pf-barra-h, 64px) + 12px) 12px 88px; }
+.pf-campo-cab { position: relative; z-index: 1; min-height: var(--pf-campo-alto, 55svh); padding: calc(var(--pf-barra-h, 64px) + 12px) 12px 88px; }
 .pf-bh { display: grid; gap: 16px; justify-items: start; width: min(100%, 760px); margin-inline: auto;
   background: var(--pf-papel, #fff); border-radius: var(--radio-tarjeta, 24px); padding: 22px 20px 26px; }
 .pf-bh h1 { margin: 0; font: 600 2.1rem/1.02 var(--f-display); letter-spacing: -0.035em; color: var(--pf-campo-fondo, var(--azul)); /* el color del fondo del campo de la cabecera (campo.js lo deja en :root) */ text-wrap: balance; }

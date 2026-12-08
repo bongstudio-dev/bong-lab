@@ -72,7 +72,7 @@
   sec.appendChild(cab);
   sec.insertAdjacentHTML("beforeend", '<span class="pf-campo-seguir" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span>');
   main.parentNode.insertBefore(sec, main);
-  // Alto de la cabecera, en % de la pantalla: lo fija el CSS de cada página (70; Productos 74). ?alto=60 prueba otro (de 40 a 100)
+  // Alto de la cabecera, en % de la pantalla: 55 en todas las páginas (lo fija el CSS). ?alto=60 prueba otro (de 40 a 100)
   // y ?tweaker muestra un panel para moverlo en vivo.
   var alto = +Q.get("alto");
   if (alto) document.documentElement.style.setProperty("--pf-campo-alto", Math.max(40, Math.min(100, Math.round(alto))) + "svh");
