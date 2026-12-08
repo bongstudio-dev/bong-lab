@@ -68,7 +68,8 @@ export const PAGINAS_EJE = [
   {
     id: "quienes-somos", eje: "empresa", nombre: "Quiénes somos", forma: "flor", foto: PL + "15.webp",
     titulo: "Quiénes somos",
-    bajada: "Nuestro propósito es nutrir la tierra de forma sostenible para generar más y mejores alimentos para el mundo.",
+    bajada: "Somos la principal empresa argentina dedicada a la producción y comercialización de fertilizantes, insumos clave para una agricultura más eficiente y sostenible.",
+    nota: "Nos conforman Adecoagro (90%) y la Asociación de Cooperativas Argentinas, ACA (10%).",
     bloques: [
       { tipo: "filas", id: "que-hacemos", titulo: "Qué hacemos y hacia dónde vamos", items: [
         { t: "Qué hacemos", p: "Somos la principal empresa argentina dedicada a la producción y comercialización de fertilizantes, insumos clave para una agricultura más eficiente y sostenible. Nos conforman Adecoagro (90%) y la Asociación de Cooperativas Argentinas, ACA (10%).", f: PL + "17.webp" },

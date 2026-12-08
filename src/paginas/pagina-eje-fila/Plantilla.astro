@@ -33,6 +33,10 @@ const FLECHA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13
 const BAJAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v13M6 13l6 6 6-6"/></svg>';
 const icono = (n) => fs.readFileSync(path.join(process.cwd(), "src/lib/iconos-portadas", n + ".svg"), "utf8");
 const dos = (n) => String(n).padStart(2, "0");
+// El marcado del componente "Revelado con scroll": el texto entero para lectores de pantalla y las palabras partidas aparte.
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const revela = (t) => '<span class="pf-oculto">' + esc(t) + '</span><span aria-hidden="true">' +
+  String(t).trim().split(/\s+/).map((w) => '<span class="pf-sr__w"><span class="pf-sr__p">' + esc(w) + "</span></span>").join(" ") + "</span>";
 
 // Cada bloque pasa a tarjetas (con su tamaño) o queda como lista dentro del panel.
 function tarjetas(b) {
@@ -79,10 +83,13 @@ const url = new URL(Astro.url.pathname, Astro.site);
 
   <div class="pd-foto" aria-hidden="true"><img src={sitio(p.foto)} alt="" fetchpriority="high" /></div>
 
-  <main class="pd-panel" id="pd-panel" tabindex="-1">
-    <header class="pd-apertura pd-apertura--pagina">
+  <!-- El panel es la hoja de las demás secciones: al llegar sube un tramo corto y el título y la bajada se arman palabra por palabra
+       (compartido/entrada, la misma entrada que Productos o la Biblioteca). -->
+  <main class="pd-panel pf-hoja" id="pd-panel" tabindex="-1">
+    <header class="pd-apertura pd-apertura--pagina" id="pf-cab">
       <h1 class="pd-nombre">{p.titulo}</h1>
       <p class="pd-frase">{p.bajada}</p>
+      {p.nota && <p class="pd-nota">{p.nota}</p>}
     </header>
 
     {bloques.map((b) => (
@@ -102,13 +109,13 @@ const url = new URL(Astro.url.pathname, Astro.site);
                     <div class="pd-tarjeta__txt">
                       <div class="pd-tarjeta__arriba">
                         {x.icono && <span class="pd-tarjeta__ic" set:html={icono(x.icono)} />}
-                        {x.numero && <span class="pd-tarjeta__n">{x.numero}</span>}
-                        {x.titulo && !x.numero && <h3 class="pd-tarjeta__t">{x.titulo}</h3>}
+                        {x.numero && <span class="pd-tarjeta__n pd-revela" set:html={revela(x.numero)} />}
+                        {x.titulo && !x.numero && <h3 class="pd-tarjeta__t pd-revela" set:html={revela(x.titulo)} />}
                       </div>
                       <div class="pd-tarjeta__abajo">
-                        {x.titulo && x.numero && <h3 class="pd-tarjeta__t">{x.titulo}</h3>}
-                        {x.palabra && <p class="pd-tarjeta__palabra">{x.palabra}</p>}
-                        {x.texto && <p class="pd-tarjeta__p">{x.texto}</p>}
+                        {x.titulo && x.numero && <h3 class="pd-tarjeta__t pd-revela" set:html={revela(x.titulo)} />}
+                        {x.palabra && <p class="pd-tarjeta__palabra pd-revela" set:html={revela(x.palabra)} />}
+                        {x.texto && <p class="pd-tarjeta__p pd-revela" set:html={revela(x.texto)} />}
                         {x.enlace && (
                           <p class="pd-tarjeta__enlace">
                             <a href={x.enlace.href} target={x.enlace.externo ? "_blank" : undefined} rel={x.enlace.externo ? "noopener" : undefined}>{x.enlace.t}</a>
@@ -157,39 +164,94 @@ const url = new URL(Astro.url.pathname, Astro.site);
 
   {compJs && <script is:inline set:html={compJs}></script>}
   <script is:inline>
-    // Mide; el movimiento lo hace el CSS (animation-timeline) donde se puede, y esto solo donde no.
+    // Mide; el movimiento de la fila lo hace el CSS (animation-timeline) donde se puede, y esto solo donde no.
+    // Los textos de las tarjetas se revelan con el componente "Revelado con scroll", variante Sube (los mismos valores: de a líneas,
+    // cada línea sube desde atrás de su base, escalonado .12, sin opacidad inicial), pero atados al scroll de la fila: las tarjetas
+    // que se ven al clavarse la fila, mientras la fila sube; las que entran de costado, mientras su borde cruza la pantalla.
     (function () {
       var r = document.documentElement, barra = document.getElementById("pf-top"), panel = document.getElementById("pd-panel");
       var filas = [].slice.call(document.querySelectorAll(".pd-fila"));
       var conCss = CSS.supports("animation-timeline: view()");
       var quieto = matchMedia("(prefers-reduced-motion: reduce), (max-width: 860px)");
+      var reducido = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      function lim(x) { return Math.min(1, Math.max(0, x)); }
+      function sale(x) { return 1 - Math.pow(1 - x, 3); }
+      var TRAMO = .5, PASO = .12;
+
+      // Cada tarjeta: sus palabras y el renglón de cada una (primero los del título, después los del texto).
+      var tarjetas = [];
+      filas.forEach(function (f) {
+        [].forEach.call(f.querySelectorAll(".pd-tarjeta"), function (c) {
+          var envs = [].slice.call(c.querySelectorAll(".pd-revela .pf-sr__w"));
+          envs.forEach(function (w) { w.style.clipPath = "inset(-1em -1em -.15em -1em)"; w.firstChild.style.willChange = "opacity, transform"; });
+          tarjetas.push({ f: f, c: c, envs: envs, orden: [], cuenta: 1, ultimo: [] });
+        });
+      });
+      function renglones(t) {
+        var l = -1;
+        [].forEach.call(t.c.querySelectorAll(".pd-revela"), function (el) {
+          var top = -1e9;
+          [].forEach.call(el.querySelectorAll(".pf-sr__w"), function (w) {
+            var y = w.offsetTop; if (Math.abs(y - top) > 2) { l++; top = y; } t.orden[t.envs.indexOf(w)] = l;
+          });
+        });
+        t.cuenta = l + 1; t.ultimo = [];
+      }
+      function pintar(t, p) {
+        var at = p * (TRAMO + Math.max(0, t.cuenta - 1) * PASO);
+        t.envs.forEach(function (w, i) {
+          var x = lim((at - t.orden[i] * PASO) / TRAMO); if (x === t.ultimo[i]) return; t.ultimo[i] = x;
+          var rev = sale(x), q = w.firstChild;
+          q.style.opacity = x >= 1 ? "" : lim(rev * 1.25).toFixed(3);
+          q.style.transform = rev < 1 ? "translateY(" + ((1 - rev) * 100).toFixed(2) + "%) translateY(" + ((1 - rev) * .2).toFixed(3) + "em)" : "";
+        });
+      }
+
       function medir() {
         r.style.setProperty("--pf-barra-h", barra.offsetHeight + "px");
         filas.forEach(function (f) {
           var pista = f.querySelector(".pd-pista");
           var sobra = quieto.matches ? 0 : Math.max(0, Math.ceil(pista.scrollWidth - f.clientWidth));
           f.style.setProperty("--sobra", sobra + "px");
+          f._sobra = sobra;
           f.toggleAttribute("data-corre", sobra > 0);
         });
+        tarjetas.forEach(renglones);
         mover();
       }
       function mover() {
         barra.classList.toggle("pf-barra--solida", panel.getBoundingClientRect().top <= barra.offsetHeight);
-        if (conCss) return;
+        var V = innerHeight;
         filas.forEach(function (f) {
-          var pista = f.querySelector(".pd-pista");
-          if (!f.hasAttribute("data-corre")) { pista.style.transform = ""; return; }
-          var sobra = parseFloat(f.style.getPropertyValue("--sobra")) || 0;
-          var arriba = parseFloat(getComputedStyle(f.firstElementChild).top) || 0;
-          var t = Math.min(1, Math.max(0, (arriba - f.getBoundingClientRect().top) / sobra));
-          pista.style.transform = "translate3d(" + (-t * sobra) + "px,0,0)";
+          var pista = f.querySelector(".pd-pista"), sobra = f._sobra || 0, caja = f.getBoundingClientRect(), W = f.clientWidth;
+          var arriba = sobra ? parseFloat(getComputedStyle(f.firstElementChild).top) || 0 : 0;
+          var t = sobra ? lim((arriba - caja.top) / sobra) : 0;
+          if (!conCss) pista.style.transform = sobra ? "translate3d(" + (-t * sobra) + "px,0,0)" : "";
+          f._t = t; f._arriba = arriba; f._caja = caja; f._W = W; f._V = V;
+        });
+        if (reducido) return;
+        tarjetas.forEach(function (k) {
+          var f = k.f, sobra = f._sobra || 0, W = f._W, V = f._V, izq = k.c.offsetLeft - f._t * sobra, p;
+          if (!sobra) {
+            // Sin fila clavada (celular): mientras la tarjeta sube por la pantalla.
+            var top = k.c.getBoundingClientRect().top; p = lim((V * .92 - top) / (V * .5));
+          } else if (k.c.offsetLeft < W * .45) {
+            // Se ve al clavarse: mientras la fila sube hasta su lugar.
+            p = lim((V * .85 - f._caja.top) / Math.max(1, V * .85 - f._arriba));
+          } else {
+            // Entra de costado: mientras su borde izquierdo va del 70% al 35% del ancho.
+            p = lim((W * .7 - izq) / (W * .35));
+          }
+          pintar(k, p);
         });
       }
       medir();
       addEventListener("resize", medir);
       addEventListener("load", medir);
+      if (document.fonts) document.fonts.ready.then(medir);
       quieto.addEventListener("change", medir);
-      addEventListener("scroll", mover, { passive: true });
+      var pedido = false;
+      addEventListener("scroll", function () { if (!pedido) { pedido = true; requestAnimationFrame(function () { pedido = false; mover(); }); } }, { passive: true });
     })();
   </script>
 </Pagina>

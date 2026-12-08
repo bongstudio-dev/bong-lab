@@ -27,15 +27,21 @@ body { background: var(--pd-panel); }
 .pd-frase { grid-column: 2; margin: 0; max-width: 20em; font: 400 clamp(26px, 3.15vw, 44px)/1.17 var(--f-body); letter-spacing: -.02em;
   color: color-mix(in srgb, var(--pe-1) 80%, var(--pd-panel)); text-wrap: pretty; }
 .pd-frase--titulo { color: var(--pe-1); }
+.pd-nota { grid-column: 2; margin: clamp(16px, 1.5vw, 24px) 0 0; max-width: 34em; font: 400 clamp(17px, 1.85vw, 24px)/1.17 var(--f-body); letter-spacing: -.01em;
+  color: color-mix(in srgb, var(--pe-1) 80%, var(--pd-panel)); text-wrap: pretty; }
+/* La primera fila arranca más abajo: la apertura de la página queda sola en su pantalla. */
+.pd-apertura--pagina { padding-bottom: clamp(120px, 40vw, 600px); }
 .pd-bloque { padding-top: var(--pd-aire); scroll-margin-top: var(--pf-barra-h, 76px); }
 .pd-bloque > .pd-apertura { padding-top: 0; }
 .pd-bloque:first-of-type { padding-top: 0; }
 /* Antes de una fila la apertura queda cerca: el aire de arriba ya lo pone la fila al clavarse. */
-.pd-apertura:has(+ .pd-fila), .pd-apertura--pagina:has(+ .pd-bloque > .pf-oculto + .pd-fila) { padding-bottom: clamp(24px, 2.4vw, 40px); }
+.pd-apertura:has(+ .pd-fila) { padding-bottom: clamp(24px, 2.4vw, 40px); }
 
 /* --- Fila de tarjetas. Si sobra (data-corre), se clava y el scroll vertical la corre de costado --- */
 .pd-fila { --alto: min(calc(100svh - var(--pf-barra-h, 76px) - 2 * var(--pd-hueco)), 47.5vw); position: relative; }
-.pd-fila[data-corre] { view-timeline: --pd-fila block; view-timeline-inset: calc(var(--pf-barra-h, 76px) + var(--pd-hueco)) calc(100svh - var(--pf-barra-h, 76px) - var(--pd-hueco) - var(--alto)); }
+.pd-fila { view-timeline: --pd-fila block; }
+.pd-revela .pf-sr__w, .pd-revela .pf-sr__p { display: inline-block; }
+.pd-fila[data-corre] { view-timeline-inset: calc(var(--pf-barra-h, 76px) + var(--pd-hueco)) calc(100svh - var(--pf-barra-h, 76px) - var(--pd-hueco) - var(--alto)); }
 .pd-fila__pin { overflow: hidden; }
 .pd-fila[data-corre] .pd-fila__pin { position: sticky; top: calc(var(--pf-barra-h, 76px) + var(--pd-hueco)); height: var(--alto); }
 .pd-fila[data-corre] { height: calc(var(--alto) + var(--sobra, 0px)); }
@@ -96,7 +102,8 @@ body { background: var(--pd-panel); }
   .pd-panel { margin-top: 58svh; }
   .pd-apertura { grid-template-columns: minmax(0, 1fr); row-gap: 16px; padding-top: 36px; }
   .pd-nombre { padding-left: 0; }
-  .pd-frase { grid-column: 1; }
+  .pd-frase, .pd-nota { grid-column: 1; }
+  .pd-apertura--pagina { padding-bottom: 96px; }
   .pd-fila { --alto: min(calc(100svh - var(--pf-barra-h, 66px) - 120px), 560px); }
   .pd-tarjeta, .pd-fila[data-tam] .pd-tarjeta { width: 84vw; }
   .pd-tarjeta[data-foto] { flex-direction: column-reverse; }
