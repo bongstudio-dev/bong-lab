@@ -1,0 +1,195 @@
+---
+// Plantilla D de las páginas internas de cada eje: foto quieta, panel que sube y filas de tarjetas que corren de costado.
+//
+// De arriba abajo
+//   foto      la foto de la página, quieta detrás de todo (position: fixed). No lleva texto encima.
+//   panel     sube sobre la foto con las esquinas de arriba redondeadas y la va tapando.
+//   apertura  el nombre chico a la izquierda y la frase grande a la derecha. La primera es la de la página (h1 + bajada).
+//   fila      las tarjetas de un bloque en una fila. Si no entran en el ancho, la fila se clava y el scroll vertical
+//             la corre de costado hasta mostrar la última; después la página sigue.
+//   lista     lo que no es tarjeta (desplegables, documentos, personas, formulario) va en el panel, debajo de su apertura.
+//
+// Tarjeta: el título arriba, el texto abajo, aire en el medio. Si el contenido trae foto, va adentro a la derecha.
+// El color alterna dentro de cada fila: el del eje, tiza, el segundo del eje, tiza.
+import Pagina from "../../componentes/Pagina.astro";
+import Cabeza from "../../componentes/Cabeza.astro";
+import Simbolos from "../../componentes/Simbolos.astro";
+import Barra from "../../componentes/Barra.astro";
+import Pie from "../../componentes/Pie.astro";
+import { sitio } from "../../lib/productos";
+import { MENU } from "../../lib/sistema.mjs";
+import { conMarcado } from "../../lib/piezas.mjs";
+import { COLORES, PAGINAS_EJE } from "../../lib/paginas-eje/contenido.mjs";
+import CSS from "./pagina-eje-fila.css?raw";
+import fs from "node:fs";
+import path from "node:path";
+
+interface Props { p: (typeof PAGINAS_EJE)[number] }
+const { p } = Astro.props;
+const [c1, c2, tema] = COLORES[p.eje];
+const seccion = MENU.secciones.find((s) => s.id === p.eje);
+const portada = p.eje === "sostenibilidad" ? "portada-eje/" : "portada-eje/" + p.eje + "/";
+const FLECHA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const BAJAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v13M6 13l6 6 6-6"/></svg>';
+const icono = (n) => fs.readFileSync(path.join(process.cwd(), "src/lib/iconos-portadas", n + ".svg"), "utf8");
+const dos = (n) => String(n).padStart(2, "0");
+
+// Cada bloque pasa a tarjetas (con su tamaño) o queda como lista dentro del panel.
+function tarjetas(b) {
+  if (b.tipo === "filas") return { tam: "grande", items: b.items.map((x) => ({ titulo: x.t, texto: x.p, foto: x.f })) };
+  if (b.tipo === "cifras") return { tam: "media", items: b.items.map((x) => ({ numero: x.n, texto: x.t })) };
+  if (b.tipo === "secuencia") return { tam: "media", items: b.items.map((x, i) => ({ numero: x.n || dos(i + 1), titulo: x.t, texto: x.p })) };
+  if (b.tipo === "lista") return { tam: "media", items: b.items.map((x) => ({ icono: x.i, titulo: x.t, texto: x.p })) };
+  if (b.tipo === "valores") return { tam: "chica", items: b.items.map((x, i) => ({ numero: dos(i + 1), palabra: x })) };
+  if (b.tipo === "fichas" && b.variante === "contactos")
+    return { tam: "media", items: b.items.map((x) => ({ titulo: x.s, enlace: x, mas: x.mas })) };
+  return null;
+}
+
+const usados = new Map();
+function comp(id, datos) {
+  const r = conMarcado(id, datos);
+  if (!usados.has(id)) usados.set(id, r);
+  return r.html;
+}
+const bloques = p.bloques.map((b, i) => {
+  const t = tarjetas(b);
+  let html = "";
+  if (b.tipo === "desplegables") html = comp("desplegables", { variante: "libre", id: "pd-" + b.id, items: b.items });
+  if (b.tipo === "formulario") html = comp("formulario", { variante: b.variante, id: "pd-" + b.id, boton: "Pedir turno", gracias: b.gracias });
+  // El primer bloque de tarjetas sigue a la apertura de la página, como en el boceto: su título queda para lectores de pantalla.
+  return { ...b, fila: t, html, abre: i > 0 || !t };
+});
+const compCss = [...usados.values()].map((r) => r.css).join("\n");
+const compJs = [...usados.values()].map((r) => r.js).filter(Boolean).join("\n");
+const siguiente = p.cierre && (p.cierre.p ? "../" + p.cierre.p + "/" : sitio(p.cierre.r || portada));
+const css = compCss + "\n" + CSS + `\n:root { --pe-1: ${c1}; --pe-2: ${c2}; }`;
+const url = new URL(Astro.url.pathname, Astro.site);
+---
+<Pagina firma={{ nombre: "PROFERTIL · " + p.nombre.toUpperCase(), que: "Página interna del eje " + seccion.nombre + ".", contexto: "Prototipo de la plantilla D de páginas internas para la web de Profertil." }} transicion="biblioteca" css={css} entrada>
+  <Cabeza slot="head" titulo={p.titulo + " · Profertil"} descripcion={p.bajada} raiz="../../" temaColor={tema} alcance={{ seccion: p.eje, nombre: seccion.nombre }}>
+    <link rel="canonical" href={url} />
+    <link rel="preload" as="image" href={sitio(p.foto)} fetchpriority="high" />
+    <meta property="og:title" content={p.titulo} />
+    <meta property="og:description" content={p.bajada} />
+  </Cabeza>
+  <Simbolos />
+  <a class="pf-saltar" href="#pd-panel">Ir al contenido</a>
+  <Barra actual={p.eje} busca={{ etiqueta: "Buscar en el sitio", placeholder: "Buscá en Profertil" }} />
+
+  <div class="pd-foto" aria-hidden="true"><img src={sitio(p.foto)} alt="" fetchpriority="high" /></div>
+
+  <main class="pd-panel" id="pd-panel" tabindex="-1">
+    <header class="pd-apertura pd-apertura--pagina">
+      <h1 class="pd-nombre">{p.titulo}</h1>
+      <p class="pd-frase">{p.bajada}</p>
+    </header>
+
+    {bloques.map((b) => (
+      <section class="pd-bloque" id={b.id} data-tipo={b.tipo} aria-labelledby={b.id + "-t"}>
+        {b.abre
+          ? (b.linea
+            ? <div class="pd-apertura"><h2 class="pd-nombre" id={b.id + "-t"}>{b.titulo}</h2><p class="pd-frase">{b.linea}</p></div>
+            : <div class="pd-apertura"><h2 class="pd-frase pd-frase--titulo" id={b.id + "-t"}>{b.titulo}</h2></div>)
+          : <h2 class="pf-oculto" id={b.id + "-t"}>{b.titulo}</h2>}
+
+        {b.fila && (
+          <div class="pd-fila" data-tam={b.fila.tam}>
+            <div class="pd-fila__pin">
+              <ol class="pd-pista">
+                {b.fila.items.map((x, i) => (
+                  <li class="pd-tarjeta" data-color={["1", "tiza", "2", "tiza"][i % 4]} data-foto={x.foto ? "" : undefined}>
+                    <div class="pd-tarjeta__txt">
+                      <div class="pd-tarjeta__arriba">
+                        {x.icono && <span class="pd-tarjeta__ic" set:html={icono(x.icono)} />}
+                        {x.numero && <span class="pd-tarjeta__n">{x.numero}</span>}
+                        {x.titulo && !x.numero && <h3 class="pd-tarjeta__t">{x.titulo}</h3>}
+                      </div>
+                      <div class="pd-tarjeta__abajo">
+                        {x.titulo && x.numero && <h3 class="pd-tarjeta__t">{x.titulo}</h3>}
+                        {x.palabra && <p class="pd-tarjeta__palabra">{x.palabra}</p>}
+                        {x.texto && <p class="pd-tarjeta__p">{x.texto}</p>}
+                        {x.enlace && (
+                          <p class="pd-tarjeta__enlace">
+                            <a href={x.enlace.href} target={x.enlace.externo ? "_blank" : undefined} rel={x.enlace.externo ? "noopener" : undefined}>{x.enlace.t}</a>
+                            {x.mas && <a href={x.mas.href}>{x.mas.t}</a>}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                    {x.foto && <figure class="pd-tarjeta__foto"><img src={sitio(x.foto)} alt="" loading="lazy" /></figure>}
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
+        )}
+
+        {b.html && <div class="pd-lista"><Fragment set:html={b.html} /></div>}
+
+        {b.tipo === "fichas" && b.variante === "personas" && (
+          <ul class="pd-lista pd-personas">{b.items.map((x) => <li><h3>{x.t}</h3><p>{x.s}</p></li>)}</ul>
+        )}
+
+        {b.tipo === "docs" && (
+          <ul class="pd-lista pf-docs pd-docs">{b.items.map((d) => (
+            <li class="pf-doc" data-sin={d.u ? undefined : ""}>
+              <h3 class="pf-doc__t">{d.u ? <a href={d.u} target="_blank" rel="noopener">{d.t}</a> : d.t}</h3>
+              {d.u
+                ? <a class="pf-doc__d" href={d.u} target="_blank" rel="noopener" aria-label={"Descargar PDF: " + d.t}><Fragment set:html={BAJAR} /></a>
+                : <span class="pf-doc__d" aria-hidden="true"><Fragment set:html={BAJAR} /></span>}
+            </li>
+          ))}</ul>
+        )}
+      </section>
+    ))}
+
+    {p.cierre && (
+      <section class="pd-bloque pd-cierre" aria-label="Seguir">
+        <div class="pd-apertura">
+          <p class="pd-frase">{p.cierre.frase}</p>
+          <a class="pf-boton pf-boton--principal" href={siguiente}>{p.cierre.boton}<Fragment set:html={FLECHA} /></a>
+        </div>
+      </section>
+    )}
+  </main>
+  <Pie />
+
+  {compJs && <script is:inline set:html={compJs}></script>}
+  <script is:inline>
+    // Mide; el movimiento lo hace el CSS (animation-timeline) donde se puede, y esto solo donde no.
+    (function () {
+      var r = document.documentElement, barra = document.getElementById("pf-top"), panel = document.getElementById("pd-panel");
+      var filas = [].slice.call(document.querySelectorAll(".pd-fila"));
+      var conCss = CSS.supports("animation-timeline: view()");
+      var quieto = matchMedia("(prefers-reduced-motion: reduce), (max-width: 860px)");
+      function medir() {
+        r.style.setProperty("--pf-barra-h", barra.offsetHeight + "px");
+        filas.forEach(function (f) {
+          var pista = f.querySelector(".pd-pista");
+          var sobra = quieto.matches ? 0 : Math.max(0, Math.ceil(pista.scrollWidth - f.clientWidth));
+          f.style.setProperty("--sobra", sobra + "px");
+          f.toggleAttribute("data-corre", sobra > 0);
+        });
+        mover();
+      }
+      function mover() {
+        barra.classList.toggle("pf-barra--solida", panel.getBoundingClientRect().top <= barra.offsetHeight);
+        if (conCss) return;
+        filas.forEach(function (f) {
+          var pista = f.querySelector(".pd-pista");
+          if (!f.hasAttribute("data-corre")) { pista.style.transform = ""; return; }
+          var sobra = parseFloat(f.style.getPropertyValue("--sobra")) || 0;
+          var arriba = parseFloat(getComputedStyle(f.firstElementChild).top) || 0;
+          var t = Math.min(1, Math.max(0, (arriba - f.getBoundingClientRect().top) / sobra));
+          pista.style.transform = "translate3d(" + (-t * sobra) + "px,0,0)";
+        });
+      }
+      medir();
+      addEventListener("resize", medir);
+      addEventListener("load", medir);
+      quieto.addEventListener("change", medir);
+      addEventListener("scroll", mover, { passive: true });
+    })();
+  </script>
+</Pagina>

@@ -1,0 +1,111 @@
+/* Páginas internas de cada eje (plantilla D): foto quieta, panel que sube, filas de tarjetas que corren de costado.
+   Todo en DM Sans. El color del eje llega en --pe-1 y --pe-2. Medidas tomadas del boceto a 1280 de ancho. */
+
+:root { --titulo: var(--pe-1); --barra: var(--pe-1); --pd-m: clamp(16px, 3.1vw, 48px); --pd-aire: clamp(96px, 11vw, 168px);
+  --pd-panel: var(--bg); --pd-hueco: clamp(16px, 2.75vw, 40px); }
+body { background: var(--pd-panel); }
+.pf-barra--solida::before { box-shadow: none; }
+.pf-boton--principal { background: var(--pe-1); border-color: var(--pe-1); }
+.pf-boton svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pd-panel .pf-dp.pf-dp { --dp-color: var(--pe-1); }
+.pd-panel .pf-fo.pf-fo { --fo-color: var(--pe-1); }
+
+/* --- Foto quieta detrás de todo --- */
+.pd-foto { position: fixed; inset: 0 0 auto; height: 100lvh; z-index: 0; background: var(--pe-1); }
+.pd-foto img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* --- Panel que sube y la tapa --- */
+.pd-panel { position: relative; z-index: 1; margin-top: 66svh; padding-bottom: calc(var(--pd-aire) + var(--radio-tarjeta)); border-radius: var(--radio-tarjeta) var(--radio-tarjeta) 0 0;
+  background: var(--pd-panel); outline: none; }
+/* El pie se apoya sobre el panel: sus esquinas redondeadas muestran el panel, no la foto. */
+.pf-pie { position: relative; z-index: 2; margin-top: calc(-1 * var(--radio-tarjeta)); }
+
+/* --- Apertura: el nombre chico a la izquierda, la frase grande a la derecha --- */
+.pd-apertura { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); column-gap: var(--pd-hueco); align-items: start;
+  padding: clamp(40px, 4.3vw, 64px) var(--pd-m) clamp(48px, 6vw, 96px); }
+.pd-nombre { margin: 6px 0 0; padding-left: clamp(0px, 3.6vw, 48px); font: 600 clamp(17px, 1.6vw, 22px)/1.2 var(--f-body); letter-spacing: -.01em; color: var(--pe-1); }
+.pd-frase { grid-column: 2; margin: 0; max-width: 20em; font: 400 clamp(26px, 3.15vw, 44px)/1.17 var(--f-body); letter-spacing: -.02em;
+  color: color-mix(in srgb, var(--pe-1) 80%, var(--pd-panel)); text-wrap: pretty; }
+.pd-frase--titulo { color: var(--pe-1); }
+.pd-bloque { padding-top: var(--pd-aire); scroll-margin-top: var(--pf-barra-h, 76px); }
+.pd-bloque > .pd-apertura { padding-top: 0; }
+.pd-bloque:first-of-type { padding-top: 0; }
+/* Antes de una fila la apertura queda cerca: el aire de arriba ya lo pone la fila al clavarse. */
+.pd-apertura:has(+ .pd-fila), .pd-apertura--pagina:has(+ .pd-bloque > .pf-oculto + .pd-fila) { padding-bottom: clamp(24px, 2.4vw, 40px); }
+
+/* --- Fila de tarjetas. Si sobra (data-corre), se clava y el scroll vertical la corre de costado --- */
+.pd-fila { --alto: min(calc(100svh - var(--pf-barra-h, 76px) - 2 * var(--pd-hueco)), 47.5vw); position: relative; }
+.pd-fila[data-corre] { view-timeline: --pd-fila block; view-timeline-inset: calc(var(--pf-barra-h, 76px) + var(--pd-hueco)) calc(100svh - var(--pf-barra-h, 76px) - var(--pd-hueco) - var(--alto)); }
+.pd-fila__pin { overflow: hidden; }
+.pd-fila[data-corre] .pd-fila__pin { position: sticky; top: calc(var(--pf-barra-h, 76px) + var(--pd-hueco)); height: var(--alto); }
+.pd-fila[data-corre] { height: calc(var(--alto) + var(--sobra, 0px)); }
+.pd-pista { list-style: none; margin: 0; padding: 0 var(--pd-m); display: flex; gap: var(--pd-hueco); width: max-content; will-change: transform; }
+@supports (animation-timeline: view()) {
+  .pd-fila[data-corre] .pd-pista { animation: pd-correr linear both; animation-timeline: --pd-fila; animation-range: contain 0% contain 100%; }
+}
+@keyframes pd-correr { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(calc(-1 * var(--sobra, 0px)), 0, 0); } }
+
+/* Tarjeta: título arriba, texto abajo, aire en el medio. Ancho según el bloque. */
+.pd-tarjeta { --fondo: var(--pe-1); --txt: var(--tiza); flex: none; display: flex; gap: clamp(12px, 1.2vw, 16px); height: var(--alto);
+  width: calc(66.5vw - var(--pd-m)); padding: clamp(10px, 1.1vw, 14px); border-radius: var(--radio-tarjeta); background: var(--fondo); color: var(--txt); }
+.pd-fila[data-tam="media"] .pd-tarjeta { width: clamp(300px, 38vw, 620px); }
+.pd-fila[data-tam="chica"] .pd-tarjeta { width: clamp(260px, 28vw, 440px); }
+.pd-fila:not([data-corre]) .pd-pista:has(> :only-child) { width: auto; }
+.pd-fila:not([data-corre]) .pd-tarjeta:only-child { width: 100%; }
+.pd-tarjeta[data-color="tiza"] { --fondo: var(--tiza); --txt: var(--pe-1); }
+.pd-tarjeta[data-color="2"] { --fondo: var(--pe-2); }
+.pd-tarjeta__txt { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 32px;
+  padding: clamp(18px, 2.2vw, 34px) clamp(10px, 1.2vw, 20px) clamp(12px, 1.3vw, 20px); }
+.pd-tarjeta__arriba { display: flex; align-items: flex-start; gap: 16px; }
+.pd-tarjeta__abajo { display: grid; gap: 14px; }
+.pd-tarjeta__t { margin: 0; font: 600 clamp(17px, 1.6vw, 22px)/1.2 var(--f-body); letter-spacing: -.01em; }
+.pd-tarjeta__p { margin: 0; max-width: 31em; font: 400 clamp(17px, 2.05vw, 27px)/1.16 var(--f-body); letter-spacing: -.01em; opacity: .85; text-wrap: pretty; }
+.pd-fila[data-tam="media"] .pd-tarjeta__p { font-size: clamp(16px, 1.55vw, 22px); line-height: 1.25; }
+.pd-tarjeta__n { font: 400 clamp(48px, 6vw, 96px)/.9 var(--f-body); letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
+.pd-tarjeta__palabra { margin: 0; font: 400 clamp(28px, 3vw, 44px)/1.05 var(--f-body); letter-spacing: -.03em; }
+.pd-tarjeta__ic { display: grid; place-items: center; width: 56px; height: 56px; border-radius: var(--radio-control); background: var(--txt); color: var(--fondo); }
+.pd-tarjeta__ic svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.pd-tarjeta__enlace { margin: 0; display: grid; gap: 6px; font: 400 clamp(18px, 1.8vw, 26px)/1.2 var(--f-body); letter-spacing: -.015em; }
+.pd-tarjeta__enlace a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; overflow-wrap: anywhere; }
+/* La foto va adentro, a la derecha, con su propio radio. */
+.pd-tarjeta__foto { flex: none; width: 28.3%; margin: 0; overflow: hidden; border-radius: calc(var(--radio-tarjeta) - 10px); background: color-mix(in srgb, var(--txt) 14%, var(--fondo)); }
+.pd-tarjeta__foto img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* --- Lo que no es tarjeta va en el panel, alineado con la frase --- */
+.pd-lista { margin: 0 var(--pd-m) 0 calc(var(--pd-m) + (100% - 2 * var(--pd-m) - var(--pd-hueco)) * .4 + var(--pd-hueco)); }
+.pd-personas { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--pd-hueco); border-top: 1px solid var(--line); }
+.pd-personas li { padding: 18px 0 20px; border-bottom: 1px solid var(--line); }
+.pd-personas h3 { margin: 0 0 4px; font: 500 var(--texto-destacado)/1.25 var(--f-body); color: var(--ink); }
+.pd-personas p { margin: 0; font-size: var(--texto-chico); color: var(--ink-2); }
+.pd-docs .pf-doc { grid-template-columns: minmax(0, 1fr) 36px; }
+.pd-docs .pf-doc__t { color: var(--ink); }
+.pd-docs .pf-doc[data-sin] .pf-doc__d { opacity: .35; }
+
+/* --- Cierre --- */
+.pd-cierre .pd-apertura { row-gap: 32px; }
+.pd-cierre .pf-boton { grid-column: 2; justify-self: start; }
+
+/* --- Celular, o con movimiento reducido: la fila se pasa con el dedo y no se clava --- */
+@media (max-width: 860px), (prefers-reduced-motion: reduce) {
+  .pd-fila__pin { overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--pd-m); scrollbar-width: none; }
+  .pd-fila__pin::-webkit-scrollbar { display: none; }
+  .pd-tarjeta { scroll-snap-align: start; }
+}
+@media (max-width: 860px) {
+  :root { --pd-aire: 80px; --pd-m: 20px; --pd-hueco: 12px; }
+  .pd-panel { margin-top: 58svh; }
+  .pd-apertura { grid-template-columns: minmax(0, 1fr); row-gap: 16px; padding-top: 36px; }
+  .pd-nombre { padding-left: 0; }
+  .pd-frase { grid-column: 1; }
+  .pd-fila { --alto: min(calc(100svh - var(--pf-barra-h, 66px) - 120px), 560px); }
+  .pd-tarjeta, .pd-fila[data-tam] .pd-tarjeta { width: 84vw; }
+  .pd-tarjeta[data-foto] { flex-direction: column-reverse; }
+  .pd-tarjeta__foto { width: 100%; height: 42%; }
+  .pd-tarjeta__p { font-size: 17px; line-height: 1.3; }
+  .pd-lista { margin-left: var(--pd-m); }
+  .pd-personas { grid-template-columns: minmax(0, 1fr); }
+  .pd-cierre .pf-boton { grid-column: 1; }
+}
+
+/* Todo en DM Sans, también los componentes de la librería que vienen con la tipografía de titulares. */
+.pd-lista :is(h3, summary, button, label, .pf-doc__t) { font-family: var(--f-body); letter-spacing: -.005em; }
