@@ -6,7 +6,7 @@
 /* Escala: el diseño es de 1440 de ancho. Hasta ahí los tamaños son los del diseño (y bajan por tramos en tablet y
    celular); desde 1440 todo crece en proporción al ancho, sin tope, como una página editorial: los textos en vw y las
    medidas fijas en --u, que vale 1px hasta 1440 y después 1/1440 del ancho. */
-:root { --titulo: var(--pe-1); --barra: var(--pe-1); --u: max(1px, 100vw / 1440); --pq-m: calc(32 * var(--u)); --pq-g: calc(16 * var(--u)); --pq-aire: max(96px, 13.9vw);
+:root { --pq-barra-vista: var(--pf-barra-h, 76px); --titulo: var(--pe-1); --barra: var(--pe-1); --u: max(1px, 100vw / 1440); --pq-m: calc(32 * var(--u)); --pq-g: calc(16 * var(--u)); --pq-aire: max(96px, 13.9vw);
   --pq-radio: calc(40 * var(--u)); --pq-tope: calc(var(--pf-barra-h, 76px) + calc(32 * var(--u))); }
 body { background: var(--bg); }
 .pf-barra--solida::before { box-shadow: none; }
@@ -213,9 +213,14 @@ body { background: var(--bg); }
   .pq-hitos, .pq-equipo { row-gap: 8px; }
   /* En una columna, el título de la sección queda fijo arriba, debajo de la barra, con el fondo de la página: lo que
      sigue pasa por debajo. La pila de años arranca debajo del título (--pq-tope). */
+  /* Se pega en --pq-barra-vista: el alto de la barra, o 0 cuando se esconde (variante ?esconde), así entre la barra
+     y el título nunca queda un hueco por donde asome lo que pasa por debajo. */
   .pq-fijo { grid-column: 1 / -1; z-index: 3; margin-inline: calc(var(--pq-m) * -1); padding: 16px var(--pq-m); background: var(--bg); }
-  @media (prefers-reduced-motion: no-preference) { .pq-fijo { position: sticky; top: var(--pf-barra-h, 76px); } }
-  .pq-hitos { --pq-tope: calc(var(--pf-barra-h, 76px) + 26px + 32px); }
+  @media (prefers-reduced-motion: no-preference) {
+    .pq-fijo { position: sticky; top: var(--pq-barra-vista); transition: top .4s cubic-bezier(.3, 0, .15, 1); }
+    .pq-hito { transition: top .4s cubic-bezier(.3, 0, .15, 1); }
+  }
+  .pq-hitos { --pq-tope: calc(var(--pq-barra-vista) + 26px + 32px); }
   .pq-hitos__lista, .pq-equipo__lista { grid-column: 1 / -1; }
   .pq-frase, .pq-nota { grid-column: 2 / 5; }
 }
@@ -261,4 +266,5 @@ body { background: var(--bg); }
 /* Variante ?esconde: la barra sube y se va al bajar (la clase la pone el JS según el sentido del scroll). */
 :root[data-barra="esconde"] .pf-barra { transition: transform .4s cubic-bezier(.3, 0, .15, 1); }
 :root[data-barra="esconde"] .pf-barra.pq-barra--fuera:not(:has(.pf-buscando, :focus-visible)) { transform: translateY(-100%); }
+:root.pq-sin-barra { --pq-barra-vista: 0px; }
 @media (prefers-reduced-motion: reduce) { :root[data-barra="esconde"] .pf-barra { transition: none; } }
