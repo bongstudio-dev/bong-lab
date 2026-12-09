@@ -208,10 +208,14 @@ body { background: var(--bg); }
   .pe-cf__lista .pf-boton-color:hover { background: color-mix(in srgb, var(--pe-1) 72%, var(--ink)); }
 }
 
-/* --- Tablet: el título de sección arriba del contenido --- */
+/* --- Tablet y celular: el título de sección arriba del contenido --- */
 @media (max-width: 1024px) {
-  .pq-hitos, .pq-equipo { row-gap: 40px; }
-  .pq-fijo { grid-column: 1 / -1; position: static !important; }
+  .pq-hitos, .pq-equipo { row-gap: 8px; }
+  /* En una columna, el título de la sección queda fijo arriba, debajo de la barra, con el fondo de la página: lo que
+     sigue pasa por debajo. La pila de años arranca debajo del título (--pq-tope). */
+  .pq-fijo { grid-column: 1 / -1; z-index: 3; margin-inline: calc(var(--pq-m) * -1); padding: 16px var(--pq-m); background: var(--bg); }
+  @media (prefers-reduced-motion: no-preference) { .pq-fijo { position: sticky; top: var(--pf-barra-h, 76px); } }
+  .pq-hitos { --pq-tope: calc(var(--pf-barra-h, 76px) + 26px + 32px); }
   .pq-hitos__lista, .pq-equipo__lista { grid-column: 1 / -1; }
   .pq-frase, .pq-nota { grid-column: 2 / 5; }
 }
