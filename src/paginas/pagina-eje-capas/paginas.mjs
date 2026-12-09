@@ -3,6 +3,8 @@
 //
 // hero     la foto del encabezado (escritorio y celular), desde /profertil/.
 // fotos    la foto de cada tarjeta de un bloque "filas", por título de la tarjeta.
+// hitos    la foto de cada año de la historia, por año.
+// cortes   en escritorio, la palabra después de la que pasa de renglón el texto de cada año, por año (ajuste a ojo).
 // sin      ids de bloques que esta página no lleva en la plantilla E.
 // cierre   las Formas y las fotos de "Seguí explorando": las de las columnas del cierre de la portada del eje.
 // formas   la Forma de una columna de "Seguí explorando" distinta a la de la portada, por título (una con más cuerpo).
@@ -12,6 +14,8 @@ export const CAPAS = {
   "quienes-somos": {
     hero: M + "hero.webp", heroChica: M + "hero-chica.webp",
     fotos: { "Qué hacemos": M + "que-hacemos.webp", "Hacia dónde vamos": M + "hacia-donde-vamos.webp" },
+    hitos: { "2001": M + "hito-2001.webp", "2012": M + "hito-2012.webp", "2015": M + "hito-2015.webp", "2019": M + "hito-2019.webp", "2026": M + "hito-2026.webp" },
+    cortes: { "2001": "abrimos", "2012": "Puerto", "2015": "ampliación", "2026": "renovamos" },
     sin: ["valores"],
     formas: { "Personas, Cultura y Tecnología": "plantas" },
   },

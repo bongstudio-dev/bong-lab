@@ -36,7 +36,7 @@ import fs from "node:fs";
 import path from "node:path";
 import CSS from "./pagina-eje-capas.css?raw";
 
-interface Props { p: (typeof PAGINAS_EJE)[number]; e: { hero: string; heroChica?: string; fotos?: Record<string, string>; sin?: string[]; formas?: Record<string, string> } }
+interface Props { p: (typeof PAGINAS_EJE)[number]; e: { hero: string; heroChica?: string; fotos?: Record<string, string>; hitos?: Record<string, string>; cortes?: Record<string, string>; sin?: string[]; formas?: Record<string, string> } }
 const { p, e } = Astro.props;
 const [c1, c2, tema] = COLORES[p.eje];
 const seccion = MENU.secciones.find((s) => s.id === p.eje);
@@ -56,8 +56,14 @@ function palabras(t) {
   }
   return out;
 }
-const revela = (t) => '<span class="pf-oculto">' + esc(t) + '</span><span class="pq-rv__ws" aria-hidden="true">' +
-  palabras(t).map((w, i) => '<span class="pq-rv__w" style="--i: ' + i + '"><span class="pq-rv__p">' + esc(w) + "</span></span>").join(" ") + "</span>";
+// corte: la palabra después de la que el texto pasa de renglón en escritorio (ajuste a ojo de un texto puntual; en
+// celular no corta). Va como un elemento aparte entre palabras, no como <br>, para que el revelado siga funcionando.
+const revela = (t, corte) => { let hecho = false; return '<span class="pf-oculto">' + esc(t) + '</span><span class="pq-rv__ws" aria-hidden="true">' +
+  palabras(t).map((w, i) => {
+    const pal = '<span class="pq-rv__w" style="--i: ' + i + '"><span class="pq-rv__p">' + esc(w) + "</span></span>";
+    if (!hecho && corte && w.split(/\s/).pop() === corte) { hecho = true; return pal + '<span class="pq-rv__corte"></span>'; }
+    return pal;
+  }).join(" ") + "</span>"; };
 
 const TIPOS = ["filas", "secuencia", "fichas"];
 const bloques = p.bloques.filter((b) => !(e.sin || []).includes(b.id));
@@ -180,7 +186,8 @@ const url = new URL(Astro.url.pathname, Astro.site);
                   {x.tipo && <span class="pq-hito__tipo">{x.tipo}</span>}
                   <span class="pq-hito__n pq-rv" set:html={revela(x.n)} />
                   {x.icono && <span class="pq-hito__i" set:html={iconoHistoria(x.icono)} />}
-                  <p class="pq-hito__p pq-rv" set:html={revela(x.p)} />
+                  <p class="pq-hito__p pq-rv" set:html={revela(x.p, e.cortes && e.cortes[x.n])} />
+                  {e.hitos && e.hitos[x.n] && <figure class="pq-marco pq-hito__foto"><img src={sitio(e.hitos[x.n])} alt="" loading="lazy" /></figure>}
                 </li>
               ))}
             </ol>
