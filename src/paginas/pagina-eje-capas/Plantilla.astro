@@ -182,7 +182,7 @@ const url = new URL(Astro.url.pathname, Astro.site);
             <h2 class="pq-titulo pq-fijo pq-rv" id={b.id + "-t"} set:html={revela(b.titulo)} />
             <ul class="pq-equipo__lista">
               {b.items.map((x, i) => (
-                <li class="pq-persona" style={"--n: " + (i % 3)}>
+                <li class="pq-persona" style={"--n: " + (i % 4)}>
                   <div class="pq-persona__grupo">
                     {x.f && <figure class="pq-marco pq-persona__foto" data-provisoria={x.provisoria ? "" : undefined}><img src={sitio(x.f)} alt="" loading="lazy" /></figure>}
                     <h3 class="pq-persona__t pq-rv" set:html={revela(x.t)} />

@@ -62,6 +62,8 @@ body { background: var(--bg); }
 .pq-bloque { scroll-margin-top: var(--pf-barra-h, 76px); }
 .pq-bloque + .pq-bloque { margin-top: var(--pq-aire); }
 .pq-titulo { margin: 0; font: 600 max(26px, 2.22vw)/1 var(--f-display); letter-spacing: -.03em; color: var(--pe-1); text-wrap: balance; }
+/* Los títulos de sección fijos, del tamaño del título de las cards ("Qué hacemos"). */
+.pq-titulo.pq-fijo { font-size: calc(24 * var(--u)); }
 /* Los títulos de sección quedan fijos en la columna 1 mientras pasa el contenido: dos planos. */
 .pq-fijo { grid-column: 1; align-self: start; }
 @media (prefers-reduced-motion: no-preference) and (min-height: 480px) { .pq-fijo { position: sticky; top: var(--pq-tope); } }
@@ -147,10 +149,10 @@ body { background: var(--bg); }
 /* --- Personas: título fijo a la izquierda y tarjetas en las columnas 2 a 4. Cada tarjeta sube entera, atada al scroll,
    de izquierda a derecha (la lógica de las columnas del cierre de la portada de eje), y el retrato se desliza en su marco. --- */
 .pq-equipo { align-items: start; }
-.pq-equipo__lista { grid-column: 2 / 5; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(48 * var(--u)) var(--pq-g); }
-.pq-persona__foto { aspect-ratio: 332 / 400; margin-bottom: calc(20 * var(--u)); border-radius: calc(24 * var(--u)); }
-.pq-persona__t { margin: 0; font: 600 max(20px, 1.67vw)/1.08 var(--f-display); letter-spacing: -.02em; color: var(--ink); text-wrap: balance; }
-.pq-persona__s { margin: calc(4 * var(--u)) 0 0; font: 400 max(15px, 1.18vw)/1.41 var(--f-body); color: var(--ink-2); }
+.pq-equipo__lista { grid-column: 2 / 5; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(40 * var(--u)) var(--pq-g); }
+.pq-persona__foto { aspect-ratio: 332 / 400; margin-bottom: calc(16 * var(--u)); border-radius: calc(20 * var(--u)); }
+.pq-persona__t { margin: 0; font: 600 calc(18 * var(--u))/1.1 var(--f-display); letter-spacing: -.02em; color: var(--ink); text-wrap: balance; }
+.pq-persona__s { margin: calc(4 * var(--u)) 0 0; font: 400 calc(15 * var(--u))/1.4 var(--f-body); color: var(--ink-2); }
 .pq-persona__s { --rv-desde: 7svh; }
 @keyframes pq-sube-col { from { translate: 0 var(--sube); } }
 @media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
@@ -222,7 +224,7 @@ body { background: var(--bg); }
     .pq-fijo { position: sticky; top: var(--pq-barra-vista); transition: top .4s cubic-bezier(.3, 0, .15, 1); }
     .pq-hito { transition: top .4s cubic-bezier(.3, 0, .15, 1); }
   }
-  .pq-hitos { --pq-tope: calc(var(--pq-barra-vista) + 26px + 32px); }
+  .pq-hitos { --pq-tope: calc(var(--pq-barra-vista) + 24px + 32px); }
   .pq-hitos__lista, .pq-equipo__lista { grid-column: 1 / -1; }
   .pq-frase, .pq-nota { grid-column: 2 / 5; }
 }
@@ -251,8 +253,8 @@ body { background: var(--bg); }
   .pq-persona { --n: 0 !important; }
   .pq-persona:nth-child(even) { --n: 1 !important; }
   .pq-persona__foto { border-radius: 18px; margin-bottom: 12px; }
-  .pq-persona__t { font-size: 18px; }
-  .pq-persona__s { font-size: 14px; }
+  .pq-persona__t { font-size: 16px; }
+  .pq-persona__s { font-size: 13px; }
   /* El cierre en celular: un mazo. Cada columna es una tarjeta que se pega debajo del menú, un poco más abajo que la anterior. */
   .pq-cierre { --cf-alto: 36svh; --cf-ancho: 64vw; }
   .pe-cf__lista { --cf-tope: 76px; --cf-canto: 12px; --cf-tarjeta: 78svh; grid-auto-flow: row; min-height: 0; }
@@ -276,7 +278,7 @@ body { background: var(--bg); }
    debajo del título como un índice: cada año sube y tapa el cuerpo del anterior, que deja a la vista solo su cabecera.
    Misma mecánica que la Lista apilada (--alto, --canto), con --canto del alto de la cabecera. --- */
 :root[data-historia="linea"] .pq-hitos { --alto: 64svh; --canto: calc(max(28px, 2.22vw) + 40 * var(--u)); row-gap: 0;
-  --pq-tope: calc(var(--pq-barra-vista) + max(26px, 2.22vw) + 40 * var(--u)); }
+  --pq-tope: calc(var(--pq-barra-vista) + 64 * var(--u)); }
 :root[data-historia="linea"] .pq-hitos > .pq-fijo { grid-column: 1 / -1; z-index: 3; margin-inline: calc(var(--pq-m) * -1);
   padding: calc(20 * var(--u)) var(--pq-m); background: var(--bg); }
 :root[data-historia="linea"] .pq-hitos__lista { grid-column: 1 / -1; }
@@ -301,7 +303,7 @@ body { background: var(--bg); }
   }
 }
 @media (max-width: 760px) {
-  :root[data-historia="linea"] .pq-hitos { --alto: 66svh; --canto: 60px; --pq-tope: calc(var(--pq-barra-vista) + 26px + 32px); }
+  :root[data-historia="linea"] .pq-hitos { --alto: 66svh; --canto: 60px; --pq-tope: calc(var(--pq-barra-vista) + 24px + 32px); }
   :root[data-historia="linea"] .pq-hitos > .pq-fijo { padding: 16px var(--pq-m); }
   :root[data-historia="linea"] .pq-hito { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: var(--canto) auto 1fr; column-gap: 16px; }
   /* En celular el año va primero, así los años quedan alineados aunque el tipo cambie de largo. */
