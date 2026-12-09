@@ -87,7 +87,8 @@ body { background: var(--bg); }
 }
 
 /* --- Foto en su marco: se desliza adentro más lenta que el marco (parallax interno, view-timeline del marco) --- */
-.pq-marco { position: relative; margin: 0; overflow: clip; background: color-mix(in srgb, var(--pe-1) 30%, var(--bg)); }
+/* overflow: hidden y no clip: en Safari de iPhone la foto que se mueve va en una capa propia y clip con radio no la recorta. */
+.pq-marco { position: relative; margin: 0; overflow: hidden; background: color-mix(in srgb, var(--pe-1) 30%, var(--bg)); }
 .pq-marco img { position: absolute; left: 0; top: -8%; width: 100%; height: 116%; object-fit: cover; }
 @keyframes pq-marco { from { translate: 0 -6.5%; } to { translate: 0 6.5%; } }
 @media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
@@ -305,6 +306,26 @@ body { background: var(--bg); }
   .pq-frase, .pq-nota { grid-column: 2 / 5; }
 }
 
+/* El fondo de los títulos fijos (y su extensión hacia arriba en celular) no puede tapar las esquinas redondeadas de la
+   hoja sobre el hero ni de la sección que sube con Se apila: el título arranca a 16-20 de ese borde y su rectángulo
+   cortaba la curva. Recortarlo no alcanza (en Safari de iPhone el título fijo va en una capa propia y el radio no lo
+   recorta), así que el título va sin fondo mientras está en su lugar, sobre el fondo de su propia sección, y lo toma
+   recién cuando el borde de la sección y su radio ya pasaron debajo de la barra. Atado al scroll de la sección que
+   contiene al título, contra el borde de arriba de la pantalla (no depende del alto de la ventana). */
+@keyframes pq-titulo-sin-fondo { from { background-color: transparent; } }
+@keyframes pq-sin-extension { from { opacity: 0; } }
+@media (max-width: 1024px) and (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
+  /* --pq-borde: cuánto tiene que pasar la sección por debajo de la barra para que su radio quede tapado (la hoja empieza
+     en la apertura; la sección que sube con Se apila, --pq-m antes que los años). Donde no hay radio, 0. */
+  .pq-apertura, .pq-hitos, .pq-equipo, .pq-cierre { view-timeline: --pq-titulo block; --pq-borde: 0px; }
+  .pq-apertura { --pq-borde: var(--pq-radio); }
+  :root[data-salida="apila"] .pq-bloque--filas + .pq-bloque > .pq-hitos { --pq-borde: calc(var(--pq-radio) - var(--pq-m)); }
+  :is(.pq-fijo, .pq-cierre__t), :is(.pq-fijo, .pq-cierre__t)::before { animation-timing-function: steps(1, end); animation-fill-mode: both;
+    animation-timeline: --pq-titulo; animation-range: cover 0% exit-crossing calc(var(--pq-borde) - var(--pq-barra-vista)); }
+  :is(.pq-fijo, .pq-cierre__t) { animation-name: pq-titulo-sin-fondo; }
+  :is(.pq-fijo, .pq-cierre__t)::before { animation-name: pq-sin-extension; }
+} }
+
 /* --- Celular --- */
 @media (min-width: 761px) { .pq-bloque--filas { --pq-m: var(--pq-azul-r); } }
 @media (max-width: 760px) {
@@ -353,8 +374,6 @@ body { background: var(--bg); }
   /* El fondo de los títulos fijos sigue para arriba, por debajo de la barra: si la barra cambia de alto (al pasar a sólida,
      o la del navegador en el iPhone) no queda una tira por donde se ve lo que pasa detrás. La barra va encima y lo tapa. */
   :is(.pq-fijo, .pq-cierre__t)::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 48px; background: var(--bg); pointer-events: none; }
-  /* Ese fondo no puede asomar por encima de la sección que sube con radio (Se apila): la sección recorta con su forma.
-     overflow: clip no crea un contenedor de scroll, así que los títulos y años fijos siguen pegándose. */
   :root[data-salida="apila"] .pq-bloque--filas + .pq-bloque { overflow: clip; }
   .pe-cf__lista { --cf-tope: calc(var(--pq-barra-vista) + 56px); --cf-canto: 12px; --cf-tarjeta: 58svh; grid-auto-flow: row; min-height: 0; margin-top: 8px; }
   .pe-cf__item { min-height: var(--cf-tarjeta); background: var(--bg); }
