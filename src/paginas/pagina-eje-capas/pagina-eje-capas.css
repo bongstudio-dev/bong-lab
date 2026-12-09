@@ -7,7 +7,9 @@
    celular); desde 1440 todo crece en proporción al ancho, sin tope, como una página editorial: los textos en vw y las
    medidas fijas en --u, que vale 1px hasta 1440 y después 1/1440 del ancho. */
 :root { --pq-barra-vista: var(--pf-barra-h, 76px); --titulo: var(--pe-1); --barra: var(--pe-1); --u: max(1px, 100vw / 1440); --pq-m: calc(32 * var(--u)); --pq-g: calc(16 * var(--u)); --pq-aire: max(96px, 13.9vw);
-  --pq-radio: calc(40 * var(--u)); --pq-tope: calc(var(--pf-barra-h, 76px) + calc(32 * var(--u))); }
+  /* Radios del sistema: --radio-tarjeta para las superficies (hoja, bloque azul) y --radio-media para todas las fotos.
+     Hasta 1440 son los tokens tal cual; desde ahí escalan con el resto de la página. */
+  --pq-radio: max(var(--radio-tarjeta, 26px), calc(26 * var(--u))); --pq-radio-foto: max(var(--radio-media, 19px), calc(19 * var(--u))); --pq-tope: calc(var(--pf-barra-h, 76px) + calc(32 * var(--u))); }
 body { background: var(--bg); }
 .pf-barra--solida::before { box-shadow: none; }
 
@@ -82,13 +84,15 @@ body { background: var(--bg); }
 } }
 
 /* --- Filas (bloque azul): cards de foto y texto. Foto en las columnas 1 y 2, texto en la 3 y la 4 que recorre el alto
-   de su foto (sticky cards). Adentro del marco, el paralaje de las portadas de eje: la foto es 130% del marco y recorre
+   de su foto (sticky cards). Adentro del marco, el paralaje de las portadas de eje: la foto es 150% del marco y recorre
    ese sobrante entero, de un borde al otro, mientras el marco cruza la pantalla (en celular, 120%). --- */
 .pq-bloque--filas { padding-block: var(--pq-m); border-radius: var(--pq-radio); background: var(--pe-1); color: var(--tiza); }
 .pq-filas { list-style: none; margin: 0; padding: 0; display: grid; row-gap: var(--pq-m); }
 .pq-fila { align-items: start; }
-.pq-fila__foto { grid-column: 1 / 3; aspect-ratio: 647 / 720; border-radius: calc(32 * var(--u)); }
-.pq-fila__foto img { --sobra: 15%; --viaje: 11.54%; top: calc(var(--sobra) * -1); height: calc(100% + 2 * var(--sobra)); }
+.pq-fila__foto { grid-column: 1 / 3; aspect-ratio: 647 / 720; border-radius: var(--pq-radio-foto); }
+.pq-fila__foto img { --sobra: 25%; --viaje: 16.67%; top: calc(var(--sobra) * -1); height: calc(100% + 2 * var(--sobra)); }
+@keyframes pq-foto-entra { from { translate: 0 calc(200 * var(--u)); } }
+@keyframes pq-foto-entra-m { from { translate: 0 96px; } }
 @keyframes pq-foto-fila { from { translate: 0 calc(var(--viaje) * -1); } to { translate: 0 var(--viaje); } }
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) { .pq-fila__foto img { animation-name: pq-foto-fila; } }
@@ -101,26 +105,29 @@ body { background: var(--bg); }
   .pq-fila:nth-child(even) .pq-fila__txt { grid-column: 1 / 3; grid-row: 1; }
 }
 /* Se apila (la de siempre; ?sin-apila, la anterior): la Transición de sección "Se apila" de la librería, sin sombra, cuando se va el bloque azul. El azul se queda
-   quieto al llegar su borde de abajo al de la pantalla (sticky con el alto que mide el JS) y lo de adentro se achica (sin oscurecerse;
+   quieto al llegar su borde de abajo al de la pantalla (baja lo mismo que se scrollea, sin medir su alto) y lo de adentro se achica (sin oscurecerse;
    el fondo azul queda a todo el ancho) mientras la
-   sección siguiente sube encima con las esquinas redondeadas, que se cierran al taparlo. Atado al scroll por CSS: el avance
+   sección siguiente sube encima con las esquinas redondeadas (fijas, sin animar). Atado al scroll por CSS: el avance
    es el recorrido de la sección siguiente desde que asoma abajo hasta que llega arriba. */
 /* Tapado del todo, el azul se esconde: sigue pegado hasta el final del panel y si no se vería detrás de las secciones de
    después, que no tienen fondo. visibility cambia recién en el final del tramo (y vuelve si se sube). */
 @keyframes pq-se-apila { to { scale: .92; } }
 @keyframes pq-se-va { to { visibility: hidden; } }
-@keyframes pq-tapa { from { border-radius: var(--pq-radio) var(--pq-radio) 0 0; } to { border-radius: 0; } }
+@keyframes pq-quieto { to { translate: 0 100svh; } }
 @media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
   :root[data-salida="apila"] .pq-panel { timeline-scope: --pq-tapa; }
-  :root[data-salida="apila"] .pq-bloque--filas { position: sticky; top: calc(100svh - var(--pq-filas-h, 100svh));
-    animation: pq-se-va linear both; animation-timeline: --pq-tapa; animation-range: cover 0% cover 100svh; }
+  :root[data-salida="apila"] .pq-bloque--filas {
+    animation: pq-quieto linear both, pq-se-va linear both; animation-timeline: --pq-tapa, --pq-tapa; animation-range: cover 0% cover 100svh; }
   :root[data-salida="apila"] .pq-filas { transform-origin: 50% calc(100% + var(--pq-m) - 50svh);
     animation: pq-se-apila linear both; animation-timeline: --pq-tapa; animation-range: cover 0% cover 100svh; }
   :root[data-salida="apila"] .pq-bloque--filas + .pq-bloque { position: relative; z-index: 1; margin-top: 0; padding-top: var(--pq-m); background: var(--bg);
-    view-timeline: --pq-tapa block; animation: pq-tapa linear both; animation-timeline: --pq-tapa; animation-range: cover 0% cover 100svh; }
+    view-timeline: --pq-tapa block; border-radius: var(--pq-radio) var(--pq-radio) 0 0; }
+  /* En celular el último texto queda pegado al borde de abajo: con 30svh de aire antes de la sección siguiente, el azul
+     se frena más arriba y el texto se lee antes de que lo tapen. Ese aire es del color de la sección que sube. */
+  @media (max-width: 760px) { :root[data-salida="apila"] .pq-bloque--filas + .pq-bloque { margin-top: 30svh; } }
 } }
 @media (prefers-reduced-motion: no-preference) { .pq-fila__txt { position: sticky; top: calc(var(--pf-barra-h, 76px) + calc(40 * var(--u))); } }
-.pq-fila__t { margin: 0 0 calc(24 * var(--u)); font: 600 calc(24 * var(--u))/1 var(--f-display); letter-spacing: -.03em; }
+.pq-fila__t { margin: 0 0 calc(12 * var(--u)); font: 600 calc(24 * var(--u))/1 var(--f-display); letter-spacing: -.03em; }
 .pq-fila__p { margin: 0; max-width: 20em; font: 400 max(24px, 2.36vw)/1.18 var(--f-body); letter-spacing: -.01em; text-wrap: pretty; }
 
 /* Foto fija (lo de siempre; ?texto-fijo vuelve a la variante de arriba): la foto queda fija en pantalla mientras el
@@ -134,8 +141,21 @@ body { background: var(--bg); }
   /* El texto va centrado en una columna más alta que la foto: arranca abajo de la foto y termina arriba. */
   :root[data-filas="fija"] .pq-fila__txt { position: static; align-self: stretch; display: flex; flex-direction: column; justify-content: center;
     box-sizing: border-box; min-height: calc(var(--foto-h) + var(--recorre)); padding-top: 0; }
+  /* Solapadas (?solapa, variante en prueba): cada card arranca encima del aire de abajo de la anterior. Como las fotos
+     alternan de lado, la foto siguiente sube por la columna donde estaba el texto que se acaba de ir, y el texto
+     siguiente llega antes: el tramo vacío entre un texto y el otro se acorta. El solape es menor que ese aire
+     ((alto de la columna - alto del texto) / 2), así nada se pisa. */
+  :root[data-filas="fija"][data-solapa] .pq-fila + .pq-fila { margin-top: calc(var(--foto-h) * -.65); }
   @media (prefers-reduced-motion: no-preference) {
     :root[data-filas="fija"] .pq-fila__foto { position: sticky; top: var(--pq-tope); }
+    /* Entrada de las fotos: suben desde más abajo hasta su lugar, atadas al scroll de su card, y llegan más o menos
+       cuando termina de aparecer su texto. El texto está centrado en una columna de 1,7 veces el alto de la foto, así
+       que empieza a asomar a ~.85 de ese alto, y su revelado dura unos 40svh (--rv-desde + renglones + --rv-largo).
+       Todo lo calcula el navegador: sin JS. */
+    @supports (animation-timeline: view()) {
+      :root[data-filas="fija"] .pq-fila__foto { animation: pq-foto-entra cubic-bezier(.2, .6, .3, 1) both;
+        animation-timeline: --pq-fila; animation-range: entry 0% entry calc(var(--foto-h) * .85 + 40svh); }
+    }
     @supports (animation-timeline: view()) { :root[data-filas="fija"] .pq-fila__foto img { animation-timeline: --pq-fila; animation-direction: reverse; } }
   }
 }
@@ -179,7 +199,7 @@ body { background: var(--bg); }
    de izquierda a derecha (la lógica de las columnas del cierre de la portada de eje), y el retrato se desliza en su marco. --- */
 .pq-equipo { align-items: start; }
 .pq-equipo__lista { grid-column: 2 / 5; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(40 * var(--u)) var(--pq-g); }
-.pq-persona__foto { aspect-ratio: 332 / 400; margin-bottom: calc(16 * var(--u)); border-radius: calc(20 * var(--u)); }
+.pq-persona__foto { aspect-ratio: 332 / 400; margin-bottom: calc(16 * var(--u)); border-radius: var(--pq-radio-foto); }
 .pq-persona__t { margin: 0; font: 600 calc(18 * var(--u))/1.1 var(--f-display); letter-spacing: -.02em; color: var(--ink); text-wrap: balance; }
 .pq-persona__s { margin: calc(4 * var(--u)) 0 0; font: 400 calc(15 * var(--u))/1.4 var(--f-body); color: var(--ink-2); }
 .pq-persona__s { --rv-desde: 7svh; }
@@ -262,17 +282,24 @@ body { background: var(--bg); }
 
 /* --- Celular --- */
 @media (max-width: 760px) {
-  :root { --pq-m: 20px; --pq-g: 12px; --pq-aire: 96px; --pq-radio: 28px; }
+  :root { --pq-m: 20px; --pq-g: 12px; --pq-aire: 96px; }
   .pq-grilla { grid-template-columns: minmax(0, 1fr); }
   .pq-grilla > * { grid-column: 1 !important; }
   .pq-hero { height: max(460px, 78svh); }
   .pq-hero__nombre { bottom: calc(80px + 32px); font-size: 46px; }
   .pq-apertura { padding-top: 40px; padding-bottom: 96px; }
   .pq-frase { font-size: 24px; }
-  .pq-bloque--filas { border-radius: var(--pq-radio); padding-block: 12px 40px; }
+  /* El azul alrededor de las fotos es el margen de la página (--pq-m), arriba y a los costados. */
+  .pq-bloque--filas { border-radius: var(--pq-radio); padding-block: var(--pq-m) 40px; }
   .pq-filas { row-gap: 48px; }
   .pq-fila { row-gap: 24px; }
-  .pq-fila__foto { aspect-ratio: 4 / 4.4; border-radius: 20px; margin-inline: -8px; }
+  .pq-fila__foto { aspect-ratio: 4 / 4.4; }
+  /* Entrada de las fotos en celular: la misma que en escritorio, más corta. Suben desde más abajo hasta su lugar,
+     atadas al scroll de su card (la card es la que mide, así el desplazamiento de la foto no corre el rango). */
+  @media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
+    .pq-fila { view-timeline: --pq-fila-m block; }
+    .pq-fila__foto { animation: pq-foto-entra-m cubic-bezier(.2, .6, .3, 1) both; animation-timeline: --pq-fila-m; animation-range: entry 0% entry 55svh; }
+  } }
   .pq-fila__foto img { --sobra: 10%; --viaje: 8.33%; }
   .pq-fila__txt { position: static !important; padding: 0; }
   .pq-fila__p { font-size: 24px; }
@@ -281,17 +308,28 @@ body { background: var(--bg); }
   .pq-hito__p { font-size: 17px; }
   .pq-hitos { --alto: 150px; --canto: 8px; }
   .pq-equipo__lista { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 32px; }
+  .pq-equipo { row-gap: 24px; }
   .pq-persona { --n: 0 !important; }
   .pq-persona:nth-child(even) { --n: 1 !important; }
-  .pq-persona__foto { border-radius: 18px; margin-bottom: 12px; }
+  .pq-persona__foto { margin-bottom: 12px; }
   .pq-persona__t { font-size: 16px; }
   .pq-persona__s { font-size: 13px; }
   /* El cierre en celular: un mazo. Cada columna es una tarjeta que se pega debajo del menú, un poco más abajo que la anterior. */
-  .pq-cierre { --cf-alto: 36svh; --cf-ancho: 64vw; }
-  .pe-cf__lista { --cf-tope: 76px; --cf-canto: 12px; --cf-tarjeta: 78svh; grid-auto-flow: row; min-height: 0; }
+  .pq-cierre { --cf-alto: 32svh; --cf-ancho: 64vw; }
+  /* El título va como los de las otras secciones: a la izquierda, mismo cuerpo, fijo debajo de la barra con el fondo
+     de la página. El mazo se pega debajo de él (24 de cuerpo + 16 arriba y abajo). */
+  .pq-cierre__t { position: relative; z-index: 3; padding: 16px var(--pq-m); font-size: 24px; text-align: left; background: var(--bg); }
+  @media (prefers-reduced-motion: no-preference) and (min-height: 480px) {
+    .pq-cierre__t { position: sticky; top: var(--pq-barra-vista); transition: top .4s cubic-bezier(.3, 0, .15, 1); }
+  }
+  /* Los títulos fijos llevan una línea abajo, dentro de los márgenes, del mismo tono que las de la línea de tiempo. */
+  :is(.pq-fijo, .pq-cierre__t)::after { content: ""; position: absolute; left: var(--pq-m); right: var(--pq-m); bottom: 0; height: 1px;
+    background: color-mix(in srgb, var(--ink) 18%, var(--bg)); }
+  .pe-cf__lista { --cf-tope: calc(var(--pq-barra-vista) + 56px); --cf-canto: 12px; --cf-tarjeta: 58svh; grid-auto-flow: row; min-height: 0; margin-top: 8px; }
   .pe-cf__item { min-height: var(--cf-tarjeta); background: var(--bg); }
-  .pe-cf__item + .pe-cf__item { border-top: 1px solid color-mix(in srgb, var(--pe-1) 35%, var(--bg)); }
-  .pe-cf__grupo { padding: 32px 20px; justify-content: center; }
+  /* La línea de arriba de cada tarjeta va dentro de los márgenes, del mismo largo y tono que la del título. */
+  .pe-cf__item + .pe-cf__item { background: linear-gradient(color-mix(in srgb, var(--ink) 18%, var(--bg)) 0 0) top center / calc(100% - 2 * var(--pq-m)) 1px no-repeat, var(--bg); }
+  .pe-cf__grupo { gap: 16px; padding: 20px; justify-content: center; }
   .pe-cf__item + .pe-cf__item .pe-cf__grupo::before { content: none; }
   @media (min-height: 480px) and (prefers-reduced-motion: no-preference) {
     .pe-cf__item { position: sticky; top: calc(var(--cf-tope) + var(--n) * var(--cf-canto)); margin-bottom: calc((var(--cf-total, 4) - 1 - var(--n)) * var(--cf-canto)); }
@@ -313,6 +351,16 @@ body { background: var(--bg); }
 :root[data-historia="linea"] .pq-hitos > .pq-fijo { grid-column: 1 / -1; z-index: 3; margin-inline: calc(var(--pq-m) * -1);
   padding: calc(20 * var(--u)) var(--pq-m); background: var(--bg); }
 :root[data-historia="linea"] .pq-hitos__lista { grid-column: 1 / -1; }
+/* Cada año mide lo mismo para que la pila funcione, pero en el último queda fondo vacío debajo del texto. La sección
+   siguiente sube sobre ese fondo y conserva su aire de siempre desde el texto. El fondo vacío es el alto del año menos
+   la cabecera, el margen y el texto (mismas medidas que la línea de tiempo; --hist-txt: dos renglones en escritorio, tres en celular). Lleva
+   el fondo de la página para tapar la línea de abajo del último año, que queda debajo de ella. */
+:root[data-historia="linea"] .pq-bloque--secuencia + .pq-bloque { position: relative; z-index: 4; background: var(--bg);
+  --hist-alto: 64svh; --hist-canto: calc(max(28px, 2.22vw) + 40 * var(--u)); --hist-mt: calc(32 * var(--u)); --hist-txt: calc(2 * max(24px, 2.36vw) * 1.18);
+  margin-top: calc(var(--pq-aire) - (var(--hist-alto) - var(--hist-canto) - var(--hist-mt) - var(--hist-txt))); }
+@media (max-width: 760px) {
+  :root[data-historia="linea"] .pq-bloque--secuencia + .pq-bloque { --hist-alto: 46svh; --hist-canto: 60px; --hist-mt: 20px; --hist-txt: calc(3 * 20px * 1.18); }
+}
 :root[data-historia="linea"] .pq-hito { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: var(--canto) 1fr; column-gap: var(--pq-g);
   align-items: start; height: var(--alto); min-height: 0; padding: 0; }
 :root[data-historia="linea"] .pq-hito__tipo, :root[data-historia="linea"] .pq-hito__i { display: block; }
@@ -323,6 +371,12 @@ body { background: var(--bg); }
 :root[data-historia="linea"] .pq-hito__p { grid-area: 2 / 2 / 3 / 4; margin-top: calc(32 * var(--u)); max-width: 20em; font-size: max(24px, 2.36vw); line-height: 1.18; letter-spacing: -.01em; }
 @media (min-height: 480px) and (prefers-reduced-motion: no-preference) {
   :root[data-historia="linea"] .pq-hitos > .pq-fijo { position: sticky; top: var(--pq-barra-vista); transition: top .4s cubic-bezier(.3, 0, .15, 1); }
+  /* El título se suelta junto con la pila: su margen de abajo llega hasta donde termina la pila armada (cabeceras +
+     el último año entero), y la lista sube lo mismo para quedar en su lugar. Si el título siguiera fijo hasta el final
+     de la sección, la pila pasaría por debajo de él y quedaría a la vista solo el fondo del último año. */
+  :root[data-historia="linea"] .pq-hitos { --pila: calc((var(--total) - 1) * var(--canto) + var(--alto)); }
+  :root[data-historia="linea"] .pq-hitos > .pq-fijo { margin-bottom: var(--pila); }
+  :root[data-historia="linea"] .pq-hitos__lista { margin-top: calc(var(--pila) * -1); }
   @supports (animation-timeline: view()) {
     :root[data-historia="linea"] .pq-hito :is(.pq-hito__tipo, .pq-hito__i) {
       animation: pq-prende linear both, pq-apaga linear forwards; animation-timeline: --pq-hitos, --pq-hitos;
@@ -333,7 +387,7 @@ body { background: var(--bg); }
   }
 }
 @media (max-width: 760px) {
-  :root[data-historia="linea"] .pq-hitos { --alto: 66svh; --canto: 60px; --pq-tope: calc(var(--pq-barra-vista) + 24px + 32px); }
+  :root[data-historia="linea"] .pq-hitos { --alto: 46svh; --canto: 60px; --pq-tope: calc(var(--pq-barra-vista) + 24px + 32px); }
   :root[data-historia="linea"] .pq-hitos > .pq-fijo { padding: 16px var(--pq-m); }
   /* En celular, dos columnas como en escritorio: tipo e ícono en una angosta, año y texto en la ancha (1/3 y 2/3: con
      cuatro columnas la primera mide 75 px y "Certificación" pide 99). */
