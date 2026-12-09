@@ -139,6 +139,8 @@ body { background: var(--bg); }
     .pq-hito:last-child :is(.pq-hito__n, .pq-hito__p) { animation-name: pq-prende, none; }
   }
 }
+/* Tipo, contador e ícono solo los usa la variante ?linea. */
+.pq-hito__tipo, .pq-hito__cuenta, .pq-hito__i { display: none; }
 @keyframes pq-prende { from { color: var(--apagado); } }
 @keyframes pq-apaga { to { color: var(--apagado); } }
 
@@ -268,3 +270,44 @@ body { background: var(--bg); }
 :root[data-barra="esconde"] .pf-barra.pq-barra--fuera:not(:has(.pf-buscando, :focus-visible)) { transform: translateY(-100%); }
 :root.pq-sin-barra { --pq-barra-vista: 0px; }
 @media (prefers-reduced-motion: reduce) { :root[data-barra="esconde"] .pf-barra { transition: none; } }
+
+/* --- Variante ?linea: la línea de tiempo a pantalla completa. Cada año ocupa el ancho entero y unos dos tercios de la
+   pantalla: arriba una cabecera (tipo, año y contador) y abajo el ícono y el texto grandes. Las cabeceras se apilan
+   debajo del título como un índice: cada año sube y tapa el cuerpo del anterior, que deja a la vista solo su cabecera.
+   Misma mecánica que la Lista apilada (--alto, --canto), con --canto del alto de la cabecera. --- */
+:root[data-historia="linea"] .pq-hitos { --alto: 64svh; --canto: calc(max(28px, 2.22vw) + 40 * var(--u)); row-gap: 0;
+  --pq-tope: calc(var(--pq-barra-vista) + max(26px, 2.22vw) + 40 * var(--u)); }
+:root[data-historia="linea"] .pq-hitos > .pq-fijo { grid-column: 1 / -1; z-index: 3; margin-inline: calc(var(--pq-m) * -1);
+  padding: calc(20 * var(--u)) var(--pq-m); background: var(--bg); }
+:root[data-historia="linea"] .pq-hitos__lista { grid-column: 1 / -1; }
+:root[data-historia="linea"] .pq-hito { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: var(--canto) 1fr; column-gap: var(--pq-g);
+  align-items: start; height: var(--alto); min-height: 0; padding: 0; }
+:root[data-historia="linea"] .pq-hito__tipo, :root[data-historia="linea"] .pq-hito__cuenta, :root[data-historia="linea"] .pq-hito__i { display: block; }
+:root[data-historia="linea"] .pq-hito__tipo { grid-area: 1 / 1; align-self: center; font: 600 max(13px, .97vw)/1 var(--f-body); letter-spacing: .06em; text-transform: uppercase; color: var(--pe-1); }
+:root[data-historia="linea"] .pq-hito__n { grid-area: 1 / 2; align-self: center; font-size: max(28px, 2.22vw); line-height: 1; letter-spacing: -.03em; }
+:root[data-historia="linea"] .pq-hito__cuenta { grid-area: 1 / 4; align-self: center; justify-self: end; font: 400 max(13px, .97vw)/1 var(--f-body); letter-spacing: .06em; font-variant-numeric: tabular-nums; color: var(--pe-1); }
+:root[data-historia="linea"] .pq-hito__i { grid-area: 2 / 1; width: max(48px, 4.44vw); margin-top: calc(32 * var(--u)); color: var(--pe-1); }
+:root[data-historia="linea"] .pq-hito__i svg { display: block; width: 100%; height: auto; }
+:root[data-historia="linea"] .pq-hito__p { grid-area: 2 / 2 / 3 / 4; margin-top: calc(32 * var(--u)); max-width: 20em; font-size: max(24px, 2.36vw); line-height: 1.18; letter-spacing: -.01em; }
+@media (min-height: 480px) and (prefers-reduced-motion: no-preference) {
+  :root[data-historia="linea"] .pq-hitos > .pq-fijo { position: sticky; top: var(--pq-barra-vista); transition: top .4s cubic-bezier(.3, 0, .15, 1); }
+  @supports (animation-timeline: view()) {
+    :root[data-historia="linea"] .pq-hito :is(.pq-hito__tipo, .pq-hito__cuenta, .pq-hito__i) {
+      animation: pq-prende linear both, pq-apaga linear forwards; animation-timeline: --pq-hitos, --pq-hitos;
+      animation-range: exit-crossing calc(var(--llega) - .85 * var(--paso)) exit-crossing calc(var(--llega) - .62 * var(--paso)),
+        exit-crossing calc(var(--llega) + .15 * var(--paso)) exit-crossing calc(var(--llega) + .38 * var(--paso));
+    }
+    :root[data-historia="linea"] .pq-hito:last-child :is(.pq-hito__tipo, .pq-hito__cuenta, .pq-hito__i) { animation-name: pq-prende, none; }
+  }
+}
+@media (max-width: 760px) {
+  :root[data-historia="linea"] .pq-hitos { --alto: 66svh; --canto: 60px; --pq-tope: calc(var(--pq-barra-vista) + 26px + 32px); }
+  :root[data-historia="linea"] .pq-hitos > .pq-fijo { padding: 16px var(--pq-m); }
+  :root[data-historia="linea"] .pq-hito { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: var(--canto) auto 1fr; column-gap: 16px; }
+  /* En celular el año va primero, así los años quedan alineados aunque el tipo cambie de largo. */
+  :root[data-historia="linea"] .pq-hito__n { grid-area: 1 / 1; font-size: 28px; }
+  :root[data-historia="linea"] .pq-hito__tipo { grid-area: 1 / 2; font-size: 12px; }
+  :root[data-historia="linea"] .pq-hito__cuenta { grid-area: 1 / 3; font-size: 12px; }
+  :root[data-historia="linea"] .pq-hito__i { grid-area: 2 / 1 / 3 / 4; width: 44px; margin-top: 20px; }
+  :root[data-historia="linea"] .pq-hito__p { grid-area: 3 / 1 / 4 / 4; margin-top: 20px; font-size: 24px; }
+}
