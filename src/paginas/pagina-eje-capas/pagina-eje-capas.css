@@ -77,6 +77,14 @@ body { background: var(--bg); }
 .pq-filas { list-style: none; margin: 0; padding: 0; display: grid; row-gap: var(--pq-m); }
 .pq-fila { align-items: start; }
 .pq-fila__foto { grid-column: 1 / 3; aspect-ratio: 647 / 720; border-radius: 32px; }
+/* Fotos de las filas: el paralaje de las portadas de eje. La foto es 130% del marco y recorre ese sobrante entero, de un
+   borde al otro, mientras el marco cruza la pantalla (en celular, 120%). */
+.pq-fila__foto img { --sobra: 15%; --viaje: 11.54%; top: calc(var(--sobra) * -1); height: calc(100% + 2 * var(--sobra)); }
+@keyframes pq-foto-fila { from { translate: 0 calc(var(--viaje) * -1); } to { translate: 0 var(--viaje); } }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) { .pq-fila__foto img { animation-name: pq-foto-fila; } }
+}
+@media (max-width: 760px) { .pq-fila__foto img { --sobra: 10%; --viaje: 8.33%; } }
 .pq-fila__txt { grid-column: 3 / 5; padding-top: 8px; padding-right: 60px; }
 @media (prefers-reduced-motion: no-preference) { .pq-fila__txt { position: sticky; top: calc(var(--pf-barra-h, 76px) + 40px); } }
 .pq-fila__t { margin: 0 0 24px; font: 600 24px/1 var(--f-display); letter-spacing: -.03em; }
