@@ -77,6 +77,19 @@ body { background: var(--bg); }
 /* Titulares (los fijos de la columna 1, los de las cards del azul y el del cierre): un solo tamaño, --pq-titular, para que la jerarquía se ajuste en un lugar. */
 :root { --pq-titular: max(20px, calc(18 * var(--u))); } /* 20 en pantallas comunes; desde ~1600 crece con la página (32 a 2560) */
 @media (max-width: 760px) { :root { --pq-titular: 18px; } }
+/* Los dos títulos que abren un tramo de la página (la historia y el cierre) van más grandes y centrados: --pq-titular-seccion,
+   el tamaño de título de sección de la plantilla. Los únicos dos así. */
+:root { --pq-titular-seccion: max(26px, 2.22vw); }
+@media (max-width: 760px) { :root { --pq-titular-seccion: 26px; } }
+.pq-hitos > .pq-titulo.pq-fijo, .pq-titulo.pq-cierre__t { font-size: var(--pq-titular-seccion); text-align: center; }
+/* Su revelado va de a palabras (cada una sale --rv-paso después de la anterior, por su orden --i, no por renglón) y
+   arranca más tarde: entran desde abajo de la pantalla y, con el revelado común, se armarían en el cuarto de abajo,
+   antes de que se los mire. Así se arman mientras suben hasta la mitad de la pantalla. */
+.pq-hitos > .pq-titulo.pq-fijo, .pq-titulo.pq-cierre__t { --rv-desde: 15svh; --rv-paso: 5svh; --rv-largo: 20svh; }
+@media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
+  :is(.pq-hitos > .pq-titulo.pq-fijo, .pq-titulo.pq-cierre__t) .pq-rv__p {
+    animation-range: cover calc(var(--rv-desde) + var(--i, 0) * var(--rv-paso)) cover calc(var(--rv-desde) + var(--i, 0) * var(--rv-paso) + var(--rv-largo)); }
+} }
 .pq-titulo.pq-fijo { font-size: var(--pq-titular); }
 /* Los títulos de sección quedan fijos en la columna 1 mientras pasa el contenido: dos planos. */
 .pq-fijo { grid-column: 1; align-self: start; }
@@ -238,7 +251,7 @@ body { background: var(--bg); }
 .pq-cierre { --cf-alto: 34svh; --cf-ancho: 17vw; color: var(--pe-1); }
 /* El cierre termina la página: sin alto mínimo ni aire del panel abajo, el pie llega justo después de los botones. */
 .pq-panel:has(> .pq-cierre:last-child) { padding-bottom: 0; }
-.pq-cierre__t { padding-inline: var(--pq-m); font-size: var(--pq-titular); text-align: center; }
+.pq-cierre__t { padding-inline: var(--pq-m); }
 .pe-cf__lista { position: relative; margin-top: calc(48 * var(--u)); display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); color: var(--pe-1); }
 .pe-cf__item { --cf-aire: clamp(48px, 7svh, 80px); display: flex; overflow: clip; color: inherit; text-decoration: none; text-align: center; -webkit-tap-highlight-color: transparent; }
 .pe-cf__grupo { position: relative; flex: 1; min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
@@ -301,7 +314,7 @@ body { background: var(--bg); }
     .pq-fijo { position: sticky; top: var(--pq-barra-vista); transition: top .4s cubic-bezier(.3, 0, .15, 1); }
     .pq-hito { transition: top .4s cubic-bezier(.3, 0, .15, 1); }
   }
-  .pq-hitos { --pq-tope: calc(var(--pq-barra-vista) + 24px + 32px); }
+  .pq-hitos { --pq-tope: calc(var(--pq-barra-vista) + 32px + var(--pq-titular-seccion)); }
   .pq-hitos__lista, .pq-equipo__lista { grid-column: 1 / -1; }
   .pq-frase, .pq-nota { grid-column: 2 / 5; }
 }
@@ -362,9 +375,9 @@ body { background: var(--bg); }
   .pq-persona__s { font-size: 12px; }
   /* El cierre en celular: un mazo. Cada columna es una tarjeta que se pega debajo del menú, un poco más abajo que la anterior. */
   .pq-cierre { --cf-alto: 32svh; --cf-ancho: 64vw; }
-  /* El título va como los de las otras secciones: a la izquierda, mismo cuerpo, fijo debajo de la barra con el fondo
-     de la página. El mazo se pega debajo de él (24 de cuerpo + 16 arriba y abajo). */
-  .pq-cierre__t { position: relative; z-index: 3; padding: 16px var(--pq-m); font-size: var(--pq-titular); text-align: left; background: var(--bg); }
+  /* El título queda fijo debajo de la barra con el fondo de la página, como los de las otras secciones. El mazo se pega
+     debajo de él (su cuerpo + 16 arriba y abajo). */
+  .pq-cierre__t { position: relative; z-index: 3; padding: 16px var(--pq-m); background: var(--bg); }
   @media (prefers-reduced-motion: no-preference) and (min-height: 480px) {
     .pq-cierre__t { position: sticky; top: var(--pq-barra-vista); transition: top .4s cubic-bezier(.3, 0, .15, 1); }
   }
@@ -375,7 +388,7 @@ body { background: var(--bg); }
      o la del navegador en el iPhone) no queda una tira por donde se ve lo que pasa detrás. La barra va encima y lo tapa. */
   :is(.pq-fijo, .pq-cierre__t)::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 48px; background: var(--bg); pointer-events: none; }
   :root[data-salida="apila"] .pq-bloque--filas + .pq-bloque { overflow: clip; }
-  .pe-cf__lista { --cf-tope: calc(var(--pq-barra-vista) + 56px); --cf-canto: 12px; --cf-tarjeta: 58svh; grid-auto-flow: row; min-height: 0; margin-top: 8px; }
+  .pe-cf__lista { --cf-tope: calc(var(--pq-barra-vista) + 32px + var(--pq-titular-seccion)); --cf-canto: 12px; --cf-tarjeta: 58svh; grid-auto-flow: row; min-height: 0; margin-top: 8px; }
   .pe-cf__item { min-height: var(--cf-tarjeta); background: var(--bg); }
   /* La línea de arriba de cada tarjeta va dentro de los márgenes, del mismo largo y tono que la del título. */
   .pe-cf__item + .pe-cf__item { background: linear-gradient(color-mix(in srgb, var(--ink) 18%, var(--bg)) 0 0) top center / calc(100% - 2 * var(--pq-m)) 1px no-repeat, var(--bg); }
@@ -397,7 +410,7 @@ body { background: var(--bg); }
    debajo del título como un índice: cada año sube y tapa el cuerpo del anterior, que deja a la vista solo su cabecera.
    Misma mecánica que la Lista apilada (--alto, --canto), con --canto del alto de la cabecera. --- */
 :root[data-historia="linea"] .pq-hitos { --alto: 64svh; --canto: calc(max(28px, 2.22vw) + 40 * var(--u)); row-gap: 0;
-  --pq-tope: calc(var(--pq-barra-vista) + 64 * var(--u)); }
+  --pq-tope: calc(var(--pq-barra-vista) + 40 * var(--u) + var(--pq-titular-seccion)); }
 :root[data-historia="linea"] .pq-hitos > .pq-fijo { grid-column: 1 / -1; z-index: 3; margin-inline: calc(var(--pq-m) * -1);
   padding: calc(20 * var(--u)) var(--pq-m); background: var(--bg); }
 :root[data-historia="linea"] .pq-hitos__lista { grid-column: 1 / -1; }
@@ -426,7 +439,10 @@ body { background: var(--bg); }
      de la sección, la pila pasaría por debajo de él y quedaría a la vista solo el fondo del último año. */
   :root[data-historia="linea"] .pq-hitos { --pila: calc((var(--total) - 1) * var(--canto) + var(--alto)); }
   :root[data-historia="linea"] .pq-hitos > .pq-fijo { margin-bottom: var(--pila); }
-  :root[data-historia="linea"] .pq-hitos__lista { margin-top: calc(var(--pila) * -1); }
+  :root[data-historia="linea"] .pq-hitos__lista { margin-top: calc(var(--pila) * -1 + var(--pq-hist-aire, 0px)); }
+  /* En escritorio el título llega antes que la lista, con medio aire de sección entre los dos; al pegarse, los años se
+     apilan igual debajo de él. */
+  @media (min-width: 761px) { :root[data-historia="linea"] .pq-hitos { --pq-hist-aire: calc(var(--pq-aire) / 2); } }
   @supports (animation-timeline: view()) {
     :root[data-historia="linea"] .pq-hito :is(.pq-hito__tipo, .pq-hito__i) {
       animation: pq-prende linear both, pq-apaga linear forwards; animation-timeline: --pq-hitos, --pq-hitos;
@@ -437,7 +453,7 @@ body { background: var(--bg); }
   }
 }
 @media (max-width: 760px) {
-  :root[data-historia="linea"] .pq-hitos { --alto: 46svh; --canto: 60px; --pq-tope: calc(var(--pq-barra-vista) + 24px + 32px); }
+  :root[data-historia="linea"] .pq-hitos { --alto: 46svh; --canto: 60px; --pq-tope: calc(var(--pq-barra-vista) + 32px + var(--pq-titular-seccion)); }
   :root[data-historia="linea"] .pq-hitos > .pq-fijo { padding: 16px var(--pq-m); }
   /* En celular, dos columnas como en escritorio: tipo e ícono en una angosta, año y texto en la ancha (1/3 y 2/3: con
      cuatro columnas la primera mide 75 px y "Certificación" pide 99). */

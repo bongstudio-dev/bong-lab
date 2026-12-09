@@ -43,7 +43,7 @@ const seccion = MENU.secciones.find((s) => s.id === p.eje);
 const FLECHA = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>';
 
 // Revelado con scroll, variante Sube: el texto entero para lectores de pantalla y las palabras aparte. El renglón de cada
-// palabra (--l) lo mide el JS; el resto lo hace el CSS.
+// palabra (--l) lo mide el JS; su orden en el texto (--i) sale de acá; el resto lo hace el CSS.
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 // Las palabras de una o dos letras (a, la, de, y) van pegadas a la siguiente: nunca quedan solas al final de un renglón.
 function palabras(t) {
@@ -57,7 +57,7 @@ function palabras(t) {
   return out;
 }
 const revela = (t) => '<span class="pf-oculto">' + esc(t) + '</span><span class="pq-rv__ws" aria-hidden="true">' +
-  palabras(t).map((w) => '<span class="pq-rv__w"><span class="pq-rv__p">' + esc(w) + "</span></span>").join(" ") + "</span>";
+  palabras(t).map((w, i) => '<span class="pq-rv__w" style="--i: ' + i + '"><span class="pq-rv__p">' + esc(w) + "</span></span>").join(" ") + "</span>";
 
 const TIPOS = ["filas", "secuencia", "fichas"];
 const bloques = p.bloques.filter((b) => !(e.sin || []).includes(b.id));
