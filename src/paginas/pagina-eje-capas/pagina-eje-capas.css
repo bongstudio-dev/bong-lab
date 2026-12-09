@@ -67,6 +67,10 @@ body { background: var(--bg); }
 /* Los títulos de sección quedan fijos en la columna 1 mientras pasa el contenido: dos planos. */
 .pq-fijo { grid-column: 1; align-self: start; }
 @media (prefers-reduced-motion: no-preference) and (min-height: 480px) { .pq-fijo { position: sticky; top: var(--pq-tope); } }
+/* El de la historia se pega a media pantalla, a la altura de la pila de años, no arriba. */
+@media (prefers-reduced-motion: no-preference) and (min-height: 480px) and (min-width: 1025px) {
+  :root:not([data-historia="linea"]) .pq-hitos > .pq-fijo { top: calc(50svh - 12 * var(--u)); }
+}
 
 /* --- Foto en su marco: se desliza adentro más lenta que el marco (parallax interno, view-timeline del marco) --- */
 .pq-marco { position: relative; margin: 0; overflow: clip; background: color-mix(in srgb, var(--pe-1) 30%, var(--bg)); }
