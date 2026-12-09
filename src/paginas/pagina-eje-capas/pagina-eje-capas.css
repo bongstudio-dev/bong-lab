@@ -299,12 +299,12 @@ body { background: var(--bg); }
 @media (min-height: 480px) and (prefers-reduced-motion: no-preference) {
   :root[data-historia="linea"] .pq-hitos > .pq-fijo { position: sticky; top: var(--pq-barra-vista); transition: top .4s cubic-bezier(.3, 0, .15, 1); }
   @supports (animation-timeline: view()) {
-    :root[data-historia="linea"] .pq-hito :is(.pq-hito__tipo, .pq-hito__cuenta, .pq-hito__i) {
+    :root[data-historia="linea"] .pq-hito :is(.pq-hito__tipo, .pq-hito__i) {
       animation: pq-prende linear both, pq-apaga linear forwards; animation-timeline: --pq-hitos, --pq-hitos;
       animation-range: exit-crossing calc(var(--llega) - .85 * var(--paso)) exit-crossing calc(var(--llega) - .62 * var(--paso)),
         exit-crossing calc(var(--llega) + .15 * var(--paso)) exit-crossing calc(var(--llega) + .38 * var(--paso));
     }
-    :root[data-historia="linea"] .pq-hito:last-child :is(.pq-hito__tipo, .pq-hito__cuenta, .pq-hito__i) { animation-name: pq-prende, none; }
+    :root[data-historia="linea"] .pq-hito:last-child :is(.pq-hito__tipo, .pq-hito__i) { animation-name: pq-prende, none; }
   }
 }
 @media (max-width: 760px) {
@@ -316,4 +316,15 @@ body { background: var(--bg); }
   :root[data-historia="linea"] .pq-hito__tipo { grid-area: 1 / 2; font-size: 12px; }
     :root[data-historia="linea"] .pq-hito__i { grid-area: 2 / 1 / 3 / 4; width: 44px; margin-top: 20px; }
   :root[data-historia="linea"] .pq-hito__p { grid-area: 3 / 1 / 4 / 4; margin-top: 20px; font-size: 24px; }
+}
+/* Variantes de la cabecera en celular, para comparar. ?anio-der: tipo a la izquierda, año contra el borde derecho.
+   ?como-escritorio: tipo en una columna fija del ancho del más largo y el año al lado, como en escritorio. */
+@media (max-width: 760px) {
+  :root[data-historia="linea"][data-cabecera="anio-der"] .pq-hito__tipo { grid-area: 1 / 1 / 2 / 3; }
+  :root[data-historia="linea"][data-cabecera="anio-der"] .pq-hito__n { grid-area: 1 / 3; justify-self: end; }
+  :root[data-historia="linea"][data-cabecera="como-escritorio"] .pq-hito { grid-template-columns: 9.5em minmax(0, 1fr); }
+  :root[data-historia="linea"][data-cabecera="como-escritorio"] .pq-hito__tipo { grid-area: 1 / 1; }
+  :root[data-historia="linea"][data-cabecera="como-escritorio"] .pq-hito__n { grid-area: 1 / 2; }
+  :root[data-historia="linea"][data-cabecera="como-escritorio"] .pq-hito__i { grid-area: 2 / 1 / 3 / 3; }
+  :root[data-historia="linea"][data-cabecera="como-escritorio"] .pq-hito__p { grid-area: 3 / 1 / 4 / 3; }
 }

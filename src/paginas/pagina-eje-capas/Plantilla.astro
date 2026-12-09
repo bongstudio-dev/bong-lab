@@ -36,7 +36,7 @@ import fs from "node:fs";
 import path from "node:path";
 import CSS from "./pagina-eje-capas.css?raw";
 
-interface Props { p: (typeof PAGINAS_EJE)[number]; e: { hero: string; heroChica?: string; fotos?: Record<string, string>; sin?: string[] } }
+interface Props { p: (typeof PAGINAS_EJE)[number]; e: { hero: string; heroChica?: string; fotos?: Record<string, string>; sin?: string[]; formas?: Record<string, string> } }
 const { p, e } = Astro.props;
 const [c1, c2, tema] = COLORES[p.eje];
 const seccion = MENU.secciones.find((s) => s.id === p.eje);
@@ -74,7 +74,7 @@ const portada = PORTADAS.find((x) => x.seccion === p.eje);
 const columnas = seccion.items.filter((x) => x.n !== p.nombre).map((x) => {
   const c = portada && portada.cierre.columnas.find((k) => k.t === x.n);
   if (!c) throw new Error(`Plantilla E (${p.id}): "${x.n}" no está en el cierre de la portada de ${seccion.nombre}.`);
-  return { t: x.n, forma: c.forma, foto: sitio("portada-eje/media/" + portada.id + "/cierre-" + c.foto + ".webp"), href: x.e || (x.r ? sitio(x.r) : null), externo: !!x.e };
+  return { t: x.n, forma: (e.formas && e.formas[x.n]) || c.forma, foto: sitio("portada-eje/media/" + portada.id + "/cierre-" + c.foto + ".webp"), href: x.e || (x.r ? sitio(x.r) : null), externo: !!x.e };
 });
 // La Forma de cada columna: un marco del color del fondo con el hueco de la Forma encima de la foto, y un dibujo transparente
 // de la misma Forma que recibe el puntero (como en la portada de eje).
@@ -110,6 +110,10 @@ const url = new URL(Astro.url.pathname, Astro.site);
       // Historia: la línea de tiempo a pantalla completa, con cabecera, ícono y las cabeceras apiladas como índice.
       // ?pila: la variante anterior (años apilados en la columna de contenido).
       document.documentElement.dataset.historia = /[?&]pila\b/.test(location.search) ? "pila" : "linea";
+      // Cabecera de cada año en celular. ?anio-der: tipo a la izquierda y año a la derecha. ?como-escritorio: tipo y año al
+      // lado, como en escritorio. Sin nada: año primero y tipo al lado.
+      var cab = location.search.match(/[?&](anio-der|como-escritorio)\b/);
+      if (cab) document.documentElement.dataset.cabecera = cab[1];
       // ?esconde: la barra se va al bajar y vuelve al subir.
       if (/[?&]esconde\b/.test(location.search)) document.documentElement.dataset.barra = "esconde";
       if (!matchMedia("(prefers-reduced-motion: reduce)").matches && !location.hash) {
