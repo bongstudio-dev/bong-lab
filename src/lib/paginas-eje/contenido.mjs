@@ -4,6 +4,9 @@
 import { PROVEEDORES } from "../datos.mjs";
 
 const F = "sala-de-prensa/fotos/";
+// Retratos del Equipo de Dirección: provisorios, generados con IA, todos con el mismo fondo de estudio. No son las personas
+// reales: se reemplazan por los retratos del equipo cuando lleguen (mismo encuadre y mismo fondo). Los usa la plantilla E.
+const RE = "pagina-eje-capas/media/retrato-";
 const PL = F + "planta-ingeniero-white/", UR = F + "urea/", CA = F + "profertil-en-el-campo/", BA = F + "oficinas-de-buenos-aires/", VI = F + "vida-para-tierra/";
 
 // Color de cada eje: la primera tiñe el encabezado, los títulos y los botones; la segunda, los acentos.
@@ -72,7 +75,7 @@ export const PAGINAS_EJE = [
     nota: "Nos conforman Adecoagro (90%) y la Asociación de Cooperativas Argentinas, ACA (10%).",
     bloques: [
       { tipo: "filas", id: "que-hacemos", titulo: "Qué hacemos y hacia dónde vamos", items: [
-        { t: "Qué hacemos", p: "Somos la principal empresa argentina dedicada a la producción y comercialización de fertilizantes, insumos clave para una agricultura más eficiente y sostenible. Nos conforman Adecoagro (90%) y la Asociación de Cooperativas Argentinas, ACA (10%).", f: PL + "17.webp" },
+        { t: "Qué hacemos", p: "Nuestro propósito es nutrir la tierra de forma sostenible para generar más y mejores alimentos para el mundo.", f: PL + "17.webp" },
         { t: "Hacia dónde vamos", p: "Accionamos desde una mirada integral, que conecta la tierra con el futuro. Trabajamos por el futuro de nuestros suelos, de los alimentos, de nuestra energía y de nuestras comunidades.", f: VI + "13.webp" }] },
       { tipo: "secuencia", id: "historia", titulo: "25 años de historia", variante: "anios", items: [
         { n: "2001", p: "Producimos urea granulada y abrimos las Visitas a Planta." },
@@ -83,14 +86,14 @@ export const PAGINAS_EJE = [
       { tipo: "valores", id: "valores", titulo: "Nuestros valores", linea: "Estos valores guían nuestras acciones y definen quiénes somos como empresa.",
         items: ["Compromiso", "Profesionalismo", "Transparencia", "Seguridad", "Cercanía", "Sostenibilidad", "Innovación"] },
       { tipo: "fichas", id: "direccion", titulo: "Equipo de Dirección", variante: "personas", items: [
-        { t: "Ing. Marcos Sabelli", s: "Gerencia General" },
-        { t: "Cr. Federico Maquez", s: "Administración y Finanzas" },
-        { t: "Dr. Ariel Diego Blázquez", s: "Asuntos Corporativos" },
-        { t: "Lic. Félix Alejandro Piñeyro", s: "Comercial" },
-        { t: "Bqco. Raúl Meder", s: "Medio Ambiente, Salud y Seguridad" },
-        { t: "Ing. Claudio Pajean", s: "Operaciones Industriales" },
-        { t: "Cr. Martin Tomas", s: "Personas, Cultura y Tecnología" },
-        { t: "Cr. Martín León", s: "Supply Chain" }] },
+        { t: "Ing. Marcos Sabelli", s: "Gerencia General", f: RE + "sabelli-provisorio.webp", provisoria: true },
+        { t: "Cr. Federico Maquez", s: "Administración y Finanzas", f: RE + "maquez-provisorio.webp", provisoria: true },
+        { t: "Dr. Ariel Diego Blázquez", s: "Asuntos Corporativos", f: RE + "blazquez-provisorio.webp", provisoria: true },
+        { t: "Lic. Félix Alejandro Piñeyro", s: "Comercial", f: RE + "pineyro-provisorio.webp", provisoria: true },
+        { t: "Bqco. Raúl Meder", s: "Medio Ambiente, Salud y Seguridad", f: RE + "meder-provisorio.webp", provisoria: true },
+        { t: "Ing. Claudio Pajean", s: "Operaciones Industriales", f: RE + "pajean-provisorio.webp", provisoria: true },
+        { t: "Cr. Martin Tomas", s: "Personas, Cultura y Tecnología", f: RE + "tomas-provisorio.webp", provisoria: true },
+        { t: "Cr. Martín León", s: "Supply Chain", f: RE + "leon-provisorio.webp", provisoria: true }] },
     ],
     cierre: null,
   },

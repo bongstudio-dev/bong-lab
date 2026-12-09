@@ -1,0 +1,11 @@
+---
+// Las páginas internas de eje con la plantilla E (capas): /profertil/pagina-eje-capas/<pagina>/.
+// Contenido en src/lib/paginas-eje/contenido.mjs; la plantilla y lo propio de cada página, en src/paginas/pagina-eje-capas/.
+import Plantilla from "../../../paginas/pagina-eje-capas/Plantilla.astro";
+import { PAGINAS_EJE } from "../../../lib/paginas-eje/contenido.mjs";
+import { CAPAS } from "../../../paginas/pagina-eje-capas/paginas.mjs";
+export function getStaticPaths() {
+  return PAGINAS_EJE.filter((p) => CAPAS[p.id]).map((p) => ({ params: { pagina: p.id }, props: { p, e: CAPAS[p.id] } }));
+}
+---
+<Plantilla p={Astro.props.p} e={Astro.props.e} />

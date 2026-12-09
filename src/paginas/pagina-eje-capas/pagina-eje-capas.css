@@ -1,0 +1,228 @@
+/* Páginas internas de cada eje (plantilla E, capas). Medidas del diseño a 1440: grilla de 4 columnas, margen 32, medianil 16.
+   El color del eje llega en --pe-1 y --pe-2. Titulares en Familjen Grotesk, textos en DM Sans.
+   Movimiento: todo lo que acompaña al scroll va con animation-timeline (lo mueve el navegador, también en Safari sin
+   tirones). Sin soporte, o con movimiento reducido, todo queda en su lugar y a la vista. */
+
+:root { --titulo: var(--pe-1); --barra: var(--pe-1); --pq-m: 32px; --pq-g: 16px; --pq-aire: clamp(96px, 13.9vw, 200px);
+  --pq-radio: 40px; --pq-tope: calc(var(--pf-barra-h, 76px) + 32px); }
+body { background: var(--bg); }
+.pf-barra--solida::before { box-shadow: none; }
+
+/* La grilla de 4 columnas. */
+.pq-grilla { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--pq-g); padding-inline: var(--pq-m); }
+
+/* --- Revelado con scroll, variante Sube, atado al scroll ---
+   Cada línea sube desde atrás de su base (la palabra recorta lo que queda debajo), escalonadas. Arranca cuando el texto
+   asomó --rv-desde y cada línea tarda --rv-largo de scroll; la siguiente sale --rv-paso después. El renglón (--l) lo mide el JS. */
+.pq-rv__w { display: inline-block; vertical-align: top; clip-path: inset(-1em -1em -.15em -1em); }
+.pq-rv__p { display: inline-block; vertical-align: top; }
+.pq-rv { --rv-desde: 4svh; --rv-paso: 4.5svh; --rv-largo: 22svh; }
+@keyframes pq-sube { from { transform: translateY(100%) translateY(.2em); opacity: 0; } 70% { opacity: 1; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
+  .pq-rv { view-timeline: --pq-rv block; }
+  .pq-rv__p { animation: pq-sube cubic-bezier(.33, 1, .68, 1) both; animation-timeline: --pq-rv;
+    animation-range: cover calc(var(--rv-desde) + var(--l, 0) * var(--rv-paso)) cover calc(var(--rv-desde) + var(--l, 0) * var(--rv-paso) + var(--rv-largo)); }
+} }
+
+/* --- Hero: la foto es la capa lenta (va a 0,15 de la velocidad de la página, casi quieta); el nombre va con la página ---
+   La foto entra alejándose (scale out, por tiempo, con la entrada de la página); al terminar queda solo su capa de scroll. */
+.pq-hero { position: relative; z-index: 0; height: max(520px, 84svh); overflow: clip; background: var(--pe-1); color: var(--tiza); }
+.pq-hero__fondo { position: absolute; inset: 0; will-change: translate; }
+.pq-hero__fondo picture, .pq-hero__img { display: block; width: 100%; height: 100%; }
+.pq-hero__img { object-fit: cover; }
+/* Degradado para el contraste del nombre: negro desde abajo, quieto respecto del nombre (va en el hero, no en la foto lenta). */
+.pq-hero::after { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: linear-gradient(to top, rgb(0 0 0 / .78) 0%, rgb(0 0 0 / .6) 18%, rgb(0 0 0 / .3) 38%, rgb(0 0 0 / .1) 54%, rgb(0 0 0 / 0) 68%); }
+.pq-hero__nombre { position: absolute; left: var(--pq-m); right: var(--pq-m); bottom: calc(80px + 48px); z-index: 1; margin: 0;
+  font: 600 clamp(44px, 5vw, 72px)/.944 var(--f-display); letter-spacing: -.04em; text-wrap: balance; }
+@keyframes pq-lenta { to { translate: 0 1700px; } }
+@keyframes pq-aleja { from { scale: 1.14; } }
+@media (prefers-reduced-motion: no-preference) {
+  .pq-hero__img { animation: pq-aleja 1.8s var(--ease) both; }
+  .pf-entrada:not(.pf-entrada--va) .pq-hero__img { animation-play-state: paused; }
+  .pq-hero--quieta .pq-hero__img { animation: none; }
+  @supports (animation-timeline: scroll()) {
+    .pq-hero__fondo { animation: pq-lenta linear both; animation-timeline: scroll(root); animation-range: 0px 2000px; }
+  }
+}
+
+/* --- La hoja marfil: sube sobre el hero (entrada de Productos) y tapa la foto, que sigue más lenta debajo --- */
+.pq-panel { position: relative; z-index: 2; margin-top: -80px; padding-bottom: 160px; border-radius: var(--pq-radio) var(--pq-radio) 0 0; background: var(--bg); outline: none; }
+.pq-marca { position: absolute; top: 0; left: 0; width: 1px; height: 1px; }
+.pf-pie { position: relative; z-index: 3; }
+
+/* --- Apertura: frase y nota en las columnas 3 y 4 --- */
+.pq-apertura { padding-top: 68px; padding-bottom: 172px; color: var(--pe-1); }
+.pq-frase, .pq-nota { grid-column: 3 / 5; margin: 0; }
+.pq-frase { font: 400 clamp(24px, 2.36vw, 34px)/1.18 var(--f-body); letter-spacing: -.01em; text-wrap: pretty; }
+.pq-nota { max-width: 22em; margin-top: 32px; font: 400 clamp(17px, 1.39vw, 20px)/1.3 var(--f-body); text-wrap: pretty; }
+
+.pq-bloque { scroll-margin-top: var(--pf-barra-h, 76px); }
+.pq-bloque + .pq-bloque { margin-top: var(--pq-aire); }
+.pq-titulo { margin: 0; font: 600 clamp(26px, 2.22vw, 32px)/1 var(--f-display); letter-spacing: -.03em; color: var(--pe-1); text-wrap: balance; }
+/* Los títulos de sección quedan fijos en la columna 1 mientras pasa el contenido: dos planos. */
+.pq-fijo { grid-column: 1; align-self: start; }
+@media (prefers-reduced-motion: no-preference) and (min-height: 480px) { .pq-fijo { position: sticky; top: var(--pq-tope); } }
+
+/* --- Foto en su marco: se desliza adentro más lenta que el marco (parallax interno, view-timeline del marco) --- */
+.pq-marco { position: relative; margin: 0; overflow: clip; background: color-mix(in srgb, var(--pe-1) 30%, var(--bg)); }
+.pq-marco img { position: absolute; left: 0; top: -8%; width: 100%; height: 116%; object-fit: cover; }
+@keyframes pq-marco { from { translate: 0 -6.5%; } to { translate: 0 6.5%; } }
+@media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
+  .pq-marco { view-timeline: --pq-marco block; }
+  .pq-marco img { will-change: translate; animation: pq-marco linear both; animation-timeline: --pq-marco; animation-range: cover 0% cover 100%; }
+} }
+
+/* --- Filas (bloque azul): foto en las columnas 1 y 2, texto en la 3 y la 4 que recorre el alto de su foto (sticky cards) --- */
+.pq-bloque--filas { padding-block: var(--pq-m); border-radius: var(--pq-radio); background: var(--pe-1); color: var(--tiza); }
+.pq-filas { list-style: none; margin: 0; padding: 0; display: grid; row-gap: var(--pq-m); }
+.pq-fila { align-items: start; }
+.pq-fila__foto { grid-column: 1 / 3; aspect-ratio: 647 / 720; border-radius: 32px; }
+.pq-fila__txt { grid-column: 3 / 5; padding-top: 8px; padding-right: 60px; }
+@media (prefers-reduced-motion: no-preference) { .pq-fila__txt { position: sticky; top: calc(var(--pf-barra-h, 76px) + 40px); } }
+.pq-fila__t { margin: 0 0 24px; font: 600 24px/1 var(--f-display); letter-spacing: -.03em; }
+.pq-fila__p { margin: 0; max-width: 20em; font: 400 clamp(24px, 2.36vw, 34px)/1.18 var(--f-body); letter-spacing: -.01em; text-wrap: pretty; }
+/* Primero el título, después el texto. */
+.pq-fila__p { --rv-desde: 9svh; }
+
+/* --- Años: la Lista apilada de las portadas de eje. Cada fila se pega un poco más abajo que la anterior y la tapa;
+   la que llega a la pila se enciende en el color del eje y las demás esperan apagadas. --- */
+.pq-hitos { align-items: start; --alto: 115px; --canto: 10px; --apagado: var(--ink-3); }
+.pq-hitos__lista { grid-column: 2 / 5; list-style: none; margin: 0; padding: 0; }
+.pq-hito { position: relative; display: grid; grid-template-columns: 24.5% minmax(0, 1fr); align-items: center; box-sizing: border-box; min-height: var(--alto);
+  padding-block: 24px; background: var(--bg); border-top: 1px solid color-mix(in srgb, var(--ink) 18%, var(--bg)); }
+.pq-hito:last-child { border-bottom: 1px solid color-mix(in srgb, var(--ink) 18%, var(--bg)); }
+.pq-hito__n { font: 600 clamp(44px, 4.44vw, 64px)/.906 var(--f-display); letter-spacing: -.04em; color: var(--pe-1); font-variant-numeric: tabular-nums; }
+.pq-hito__p { margin: 0; max-width: 30em; font: 400 clamp(18px, 1.67vw, 24px)/1.33 var(--f-body); color: var(--ink); text-wrap: pretty; }
+/* El año se revela un paso antes que el texto, para separar los planos. */
+.pq-hito__p { --rv-desde: 8svh; }
+@media (min-height: 480px) and (prefers-reduced-motion: no-preference) {
+  .pq-hito { position: sticky; top: calc(var(--pq-tope) + var(--n) * var(--canto)); margin-bottom: calc((var(--total) - 1 - var(--n)) * var(--canto)); }
+  .pq-hito + .pq-hito { margin-top: calc((var(--total) - var(--n)) * var(--canto) * -1); }
+  /* El foco se mide contra la lista, que no se pega: exit-crossing 0% es su borde de arriba en el borde de la pantalla.
+     --llega: cuánto falta desde ahí para que la fila quede pegada. Se enciende cuando empieza a tapar a la anterior, y ese
+     mismo tramo apaga a la anterior. La última queda encendida. */
+  @supports (animation-timeline: view()) {
+    .pq-hitos__lista { view-timeline: --pq-hitos block; }
+    .pq-hito { --paso: calc(var(--alto) - var(--canto)); --llega: calc(var(--n) * var(--paso) - var(--pq-tope)); }
+    .pq-hito :is(.pq-hito__n, .pq-hito__p) {
+      animation: pq-prende linear both, pq-apaga linear forwards; animation-timeline: --pq-hitos, --pq-hitos;
+      animation-range: exit-crossing calc(var(--llega) - .85 * var(--paso)) exit-crossing calc(var(--llega) - .62 * var(--paso)),
+        exit-crossing calc(var(--llega) + .15 * var(--paso)) exit-crossing calc(var(--llega) + .38 * var(--paso));
+    }
+    .pq-hito:last-child :is(.pq-hito__n, .pq-hito__p) { animation-name: pq-prende, none; }
+  }
+}
+@keyframes pq-prende { from { color: var(--apagado); } }
+@keyframes pq-apaga { to { color: var(--apagado); } }
+
+/* --- Personas: título fijo a la izquierda y tarjetas en las columnas 2 a 4. Cada tarjeta sube entera, atada al scroll,
+   de izquierda a derecha (la lógica de las columnas del cierre de la portada de eje), y el retrato se desliza en su marco. --- */
+.pq-equipo { align-items: start; }
+.pq-equipo__lista { grid-column: 2 / 5; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px var(--pq-g); }
+.pq-persona__foto { aspect-ratio: 332 / 400; margin-bottom: 20px; border-radius: 24px; }
+.pq-persona__t { margin: 0; font: 600 clamp(20px, 1.67vw, 24px)/1.08 var(--f-display); letter-spacing: -.02em; color: var(--ink); text-wrap: balance; }
+.pq-persona__s { margin: 4px 0 0; font: 400 clamp(15px, 1.18vw, 17px)/1.41 var(--f-body); color: var(--ink-2); }
+.pq-persona__s { --rv-desde: 7svh; }
+@keyframes pq-sube-col { from { translate: 0 var(--sube); } }
+@media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
+  .pq-equipo__lista { --sube: 22svh; --desde: 6svh; --largo: 38svh; --paso-col: 6svh; }
+  .pq-persona { view-timeline: --pq-persona block; }
+  .pq-persona__grupo { animation: pq-sube-col cubic-bezier(.39, .575, .565, 1) both; animation-timeline: --pq-persona;
+    animation-range: cover calc(var(--desde) + var(--n) * var(--paso-col)) cover calc(var(--desde) + var(--n) * var(--paso-col) + var(--largo)); }
+} }
+
+/* --- Seguí explorando: la lista del cierre de la portada de eje (mismas Formas, mismo movimiento), sin la página actual --- */
+.pq-cierre { --cf-alto: 34svh; --cf-ancho: 17vw; color: var(--pe-1); }
+.pq-cierre__t { padding-inline: var(--pq-m); text-align: center; }
+.pe-cf__lista { position: relative; margin-top: 48px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); min-height: 82svh; color: var(--pe-1); }
+.pe-cf__item { --cf-aire: clamp(48px, 7svh, 80px); display: flex; overflow: clip; color: inherit; text-decoration: none; text-align: center; -webkit-tap-highlight-color: transparent; }
+.pe-cf__grupo { position: relative; flex: 1; min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+  gap: clamp(24px, 3.4svh, 40px); padding: var(--cf-aire) clamp(16px, 2.4vw, 40px) clamp(72px, 10svh, 120px); }
+.pe-cf__escena { display: flex; align-items: center; justify-content: center; width: 100%; height: var(--cf-alto); }
+/* La foto es un rectángulo común y encima va un marco del color del fondo con el hueco de la Forma. */
+.pe-cf__forma { position: relative; flex: none; width: min(100%, var(--cf-ancho), calc(var(--cf-alto) * var(--ar))); aspect-ratio: var(--ar); }
+.pe-cf__foto { position: absolute; inset: -1px; overflow: clip; }
+.pe-cf__foto img { position: absolute; left: 0; top: -12%; width: 100%; height: 124%; object-fit: cover; }
+.pe-cf__marco { position: absolute; left: -7%; top: -7%; width: 114%; height: 114%; }
+.pe-cf__forma, .pe-cf__forma * { pointer-events: none; }
+.pe-cf__toca { position: absolute; inset: 0; width: 100%; height: 100%; fill: transparent; }
+.pe-cf__forma .pe-cf__toca path { pointer-events: fill; }
+.pe-cf__item .pe-h2, .pe-cf__item .pf-boton-color { position: relative; z-index: 1; }
+.pe-cf__item .pe-h2 { margin: 0; font: 600 clamp(28px, 2.6vw, 37.44px)/1.02 var(--f-display); letter-spacing: -.035em; text-wrap: balance; }
+.pe-cf .pf-boton-color, .pe-cf__lista .pf-boton-color { background: var(--pe-1); color: var(--tiza); }
+.pe-cf__lista .pf-boton-color:active { background: color-mix(in srgb, var(--pe-1) 72%, var(--ink)); }
+.pe-cf__item:focus-visible { outline: 2px solid var(--pe-1); outline-offset: -8px; }
+.pe-cf__item:not([href]) { cursor: default; }
+.pe-cf__item { --n: 0; }
+.pe-cf__item:nth-child(2) { --n: 1; }
+.pe-cf__item:nth-child(3) { --n: 2; }
+.pe-cf__item:nth-child(4) { --n: 3; }
+.pe-cf__item:nth-child(5) { --n: 4; }
+.pe-cf__item + .pe-cf__item .pe-cf__grupo::before { content: ""; position: absolute; left: 0; top: var(--cf-aire); bottom: 0; width: 1px; background: color-mix(in srgb, var(--pe-1) 35%, transparent); }
+@keyframes pe-cf-sube { from { translate: 0 var(--cf-sube); } to { translate: 0 0; } }
+@keyframes pe-cf-foto { from { translate: 0 -9.5%; } to { translate: 0 9.5%; } }
+@media (prefers-reduced-motion: no-preference) {
+  .pe-cf__lista { --cf-sube: 32svh; --cf-desde: 20svh; --cf-largo: 42svh; --cf-paso: 8svh; --cf-curva: cubic-bezier(.19, 1, .22, 1); }
+  @media (min-width: 761px) { @supports (animation-timeline: view()) {
+    .pe-cf__item { view-timeline: --pe-cf-item block; }
+    .pe-cf__grupo { animation: pe-cf-sube cubic-bezier(.39, .575, .565, 1) both; animation-timeline: --pe-cf-item;
+      animation-range: cover calc(var(--cf-desde) + var(--n) * var(--cf-paso)) cover calc(var(--cf-desde) + var(--n) * var(--cf-paso) + var(--cf-largo)); }
+  } }
+  .pe-cf__marco { transition: scale 2s var(--cf-curva); }
+  .pe-cf__forma img { transition: scale 3s var(--cf-curva); }
+  @supports (animation-timeline: view()) {
+    .pe-cf__forma img { animation: pe-cf-foto linear both; animation-timeline: view(); animation-range: cover 0% cover 100%; }
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  /* La foto responde solo con el mouse sobre la Forma; el botón, sobre el botón. */
+  .pe-cf__forma:hover .pe-cf__marco { scale: .92; }
+  .pe-cf__forma:hover img { scale: 1.08; }
+  .pe-cf__lista .pf-boton-color:hover { background: color-mix(in srgb, var(--pe-1) 72%, var(--ink)); }
+}
+
+/* --- Tablet: el título de sección arriba del contenido --- */
+@media (max-width: 1024px) {
+  .pq-hitos, .pq-equipo { row-gap: 40px; }
+  .pq-fijo { grid-column: 1 / -1; position: static !important; }
+  .pq-hitos__lista, .pq-equipo__lista { grid-column: 1 / -1; }
+  .pq-frase, .pq-nota { grid-column: 2 / 5; }
+}
+
+/* --- Celular --- */
+@media (max-width: 760px) {
+  :root { --pq-m: 20px; --pq-g: 12px; --pq-aire: 96px; --pq-radio: 28px; }
+  .pq-grilla { grid-template-columns: minmax(0, 1fr); }
+  .pq-grilla > * { grid-column: 1 !important; }
+  .pq-hero { height: max(460px, 78svh); }
+  .pq-hero__nombre { bottom: calc(80px + 32px); font-size: 46px; }
+  .pq-apertura { padding-top: 40px; padding-bottom: 96px; }
+  .pq-frase { font-size: 24px; }
+  .pq-bloque--filas { border-radius: var(--pq-radio); padding-block: 12px 40px; }
+  .pq-filas { row-gap: 48px; }
+  .pq-fila { row-gap: 24px; }
+  .pq-fila__foto { aspect-ratio: 4 / 4.4; border-radius: 20px; margin-inline: -8px; }
+  .pq-fila__txt { position: static !important; padding: 0; }
+  .pq-fila__p { font-size: 24px; }
+  .pq-hito { grid-template-columns: minmax(0, 1fr); row-gap: 8px; padding-block: 20px; }
+  .pq-hito__n { font-size: 40px; }
+  .pq-hito__p { font-size: 17px; }
+  .pq-hitos { --alto: 150px; --canto: 8px; }
+  .pq-equipo__lista { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 32px; }
+  .pq-persona { --n: 0 !important; }
+  .pq-persona:nth-child(even) { --n: 1 !important; }
+  .pq-persona__foto { border-radius: 18px; margin-bottom: 12px; }
+  .pq-persona__t { font-size: 18px; }
+  .pq-persona__s { font-size: 14px; }
+  /* El cierre en celular: un mazo. Cada columna es una tarjeta que se pega debajo del menú, un poco más abajo que la anterior. */
+  .pq-cierre { --cf-alto: 36svh; --cf-ancho: 64vw; }
+  .pe-cf__lista { --cf-tope: 76px; --cf-canto: 12px; --cf-tarjeta: 78svh; grid-auto-flow: row; min-height: 0; }
+  .pe-cf__item { min-height: var(--cf-tarjeta); background: var(--bg); }
+  .pe-cf__item + .pe-cf__item { border-top: 1px solid color-mix(in srgb, var(--pe-1) 35%, var(--bg)); }
+  .pe-cf__grupo { padding: 32px 20px; justify-content: center; }
+  .pe-cf__item + .pe-cf__item .pe-cf__grupo::before { content: none; }
+  @media (min-height: 480px) and (prefers-reduced-motion: no-preference) {
+    .pe-cf__item { position: sticky; top: calc(var(--cf-tope) + var(--n) * var(--cf-canto)); margin-bottom: calc((var(--cf-total, 4) - 1 - var(--n)) * var(--cf-canto)); }
+  }
+}

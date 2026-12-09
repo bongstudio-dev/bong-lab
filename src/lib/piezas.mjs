@@ -18,7 +18,7 @@ ctx.window = ctx;
 vm.createContext(ctx);
 for (const f of ARCHIVOS) vm.runInContext(fs.readFileSync(path.join(COMP, f), "utf8"), ctx, { filename: f });
 const LISTA = ctx.Libreria.lista;
-const FORMAS = vm.runInContext("FORMAS", ctx);
+export const FORMAS = vm.runInContext("FORMAS", ctx);
 
 // Los valores de un componente: los de fábrica, los de la variante y los que pida la página.
 function valores(c, variante, ajustes) {

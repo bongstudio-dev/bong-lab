@@ -1,0 +1,243 @@
+---
+// Plantilla E de las páginas internas de cada eje: capas. Sale del diseño de "Quiénes somos" en el Master de Figma.
+//
+// Grilla: 4 columnas (margen 32, medianil 16 a 1440). Los títulos de sección van en la columna 1, el contenido en las
+// columnas 2 a 4 y las frases en la 3 y la 4.
+//
+// De arriba abajo
+//   hero      la foto del eje a pantalla casi completa y el nombre de la página grande en tiza. La foto entra alejándose
+//             (scale out) y con el scroll va mucho más lenta que el resto, casi quieta.
+//   panel     la hoja marfil sube sobre el hero (la entrada de Productos, atada a la cortina entre páginas). Adentro:
+//   apertura  la frase y la nota de la página, en las columnas 3 y 4.
+//   filas     bloque azul: foto en las columnas 1 y 2, texto en la 3 y la 4. El texto recorre el alto de su foto, pegado
+//             arriba, hasta que llega la tarjeta siguiente (sticky cards). La foto se desliza dentro de su marco.
+//   anios     la Lista apilada de las portadas de eje con los hitos: título fijo a la izquierda, filas con filete que se
+//             apilan y se encienden en el color del eje al llegar a la pila.
+//   personas  título fijo a la izquierda y tarjetas en 3 columnas con retrato, nombre y cargo. Entran como las columnas
+//             del cierre de la portada de eje.
+//   cierre    "Seguí explorando": las columnas del cierre de la portada del eje, sin la página actual.
+//
+// Reglas de movimiento (en todas las páginas con esta plantilla)
+//   - Todo texto lleva el Revelado con scroll, variante Sube, atado al scroll: las líneas suben desde su base, escalonadas.
+//   - En cada bloque hay al menos dos planos a distinta velocidad.
+//   - Todo lo que se mueve con el scroll lo mueve el navegador (animation-timeline). El JS solo mide: los renglones de cada
+//     texto y el alto de la barra, otra vez solo si cambia el ancho.
+import Pagina from "../../componentes/Pagina.astro";
+import Cabeza from "../../componentes/Cabeza.astro";
+import Simbolos from "../../componentes/Simbolos.astro";
+import Barra from "../../componentes/Barra.astro";
+import Pie from "../../componentes/Pie.astro";
+import { sitio } from "../../lib/productos";
+import { MENU } from "../../lib/sistema.mjs";
+import { FORMAS } from "../../lib/piezas.mjs";
+import { COLORES, PAGINAS_EJE } from "../../lib/paginas-eje/contenido.mjs";
+import { PORTADAS } from "../../lib/portadas-eje/contenido.mjs";
+import CSS from "./pagina-eje-capas.css?raw";
+
+interface Props { p: (typeof PAGINAS_EJE)[number]; e: { hero: string; heroChica?: string; fotos?: Record<string, string>; sin?: string[] } }
+const { p, e } = Astro.props;
+const [c1, c2, tema] = COLORES[p.eje];
+const seccion = MENU.secciones.find((s) => s.id === p.eje);
+const FLECHA = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>';
+
+// Revelado con scroll, variante Sube: el texto entero para lectores de pantalla y las palabras aparte. El renglón de cada
+// palabra (--l) lo mide el JS; el resto lo hace el CSS.
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+// Las palabras de una o dos letras (a, la, de, y) van pegadas a la siguiente: nunca quedan solas al final de un renglón.
+function palabras(t) {
+  const ws = String(t).trim().split(/\s+/), out = [];
+  for (let i = 0; i < ws.length; i++) {
+    let w = ws[i];
+    const corta = (x) => x.replace(/[^\p{L}]/gu, "").length <= 2 && !/\d/.test(x);
+    while (corta(w.split(" ").pop()) && i < ws.length - 1) w += " " + ws[++i];
+    out.push(w);
+  }
+  return out;
+}
+const revela = (t) => '<span class="pf-oculto">' + esc(t) + '</span><span class="pq-rv__ws" aria-hidden="true">' +
+  palabras(t).map((w) => '<span class="pq-rv__w"><span class="pq-rv__p">' + esc(w) + "</span></span>").join(" ") + "</span>";
+
+const TIPOS = ["filas", "secuencia", "fichas"];
+const bloques = p.bloques.filter((b) => !(e.sin || []).includes(b.id));
+bloques.forEach((b) => {
+  if (!TIPOS.includes(b.tipo) || (b.tipo === "fichas" && b.variante !== "personas") || (b.tipo === "secuencia" && b.variante !== "anios"))
+    throw new Error(`Plantilla E (${p.id}): el bloque "${b.id}" (${b.tipo}) no tiene diseño en esta plantilla.`);
+});
+
+// Seguí explorando: las páginas del eje en el menú, sin la actual, con la Forma y la foto de su columna en el cierre de la portada.
+const portada = PORTADAS.find((x) => x.seccion === p.eje);
+const columnas = seccion.items.filter((x) => x.n !== p.nombre).map((x) => {
+  const c = portada && portada.cierre.columnas.find((k) => k.t === x.n);
+  if (!c) throw new Error(`Plantilla E (${p.id}): "${x.n}" no está en el cierre de la portada de ${seccion.nombre}.`);
+  return { t: x.n, forma: c.forma, foto: sitio("portada-eje/media/" + portada.id + "/cierre-" + c.foto + ".webp"), href: x.e || (x.r ? sitio(x.r) : null), externo: !!x.e };
+});
+// La Forma de cada columna: un marco del color del fondo con el hueco de la Forma encima de la foto, y un dibujo transparente
+// de la misma Forma que recibe el puntero (como en la portada de eje).
+function marco(nombre, i) {
+  const F = FORMAS[nombre];
+  const vb = F.vb.split(" ").map(Number), m = .07;
+  const caja = [vb[0] - vb[2] * m, vb[1] - vb[3] * m, vb[2] * (1 + 2 * m), vb[3] * (1 + 2 * m)];
+  const rect = `x="${caja[0]}" y="${caja[1]}" width="${caja[2]}" height="${caja[3]}"`;
+  // Industria son dos piezas que se tocan justo en el borde: en el hueco la chica baja un poco más y no se ve la unión.
+  const d = F.d.replace("39.4724V77.4833H", "39.4724V80H");
+  return { ar: vb[2] / vb[3], svg: `<svg class="pe-cf__marco" viewBox="${caja.join(" ")}" preserveAspectRatio="none" aria-hidden="true">` +
+    `<mask id="pq-hueco-${i}" maskUnits="userSpaceOnUse" ${rect}><rect ${rect} fill="#fff"/><g fill="#000">${d}</g></mask>` +
+    `<rect ${rect} style="fill: var(--bg)" mask="url(#pq-hueco-${i})"/></svg><svg class="pe-cf__toca" viewBox="${F.vb}" aria-hidden="true">${F.d}</svg>` };
+}
+
+const css = CSS + `\n:root { --pe-1: ${c1}; --pe-2: ${c2}; }`;
+const url = new URL(Astro.url.pathname, Astro.site);
+---
+<Pagina firma={{ nombre: "PROFERTIL · " + p.nombre.toUpperCase(), que: "Página interna del eje " + seccion.nombre + ".", contexto: "Prototipo de la plantilla E (capas) de páginas internas para la web de Profertil." }} transicion="biblioteca" css={css} entrada>
+  <Cabeza slot="head" titulo={p.titulo + " · Profertil"} descripcion={p.bajada} raiz="../../" temaColor={tema} alcance={{ seccion: p.eje, nombre: seccion.nombre }}>
+    <link rel="canonical" href={url} />
+    <link rel="preload" as="image" href={sitio(e.hero)} fetchpriority="high" media="(min-width: 761px)" />
+    {e.heroChica && <link rel="preload" as="image" href={sitio(e.heroChica)} fetchpriority="high" media="(max-width: 760px)" />}
+    <meta property="og:title" content={p.titulo} />
+    <meta property="og:description" content={p.bajada} />
+    <script is:inline>
+      // La entrada de Productos (compartido/entrada) corre en cada carga, también al recargar: la hoja sube y el nombre se arma.
+      // Al recargar la página vuelve arriba (si el navegador repusiera el scroll, la entrada no se vería). Con movimiento reducido no corre.
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches && !location.hash) {
+        history.scrollRestoration = "manual";
+        document.documentElement.classList.add("pf-entrada");
+      }
+    </script>
+  </Cabeza>
+  <Simbolos />
+  <a class="pf-saltar" href="#pq-panel">Ir al contenido</a>
+  <Barra actual={p.eje} busca={{ etiqueta: "Buscar en el sitio", placeholder: "Buscá en Profertil" }} />
+
+  <!-- Hero: la foto (capa lenta) y el nombre (capa a la velocidad de la página). El nombre se arma palabra por palabra con
+       la entrada compartida; #pf-cab es donde la busca. -->
+  <header class="pq-hero" id="pf-cab">
+    <div class="pq-hero__fondo" aria-hidden="true">
+      <picture>
+        {e.heroChica && <source media="(max-width: 760px)" srcset={sitio(e.heroChica)} />}
+        <img class="pq-hero__img" src={sitio(e.hero)} alt="" fetchpriority="high" />
+      </picture>
+    </div>
+    <h1 class="pq-hero__nombre">{p.titulo}</h1>
+  </header>
+
+  <main class="pq-panel pf-hoja" id="pq-panel" tabindex="-1">
+    <i class="pq-marca" aria-hidden="true"></i>
+    <section class="pq-apertura pq-grilla" aria-label={p.titulo}>
+      <p class="pq-frase pq-rv" set:html={revela(p.bajada)} />
+      {p.nota && <p class="pq-nota pq-rv" set:html={revela(p.nota)} />}
+    </section>
+
+    {bloques.map((b) => (
+      <section class={"pq-bloque pq-bloque--" + b.tipo} id={b.id} aria-labelledby={b.id + "-t"}>
+        {b.tipo === "filas" && (
+          <>
+            <h2 class="pf-oculto" id={b.id + "-t"}>{b.titulo}</h2>
+            <ol class="pq-filas">
+              {b.items.map((x) => (
+                <li class="pq-fila pq-grilla">
+                  <figure class="pq-marco pq-fila__foto"><img src={sitio((e.fotos && e.fotos[x.t]) || x.f)} alt="" loading="lazy" /></figure>
+                  <div class="pq-fila__txt">
+                    <h3 class="pq-fila__t pq-rv" set:html={revela(x.t)} />
+                    <p class="pq-fila__p pq-rv" set:html={revela(x.p)} />
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </>
+        )}
+
+        {b.tipo === "secuencia" && (
+          <div class="pq-hitos pq-grilla">
+            <h2 class="pq-titulo pq-fijo pq-rv" id={b.id + "-t"} set:html={revela(b.titulo)} />
+            <ol class="pq-hitos__lista" style={"--total: " + b.items.length}>
+              {b.items.map((x, n) => (
+                <li class="pq-hito" style={"--n: " + n}>
+                  <span class="pq-hito__n pq-rv" set:html={revela(x.n)} />
+                  <p class="pq-hito__p pq-rv" set:html={revela(x.p)} />
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
+
+        {b.tipo === "fichas" && (
+          <div class="pq-equipo pq-grilla">
+            <h2 class="pq-titulo pq-fijo pq-rv" id={b.id + "-t"} set:html={revela(b.titulo)} />
+            <ul class="pq-equipo__lista">
+              {b.items.map((x, i) => (
+                <li class="pq-persona" style={"--n: " + (i % 3)}>
+                  <div class="pq-persona__grupo">
+                    {x.f && <figure class="pq-marco pq-persona__foto" data-provisoria={x.provisoria ? "" : undefined}><img src={sitio(x.f)} alt="" loading="lazy" /></figure>}
+                    <h3 class="pq-persona__t pq-rv" set:html={revela(x.t)} />
+                    <p class="pq-persona__s pq-rv" set:html={revela(x.s)} />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </section>
+    ))}
+
+    {columnas.length > 0 && (
+      <section class="pq-bloque pq-cierre" aria-labelledby="pq-cierre-t">
+        <h2 class="pq-cierre__t pq-titulo pq-rv" id="pq-cierre-t" set:html={revela("Seguí explorando " + seccion.nombre)} />
+        <nav class="pe-cf__lista" aria-label={"Más de " + seccion.nombre} style={"--cf-total: " + columnas.length}>
+          {columnas.map((c, i) => {
+            const mk = marco(c.forma, i);
+            return (
+              <a class="pe-cf__item" href={c.href || undefined} target={c.externo ? "_blank" : undefined} rel={c.externo ? "noopener" : undefined}>
+                <div class="pe-cf__grupo">
+                  <div class="pe-cf__escena"><div class="pe-cf__forma" style={"--ar: " + mk.ar}><div class="pe-cf__foto"><img src={c.foto} alt="" loading="lazy" /></div><Fragment set:html={mk.svg} /></div></div>
+                  <h3 class="pe-h2 pq-rv" set:html={revela(c.t)} />
+                  <span class="pf-boton-color">Ver más<Fragment set:html={FLECHA} /></span>
+                </div>
+              </a>
+            );
+          })}
+        </nav>
+      </section>
+    )}
+  </main>
+  <Pie />
+
+  <script is:inline>
+    // Solo mide. Lo que se mueve con el scroll lo mueve el CSS (animation-timeline): acá no se toca ninguna posición por cuadro.
+    //  - El renglón de cada palabra de los textos con revelado (--l), para que suban de a líneas, escalonadas.
+    //  - El alto de la barra (--pf-barra-h), donde se pegan los títulos fijos y las pilas.
+    // Se vuelve a medir solo si cambia el ancho: en el iPhone la barra de Safari cambia el alto mientras se scrollea.
+    (function () {
+      var r = document.documentElement, barra = document.getElementById("pf-top");
+      var textos = [].slice.call(document.querySelectorAll(".pq-rv"));
+      var ancho = 0;
+      function renglones() {
+        textos.forEach(function (el) {
+          var l = -1, top = -1e9;
+          [].forEach.call(el.querySelectorAll(".pq-rv__w"), function (w) {
+            var y = w.offsetTop; if (Math.abs(y - top) > 2) { l++; top = y; } w.style.setProperty("--l", l);
+          });
+        });
+      }
+      function medir(forzar) {
+        if (!forzar && innerWidth === ancho) return;
+        ancho = innerWidth;
+        r.style.setProperty("--pf-barra-h", barra.offsetHeight + "px");
+        renglones();
+      }
+      medir(true);
+      addEventListener("resize", function () { medir(false); });
+      if (document.fonts) document.fonts.ready.then(function () { medir(true); });
+
+      // La barra toma el azul cuando la hoja llega a ella.
+      var marca = document.querySelector(".pq-marca");
+      if ("IntersectionObserver" in window) new IntersectionObserver(function (en) {
+        var x = en[en.length - 1];
+        barra.classList.toggle("pf-barra--solida", !x.isIntersecting && x.boundingClientRect.top < innerHeight / 2);
+      }, { rootMargin: "-" + barra.offsetHeight + "px 0px 0px 0px" }).observe(marca);
+
+      // Fin de la entrada del hero: la foto deja el zoom out (por tiempo) y queda solo su capa atada al scroll.
+      var hero = document.querySelector(".pq-hero");
+      hero.addEventListener("animationend", function (ev) { if (ev.animationName === "pq-aleja") hero.classList.add("pq-hero--quieta"); });
+    })();
+  </script>
+</Pagina>
