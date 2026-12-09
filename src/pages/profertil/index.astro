@@ -17,9 +17,11 @@ const portada: Record<string, string> = { sostenibilidad: "portada-eje/" };
 for (const p of PORTADAS) portada[p.seccion] = "portada-eje/" + p.id + "/";
 
 // Deja las páginas con prototipo; un grupo sin página propia sube sus hijos. Una solapa de la página de su padre sobra.
+// Páginas con prototipo que no se muestran acá (ni en la fila ni en la barra de avance).
+const FUERA = new Set(["pagina-eje/produccion/", "pagina-eje/compliance/"]);
 const ramas = (items: any[] = [], padre = ""): Nodo[] => items.flatMap((x) => {
   const h = ramas(x.h, x.r);
-  if (!x.r) return h;
+  if (!x.r || FUERA.has(x.r)) return h;
   return x.r.split("#")[0] === padre ? h : [{ n: x.n, url: sitio(x.r), h }];
 });
 const EJEMPLOS: Record<string, Nodo[]> = {
@@ -58,8 +60,9 @@ const DESTINOS: Record<string, string> = { "Galería con filtros": sitio("sala-d
 for (const x of hojas(arbol)) if (x.url) DESTINOS[x.n] ??= x.url;
 const destino = (x: { n: string; urls: string[] }, sin: boolean) => {
   if (sin) return x.urls.find((u) => u.startsWith("https://www.profertil.com.ar/"));
-  const lab = x.urls.find((u) => u.startsWith(LAB));
-  return DESTINOS[x.n] ?? (lab && sitio(lab.slice(LAB.length)));
+  const lab = x.urls.find((u) => u.startsWith(LAB)), ruta = lab?.slice(LAB.length);
+  if (ruta && FUERA.has(ruta.split("#")[0])) return undefined;
+  return DESTINOS[x.n] ?? (ruta && sitio(ruta));
 };
 // Los rellenos se apilan desde el mismo borde: el más largo atrás, lo terminado adelante.
 let suma = 0;
