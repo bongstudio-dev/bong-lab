@@ -92,9 +92,10 @@ body { background: var(--bg); }
 .pq-fila__t { margin: 0 0 calc(24 * var(--u)); font: 600 calc(24 * var(--u))/1 var(--f-display); letter-spacing: -.03em; }
 .pq-fila__p { margin: 0; max-width: 20em; font: 400 max(24px, 2.36vw)/1.18 var(--f-body); letter-spacing: -.01em; text-wrap: pretty; }
 
-/* Variante ?foto-fija: la foto queda fija en pantalla mientras el texto pasa a su lado, de abajo hacia arriba; al
-   terminar la card la foto se suelta y llega la siguiente. El paralaje va atado al scroll de toda la card (si fuera al
-   del marco, quieto en pantalla, la foto también quedaría quieta).
+/* Foto fija (lo de siempre; ?texto-fijo vuelve a la variante de arriba): la foto queda fija en pantalla mientras el
+   texto pasa a su lado, de abajo hacia arriba; al terminar la card la foto se suelta y llega la siguiente. El paralaje
+   va atado al scroll de toda la card (si fuera al del marco, quieto en pantalla, la foto también quedaría quieta) y en
+   el mismo sentido que el texto: la foto sube con él, más lenta.
    --foto-h: la foto entra entera debajo de la barra. --recorre: cuánto scroll la foto queda fija. */
 @media (min-width: 761px) {
   :root[data-filas="fija"] .pq-fila { --foto-h: min(calc(100svh - var(--pq-tope) - var(--pq-m)), calc(900 * var(--u))); --recorre: calc(var(--foto-h) * .7); view-timeline: --pq-fila block; }
@@ -104,7 +105,7 @@ body { background: var(--bg); }
     box-sizing: border-box; min-height: calc(var(--foto-h) + var(--recorre)); padding-top: 0; }
   @media (prefers-reduced-motion: no-preference) {
     :root[data-filas="fija"] .pq-fila__foto { position: sticky; top: var(--pq-tope); }
-    @supports (animation-timeline: view()) { :root[data-filas="fija"] .pq-fila__foto img { animation-timeline: --pq-fila; } }
+    @supports (animation-timeline: view()) { :root[data-filas="fija"] .pq-fila__foto img { animation-timeline: --pq-fila; animation-direction: reverse; } }
   }
 }
 /* Primero el título, después el texto. */
