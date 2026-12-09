@@ -310,21 +310,10 @@ body { background: var(--bg); }
 @media (max-width: 760px) {
   :root[data-historia="linea"] .pq-hitos { --alto: 66svh; --canto: 60px; --pq-tope: calc(var(--pq-barra-vista) + 24px + 32px); }
   :root[data-historia="linea"] .pq-hitos > .pq-fijo { padding: 16px var(--pq-m); }
-  :root[data-historia="linea"] .pq-hito { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: var(--canto) auto 1fr; column-gap: 16px; }
-  /* En celular el año va primero, así los años quedan alineados aunque el tipo cambie de largo. */
-  :root[data-historia="linea"] .pq-hito__n { grid-area: 1 / 1; font-size: 28px; }
-  :root[data-historia="linea"] .pq-hito__tipo { grid-area: 1 / 2; font-size: 12px; }
-    :root[data-historia="linea"] .pq-hito__i { grid-area: 2 / 1 / 3 / 4; width: 44px; margin-top: 20px; }
-  :root[data-historia="linea"] .pq-hito__p { grid-area: 3 / 1 / 4 / 4; margin-top: 20px; font-size: 24px; }
-}
-/* Variantes de la cabecera en celular, para comparar. ?anio-der: tipo a la izquierda, año contra el borde derecho.
-   ?como-escritorio: tipo en una columna fija del ancho del más largo y el año al lado, como en escritorio. */
-@media (max-width: 760px) {
-  :root[data-historia="linea"][data-cabecera="anio-der"] .pq-hito__tipo { grid-area: 1 / 1 / 2 / 3; }
-  :root[data-historia="linea"][data-cabecera="anio-der"] .pq-hito__n { grid-area: 1 / 3; justify-self: end; }
-  :root[data-historia="linea"][data-cabecera="como-escritorio"] .pq-hito { grid-template-columns: 9.5em minmax(0, 1fr); }
-  :root[data-historia="linea"][data-cabecera="como-escritorio"] .pq-hito__tipo { grid-area: 1 / 1; }
-  :root[data-historia="linea"][data-cabecera="como-escritorio"] .pq-hito__n { grid-area: 1 / 2; }
-  :root[data-historia="linea"][data-cabecera="como-escritorio"] .pq-hito__i { grid-area: 2 / 1 / 3 / 3; }
-  :root[data-historia="linea"][data-cabecera="como-escritorio"] .pq-hito__p { grid-area: 3 / 1 / 4 / 3; }
+  /* En celular, dos columnas como en escritorio: tipo | año arriba, ícono | texto abajo. */
+  :root[data-historia="linea"] .pq-hito { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: var(--canto) 1fr; column-gap: 16px; }
+  :root[data-historia="linea"] .pq-hito__tipo { grid-area: 1 / 1; font-size: 12px; }
+  :root[data-historia="linea"] .pq-hito__n { grid-area: 1 / 2; font-size: 28px; }
+  :root[data-historia="linea"] .pq-hito__i { grid-area: 2 / 1; width: 44px; margin-top: 20px; }
+  :root[data-historia="linea"] .pq-hito__p { grid-area: 2 / 2; margin-top: 20px; font-size: 20px; }
 }
