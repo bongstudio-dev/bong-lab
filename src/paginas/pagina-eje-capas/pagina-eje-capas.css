@@ -95,12 +95,12 @@ body { background: var(--bg); }
 }
 .pq-fila__txt { grid-column: 3 / 5; padding-top: calc(8 * var(--u)); padding-right: calc(60 * var(--u)); }
 /* ?apila: la Transición de sección "Se apila" de la librería, sin sombra, cuando se va el bloque azul. El azul se queda
-   quieto al llegar su borde de abajo al de la pantalla (sticky con el alto que mide el JS) y se achica y oscurece mientras la
+   quieto al llegar su borde de abajo al de la pantalla (sticky con el alto que mide el JS) y se achica (sin oscurecerse) mientras la
    sección siguiente sube encima con las esquinas redondeadas, que se cierran al taparlo. Atado al scroll por CSS: el avance
    es el recorrido de la sección siguiente desde que asoma abajo hasta que llega arriba. */
 /* Tapado del todo, el azul se esconde: sigue pegado hasta el final del panel y si no se vería detrás de las secciones de
    después, que no tienen fondo. visibility cambia recién en el final del tramo (y vuelve si se sube). */
-@keyframes pq-se-apila { to { scale: .92; filter: brightness(.65); visibility: hidden; } }
+@keyframes pq-se-apila { to { scale: .92; visibility: hidden; } }
 @keyframes pq-tapa { from { border-radius: var(--pq-radio) var(--pq-radio) 0 0; } to { border-radius: 0; } }
 @media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
   :root[data-salida="apila"] .pq-panel { timeline-scope: --pq-tapa; }
