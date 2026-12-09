@@ -93,6 +93,8 @@ const url = new URL(Astro.url.pathname, Astro.site);
     <link rel="canonical" href={url} />
     <link rel="preload" as="image" href={sitio(e.hero)} fetchpriority="high" media="(min-width: 761px)" />
     {e.heroChica && <link rel="preload" as="image" href={sitio(e.heroChica)} fetchpriority="high" media="(max-width: 760px)" />}
+    <link rel="stylesheet" href={sitio("portada-eje/vendor/lenis-1.3.27.css")} />
+    <script is:inline src={sitio("portada-eje/vendor/lenis-1.3.27.min.js")}></script>
     <meta property="og:title" content={p.titulo} />
     <meta property="og:description" content={p.bajada} />
     <script is:inline>
@@ -236,6 +238,11 @@ const url = new URL(Astro.url.pathname, Astro.site);
       }, { rootMargin: "-" + barra.offsetHeight + "px 0px 0px 0px" }).observe(marca);
 
       // Fin de la entrada del hero: la foto deja el zoom out (por tiempo) y queda solo su capa atada al scroll.
+      // Scroll suave de página completa (Lenis, el mismo de las portadas de eje): con mouse y trackpad. Con el dedo y con
+      // movimiento reducido, el scroll nativo. Lenis solo cambia la posición del scroll de la página: las capas siguen
+      // atadas a esa posición por CSS, sin JS por pieza.
+      if (window.Lenis && !matchMedia("(prefers-reduced-motion: reduce)").matches) window.pqLenis = new Lenis({ autoRaf: true, anchors: true });
+
       var hero = document.querySelector(".pq-hero");
       hero.addEventListener("animationend", function (ev) { if (ev.animationName === "pq-aleja") hero.classList.add("pq-hero--quieta"); });
     })();
