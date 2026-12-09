@@ -63,7 +63,7 @@ body { background: var(--bg); }
 /* --- Apertura: frase y nota en las columnas 3 y 4 --- */
 .pq-apertura { padding-top: calc(68 * var(--u)); padding-bottom: calc(172 * var(--u)); color: var(--pe-1); }
 .pq-frase, .pq-nota { grid-column: 3 / 5; margin: 0; }
-/* ?titulo-hoja: el nombre va en la hoja (columna 1, como los títulos fijos de abajo) y la foto queda limpia. */
+/* El nombre va en la hoja (columna 1, como los títulos fijos de abajo) y la foto queda limpia. */
 .pq-apertura__t { display: none; }
 :root[data-titulo="hoja"] .pq-apertura__t { display: block; }
 :root[data-titulo="hoja"] .pq-hero__nombre { display: none; }
@@ -333,7 +333,7 @@ body { background: var(--bg); }
 .pe-cf__forma .pe-cf__toca path { pointer-events: fill; }
 .pe-cf__item .pe-h2, .pe-cf__item .pf-boton-color { position: relative; z-index: 1; }
 .pe-cf__item .pe-h2 { margin: 0; font: 600 max(28px, 2.6vw)/1.02 var(--f-display); letter-spacing: -.035em; text-wrap: balance; }
-/* ?cierre-chico: los títulos de las tarjetas del cierre con el tamaño de los titulares (--pq-titular), en prueba. */
+/* Los títulos de las tarjetas del cierre con el tamaño de los titulares (--pq-titular). */
 :root[data-cierre="chico"] .pe-cf__item .pe-h2 { font-size: var(--pq-titular); line-height: 1.1; letter-spacing: -.03em; }
 @media (max-width: 760px) { :root[data-cierre="chico"] .pe-cf__item .pe-h2 { font-size: calc(var(--pq-titular) + 4px); } } /* en celular, un poco más: la tarjeta ocupa casi toda la pantalla */
 .pe-cf .pf-boton-color, .pe-cf__lista .pf-boton-color { background: var(--pe-1); color: var(--tiza); }

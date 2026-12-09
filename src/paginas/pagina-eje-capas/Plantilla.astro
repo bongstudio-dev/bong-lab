@@ -126,10 +126,10 @@ const url = new URL(Astro.url.pathname, Astro.site);
       document.documentElement.dataset.valores = (location.search.match(/[?&]valores=(palabras|enciende)\b/) || [0, "filas"])[1];
       // ?solapa: cards solapadas, en prueba (ver "Solapadas" en el CSS).
       if (/[?&]solapa\b/.test(location.search)) document.documentElement.dataset.solapa = "";
-      // ?titulo-hoja: el nombre de la página pasa de la foto a la hoja marfil, del tamaño de los títulos de sección.
-      if (/[?&]titulo-hoja\b/.test(location.search)) document.documentElement.dataset.titulo = "hoja";
-      // ?cierre-chico: los títulos de las tarjetas de Seguí explorando con el tamaño de los titulares.
-      if (/[?&]cierre-chico\b/.test(location.search)) document.documentElement.dataset.cierre = "chico";
+      // El nombre de la página va en la hoja marfil, del tamaño de los títulos de sección. ?titulo-foto: sobre la foto del hero.
+      if (!/[?&]titulo-foto\b/.test(location.search)) document.documentElement.dataset.titulo = "hoja";
+      // Los títulos de las tarjetas de Seguí explorando van con el tamaño de los titulares. ?cierre-grande: más grandes.
+      if (!/[?&]cierre-grande\b/.test(location.search)) document.documentElement.dataset.cierre = "chico";
       // ?esconde: la barra se va al bajar y vuelve al subir.
       if (/[?&]esconde\b/.test(location.search)) document.documentElement.dataset.barra = "esconde";
       if (!matchMedia("(prefers-reduced-motion: reduce)").matches && !location.hash) {
@@ -157,7 +157,7 @@ const url = new URL(Astro.url.pathname, Astro.site);
   <main class="pq-panel pf-hoja" id="pq-panel" tabindex="-1">
     <i class="pq-marca" aria-hidden="true"></i>
     <section class="pq-apertura pq-grilla" aria-label={p.titulo}>
-      <!-- ?titulo-hoja: el nombre de la página no va sobre la foto sino acá, en la hoja, como los títulos de sección. -->
+      <!-- El nombre de la página va acá, en la hoja, como los títulos de sección (?titulo-foto: sobre la foto). -->
       <h1 class="pq-titulo pq-fijo pq-fijo--sin-linea pq-rv pq-apertura__t" set:html={revela(p.titulo)} />
       <p class="pq-frase pq-rv" set:html={revela(p.bajada)} />
       {p.nota && <p class="pq-nota pq-rv" set:html={revela(p.nota)} />}
