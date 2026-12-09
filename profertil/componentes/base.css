@@ -241,6 +241,22 @@ a.pf-etiqueta { text-decoration: none; }
   .pf-barra__menu--deslizable::-webkit-scrollbar { display: none; }
   .pf-barra__menu--deslizable > * { flex: none; padding: 7px 10px; font-size: var(--texto-mini); }
 }
+/* Pantallas grandes: desde 1440 de ancho la barra crece en proporción al ancho, sin tope, igual que las páginas
+   editoriales (--pf-u vale 1/1440 del ancho). Hasta 1440, las medidas de arriba. */
+@media (min-width: 1441px) {
+  .pf-barra { --pf-u: calc(100vw / 1440); --barra-alto: calc(76 * var(--pf-u) + env(safe-area-inset-top, 0px)); }
+  .pf-barra__in { width: calc(1320 * var(--pf-u)); }
+  .pf-barra__nav { height: calc(76 * var(--pf-u)); column-gap: calc(14 * var(--pf-u)); grid-template-columns: minmax(max-content, 1fr) auto minmax(calc(44 * var(--pf-u)), 1fr); }
+  .pf-barra__logo svg { width: calc(74 * var(--pf-u)); }
+  .pf-barra__menu { gap: calc(2 * var(--pf-u)); padding: calc(7 * var(--pf-u)); }
+  .pf-barra__menu > * { padding: calc(7 * var(--pf-u)) calc(14 * var(--pf-u)); font-size: calc(14 * var(--pf-u)); }
+  .pf-barra__busca, .pf-barra__cerrar { width: calc(48 * var(--pf-u)); height: calc(48 * var(--pf-u)); }
+  .pf-barra__busca.pf-abierto { right: calc(56 * var(--pf-u)); width: min(calc(480 * var(--pf-u)), calc(100% - 152 * var(--pf-u))); }
+  .pf-barra__lupa { width: calc(46 * var(--pf-u)); height: calc(46 * var(--pf-u)); }
+  .pf-barra__lupa svg { width: calc(20 * var(--pf-u)); height: calc(20 * var(--pf-u)); }
+  .pf-barra__cerrar svg { width: calc(18 * var(--pf-u)); height: calc(18 * var(--pf-u)); }
+  .pf-barra__busca input { font-size: calc(16 * var(--pf-u)); }
+}
 
 /* @pieza oculto
    Texto solo para lectores de pantalla. */
