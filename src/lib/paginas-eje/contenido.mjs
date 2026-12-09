@@ -77,13 +77,13 @@ export const PAGINAS_EJE = [
       { tipo: "filas", id: "que-hacemos", titulo: "Qué hacemos y hacia dónde vamos", items: [
         { t: "Qué hacemos", p: "Nuestro propósito es nutrir la tierra de forma sostenible para generar más y mejores alimentos para el mundo.", f: PL + "17.webp" },
         { t: "Hacia dónde vamos", p: "Accionamos desde una mirada integral, que conecta la tierra con el futuro. Trabajamos por el futuro de nuestros suelos, de los alimentos, de nuestra energía y de nuestras comunidades.", f: VI + "13.webp" }] },
-      // tipo e i (ícono de src/lib/iconos-historia): la cabecera de cada año en la variante ?linea de la plantilla E.
+      // tipo e icono (de src/lib/iconos-historia): la cabecera de cada año en la variante ?linea de la plantilla E.
       { tipo: "secuencia", id: "historia", titulo: "25 años de historia", variante: "anios", items: [
-        { n: "2001", tipo: "Inicio", i: "planta-produccion", p: "Producimos urea granulada y abrimos las Visitas a Planta." },
-        { n: "2012", tipo: "Terminal", i: "terminales-puerto", p: "Inauguramos la Planta Puerto General San Martín, en Santa Fe." },
-        { n: "2015", tipo: "Ampliación", i: "fabrica", p: "Ponemos en marcha la ampliación de la planta." },
-        { n: "2019", tipo: "Certificación", i: "verificacion-seguridad", p: "Obtenemos la certificación internacional Protect & Sustain." },
-        { n: "2026", tipo: "Aniversario", i: "estrella-premio", p: "Cumplimos 25 años y renovamos nuestra identidad." }] },
+        { n: "2001", tipo: "Inicio", icono: "planta-produccion", p: "Producimos urea granulada y abrimos las Visitas a Planta." },
+        { n: "2012", tipo: "Terminal", icono: "terminales-puerto", p: "Inauguramos la Planta Puerto General San Martín, en Santa Fe." },
+        { n: "2015", tipo: "Ampliación", icono: "fabrica", p: "Ponemos en marcha la ampliación de la planta." },
+        { n: "2019", tipo: "Certificación", icono: "verificacion-seguridad", p: "Obtenemos la certificación internacional Protect & Sustain." },
+        { n: "2026", tipo: "Aniversario", icono: "estrella-premio", p: "Cumplimos 25 años y renovamos nuestra identidad." }] },
       { tipo: "valores", id: "valores", titulo: "Nuestros valores", linea: "Estos valores guían nuestras acciones y definen quiénes somos como empresa.",
         items: ["Compromiso", "Profesionalismo", "Transparencia", "Seguridad", "Cercanía", "Sostenibilidad", "Innovación"] },
       { tipo: "fichas", id: "direccion", titulo: "Equipo de Dirección", variante: "personas", items: [

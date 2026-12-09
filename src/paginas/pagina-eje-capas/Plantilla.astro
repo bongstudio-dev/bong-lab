@@ -169,7 +169,7 @@ const url = new URL(Astro.url.pathname, Astro.site);
                   {x.tipo && <span class="pq-hito__tipo">{x.tipo}</span>}
                   <span class="pq-hito__n pq-rv" set:html={revela(x.n)} />
                   <span class="pq-hito__cuenta" aria-hidden="true">{dos(n + 1)} / {dos(b.items.length)}</span>
-                  {x.i && <span class="pq-hito__i" set:html={iconoHistoria(x.i)} />}
+                  {x.icono && <span class="pq-hito__i" set:html={iconoHistoria(x.icono)} />}
                   <p class="pq-hito__p pq-rv" set:html={revela(x.p)} />
                 </li>
               ))}
