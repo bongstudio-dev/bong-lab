@@ -100,6 +100,8 @@ const url = new URL(Astro.url.pathname, Astro.site);
     <script is:inline>
       // La entrada de Productos (compartido/entrada) corre en cada carga, también al recargar: la hoja sube y el nombre se arma.
       // Al recargar la página vuelve arriba (si el navegador repusiera el scroll, la entrada no se vería). Con movimiento reducido no corre.
+      // ?foto-fija: variante de las cards de foto y texto (ver "Filas" en el CSS).
+      if (/[?&]foto-fija\b/.test(location.search)) document.documentElement.dataset.filas = "fija";
       if (!matchMedia("(prefers-reduced-motion: reduce)").matches && !location.hash) {
         history.scrollRestoration = "manual";
         document.documentElement.classList.add("pf-entrada");
