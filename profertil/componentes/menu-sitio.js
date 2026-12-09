@@ -59,8 +59,7 @@
           { n: "Quiero ser proveedor", d: "El alta y las condiciones para trabajar con nosotros.", f: PL + "01.webp", r: "proveedores/#quiero-ser-proveedor" },
           { n: "Legajo impositivo", d: "Las constancias nacionales y provinciales al día.", f: PL + "06.webp", r: "legajo-impositivo/" },
           { n: "Certronic", d: "Documentación de tu personal y tu empresa.", f: PL + "13.webp", e: "https://certronic.io/portal/pages/login.php" },
-          { n: "Checkpagos", d: "El estado de tus facturas y pagos.", f: BA + "02.webp", e: "https://checkpagos.com/" },
-          { n: "Gestión de transportistas", d: "Turnos y documentación para el transporte.", f: TN + "03.webp" }
+          { n: "Checkpagos", d: "El estado de tus facturas y pagos.", f: BA + "02.webp", e: "https://checkpagos.com/" }
         ] },
       { id: "novedades", nombre: "Novedades", bajada: "Lo último de la empresa, el campo y la comunidad.", breve: "Empresa, campo y comunidad.", r: "novedades/",
         notas: [
