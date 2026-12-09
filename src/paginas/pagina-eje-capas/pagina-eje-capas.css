@@ -7,9 +7,9 @@
    celular); desde 1440 todo crece en proporción al ancho, sin tope, como una página editorial: los textos en vw y las
    medidas fijas en --u, que vale 1px hasta 1440 y después 1/1440 del ancho. */
 :root { --pq-barra-vista: var(--pf-barra-h, 76px); --titulo: var(--pe-1); --barra: var(--pe-1); --u: max(1px, 100vw / 1440); --pq-m: calc(32 * var(--u)); --pq-g: calc(16 * var(--u)); --pq-aire: max(96px, 13.9vw);
-  /* Radios del sistema: --radio-tarjeta para las superficies (hoja, bloque azul) y --radio-media para todas las fotos.
-     Hasta 1440 son los tokens tal cual; desde ahí escalan con el resto de la página. */
-  --pq-radio: max(var(--radio-tarjeta, 26px), calc(26 * var(--u))); --pq-radio-foto: max(var(--radio-media, 19px), calc(19 * var(--u))); --pq-tope: calc(var(--pf-barra-h, 76px) + calc(32 * var(--u))); }
+  /* Radios del sistema: --radio-tarjeta para las superficies (hoja, bloque azul), fijo como en la hoja y el pie del resto del sitio;
+     --radio-media para todas las fotos, también fijo. */
+  --pq-radio: var(--radio-tarjeta, 26px); --pq-radio-foto: var(--radio-media, 19px); --pq-tope: calc(var(--pf-barra-h, 76px) + calc(32 * var(--u))); }
 body { background: var(--bg); }
 .pf-barra--solida::before { box-shadow: none; }
 
@@ -31,7 +31,9 @@ body { background: var(--bg); }
 
 /* --- Hero: la foto es la capa lenta (va a 0,15 de la velocidad de la página, casi quieta); el nombre va con la página ---
    La foto entra alejándose (scale out, por tiempo, con la entrada de la página); al terminar queda solo su capa de scroll. */
-.pq-hero { position: relative; z-index: 0; height: max(520px, 84svh); overflow: clip; background: var(--pe-1); color: var(--tiza); }
+/* Foto libre con el alto de cabecera de las otras secciones (--pf-campo-alto, 55% de la pantalla, el de Productos):
+   la hoja arranca ahí (sube 80u sobre el hero). */
+.pq-hero { position: relative; z-index: 0; height: calc(var(--pf-campo-alto, 55svh) + 80 * var(--u)); overflow: clip; background: var(--pe-1); color: var(--tiza); }
 .pq-hero__fondo { position: absolute; inset: 0; will-change: translate; }
 .pq-hero__fondo picture, .pq-hero__img { display: block; width: 100%; height: 100%; }
 .pq-hero__img { object-fit: cover; }
@@ -58,6 +60,13 @@ body { background: var(--bg); }
 /* --- Apertura: frase y nota en las columnas 3 y 4 --- */
 .pq-apertura { padding-top: calc(68 * var(--u)); padding-bottom: calc(172 * var(--u)); color: var(--pe-1); }
 .pq-frase, .pq-nota { grid-column: 3 / 5; margin: 0; }
+/* ?titulo-hoja: el nombre va en la hoja (columna 1, como los títulos fijos de abajo) y la foto queda limpia. */
+.pq-apertura__t { display: none; }
+:root[data-titulo="hoja"] .pq-apertura__t { display: block; }
+:root[data-titulo="hoja"] .pq-hero__nombre { display: none; }
+@media (max-width: 760px) { :root[data-titulo="hoja"] .pq-apertura { padding-top: 16px; } .pq-apertura > .pq-apertura__t { margin-bottom: 8px; } }
+/* Variante del título fijo sin la línea de abajo (en celular los títulos fijos la llevan). */
+.pq-fijo--sin-linea::after { content: none !important; }
 .pq-frase { font: 400 max(24px, 2.36vw)/1.18 var(--f-body); letter-spacing: -.01em; text-wrap: pretty; }
 .pq-nota { max-width: 22em; margin-top: calc(32 * var(--u)); font: 400 max(17px, 1.39vw)/1.3 var(--f-body); text-wrap: pretty; }
 
@@ -65,7 +74,10 @@ body { background: var(--bg); }
 .pq-bloque + .pq-bloque { margin-top: var(--pq-aire); }
 .pq-titulo { margin: 0; font: 600 max(26px, 2.22vw)/1 var(--f-display); letter-spacing: -.03em; color: var(--pe-1); text-wrap: balance; }
 /* Los títulos de sección fijos, del tamaño del título de las cards ("Qué hacemos"). */
-.pq-titulo.pq-fijo { font-size: calc(24 * var(--u)); }
+/* Titulares (los fijos de la columna 1, los de las cards del azul y el del cierre): un solo tamaño, --pq-titular, para que la jerarquía se ajuste en un lugar. */
+:root { --pq-titular: max(20px, calc(18 * var(--u))); } /* 20 en pantallas comunes; desde ~1600 crece con la página (32 a 2560) */
+@media (max-width: 760px) { :root { --pq-titular: 18px; } }
+.pq-titulo.pq-fijo { font-size: var(--pq-titular); }
 /* Los títulos de sección quedan fijos en la columna 1 mientras pasa el contenido: dos planos. */
 .pq-fijo { grid-column: 1; align-self: start; }
 @media (prefers-reduced-motion: no-preference) and (min-height: 480px) { .pq-fijo { position: sticky; top: var(--pq-tope); } }
@@ -86,10 +98,16 @@ body { background: var(--bg); }
 /* --- Filas (bloque azul): cards de foto y texto. Foto en las columnas 1 y 2, texto en la 3 y la 4 que recorre el alto
    de su foto (sticky cards). Adentro del marco, el paralaje de las portadas de eje: la foto es 150% del marco y recorre
    ese sobrante entero, de un borde al otro, mientras el marco cruza la pantalla (en celular, 120%). --- */
-.pq-bloque--filas { padding-block: var(--pq-m); border-radius: var(--pq-radio); background: var(--pe-1); color: var(--tiza); }
+/* Radios del azul y sus fotos (ajustables con ?tweaker). Todo sale de --radio-tarjeta:
+   - el azul tiene el radio del sistema (--pq-azul-r = --radio-tarjeta);
+   - en escritorio la calle entre el azul y la foto es ese mismo radio (--pq-m dentro del azul);
+   - la foto toma el radio óptico: azul menos media calle. La cuenta geométrica (azul menos calle entera) da casi 0 cuando la
+     calle se acerca al radio y la foto queda recta; con media calle el espacio se ve parejo en la curva.
+   --pq-foto-r pisa la cuenta con un valor a mano. */
+.pq-bloque--filas { --pq-azul-r: var(--pq-radio); padding-block: var(--pq-m); border-radius: var(--pq-azul-r); background: var(--pe-1); color: var(--tiza); }
 .pq-filas { list-style: none; margin: 0; padding: 0; display: grid; row-gap: var(--pq-m); }
 .pq-fila { align-items: start; }
-.pq-fila__foto { grid-column: 1 / 3; aspect-ratio: 647 / 720; border-radius: var(--pq-radio-foto); }
+.pq-fila__foto { grid-column: 1 / 3; aspect-ratio: 647 / 720; border-radius: var(--pq-foto-r, max(0px, var(--pq-azul-r) - var(--pq-m) / 2)); }
 .pq-fila__foto img { --sobra: 25%; --viaje: 16.67%; top: calc(var(--sobra) * -1); height: calc(100% + 2 * var(--sobra)); }
 @keyframes pq-foto-entra { from { translate: 0 calc(200 * var(--u)); } }
 @keyframes pq-foto-entra-m { from { translate: 0 96px; } }
@@ -103,6 +121,10 @@ body { background: var(--bg); }
 @media (min-width: 761px) {
   .pq-fila:nth-child(even) .pq-fila__foto { grid-column: 3 / 5; grid-row: 1; }
   .pq-fila:nth-child(even) .pq-fila__txt { grid-column: 1 / 3; grid-row: 1; }
+  /* Entre foto y texto, el mismo aire que tiene la foto hacia los bordes del azul (--pq-m, la calle): el medianil de la
+     grilla más lo que falta. En las impares el texto está a la derecha de la foto, en las pares a la izquierda. */
+  .pq-fila:nth-child(odd) .pq-fila__txt { padding-left: calc(var(--pq-m) - var(--pq-g)); }
+  .pq-fila:nth-child(even) .pq-fila__txt { padding-right: calc(var(--pq-m) - var(--pq-g)); }
 }
 /* Se apila (la de siempre; ?sin-apila, la anterior): la Transición de sección "Se apila" de la librería, sin sombra, cuando se va el bloque azul. El azul se queda
    quieto al llegar su borde de abajo al de la pantalla (baja lo mismo que se scrollea, sin medir su alto) y lo de adentro se achica (sin oscurecerse;
@@ -127,7 +149,7 @@ body { background: var(--bg); }
   @media (max-width: 760px) { :root[data-salida="apila"] .pq-bloque--filas + .pq-bloque { margin-top: 30svh; } }
 } }
 @media (prefers-reduced-motion: no-preference) { .pq-fila__txt { position: sticky; top: calc(var(--pf-barra-h, 76px) + calc(40 * var(--u))); } }
-.pq-fila__t { margin: 0 0 calc(12 * var(--u)); font: 600 calc(24 * var(--u))/1 var(--f-display); letter-spacing: -.03em; }
+.pq-fila__t { margin: 0 0 calc(12 * var(--u)); font: 600 var(--pq-titular)/1 var(--f-display); letter-spacing: -.03em; }
 .pq-fila__p { margin: 0; max-width: 20em; font: 400 max(24px, 2.36vw)/1.18 var(--f-body); letter-spacing: -.01em; text-wrap: pretty; }
 
 /* Foto fija (lo de siempre; ?texto-fijo vuelve a la variante de arriba): la foto queda fija en pantalla mientras el
@@ -200,8 +222,8 @@ body { background: var(--bg); }
 .pq-equipo { align-items: start; }
 .pq-equipo__lista { grid-column: 2 / 5; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(40 * var(--u)) var(--pq-g); }
 .pq-persona__foto { aspect-ratio: 332 / 400; margin-bottom: calc(16 * var(--u)); border-radius: var(--pq-radio-foto); }
-.pq-persona__t { margin: 0; font: 600 calc(18 * var(--u))/1.1 var(--f-display); letter-spacing: -.02em; color: var(--ink); text-wrap: balance; }
-.pq-persona__s { margin: calc(4 * var(--u)) 0 0; font: 400 calc(15 * var(--u))/1.4 var(--f-body); color: var(--ink-2); }
+.pq-persona__t { margin: 0; font: 600 calc(16 * var(--u))/1.1 var(--f-display); letter-spacing: -.02em; color: var(--ink); text-wrap: balance; }
+.pq-persona__s { margin: calc(4 * var(--u)) 0 0; font: 400 calc(14 * var(--u))/1.4 var(--f-body); color: var(--ink-2); }
 .pq-persona__s { --rv-desde: 7svh; }
 @keyframes pq-sube-col { from { translate: 0 var(--sube); } }
 @media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
@@ -215,7 +237,7 @@ body { background: var(--bg); }
 .pq-cierre { --cf-alto: 34svh; --cf-ancho: 17vw; color: var(--pe-1); }
 /* El cierre termina la página: sin alto mínimo ni aire del panel abajo, el pie llega justo después de los botones. */
 .pq-panel:has(> .pq-cierre:last-child) { padding-bottom: 0; }
-.pq-cierre__t { padding-inline: var(--pq-m); text-align: center; }
+.pq-cierre__t { padding-inline: var(--pq-m); font-size: var(--pq-titular); text-align: center; }
 .pe-cf__lista { position: relative; margin-top: calc(48 * var(--u)); display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); color: var(--pe-1); }
 .pe-cf__item { --cf-aire: clamp(48px, 7svh, 80px); display: flex; overflow: clip; color: inherit; text-decoration: none; text-align: center; -webkit-tap-highlight-color: transparent; }
 .pe-cf__grupo { position: relative; flex: 1; min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
@@ -231,6 +253,9 @@ body { background: var(--bg); }
 .pe-cf__forma .pe-cf__toca path { pointer-events: fill; }
 .pe-cf__item .pe-h2, .pe-cf__item .pf-boton-color { position: relative; z-index: 1; }
 .pe-cf__item .pe-h2 { margin: 0; font: 600 max(28px, 2.6vw)/1.02 var(--f-display); letter-spacing: -.035em; text-wrap: balance; }
+/* ?cierre-chico: los títulos de las tarjetas del cierre con el tamaño de los titulares (--pq-titular), en prueba. */
+:root[data-cierre="chico"] .pe-cf__item .pe-h2 { font-size: var(--pq-titular); line-height: 1.1; letter-spacing: -.03em; }
+@media (max-width: 760px) { :root[data-cierre="chico"] .pe-cf__item .pe-h2 { font-size: calc(var(--pq-titular) + 4px); } } /* en celular, un poco más: la tarjeta ocupa casi toda la pantalla */
 .pe-cf .pf-boton-color, .pe-cf__lista .pf-boton-color { background: var(--pe-1); color: var(--tiza); }
 .pe-cf__lista .pf-boton-color:active { background: color-mix(in srgb, var(--pe-1) 72%, var(--ink)); }
 .pe-cf__item:focus-visible { outline: 2px solid var(--pe-1); outline-offset: -8px; }
@@ -281,16 +306,16 @@ body { background: var(--bg); }
 }
 
 /* --- Celular --- */
+@media (min-width: 761px) { .pq-bloque--filas { --pq-m: var(--pq-azul-r); } }
 @media (max-width: 760px) {
   :root { --pq-m: 20px; --pq-g: 12px; --pq-aire: 96px; }
   .pq-grilla { grid-template-columns: minmax(0, 1fr); }
   .pq-grilla > * { grid-column: 1 !important; }
-  .pq-hero { height: max(460px, 78svh); }
   .pq-hero__nombre { bottom: calc(80px + 32px); font-size: 46px; }
   .pq-apertura { padding-top: 40px; padding-bottom: 96px; }
   .pq-frase { font-size: 24px; }
   /* El azul alrededor de las fotos es el margen de la página (--pq-m), arriba y a los costados. */
-  .pq-bloque--filas { border-radius: var(--pq-radio); padding-block: var(--pq-m) 40px; }
+  .pq-bloque--filas { border-radius: var(--pq-azul-r); padding-block: var(--pq-m) 40px; }
   .pq-filas { row-gap: 48px; }
   .pq-fila { row-gap: 24px; }
   .pq-fila__foto { aspect-ratio: 4 / 4.4; }
@@ -312,19 +337,25 @@ body { background: var(--bg); }
   .pq-persona { --n: 0 !important; }
   .pq-persona:nth-child(even) { --n: 1 !important; }
   .pq-persona__foto { margin-bottom: 12px; }
-  .pq-persona__t { font-size: 16px; }
-  .pq-persona__s { font-size: 13px; }
+  .pq-persona__t { font-size: 14px; }
+  .pq-persona__s { font-size: 12px; }
   /* El cierre en celular: un mazo. Cada columna es una tarjeta que se pega debajo del menú, un poco más abajo que la anterior. */
   .pq-cierre { --cf-alto: 32svh; --cf-ancho: 64vw; }
   /* El título va como los de las otras secciones: a la izquierda, mismo cuerpo, fijo debajo de la barra con el fondo
      de la página. El mazo se pega debajo de él (24 de cuerpo + 16 arriba y abajo). */
-  .pq-cierre__t { position: relative; z-index: 3; padding: 16px var(--pq-m); font-size: 24px; text-align: left; background: var(--bg); }
+  .pq-cierre__t { position: relative; z-index: 3; padding: 16px var(--pq-m); font-size: var(--pq-titular); text-align: left; background: var(--bg); }
   @media (prefers-reduced-motion: no-preference) and (min-height: 480px) {
     .pq-cierre__t { position: sticky; top: var(--pq-barra-vista); transition: top .4s cubic-bezier(.3, 0, .15, 1); }
   }
   /* Los títulos fijos llevan una línea abajo, dentro de los márgenes, del mismo tono que las de la línea de tiempo. */
   :is(.pq-fijo, .pq-cierre__t)::after { content: ""; position: absolute; left: var(--pq-m); right: var(--pq-m); bottom: 0; height: 1px;
     background: color-mix(in srgb, var(--ink) 18%, var(--bg)); }
+  /* El fondo de los títulos fijos sigue para arriba, por debajo de la barra: si la barra cambia de alto (al pasar a sólida,
+     o la del navegador en el iPhone) no queda una tira por donde se ve lo que pasa detrás. La barra va encima y lo tapa. */
+  :is(.pq-fijo, .pq-cierre__t)::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 48px; background: var(--bg); pointer-events: none; }
+  /* Ese fondo no puede asomar por encima de la sección que sube con radio (Se apila): la sección recorta con su forma.
+     overflow: clip no crea un contenedor de scroll, así que los títulos y años fijos siguen pegándose. */
+  :root[data-salida="apila"] .pq-bloque--filas + .pq-bloque { overflow: clip; }
   .pe-cf__lista { --cf-tope: calc(var(--pq-barra-vista) + 56px); --cf-canto: 12px; --cf-tarjeta: 58svh; grid-auto-flow: row; min-height: 0; margin-top: 8px; }
   .pe-cf__item { min-height: var(--cf-tarjeta); background: var(--bg); }
   /* La línea de arriba de cada tarjeta va dentro de los márgenes, del mismo largo y tono que la del título. */

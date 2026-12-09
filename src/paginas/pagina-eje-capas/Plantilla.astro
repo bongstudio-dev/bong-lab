@@ -115,6 +115,10 @@ const url = new URL(Astro.url.pathname, Astro.site);
       if (!/[?&]sin-apila\b/.test(location.search)) document.documentElement.dataset.salida = "apila";
       // ?solapa: cards solapadas, en prueba (ver "Solapadas" en el CSS).
       if (/[?&]solapa\b/.test(location.search)) document.documentElement.dataset.solapa = "";
+      // ?titulo-hoja: el nombre de la página pasa de la foto a la hoja marfil, del tamaño de los títulos de sección.
+      if (/[?&]titulo-hoja\b/.test(location.search)) document.documentElement.dataset.titulo = "hoja";
+      // ?cierre-chico: los títulos de las tarjetas de Seguí explorando con el tamaño de los titulares.
+      if (/[?&]cierre-chico\b/.test(location.search)) document.documentElement.dataset.cierre = "chico";
       // ?esconde: la barra se va al bajar y vuelve al subir.
       if (/[?&]esconde\b/.test(location.search)) document.documentElement.dataset.barra = "esconde";
       if (!matchMedia("(prefers-reduced-motion: reduce)").matches && !location.hash) {
@@ -142,6 +146,8 @@ const url = new URL(Astro.url.pathname, Astro.site);
   <main class="pq-panel pf-hoja" id="pq-panel" tabindex="-1">
     <i class="pq-marca" aria-hidden="true"></i>
     <section class="pq-apertura pq-grilla" aria-label={p.titulo}>
+      <!-- ?titulo-hoja: el nombre de la página no va sobre la foto sino acá, en la hoja, como los títulos de sección. -->
+      <h1 class="pq-titulo pq-fijo pq-fijo--sin-linea pq-rv pq-apertura__t" set:html={revela(p.titulo)} />
       <p class="pq-frase pq-rv" set:html={revela(p.bajada)} />
       {p.nota && <p class="pq-nota pq-rv" set:html={revela(p.nota)} />}
     </section>
@@ -282,6 +288,72 @@ const url = new URL(Astro.url.pathname, Astro.site);
 
       var hero = document.querySelector(".pq-hero");
       hero.addEventListener("animationend", function (ev) { if (ev.animationName === "pq-aleja") hero.classList.add("pq-hero--quieta"); });
+    })();
+  </script>
+
+  <script is:inline>
+    // ?tweaker: panel para ajustar a ojo el radio del azul, el espacio entre el azul y las fotos y el radio de las fotos.
+    // Solo cambia variables de CSS del bloque azul (nada de medidas). Los valores quedan en el link (?tweaker&azul=26&espacio=16).
+    (function () {
+      var Q = new URLSearchParams(location.search);
+      if (!Q.has("tweaker")) return;
+      var azul = document.querySelector(".pq-bloque--filas");
+      if (!azul) return;
+      var foto = azul.querySelector(".pq-fila__foto");
+      var px = function (el, prop) { return Math.round(parseFloat(getComputedStyle(el)[prop])); };
+      var espacioActual = function () { return Math.round(foto.getBoundingClientRect().left - azul.getBoundingClientRect().left); };
+      var v = {
+        azul: Q.has("azul") ? +Q.get("azul") : px(azul, "borderTopLeftRadius"),
+        espacio: Q.has("espacio") ? +Q.get("espacio") : espacioActual(),
+        foto: Q.has("foto") ? +Q.get("foto") : null
+      };
+      var css = document.createElement("style");
+      css.textContent = ".pq-tw { position: fixed; z-index: 80; right: 16px; bottom: 16px; width: 268px; box-sizing: border-box; padding: 12px 14px 14px;" +
+        " border-radius: 16px; background: #fff; border: 1px solid rgb(10 30 74 / .14); color: #111; font: 400 13px/1.3 system-ui, sans-serif; display: grid; gap: 8px; }" +
+        ".pq-tw__fila { display: flex; justify-content: space-between; gap: 8px; } .pq-tw b { font-weight: 600; } .pq-tw input[type=range] { width: 100%; margin: 0; }" +
+        ".pq-tw output { font-variant-numeric: tabular-nums; } .pq-tw label { display: flex; gap: 6px; align-items: center; } .pq-tw__nota { color: #666; }" +
+        ".pq-tw button { font: inherit; cursor: pointer; border: 1px solid rgb(10 30 74 / .18); background: transparent; border-radius: 999px; padding: 3px 10px; justify-self: end; }";
+      document.head.appendChild(css);
+      var p = document.createElement("aside");
+      p.className = "pq-tw"; p.setAttribute("aria-label", "Ajuste de radios del bloque azul");
+      p.innerHTML =
+        '<b>Bloque azul</b>' +
+        '<span class="pq-tw__fila"><span>Radio del azul</span><output data-o="azul"></output></span><input type="range" min="0" max="80" step="1" data-i="azul">' +
+        '<span class="pq-tw__fila"><span>Espacio azul a foto</span><output data-o="espacio"></output></span><input type="range" min="0" max="64" step="1" data-i="espacio">' +
+        '<span class="pq-tw__fila"><span>Radio de la foto</span><output data-o="foto"></output></span><input type="range" min="0" max="60" step="1" data-i="foto">' +
+        '<label><input type="checkbox" data-i="auto"> Calcular (azul menos media calle)</label>' +
+        '<span class="pq-tw__nota" data-o="nota"></span>' +
+        '<button type="button">Copiar link</button>';
+      document.body.appendChild(p);
+      var $ = function (s) { return p.querySelector(s); };
+      var link = function () {
+        var q = new URLSearchParams(location.search); q.delete("tweaker");
+        q.set("azul", v.azul); q.set("espacio", v.espacio);
+        if (v.foto === null) q.delete("foto"); else q.set("foto", v.foto);
+        return location.pathname + "?tweaker&" + q + location.hash;
+      };
+      var poner = function () {
+        azul.style.setProperty("--pq-azul-r", v.azul + "px");
+        azul.style.setProperty("--pq-m", v.espacio + "px");
+        if (v.foto === null) azul.style.removeProperty("--pq-foto-r"); else azul.style.setProperty("--pq-foto-r", v.foto + "px");
+        var calc = Math.max(0, Math.round(v.azul - v.espacio / 2)), f = v.foto === null ? calc : v.foto;
+        $('[data-i="azul"]').value = v.azul; $('[data-o="azul"]').textContent = v.azul;
+        $('[data-i="espacio"]').value = v.espacio; $('[data-o="espacio"]').textContent = v.espacio;
+        $('[data-i="foto"]').value = f; $('[data-o="foto"]').textContent = f;
+        $('[data-i="foto"]').disabled = v.foto === null; $('[data-i="auto"]').checked = v.foto === null;
+        $('[data-o="nota"]').textContent = "Cuenta: azul - calle / 2 = " + v.azul + " - " + (v.espacio / 2) + " = " + calc + (v.foto === null ? "" : " (a mano: " + v.foto + ")");
+        try { history.replaceState(null, "", link()); } catch (e) {}
+      };
+      $('[data-i="azul"]').addEventListener("input", function (e) { v.azul = +e.target.value; poner(); });
+      $('[data-i="espacio"]').addEventListener("input", function (e) { v.espacio = +e.target.value; poner(); });
+      $('[data-i="foto"]').addEventListener("input", function (e) { v.foto = +e.target.value; poner(); });
+      $('[data-i="auto"]').addEventListener("change", function (e) { v.foto = e.target.checked ? null : Math.max(0, Math.round(v.azul - v.espacio / 2)); poner(); });
+      p.querySelector("button").addEventListener("click", function () {
+        var b = this, txt = location.origin + link();
+        var listo = function () { b.textContent = "Copiado"; setTimeout(function () { b.textContent = "Copiar link"; }, 1400); };
+        if (navigator.clipboard) navigator.clipboard.writeText(txt).then(listo, listo); else listo();
+      });
+      poner();
     })();
   </script>
 </Pagina>
