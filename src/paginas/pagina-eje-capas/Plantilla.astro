@@ -110,9 +110,9 @@ const url = new URL(Astro.url.pathname, Astro.site);
       // Historia: la línea de tiempo a pantalla completa, con cabecera, ícono y las cabeceras apiladas como índice.
       // ?pila: la variante anterior (años apilados en la columna de contenido).
       document.documentElement.dataset.historia = /[?&]pila\b/.test(location.search) ? "pila" : "linea";
-      // ?apila: cuando se va el bloque azul, la sección siguiente sube encima y el azul se achica atrás (Transiciones de
-      // sección, Se apila, sin sombra).
-      if (/[?&]apila\b/.test(location.search)) document.documentElement.dataset.salida = "apila";
+      // Cuando se va el bloque azul, la sección siguiente sube encima y lo de adentro del azul se achica atrás (Transiciones
+      // de sección, Se apila, sin sombra). ?sin-apila: la variante anterior, sin transición.
+      if (!/[?&]sin-apila\b/.test(location.search)) document.documentElement.dataset.salida = "apila";
       // ?esconde: la barra se va al bajar y vuelve al subir.
       if (/[?&]esconde\b/.test(location.search)) document.documentElement.dataset.barra = "esconde";
       if (!matchMedia("(prefers-reduced-motion: reduce)").matches && !location.hash) {
@@ -223,7 +223,7 @@ const url = new URL(Astro.url.pathname, Astro.site);
   <script is:inline>
     // Solo mide. Lo que se mueve con el scroll lo mueve el CSS (animation-timeline): acá no se toca ninguna posición por cuadro.
     //  - El renglón de cada palabra de los textos con revelado (--l), para que suban de a líneas, escalonadas.
-    //  - El alto de la barra (--pf-barra-h), donde se pegan los títulos fijos y las pilas. Con ?apila, el del bloque azul.
+    //  - El alto de la barra (--pf-barra-h), donde se pegan los títulos fijos y las pilas. Y el del bloque azul (Se apila).
     // Se vuelve a medir solo si cambia el ancho: en el iPhone la barra de Safari cambia el alto mientras se scrollea.
     (function () {
       var r = document.documentElement, barra = document.getElementById("pf-top");
@@ -241,7 +241,7 @@ const url = new URL(Astro.url.pathname, Astro.site);
         if (!forzar && innerWidth === ancho) return;
         ancho = innerWidth;
         r.style.setProperty("--pf-barra-h", barra.offsetHeight + "px");
-        // ?apila: el alto del bloque azul, para que se quede quieto cuando su borde de abajo llega al de la pantalla.
+        // Se apila: el alto del bloque azul, para que se quede quieto cuando su borde de abajo llega al de la pantalla.
         var filas = document.querySelector(".pq-bloque--filas");
         if (filas && r.dataset.salida === "apila") r.style.setProperty("--pq-filas-h", filas.offsetHeight + "px");
         renglones();
