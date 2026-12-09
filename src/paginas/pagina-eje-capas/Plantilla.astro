@@ -13,6 +13,9 @@
 //             arriba, hasta que llega la tarjeta siguiente (sticky cards). La foto se desliza dentro de su marco.
 //   anios     la Lista apilada de las portadas de eje con los hitos: título fijo a la izquierda, filas con filete que se
 //             apilan y se encienden en el color del eje al llegar a la pila.
+//   valores   los valores de la marca (solo los nombres, como en el manual). Tres variantes en prueba con ?valores=:
+//             filas (la de siempre: filas numeradas, se enciende la que cruza el centro), palabras (la sección queda
+//             quieta y el scroll enciende una palabra por vez) y enciende (una frase con los siete que se va encendiendo).
 //   personas  título fijo a la izquierda y tarjetas en 3 columnas con retrato, nombre y cargo. Entran como las columnas
 //             del cierre de la portada de eje.
 //   cierre    "Seguí explorando": las columnas del cierre de la portada del eje, sin la página actual.
@@ -65,7 +68,7 @@ const revela = (t, corte) => { let hecho = false; return '<span class="pf-oculto
     return pal;
   }).join(" ") + "</span>"; };
 
-const TIPOS = ["filas", "secuencia", "fichas"];
+const TIPOS = ["filas", "secuencia", "valores", "fichas"];
 const bloques = p.bloques.filter((b) => !(e.sin || []).includes(b.id));
 bloques.forEach((b) => {
   if (!TIPOS.includes(b.tipo) || (b.tipo === "fichas" && b.variante !== "personas") || (b.tipo === "secuencia" && b.variante !== "anios"))
@@ -119,6 +122,8 @@ const url = new URL(Astro.url.pathname, Astro.site);
       // Cuando se va el bloque azul, la sección siguiente sube encima y lo de adentro del azul se achica atrás (Transiciones
       // de sección, Se apila, sin sombra). ?sin-apila: la variante anterior, sin transición.
       if (!/[?&]sin-apila\b/.test(location.search)) document.documentElement.dataset.salida = "apila";
+      // Valores, en prueba: ?valores=palabras o ?valores=enciende (sin nada, filas).
+      document.documentElement.dataset.valores = (location.search.match(/[?&]valores=(palabras|enciende)\b/) || [0, "filas"])[1];
       // ?solapa: cards solapadas, en prueba (ver "Solapadas" en el CSS).
       if (/[?&]solapa\b/.test(location.search)) document.documentElement.dataset.solapa = "";
       // ?titulo-hoja: el nombre de la página pasa de la foto a la hoja marfil, del tamaño de los títulos de sección.
@@ -188,6 +193,21 @@ const url = new URL(Astro.url.pathname, Astro.site);
                   {x.icono && <span class="pq-hito__i" set:html={iconoHistoria(x.icono)} />}
                   <p class="pq-hito__p pq-rv" set:html={revela(x.p, e.cortes && e.cortes[x.n])} />
                   {e.hitos && e.hitos[x.n] && <figure class="pq-marco pq-hito__foto"><img src={sitio(e.hitos[x.n])} alt="" loading="lazy" /></figure>}
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
+
+        {b.tipo === "valores" && (
+          <div class="pq-valores pq-grilla" style={"--total: " + b.items.length}>
+            <h2 class="pq-titulo pq-fijo pq-rv" id={b.id + "-t"} set:html={revela(b.titulo)} />
+            {b.linea && <p class="pq-valores__linea pq-rv" set:html={revela(b.linea)} />}
+            <ol class="pq-valores__lista">
+              {b.items.map((x, n) => (
+                <li class="pq-valor" style={"--n: " + n}>
+                  <span class="pq-valor__num" aria-hidden="true">{String(n + 1).padStart(2, "0")}</span>
+                  <span class="pq-valor__t">{x}</span>{n < b.items.length - 2 ? <span class="pq-valor__sep">, </span> : n === b.items.length - 2 ? <span class="pq-valor__sep"> e </span> : <span class="pq-valor__sep">.</span>}
                 </li>
               ))}
             </ol>

@@ -16,7 +16,6 @@ export const CAPAS = {
     fotos: { "Qué hacemos": M + "que-hacemos.webp", "Hacia dónde vamos": M + "hacia-donde-vamos.webp" },
     hitos: { "2001": M + "hito-2001.webp", "2012": M + "hito-2012.webp", "2015": M + "hito-2015.webp", "2019": M + "hito-2019.webp", "2026": M + "hito-2026.webp" },
     cortes: { "2001": "abrimos", "2012": "Puerto", "2015": "ampliación", "2026": "renovamos" },
-    sin: ["valores"],
     formas: { "Personas, Cultura y Tecnología": "plantas" },
   },
 };

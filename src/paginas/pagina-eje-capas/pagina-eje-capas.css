@@ -234,6 +234,69 @@ body { background: var(--bg); }
 @keyframes pq-prende { from { color: var(--apagado); } }
 @keyframes pq-apaga { to { color: var(--apagado); } }
 
+/* --- Valores: los siete del manual, solo los nombres. Título fijo en la columna 1 y la lista en las columnas 2 a 4. La
+   palabra activa toma el color del eje y las demás quedan apagadas (--apagado, el de la historia). Tres variantes en
+   prueba (data-valores): filas, palabras y enciende. Todo atado al scroll por CSS. --- */
+.pq-valores { align-items: start; --apagado: var(--ink-3); --valor: max(44px, 5vw); }
+.pq-valores__linea { grid-column: 2 / 5; margin: 0 0 calc(48 * var(--u)); max-width: 24em; font: 400 max(18px, 1.67vw)/1.33 var(--f-body); color: var(--ink); text-wrap: pretty; }
+.pq-valores__lista { grid-column: 2 / 5; list-style: none; margin: 0; padding: 0; color: var(--pe-1); }
+.pq-valor__t { font: 600 var(--valor)/1 var(--f-display); letter-spacing: -.04em; }
+.pq-valor__num { font: 600 max(13px, .97vw)/1 var(--f-body); letter-spacing: .06em; font-variant-numeric: tabular-nums; }
+.pq-valor__sep { display: none; }
+@keyframes pq-valor-luz { 0%, 100% { color: var(--apagado); } 35%, 65% { color: var(--pe-1); } }
+@keyframes pq-valor-prende { from { color: var(--apagado); } }
+
+/* Filas (la de siempre): filas numeradas con filete; se enciende la que cruza la mitad de la pantalla. */
+:root[data-valores="filas"] .pq-valor { display: grid; grid-template-columns: 24.5% minmax(0, 1fr); align-items: baseline; padding-block: calc(20 * var(--u));
+  border-top: 1px solid color-mix(in srgb, var(--ink) 18%, var(--bg)); }
+:root[data-valores="filas"] .pq-valor:last-child { border-bottom: 1px solid color-mix(in srgb, var(--ink) 18%, var(--bg)); }
+
+/* Palabras: la sección queda quieta (la lista se pega debajo de la barra) y el scroll enciende una palabra por vez,
+   en partes iguales del recorrido: --paso de scroll por valor. */
+:root[data-valores="palabras"] .pq-valores { --paso: 45svh; }
+:root[data-valores="palabras"] .pq-valores__lista { position: relative; }
+:root[data-valores="palabras"] .pq-valor { display: block; }
+:root[data-valores="palabras"] .pq-valor__num { display: none; }
+:root[data-valores="palabras"] .pq-valor__t { font-size: min(var(--valor), calc((100svh - var(--pq-tope) - var(--pq-m)) / var(--total) / 1.02)); }
+
+/* Enciende: una frase con los siete, de corrido, que se enciende palabra por palabra al scrollear (el animador
+   Enciende de la galería). Queda encendida. */
+:root[data-valores="enciende"] .pq-valores__lista { text-wrap: balance; }
+:root[data-valores="enciende"] .pq-valor { display: inline; }
+:root[data-valores="enciende"] .pq-valor__num { display: none; }
+:root[data-valores="enciende"] .pq-valor__sep { display: inline; font: 600 var(--valor)/1.05 var(--f-display); letter-spacing: -.04em; }
+:root[data-valores="enciende"] .pq-valor__t { line-height: 1.05; }
+
+@media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
+  /* Encendida mientras la fila cruza la mitad de la pantalla (una sola a la vez). */
+  :root[data-valores="filas"] .pq-valor { animation: pq-valor-luz linear both; animation-timeline: view(); animation-range: cover 40svh cover 62svh; }
+  /* El recorrido es una fila más de la grilla, debajo de la lista: la lista y el título la abarcan y se quedan pegados
+     mientras pasa (en celular, la lista debajo del título fijo). */
+  :root[data-valores="palabras"] .pq-valores { view-timeline: --pq-valores block, --pq-titulo block;
+    grid-template-rows: auto auto calc(var(--paso) * var(--total)); }
+  :root[data-valores="palabras"] .pq-valores > .pq-fijo { grid-row: 1 / 4; }
+  :root[data-valores="palabras"] .pq-valores__linea { grid-row: 1; }
+  :root[data-valores="palabras"] .pq-valores__lista { grid-row: 2 / 4; align-self: start; position: sticky; top: var(--pq-tope); }
+  @media (max-width: 1024px) {
+    :root[data-valores="palabras"] .pq-valores { grid-template-rows: auto auto auto calc(var(--paso) * var(--total)); }
+    :root[data-valores="palabras"] .pq-valores > .pq-fijo { grid-row: 1; }
+    :root[data-valores="palabras"] .pq-valores__linea { grid-row: 2; }
+    :root[data-valores="palabras"] .pq-valores__lista { grid-row: 3 / 5; }
+  }
+  :root[data-valores="palabras"] .pq-valor { animation: pq-valor-luz linear both; animation-timeline: --pq-valores;
+    animation-range: contain calc(var(--n) * 100% / var(--total)) contain calc((var(--n) + 1) * 100% / var(--total)); }
+  :root[data-valores="enciende"] .pq-valores__lista { view-timeline: --pq-enciende block; }
+  :root[data-valores="enciende"] .pq-valor { animation: pq-valor-prende linear both; animation-timeline: --pq-enciende;
+    animation-range: cover calc(20% + var(--n) * 6%) cover calc(26% + var(--n) * 6%); }
+} }
+@media (max-width: 1024px) { .pq-valores { --pq-tope: calc(var(--pq-barra-vista) + 32px + var(--pq-titular)); } }
+@media (max-width: 760px) {
+  .pq-valores { --valor: 36px; }
+  .pq-valores__linea { margin-bottom: 24px; font-size: 17px; }
+  :root[data-valores="filas"] .pq-valor { padding-block: 14px; }
+  :root[data-valores="enciende"] .pq-valores { --valor: 32px; }
+}
+
 /* --- Personas: título fijo a la izquierda y tarjetas en las columnas 2 a 4. Cada tarjeta sube entera, atada al scroll,
    de izquierda a derecha (la lógica de las columnas del cierre de la portada de eje), y el retrato se desliza en su marco. --- */
 .pq-equipo { align-items: start; }
@@ -333,7 +396,7 @@ body { background: var(--bg); }
 @media (max-width: 1024px) and (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
   /* --pq-borde: cuánto tiene que pasar la sección por debajo de la barra para que su radio quede tapado (la hoja empieza
      en la apertura; la sección que sube con Se apila, --pq-m antes que los años). Donde no hay radio, 0. */
-  .pq-apertura, .pq-hitos, .pq-equipo, .pq-cierre { view-timeline: --pq-titulo block; --pq-borde: 0px; }
+  .pq-apertura, .pq-hitos, .pq-valores, .pq-equipo, .pq-cierre { view-timeline: --pq-titulo block; --pq-borde: 0px; }
   .pq-apertura { --pq-borde: var(--pq-radio); }
   :root[data-salida="apila"] .pq-bloque--filas + .pq-bloque > .pq-hitos { --pq-borde: calc(var(--pq-radio) - var(--pq-m)); }
   :is(.pq-fijo, .pq-cierre__t), :is(.pq-fijo, .pq-cierre__t)::before { animation-timing-function: steps(1, end); animation-fill-mode: both;
@@ -429,11 +492,11 @@ body { background: var(--bg); }
 }
 /* Con foto en cada año, lo que ocupa el cuerpo del último es la foto: en escritorio llega hasta un margen antes del final
    ocupa la mitad del cuerpo del año (o el texto, si es más alto); en celular va debajo del texto, apaisada (3/2), en la
-   mitad de la columna ancha (2/3). El .5 es --hito-foto. */
+   mitad del ancho, centrada. El .5 es --hito-foto. */
 :root[data-historia="linea"] .pq-bloque--secuencia:has(.pq-hito__foto) + .pq-bloque { --hist-txt: max(calc(2 * max(24px, 2.36vw) * 1.18), calc((var(--hist-alto) - var(--hist-canto) - 2 * var(--hist-mt)) * .5)); }
 @media (max-width: 760px) {
   :root[data-historia="linea"] .pq-bloque--secuencia:has(.pq-hito__foto) + .pq-bloque {
-    --hist-txt: calc(3 * 20px * 1.18 + 16px + (100vw - 2 * var(--pq-m) - var(--pq-g)) * 2 / 3 * .5 * 2 / 3); }
+    --hist-txt: calc(3 * 20px * 1.18 + 16px + (100vw - 2 * var(--pq-m)) * .5 * 2 / 3); }
 }
 :root[data-historia="linea"] .pq-hito { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: var(--canto) 1fr; column-gap: var(--pq-g);
   align-items: start; height: var(--alto); min-height: 0; padding: 0; }
@@ -485,7 +548,7 @@ body { background: var(--bg); }
   :root[data-historia="linea"] .pq-hito__n { grid-area: 1 / 2; font-size: 28px; }
   :root[data-historia="linea"] .pq-hito__i { grid-area: 2 / 1; width: 44px; margin-top: 20px; }
   :root[data-historia="linea"] .pq-hito__p { grid-area: 2 / 2; margin-top: 20px; font-size: 20px; }
-  /* En celular la foto va debajo del texto, en la columna ancha, apaisada. */
+  /* En celular la foto va debajo del texto, centrada en el ancho entero, apaisada. */
   :root[data-historia="linea"] .pq-hito { grid-template-rows: var(--canto) auto 1fr; }
-  :root[data-historia="linea"] .pq-hito__foto { grid-area: 3 / 2; justify-self: start; width: calc(100% * var(--hito-foto)); height: auto; aspect-ratio: 3 / 2; margin-top: 16px; }
+  :root[data-historia="linea"] .pq-hito__foto { grid-area: 3 / 1 / 4 / -1; justify-self: center; width: calc(100% * var(--hito-foto)); height: auto; aspect-ratio: 3 / 2; margin-top: 16px; }
 }
