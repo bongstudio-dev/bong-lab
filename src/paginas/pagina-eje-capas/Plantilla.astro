@@ -102,6 +102,8 @@ const url = new URL(Astro.url.pathname, Astro.site);
       // Al recargar la página vuelve arriba (si el navegador repusiera el scroll, la entrada no se vería). Con movimiento reducido no corre.
       // ?foto-fija: variante de las cards de foto y texto (ver "Filas" en el CSS).
       if (/[?&]foto-fija\b/.test(location.search)) document.documentElement.dataset.filas = "fija";
+      // ?esconde: la barra se va al bajar y vuelve al subir.
+      if (/[?&]esconde\b/.test(location.search)) document.documentElement.dataset.barra = "esconde";
       if (!matchMedia("(prefers-reduced-motion: reduce)").matches && !location.hash) {
         history.scrollRestoration = "manual";
         document.documentElement.classList.add("pf-entrada");
@@ -238,6 +240,22 @@ const url = new URL(Astro.url.pathname, Astro.site);
         var x = en[en.length - 1];
         barra.classList.toggle("pf-barra--solida", !x.isIntersecting && x.boundingClientRect.top < innerHeight / 2);
       }, { rootMargin: "-" + barra.offsetHeight + "px 0px 0px 0px" }).observe(marca);
+
+      // Variante ?esconde: bajando, la barra sube y se va; subiendo, vuelve. Arriba de todo, buscando o con el foco en
+      // la barra, queda a la vista. Solo cambia una clase: el movimiento es una transición del CSS.
+      if (r.dataset.barra === "esconde") {
+        var antes = scrollY, pedido = false;
+        addEventListener("scroll", function () {
+          if (pedido) return; pedido = true;
+          requestAnimationFrame(function () {
+            pedido = false;
+            var y = scrollY, d = y - antes;
+            if (Math.abs(d) < 6) return;
+            barra.classList.toggle("pq-barra--fuera", d > 0 && y > barra.offsetHeight * 2);
+            antes = y;
+          });
+        }, { passive: true });
+      }
 
       // Fin de la entrada del hero: la foto deja el zoom out (por tiempo) y queda solo su capa atada al scroll.
       // Scroll suave de página completa (Lenis, el mismo de las portadas de eje): con mouse y trackpad. Con el dedo y con

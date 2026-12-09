@@ -249,3 +249,8 @@ body { background: var(--bg); }
     .pe-cf__item { position: sticky; top: calc(var(--cf-tope) + var(--n) * var(--cf-canto)); margin-bottom: calc((var(--cf-total, 4) - 1 - var(--n)) * var(--cf-canto)); }
   }
 }
+
+/* Variante ?esconde: la barra sube y se va al bajar (la clase la pone el JS según el sentido del scroll). */
+:root[data-barra="esconde"] .pf-barra { transition: transform .4s cubic-bezier(.3, 0, .15, 1); }
+:root[data-barra="esconde"] .pf-barra.pq-barra--fuera:not(:has(.pf-buscando, :focus-visible)) { transform: translateY(-100%); }
+@media (prefers-reduced-motion: reduce) { :root[data-barra="esconde"] .pf-barra { transition: none; } }
