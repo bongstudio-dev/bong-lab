@@ -1,11 +1,21 @@
 ---
-// Las páginas internas de eje con la plantilla E (capas): /profertil/pagina-eje-capas/<pagina>/.
-// Contenido en src/lib/paginas-eje/contenido.mjs; la plantilla y lo propio de cada página, en src/paginas/pagina-eje-capas/.
-import Plantilla from "../../../paginas/pagina-eje-capas/Plantilla.astro";
+// Dirección anterior de la plantilla E: lleva a /profertil/<eje>/<pagina>/, conservando el #.
 import { PAGINAS_EJE } from "../../../lib/paginas-eje/contenido.mjs";
 import { CAPAS } from "../../../paginas/pagina-eje-capas/paginas.mjs";
 export function getStaticPaths() {
-  return PAGINAS_EJE.filter((p) => CAPAS[p.id]).map((p) => ({ params: { pagina: p.id }, props: { p, e: CAPAS[p.id] } }));
+  return PAGINAS_EJE.filter((p) => CAPAS[p.id]).map((p) => ({ params: { pagina: p.id }, props: { destino: "../../" + p.eje + "/" + p.id + "/" } }));
 }
+const { destino } = Astro.props;
 ---
-<Plantilla p={Astro.props.p} e={Astro.props.e} />
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Profertil</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href={destino}>
+<script is:inline set:html={`location.replace(${JSON.stringify(destino)} + location.hash);`}></script>
+<meta http-equiv="refresh" content={"0; url=" + destino}>
+</head>
+<body><p><a href={destino}>Ir a la página</a></p></body>
+</html>

@@ -17,7 +17,7 @@
     secciones: [
       { id: "empresa", nombre: "Empresa", bajada: "Quiénes somos, cómo y dónde producimos, y las reglas con las que trabajamos.", breve: "Quiénes somos y cómo producimos.", foto: BA + "01.webp",
         items: [
-          { n: "Quiénes somos", d: "Nuestra historia, el propósito y el equipo directivo.", f: BA + "02.webp", r: "pagina-eje-capas/quienes-somos/" },
+          { n: "Quiénes somos", d: "Nuestra historia, el propósito y el equipo directivo.", f: BA + "02.webp", r: "empresa/quienes-somos/" },
           { n: "Producción", d: "El proceso, la planta de Ingeniero White y su capacidad.", f: PL + "14.webp", r: "pagina-eje/produccion/" },
           { n: "Ubicación y logística", d: "Plantas, puertos y cómo llega el producto.", f: TN + "01.webp" },
           { n: "Personas, Cultura y Tecnología", d: "Cómo trabajamos y quiénes lo hacen posible.", f: PL + "07.webp" },
