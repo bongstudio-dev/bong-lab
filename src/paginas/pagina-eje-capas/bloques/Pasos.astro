@@ -2,23 +2,96 @@
 // Bloque "secuencia", variante "pasos": un proceso en orden, como un recorrido. Titular fijo y, en las columnas de
 // contenido, un riel vertical que va de punto a punto y se llena con el scroll; cada paso tiene su número y su punto
 // sobre el riel, que se encienden en el color del eje cuando el paso llega a la mitad de la pantalla.
-//   b.items   [{ t: nombre del paso, p: qué pasa }].
+//   b.items   [{ t: nombre del paso, p: qué pasa, anim?: "vapor" | "moleculas" | "liquido" | "granos" }].
+// `anim` suma al paso un pictograma animado (grilla de 24, trazo 1,5, puntas redondas, como los íconos de la marca),
+// debajo del número en escritorio y arriba del nombre en el celular. Se pone en marcha cuando el paso se enciende y
+// queda quieto, completo, con movimiento reducido. El bloque "proceso" (de la materia prima a la urea) los trae por
+// defecto, en orden.
 import Seccion from "../piezas/Seccion.astro";
 import Revela from "../piezas/Revela.astro";
 const { b } = Astro.props;
 const dos = (n) => String(n).padStart(2, "0");
+const PORDEFECTO = { proceso: ["vapor", "moleculas", "liquido", "granos"] };
+const animDe = (x, i) => x.anim || (PORDEFECTO[b.id] || [])[i];
+
+// Los pictogramas, en viewBox 24. Cada pieza que se mueve lleva su clase; el movimiento está en pasos.css.
+const SVG = {
+  // Agua y gas: la gota y la llama se acercan y de ellas sube el vapor.
+  vapor: `
+    <path class="pq-pa__gota" d="M7 11.5C7 11.5 4 14.9 4 17.2a3 3 0 0 0 6 0C10 14.9 7 11.5 7 11.5Z"/>
+    <path class="pq-pa__llama" d="M17 11.25c.5 1.6.1 3-.6 3.9-.5-.5-.8-1.2-.9-1.9-1 .9-1.5 2.1-1.5 3.4a3 3 0 0 0 6 0c0-2.2-1.4-4-3-5.4Z"/>
+    <path class="pq-pa__vapor pq-pa__vapor--1" pathLength="1" d="M9 8.5c-1-.9-1-1.8 0-2.7s1-1.8 0-2.7"/>
+    <path class="pq-pa__vapor pq-pa__vapor--2" pathLength="1" d="M12 9.5c-1-.9-1-1.8 0-2.7s1-1.8 0-2.7"/>
+    <path class="pq-pa__vapor pq-pa__vapor--3" pathLength="1" d="M15 8.5c-1-.9-1-1.8 0-2.7s1-1.8 0-2.7"/>`,
+  // Amoníaco: el nitrógeno al centro y los tres hidrógenos que llegan y se enlazan.
+  moleculas: `
+    <circle class="pq-pa__n" cx="12" cy="11" r="3"/>
+    <g class="pq-pa__h pq-pa__h--1"><circle cx="4.5" cy="7" r="1.75"/><path class="pq-pa__enlace" pathLength="1" d="M9.35 9.6 6.05 7.8"/></g>
+    <g class="pq-pa__h pq-pa__h--2"><circle cx="19.5" cy="7" r="1.75"/><path class="pq-pa__enlace" pathLength="1" d="M14.65 9.6 17.95 7.8"/></g>
+    <g class="pq-pa__h pq-pa__h--3"><circle cx="12" cy="20" r="1.75"/><path class="pq-pa__enlace" pathLength="1" d="M12 14v4.25"/></g>`,
+  // Urea líquida: dos gotas caen en el recipiente, que se llena; el líquido ondula y burbujea.
+  liquido: `
+    <defs><clipPath id="pq-pa-frasco"><path d="M10.25 6v4.75L5.6 18.2A1.9 1.9 0 0 0 7.3 21h9.4a1.9 1.9 0 0 0 1.7-2.8L13.75 10.75V6Z"/></clipPath></defs>
+    <g clip-path="url(#pq-pa-frasco)">
+      <g class="pq-pa__nivel">
+        <path class="pq-pa__liquido" d="M-8 15.5c1.67-.8 3.33.8 5 0s3.33-.8 5 0 c1.67-.8 3.33.8 5 0s3.33-.8 5 0 c1.67-.8 3.33.8 5 0s3.33-.8 5 0 c1.67-.8 3.33.8 5 0s3.33-.8 5 0V23H-8Z"/>
+        <path class="pq-pa__ola" d="M-8 15.5c1.67-.8 3.33.8 5 0s3.33-.8 5 0 c1.67-.8 3.33.8 5 0s3.33-.8 5 0 c1.67-.8 3.33.8 5 0s3.33-.8 5 0 c1.67-.8 3.33.8 5 0s3.33-.8 5 0"/>
+      </g>
+      <circle class="pq-pa__burbuja pq-pa__burbuja--1" cx="10.5" cy="19" r=".6"/>
+      <circle class="pq-pa__burbuja pq-pa__burbuja--2" cx="13.5" cy="19.5" r=".6"/>
+    </g>
+    <path d="M9 6h6M10.25 6v4.75L5.6 18.2A1.9 1.9 0 0 0 7.3 21h9.4a1.9 1.9 0 0 0 1.7-2.8L13.75 10.75V6"/>
+    <circle class="pq-pa__cae pq-pa__cae--1" cx="11" cy="2.5" r=".9"/>
+    <circle class="pq-pa__cae pq-pa__cae--2" cx="13" cy="2.5" r=".9"/>`,
+  // Urea granulada: los gránulos caen y se apilan.
+  granos: `
+    <circle cx="5.1" cy="19.25" r="1.5"/><circle cx="9.7" cy="19.25" r="1.5"/><circle cx="14.3" cy="19.25" r="1.5"/><circle cx="18.9" cy="19.25" r="1.5"/>
+    <circle cx="7.4" cy="15.25" r="1.5"/><circle cx="12" cy="15.25" r="1.5"/><circle cx="16.6" cy="15.25" r="1.5"/>
+    <circle cx="9.7" cy="11.25" r="1.5"/><circle class="pq-pa__tope" cx="14.3" cy="11.25" r="1.5"/>
+    <circle class="pq-pa__grano pq-pa__grano--1" cx="4.5" cy="5" r=".9"/>
+    <circle class="pq-pa__grano pq-pa__grano--2" cx="9.7" cy="2" r=".9"/>
+    <circle class="pq-pa__grano pq-pa__grano--3" cx="19.5" cy="6" r=".9"/>`,
+};
+const hayAnim = b.items.some((x, i) => animDe(x, i));
 ---
 <Seccion clase="pq-pasos" titulo={b.titulo} id={b.id} style={"--total: " + b.items.length}>
   <ol class="pq-pasos__lista">
-    {b.items.map((x, i) => (
-      <li class="pq-paso" style={"--n: " + i}>
-        <span class="pq-paso__punto" aria-hidden="true"></span>
-        <Revela as="span" class="pq-paso__n" texto={dos(i + 1)} aria-hidden="true" />
-        <div class="pq-paso__txt">
-          <Revela as="h3" class="pq-paso__t" texto={x.t} />
-          <Revela class="pq-paso__p" texto={x.p} />
-        </div>
-      </li>
-    ))}
+    {b.items.map((x, i) => {
+      const a = animDe(x, i);
+      return (
+        <li class={a ? "pq-paso pq-paso--anim" : "pq-paso"} style={"--n: " + i}>
+          <span class="pq-paso__punto" aria-hidden="true"></span>
+          <Revela as="span" class="pq-paso__n" texto={dos(i + 1)} aria-hidden="true" />
+          {a && SVG[a] && (
+            <svg class={"pq-paso__anim pq-pa pq-pa--" + a} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" set:html={SVG[a]} />
+          )}
+          <div class="pq-paso__txt">
+            <Revela as="h3" class="pq-paso__t" texto={x.t} />
+            <Revela class="pq-paso__p" texto={x.p} />
+          </div>
+        </li>
+      );
+    })}
   </ol>
 </Seccion>
+{hayAnim && (
+  <script is:inline>
+    // El pictograma se pone en marcha cuando el paso llega a la mitad de la pantalla, como su número. Solo cambia una
+    // clase: el movimiento es del CSS.
+    (function () {
+      var raiz = document.documentElement;
+      if (raiz.classList.contains("pq-pasos-js")) return;
+      raiz.classList.add("pq-pasos-js");
+      var pasos = document.querySelectorAll(".pq-paso--anim");
+      var prende = function (li) { li.classList.add("pq-paso--on"); };
+      if (!("IntersectionObserver" in window)) { pasos.forEach(prende); return; }
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) {
+          if (e.isIntersecting || e.boundingClientRect.bottom < 0) { prende(e.target); io.unobserve(e.target); }
+        });
+      }, { rootMargin: "0px 0px -50% 0px" });
+      pasos.forEach(function (li) { io.observe(li); });
+    })();
+  </script>
+)}
