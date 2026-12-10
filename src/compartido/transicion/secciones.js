@@ -5,6 +5,8 @@
 (function () {
   var T = window.PF_TR, d = document.documentElement;
   var LINEAS = /^(?:__LINEAS__)$/;
+  // En los ejes cada página interna es su propia sección: ir de Quiénes somos a Producción lleva persiana.
+  var EJES = /^(?:__EJES__)$/;
   // Las listas que abren sus documentos en la página de documento de la Biblioteca: ir y volver también es adentro.
   var CON_DOCUMENTOS = /^(?:hojas-de-seguridad|inversores|legajo-impositivo|proveedores|sala-de-prensa|productos)$/;
   function lugar(url) {
@@ -13,7 +15,7 @@
     if (!m) return null;
     var p = m[1].replace(/index\.html$/, "").split("/").filter(Boolean);
     if (!p.length || /^(?:portada-eje|portadas)$/.test(p[0])) return null;
-    return { sec: LINEAS.test(p[0]) ? "productos" : p[0], doc: p[0] === "biblioteca" && p.length > 1 };
+    return { sec: LINEAS.test(p[0]) ? "productos" : EJES.test(p[0]) ? p.slice(0, 2).join("/") : p[0], doc: p[0] === "biblioteca" && p.length > 1 };
   }
   T.interna = function (a, b) {
     var x = lugar(a), y = lugar(b);

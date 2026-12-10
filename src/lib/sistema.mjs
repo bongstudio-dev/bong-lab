@@ -57,17 +57,22 @@ const TR_ANIM = (() => {
 // Las páginas con transición, para saber en qué links usarla: las de src/pages/profertil/ (una página nueva entra sola) y
 // los listados de producto, que salen de [linea].astro.
 const LINEAS = leerJson("profertil", "productos", "fuente", "vistas.json").filter((v) => v.tipo === "linea").map((v) => v.ruta);
+// Los ejes con páginas internas (/profertil/<eje>/<pagina>/). Se leen del texto del contenido y no con import: contenido.mjs
+// importa datos.mjs, que importa este archivo, y el ciclo dejaría leerJson sin definir.
+const EJES = [...new Set([...leer("src", "lib", "paginas-eje", "contenido.mjs").matchAll(/\beje: "([a-z-]+)"/g)].map((m) => m[1]))];
 const PAGINAS = (() => {
   const sin = ["componentes", "buscador"];
   const carpetas = fs.readdirSync(path.join(RAIZ, "src", "pages", "profertil"), { withFileTypes: true })
-    .filter((e) => e.isDirectory() && !sin.includes(e.name)).map((e) => e.name === "portadas" ? "portadas/[^/]+" : e.name);   // /portadas/ es el comparador
+    .filter((e) => e.isDirectory() && !sin.includes(e.name))
+    .flatMap((e) => e.name === "portadas" ? ["portadas/[^/]+"]   // /portadas/ es el comparador
+      : e.name === "[eje]" ? EJES : [e.name]);                    // la carpeta de ruta [eje] son los ejes, no su nombre literal
   return [...carpetas, ...LINEAS].join("|").replace(/\//g, "\\/");
 })();
 export function transicion(variante) {
   const d = `transicion/${variante}`;
   return {
     css: compartido(`${d}/transicion.css`) + "\n" + TR_ANIM,
-    cabeza: compartido(`${d}/transicion-cabeza.js`) + "\n" + armar(compartido("transicion/secciones.js"), { __LINEAS__: LINEAS.join("|") }),
+    cabeza: compartido(`${d}/transicion-cabeza.js`) + "\n" + armar(compartido("transicion/secciones.js"), { __LINEAS__: LINEAS.join("|"), __EJES__: EJES.join("|") }),
     js: armar(compartido(`${d}/transicion.js`), { __PAGINAS__: PAGINAS }),
     velo: '<div class="pf-tr-velo" id="pf-tr-velo" aria-hidden="true"><svg class="pf-tr-logo" viewBox="0 0 1458 1021"><use href="#pf-logo-blanco"/></svg>'
       + LOGO_ANIMADO + "</div>\n",
