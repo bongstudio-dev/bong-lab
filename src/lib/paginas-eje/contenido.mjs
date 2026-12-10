@@ -76,8 +76,8 @@ export const PAGINAS_EJE = [
     bajada: "Nuestra planta está en el puerto de Ingeniero White. Con cinco puntos de distribución llegamos a productores de todo el país.",
     bloques: [
       { tipo: "fichas", id: "donde-estamos", titulo: "Dónde estamos", variante: "mapa", items: [
-        // geo: [latitud, longitud] del lugar; prov: su provincia (ISO 3166-2 sin AR-). Loma Paraguaya: ubicación
-        // aproximada en Bahía Blanca, a confirmar; con ajuste para que no tape el punto de la planta.
+        // geo: [latitud, longitud] del lugar; prov: su provincia (ISO 3166-2 sin AR-). Loma Paraguaya está en
+        // Bahía Blanca (confirmado); con ajuste para que no tape el punto de la planta.
         { t: "Bahía Blanca", s: "Planta productiva y centro de despacho", geo: [-38.79, -62.26], prov: "B", c: "150.000 t de urea y 20.000 t de amoníaco", d: "Puerto Ingeniero White, Zona Cangrejales (8103)", tel: "(0291) 459-8000", href: "tel:+542914598000" },
         { t: "San Nicolás", s: "Planta logística", geo: [-33.33, -60.21], prov: "B", c: "75.000 t de sólidos y 35.500 t de líquidos", d: "Subiza (ex Rivadavia) s/n y calle acceso PNA (2900)", tel: "(0336) 4477-000", href: "tel:+543364477000" },
         { t: "Puerto General San Martín", s: "Planta logística", geo: [-32.72, -60.73], prov: "S", c: "200.000 t de sólidos", d: "Héroes de Malvinas 8608, Santa Fe", tel: "(0341) 429-2300", href: "tel:+543414292300" },
