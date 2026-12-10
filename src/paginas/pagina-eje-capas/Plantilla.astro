@@ -203,27 +203,37 @@ const url = new URL(Astro.url.pathname, Astro.site);
       });
 
       // Desplegables: donde el navegador no anima el alto hasta auto (Safari no tiene interpolate-size), abrir y cerrar lo
-      // anima esto, con el tiempo y la curva del CSS. Solo al tocar, no con el scroll: no corre nada por cuadro.
+      // anima esto, con el tiempo y la curva del CSS. No anima el alto (en Safari recalcula la página en cada cuadro y se
+      // ve trabado): el desplegable se abre de una y, en el mismo cuadro, todo lo que sigue arranca corrido hacia arriba lo
+      // que creció y vuelve a su lugar con transform, mientras el texto se destapa con un recorte. Al cerrar, al revés, y
+      // recién al final se cierra. Solo al tocar, no con el scroll.
       if (!CSS.supports("interpolate-size", "allow-keywords") && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        // Lo que sigue a la fila en la página: sus hermanas de abajo y las de cada caja que la contiene (bloques, pie).
+        var siguientes = function (el) {
+          var out = [];
+          for (var n = el; n && n !== document.body; n = n.parentElement)
+            for (var x = n.nextElementSibling; x; x = x.nextElementSibling) if (x.tagName !== "SCRIPT") out.push(x);
+          return out;
+        };
         document.querySelectorAll(".pq-desplegable__d").forEach(function (d) {
-          var cuerpo = d.querySelector(".pq-desplegable__cuerpo"), anim = null;
+          var cuerpo = d.querySelector(".pq-desplegable__cuerpo"), anims = [];
           d.querySelector("summary").addEventListener("click", function (ev) {
             ev.preventDefault();
-            var cs = getComputedStyle(d), dur = parseFloat(cs.getPropertyValue("--pq-dur-pega")) * 1000 || 400;
-            var curva = cs.getPropertyValue("--pq-curva-pega").trim() || "ease";
-            var abre = !d.open || d.hasAttribute("data-cierra");
-            // Cerrado, el cuerpo puede seguir midiendo su alto (en Chrome lo oculta ::details-content): arranca de 0.
-            var desde = anim || d.open ? cuerpo.getBoundingClientRect().height : 0;
-            if (anim) anim.cancel();
-            d.open = true;
-            if (abre) d.removeAttribute("data-cierra"); else d.setAttribute("data-cierra", "");
-            cuerpo.style.overflow = "clip";
-            var hasta = abre ? cuerpo.scrollHeight : 0;
-            anim = cuerpo.animate([{ height: desde + "px" }, { height: hasta + "px" }], { duration: dur, easing: curva });
-            anim.onfinish = function () {
-              anim = null; cuerpo.style.overflow = "";
+            if (anims.length) return;
+            var cs = getComputedStyle(d), op = { duration: parseFloat(cs.getPropertyValue("--pq-dur-pega")) * 1000 || 400,
+              easing: cs.getPropertyValue("--pq-curva-pega").trim() || "ease", fill: "both" };
+            var abre = !d.open;
+            if (abre) d.open = true; else d.setAttribute("data-cierra", "");
+            var alto = cuerpo.getBoundingClientRect().height, corrido = "translateY(" + -alto + "px)";
+            var tapado = "inset(0 0 " + alto + "px 0)", destapado = "inset(0 0 0 0)";
+            anims = siguientes(d.closest("li")).map(function (x) {
+              return x.animate([{ transform: abre ? corrido : "none" }, { transform: abre ? "none" : corrido }], op);
+            });
+            anims.push(cuerpo.animate([{ clipPath: abre ? tapado : destapado }, { clipPath: abre ? destapado : tapado }], op));
+            Promise.all(anims.map(function (a) { return a.finished; })).then(function () {
               if (!abre) { d.open = false; d.removeAttribute("data-cierra"); }
-            };
+              anims.forEach(function (a) { a.cancel(); }); anims = [];
+            });
           });
         });
       }
