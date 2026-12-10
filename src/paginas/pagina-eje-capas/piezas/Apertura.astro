@@ -2,13 +2,27 @@
 // Apertura: el nombre de la página en la columna del título (como los títulos de sección) y la frase y la nota en las
 // columnas de las frases. Es lo primero de la hoja.
 //   titulo, frase (la bajada) y nota (opcional): de contenido.mjs.
+//   logos (opcional): [{ src, alt, href? }], chicos y en color debajo de la nota (los de quienes se nombran en ella).
+//   Con href, el logo enlaza a ese sitio en otra pestaña y al pasar el mouse asoma una flechita arriba a la derecha.
 import Revela from "./Revela.astro";
-interface Props { titulo: string; frase: string; nota?: string }
-const { titulo, frase, nota } = Astro.props;
+import { sitio } from "../../../lib/productos";
+interface Props { titulo: string; frase: string; nota?: string; logos?: { src: string; alt: string; href?: string }[] }
+const { titulo, frase, nota, logos } = Astro.props;
 ---
 <section class="pq-apertura pq-grilla" aria-label={titulo}>
   <!-- El nombre de la página va acá, en la hoja, como los títulos de sección (?titulo-foto: sobre la foto). -->
   <Revela as="h1" class="pq-titulo pq-fijo pq-fijo--sin-linea pq-apertura__t" texto={titulo} />
   <Revela class="pq-frase" texto={frase} />
   {nota && <Revela class="pq-nota" texto={nota} />}
+  {logos?.length && (
+    <ul class="pq-logos">
+      {logos.map((l) => {
+        const img = <img src={sitio(l.src)} alt={l.alt} loading="lazy" decoding="async" />;
+        return <li>{l.href ? (
+          <a class="pq-logo" href={l.href} target="_blank" rel="noopener" aria-label={l.alt + " (abre en otra pestaña)"}>
+            {img}<svg class="pq-logo__ir" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4" /></svg>
+          </a>) : img}</li>;
+      })}
+    </ul>
+  )}
 </section>

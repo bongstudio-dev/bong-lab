@@ -23,7 +23,7 @@ export const PAGINAS_EJE = [
   {
     id: "produccion", eje: "empresa", nombre: "Producción", forma: "industria", foto: PL + "14.webp",
     titulo: "Producción",
-    bajada: "En Ingeniero White transformamos gas natural, agua y aire en nutrientes para la tierra, las 24 horas, los 365 días del año.",
+    bajada: "En Ingeniero White transformamos gas natural, agua y aire en nutrientes para la tierra, las 24hs, los 365 días del año.",
     bloques: [
       { tipo: "cifras", id: "numeros", titulo: "La planta en números", items: [
         { n: "1,32 M", t: "de toneladas de urea granulada al año" },
@@ -119,6 +119,9 @@ export const PAGINAS_EJE = [
     titulo: "Quiénes somos",
     bajada: "Somos la principal empresa argentina dedicada a la producción y comercialización de fertilizantes, insumos clave para una agricultura más eficiente y sostenible.",
     nota: "Nos conforman Adecoagro (90%) y la Asociación de Cooperativas Argentinas, ACA (10%).",
+    // Los logos de los accionistas, chicos debajo de la nota y enlazados a sus sitios (Apertura.astro).
+    logos: [{ src: "pagina-eje-capas/media/logo-adecoagro.svg", alt: "Adecoagro", href: "https://www.adecoagro.com/" },
+      { src: "pagina-eje-capas/media/logo-aca.svg", alt: "ACA, Asociación de Cooperativas Argentinas", href: "https://www.acacoop.com.ar/" }],
     bloques: [
       { tipo: "filas", id: "que-hacemos", titulo: "Qué hacemos y hacia dónde vamos", items: [
         { t: "Qué hacemos", p: "Nuestro propósito es nutrir la tierra de forma sostenible para generar más y mejores alimentos para el mundo.", f: PL + "17.webp" },

@@ -1,15 +1,18 @@
 /* --- Cifras (Cifras.astro): titular fijo y una cifra por fila en las columnas de contenido, sobre un filete del color
    del eje. El número va en las columnas 2 y 3 y su texto en la 4, apoyados en la misma base. Planos: el titular queda
    fijo, el filete se dibuja de izquierda a derecha al entrar la fila y el número llega desde la derecha, más lento que
-   su texto. --- */
+   su texto. Tiempo: al entrar, el número cuenta desde un poco menos hasta su valor (Cifras.astro). --- */
 /* El número entra de costado: la lista lo recorta para que no agrande el ancho de la página (en Safari de iPhone abre
    un scroll lateral). El recorte va acá y no en la hoja: adentro no hay nada que se pegue. */
 .pq-cifras__lista { grid-column: var(--pq-col-contenido); list-style: none; margin: 0; padding: 0; overflow-x: clip; }
-.pq-cifra { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--pq-g); align-items: end;
-  padding-block: calc(28 * var(--u)) calc(56 * var(--u)); }
+/* El número se mide de la altura de las mayúsculas a la base (text-box), sin el aire de arriba ni la cola de la coma:
+   así queda centrado entre los dos filetes con el mismo aire arriba y abajo, y el texto apoya su último renglón en la
+   base del número. */
+.pq-cifra { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--pq-g); align-items: last baseline;
+  padding-block: calc(48 * var(--u)); }
 .pq-cifra::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--pe-1); transform-origin: 0 50%; }
 .pq-cifra__n { grid-column: 1 / 3; font: 600 var(--pq-t-cifra-grande)/.86 var(--f-display); letter-spacing: var(--pq-tracking-display);
-  color: var(--pe-1); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  color: var(--pe-1); font-variant-numeric: tabular-nums; white-space: nowrap; text-box: trim-both cap alphabetic; }
 .pq-cifra__txt { grid-column: 3; }
 .pq-cifra__t { margin: 0; max-width: 14em; font: 400 var(--pq-t-texto)/1.25 var(--f-body); color: var(--ink); text-wrap: balance; }
 .pq-cifra__fuente { margin: calc(8 * var(--u)) 0 0; font: 400 var(--pq-t-cargo)/1.4 var(--f-body); color: var(--ink-2); }

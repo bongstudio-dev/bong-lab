@@ -1,7 +1,10 @@
 ---
 // Bloque "cifras": datos que se entienden de un vistazo. Titular fijo y, en las columnas de contenido, una cifra por
 // fila sobre un filete del color del eje, como en las presentaciones de la marca: el número grande en las columnas 2 y
-// 3, lo que cuenta en la 4. El filete se dibuja con el scroll y el número llega más lento que su texto.
+// 3, lo que cuenta en la 4. El filete se dibuja con el scroll y el número llega más lento que su texto. Además, la
+// primera vez que la fila entra en pantalla, el número cuenta en el tiempo desde un poco menos (82%) hasta su valor:
+// un ajuste fino que se suma al movimiento, no un contador desde cero. Respeta los decimales con coma y lo que
+// acompaña al número (M, mil, %, +). Con movimiento reducido, el número queda quieto.
 //   b.items   [{ n: número, t: qué cuenta, fuente?: de dónde sale }].
 import Seccion from "../piezas/Seccion.astro";
 import Revela from "../piezas/Revela.astro";
@@ -20,3 +23,40 @@ const { b } = Astro.props;
     ))}
   </ul>
 </Seccion>
+<script is:inline>
+  (function () {
+    if (window.pqCifrasCuentan) return;
+    window.pqCifrasCuentan = true;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+    var DURA = 1400, DESDE = 0.82;
+    var sale = function (t) { return 1 - Math.pow(1 - t, 4); };
+    var cuenta = function (el) {
+      var m = el.textContent.match(/^(\D*)(\d+(?:[.,]\d+)?)(.*)$/);
+      if (!m) return;
+      var crudo = m[2], dec = (crudo.split(",")[1] || "").length, valor = parseFloat(crudo.replace(/\./g, "").replace(",", "."));
+      if (!(valor > 0)) return;
+      var escribe = function (v) {
+        var x = dec ? v.toFixed(dec).replace(".", ",") : String(Math.round(v));
+        el.textContent = m[1] + x + m[3];
+      };
+      var ini = valor * DESDE, t0 = null;
+      escribe(ini);
+      var paso = function (ahora) {
+        if (t0 === null) t0 = ahora;
+        var t = Math.min(1, (ahora - t0) / DURA);
+        escribe(ini + (valor - ini) * sale(t));
+        if (t < 1) requestAnimationFrame(paso); else el.textContent = m[1] + crudo + m[3];
+      };
+      requestAnimationFrame(paso);
+    };
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        io.unobserve(e.target);
+        var p = Array.prototype.find.call(e.target.querySelectorAll(".pq-cifra__n .pq-rv__p"), function (x) { return /\d/.test(x.textContent); });
+        if (p) cuenta(p);
+      });
+    }, { rootMargin: "0px 0px -25% 0px" });
+    document.querySelectorAll(".pq-cifra").forEach(function (li) { io.observe(li); });
+  })();
+</script>

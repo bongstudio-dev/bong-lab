@@ -134,7 +134,7 @@ Titulares en Familjen Grotesk (`--f-display`), textos en DM Sans (`--f-body`). U
 | `--pq-t-nota` | nota de la apertura | 20 | 17 |
 | `--pq-t-cifra` | años grandes | 64 | 40 |
 | `--pq-t-cifra-chica` | años en la cabecera de la línea de tiempo | 32 | 28 |
-| `--pq-t-cifra-grande` | cifras de un bloque de datos | 120 | 72 |
+| `--pq-t-cifra-grande` | cifras de un bloque de datos | 88 | 56 |
 | `--pq-t-palabra` | palabras grandes (valores) | 72 | 36 |
 | `--pq-t-rotulo` | rótulos en mayúscula y numeración | 14 | 13 |
 | `--pq-t-nombre` / `--pq-t-cargo` | persona | 16 / 14 | 14 / 12 |
@@ -262,7 +262,7 @@ Lo que tiene que cumplir:
   tiene radio tiembla. Si un bloque necesita recortar, recorta su propia lista (como `cifras`).
 - **Íconos**: `src/lib/iconos-eje/<nombre>.svg`, del kit de marca, con `currentColor` y ids con prefijo.
 
-- `--pq-t-cifra-grande` (120 a 1440, 72 en celular): los números de `cifras`.
+- `--pq-t-cifra-grande` (88 a 1440, 56 en celular): los números de `cifras`.
 - `pq-prende` y `pq-apaga` (`sistema/base.css`): encender y apagar en las pilas (historia y lugares).
 - Después del bloque azul con Se apila, todo bloque va encima del azul y con fondo, también en el aire entre bloques
   (`filas.css`): si la sección que lo tapa es más corta que una pantalla, el azul sigue quieto abajo y asomaba.

@@ -110,7 +110,7 @@ const url = new URL(Astro.url.pathname, Astro.site);
   <Hero titulo={p.titulo} foto={e.hero} fotoChica={e.heroChica} />
 
   <Hoja>
-    <Apertura titulo={p.titulo} frase={p.bajada} nota={p.nota} />
+    <Apertura titulo={p.titulo} frase={p.bajada} nota={p.nota} logos={p.logos} />
     {bloques.map(({ b, Bloque }) => (
       <section class={"pq-bloque pq-bloque--" + b.tipo} id={b.id} aria-labelledby={b.id + "-t"}>
         <Bloque b={b} e={e} />

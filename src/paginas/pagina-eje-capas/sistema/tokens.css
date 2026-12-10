@@ -45,7 +45,7 @@
   --pq-t-nota: max(17px, 1.39vw);               /* la nota de la apertura */
   --pq-t-cifra: max(44px, 4.44vw);              /* años grandes */
   --pq-t-cifra-chica: max(28px, 2.22vw);        /* años en la cabecera de la línea de tiempo */
-  --pq-t-cifra-grande: max(72px, 8.33vw);       /* cifras de un bloque de datos (120 a 1440) */
+  --pq-t-cifra-grande: max(56px, 6.11vw);       /* cifras de un bloque de datos (88 a 1440) */
   --pq-t-palabra: max(44px, 5vw);               /* palabras grandes (valores) */
   --pq-t-rotulo: max(13px, .97vw);              /* rótulos en mayúscula y numeración */
   --pq-t-dato: max(15px, 1.11vw);               /* datos chicos que van juntos: dirección, teléfono, capacidad (mapa) */
@@ -95,7 +95,7 @@
     --pq-aire-apertura: 40px; --pq-aire-apertura-fin: 96px;
     --pq-t-titular: 18px; --pq-t-titular-seccion: 26px;
     --pq-t-hero: 46px; --pq-t-frase: 24px; --pq-t-frase-2: 20px; --pq-t-texto: 17px;
-    --pq-t-cifra: 40px; --pq-t-cifra-grande: 72px; --pq-t-palabra: 36px;
+    --pq-t-cifra: 40px; --pq-t-cifra-grande: 56px; --pq-t-palabra: 36px;
     --pq-t-nombre: 14px; --pq-t-cargo: 12px; --pq-t-dato: 15px;
   }
 }
