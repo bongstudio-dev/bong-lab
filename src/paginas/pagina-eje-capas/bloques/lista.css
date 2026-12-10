@@ -37,9 +37,15 @@ a.pq-item__grupo:focus-visible { outline: 2px solid var(--pe-1); outline-offset:
 /* Celular: una pieza debajo de la otra, el ícono al lado del nombre. */
 @media (max-width: 760px) {
   .pq-lista { row-gap: 24px; }
-  .pq-lista__items { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .pq-lista__items { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .pq-item { --n: 0 !important; }
-  .pq-item__grupo { display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 16px; padding-top: 20px; }
+  /* El filete va abajo de cada pieza: el titular fijo ya lleva el suyo (regla de filetes en celular, SISTEMA.md). */
+  .pq-item__grupo { display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 16px; padding-block: 24px 32px; }
+  .pq-item__grupo::before { top: auto; bottom: 0; }
+  /* Abajo, el filete se dibuja cuando asoma él (la pieza ya entró entera), no cuando asoma la pieza. */
+  @media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
+    .pq-item__grupo::before { animation-range: contain 0% contain 40%; }
+  } }
   .pq-item__i { grid-row: 1 / span 3; width: 32px; margin: 0; }
   .pq-item__t, .pq-item__p, .pq-item__flecha { grid-column: 2; }
   .pq-item__flecha { margin-top: 12px; }

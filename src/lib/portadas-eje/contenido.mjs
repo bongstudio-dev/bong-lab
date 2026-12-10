@@ -62,11 +62,11 @@ export const PORTADAS = [
     clara: { variante: "enlaces", titulo: "Si ya sos cliente", linea: "Los accesos para tu gestión de todos los días.", items: [
       { i: "cuenta", t: "Portal de clientes", p: "Entrá a tu cuenta y seguí tus operaciones.", e: "https://profertilprd.cpp.cfapps.eu10.hana.ondemand.com/site/PortalClientes" },
       { i: "camion", t: "Gestión de transportistas", p: "Para coordinar los retiros en nuestras plantas.", e: "https://logistica.profertil.com.ar/logistica/pages/login.php" },
-      { i: "atencion", t: "Atención regional", p: "Encontrá a quién llamar según dónde producís." },
+      { i: "atencion", t: "Atención regional", p: "Encontrá a quién llamar según dónde producís.", r: "comercial/atencion-regional/" },
     ] },
     cierre: { frase: "Cada campo pide algo distinto. Encontrá tu producto, el servicio que lo acompaña y lo que aprendimos ensayando.", columnas: [
       { forma: "urea", foto: "productos", t: "Productos", r: "productos/", b: "Ver el catálogo" },
-      { forma: "hoja", foto: "servicios", t: "Servicios" },
+      { forma: "hoja", foto: "servicios", t: "Servicios", r: "comercial/servicios/", b: "Ver los servicios" },
       { forma: "escudo", foto: "seguridad", t: "Hojas de seguridad", r: "hojas-de-seguridad/", b: "Ver las hojas" },
       { forma: "lupa", foto: "innovacion", t: "Innovación y desarrollo" },
     ] },

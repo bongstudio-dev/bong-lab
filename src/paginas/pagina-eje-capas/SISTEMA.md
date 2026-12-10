@@ -214,7 +214,7 @@ Lo que tiene que cumplir:
 | `fichas/lugares` | `items: [{ t, s, c?, d?, tel?, href? }]` | pila de fichas: cabecera (qué es y nombre) y cuerpo (dirección, teléfono, capacidad). Variante `?lugares=mapa`: mapa al lado y todas las fichas a la vista, en letra chica y sin pila | pila con cabeceras como índice, la que llega se enciende |
 | `desplegables` | `items: [{ t, p, i? }]` | `<details>` nativo: ícono (`i`, de `src/lib/iconos-eje/`) o número, tema y signo más; con ícono, el tema y el texto van pegados al ícono; sin ícono, el texto en las cols 3 y 4. El filete de abajo es una fila aparte | titular fijo, filas que suben; abrir es una transición de alto a auto sin medir. En Safari (sin `interpolate-size`) lo anima el JS de la plantilla: transform y recorte, nunca el alto, y la lista deja de atarse al scroll al primer toque |
 | `docs` | `items: [{ t, u? }]` | una hoja por documento, de a tres; sin `u` no es enlace y queda punteada (`data-sin-archivo`) | titular fijo, hojas que suben de izquierda a derecha |
-| `lista` | `items: [{ t, p, i?, r?, e? }]` | una pieza por columna sobre un filete del color del eje: ícono, nombre, línea y flecha si es enlace | titular fijo, piezas que suben de izquierda a derecha, filete que se dibuja |
+| `lista` | `items: [{ t, p, i?, r?, e? }]` | una pieza por columna sobre un filete del color del eje: ícono, nombre, línea y flecha si es enlace; en celular el filete va abajo | titular fijo, piezas que suben de izquierda a derecha, filete que se dibuja |
 
 ## Piezas compartidas entre bloques
 
@@ -231,5 +231,11 @@ Lo que tiene que cumplir:
   (`filas.css`): si la sección que lo tapa es más corta que una pantalla, el azul sigue quieto abajo y asomaba.
 - La corrección de aire del bloque que sigue a la historia mira solo la historia (`.pq-bloque--secuencia:has(> .pq-hitos)`):
   un bloque que sigue a `secuencia/pasos` tiene el aire de siempre.
-- En celular, si el titular fijo ya lleva su filete, la primera fila de una lista con filetes no repite el suyo
-  (contactos, desplegables).
+- **Nunca dos filetes juntos debajo de un titular.** En celular el titular fijo lleva su filete, así que la lista que
+  viene abajo no arranca con otro. Dos maneras, según el bloque:
+  - Filas con borde (contactos, desplegables, valores): la primera fila no lleva el de arriba.
+  - Filetes que se dibujan con el scroll (`cifras`, `lista`): en celular el filete pasa abajo de cada pieza
+    (`::before` con `top: auto; bottom: 0`), así la última cierra la lista. Abajo, el dibujo arranca cuando asoma el
+    filete y no la pieza (`animation-range: contain 0% contain 40%`): si no, llega a la pantalla ya dibujado.
+  En escritorio el titular va en la columna 1 sin filete, y los filetes quedan arriba de cada pieza. Todo bloque nuevo
+  con filetes tiene que resolver esto en celular.

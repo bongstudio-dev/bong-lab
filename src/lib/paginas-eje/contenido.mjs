@@ -84,8 +84,9 @@ export const PAGINAS_EJE = [
         { t: "Martínez", s: "Oficinas administrativas" }] },
       { tipo: "lista", id: "accesos", titulo: "Si venís a cargar o a comprar", items: [
         { t: "Gestión de transportistas", p: "Para coordinar los retiros en nuestras plantas.", i: "camion", e: "https://logistica.profertil.com.ar/logistica/pages/login.php" },
-        { t: "Servicios", p: "Mezclas a medida, despacho a granel y embolsado.", i: "acuerdo" },
-        { t: "Atención regional", p: "Encontrá a quién llamar según dónde producís.", i: "atencion" }] },
+        // Servicios y Atención regional: rutas tentativas, las páginas internas de Comercial que todavía no están armadas.
+        { t: "Servicios", p: "Mezclas a medida, despacho a granel y embolsado.", i: "acuerdo", r: "comercial/servicios/" },
+        { t: "Atención regional", p: "Encontrá a quién llamar según dónde producís.", i: "atencion", r: "comercial/atencion-regional/" }] },
     ],
     cierre: null,
   },
