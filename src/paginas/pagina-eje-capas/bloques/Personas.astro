@@ -1,0 +1,22 @@
+---
+// Bloque "fichas", variante "personas": titular fijo y tarjetas con retrato, nombre y cargo. Las tarjetas suben
+// atadas al scroll, de izquierda a derecha, y el retrato se desliza en su marco.
+//   b.items   [{ t: nombre, s: cargo, f?: retrato, provisoria?: true }].
+import Seccion from "../piezas/Seccion.astro";
+import Revela from "../piezas/Revela.astro";
+import Marco from "../piezas/Marco.astro";
+const { b } = Astro.props;
+---
+<Seccion clase="pq-equipo" titulo={b.titulo} id={b.id}>
+  <ul class="pq-equipo__lista">
+    {b.items.map((x, i) => (
+      <li class="pq-persona" style={"--n: " + (i % 4)}>
+        <div class="pq-persona__grupo">
+          {x.f && <Marco class="pq-persona__foto" src={x.f} provisoria={x.provisoria} />}
+          <Revela as="h3" class="pq-persona__t" texto={x.t} />
+          <Revela class="pq-persona__s" texto={x.s} />
+        </div>
+      </li>
+    ))}
+  </ul>
+</Seccion>

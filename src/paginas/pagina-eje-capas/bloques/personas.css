@@ -1,0 +1,26 @@
+/* --- Personas (Personas.astro): titular fijo y tarjetas en las columnas de contenido, cuatro por fila (dos en
+   celular). Cada tarjeta sube entera, atada al scroll, de izquierda a derecha (la lógica de las columnas del cierre),
+   y el retrato se desliza en su marco: tres planos. --- */
+.pq-equipo__lista { grid-column: var(--pq-col-contenido); list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(40 * var(--u)) var(--pq-g); }
+.pq-persona__foto { aspect-ratio: 332 / 400; margin-bottom: calc(16 * var(--u)); border-radius: var(--pq-radio-foto); }
+.pq-persona__t { margin: 0; font: 600 var(--pq-t-nombre)/1.1 var(--f-display); letter-spacing: -.02em; color: var(--ink); text-wrap: balance; }
+.pq-persona__s { margin: calc(4 * var(--u)) 0 0; font: 400 var(--pq-t-cargo)/1.4 var(--f-body); color: var(--ink-2); }
+.pq-persona__s { --rv-desde: 7svh; }
+@keyframes pq-sube-col { from { translate: 0 var(--sube); } }
+@media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
+  .pq-equipo__lista { --sube: 22svh; --desde: 6svh; --largo: 38svh; --paso-col: 6svh; }
+  .pq-persona { view-timeline: --pq-persona block; }
+  .pq-persona__grupo { animation: pq-sube-col var(--pq-curva-columna) both; animation-timeline: --pq-persona;
+    animation-range: cover calc(var(--desde) + var(--n) * var(--paso-col)) cover calc(var(--desde) + var(--n) * var(--paso-col) + var(--largo)); }
+} }
+@media (max-width: 1024px) {
+  .pq-equipo { row-gap: 8px; }
+  .pq-equipo__lista { grid-column: var(--pq-col-toda); }
+}
+@media (max-width: 760px) {
+  .pq-equipo__lista { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 32px; }
+  .pq-equipo { row-gap: 24px; }
+  .pq-persona { --n: 0 !important; }
+  .pq-persona:nth-child(even) { --n: 1 !important; }
+  .pq-persona__foto { margin-bottom: 12px; }
+}

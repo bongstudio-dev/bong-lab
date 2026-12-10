@@ -1,0 +1,42 @@
+/* --- Documentos (Docs.astro): titular fijo y una hoja por documento en las columnas de contenido, de a tres (una por
+   columna). Cada hoja es una superficie con filete y el radio del sistema: el ícono arriba y el nombre abajo, con una
+   flecha de descarga. Al pasar el mouse la hoja toma el color del eje. Planos: el titular queda fijo y las hojas suben
+   atadas al scroll, de izquierda a derecha (la lógica del equipo y del cierre). --- */
+.pq-docs__lista { grid-column: var(--pq-col-contenido); list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--pq-g); }
+.pq-doc__hoja { position: relative; display: flex; flex-direction: column; justify-content: space-between; box-sizing: border-box; height: 100%; min-height: calc(232 * var(--u));
+  padding: calc(24 * var(--u)); border: 1px solid var(--pq-filete); border-radius: var(--pq-radio); color: var(--ink); text-decoration: none;
+  transition: background-color var(--pq-dur-pega) var(--pq-curva-pega), color var(--pq-dur-pega) var(--pq-curva-pega), border-color var(--pq-dur-pega) var(--pq-curva-pega); }
+.pq-doc__i { width: max(28px, calc(32 * var(--u))); color: var(--pe-1); }
+.pq-doc__i svg, .pq-doc__flecha svg { display: block; width: 100%; height: auto; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.pq-doc__t { display: block; max-width: 14em; padding-right: calc(40 * var(--u)); font: 600 var(--pq-t-titular)/1.15 var(--f-display); letter-spacing: var(--pq-tracking-titular); text-wrap: balance; }
+.pq-doc__flecha { position: absolute; right: calc(24 * var(--u)); bottom: calc(24 * var(--u)); width: max(18px, calc(20 * var(--u))); color: var(--pe-1); }
+a.pq-doc__hoja:hover, a.pq-doc__hoja:focus-visible { background: var(--pe-1); border-color: var(--pe-1); color: var(--tiza); }
+a.pq-doc__hoja:hover :is(.pq-doc__i, .pq-doc__flecha), a.pq-doc__hoja:focus-visible :is(.pq-doc__i, .pq-doc__flecha) { color: var(--tiza); }
+a.pq-doc__hoja:focus-visible { outline: 2px solid var(--pe-1); outline-offset: 3px; }
+/* Sin archivo todavía: la hoja se ve más apagada. */
+.pq-doc__hoja[data-sin-archivo] { border-style: dashed; }
+.pq-doc__hoja[data-sin-archivo] .pq-doc__i { color: var(--pq-apagado); }
+
+@keyframes pq-doc-sube { from { translate: 0 var(--sube); } }
+@media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
+  .pq-docs__lista { --sube: 22svh; --desde: 4svh; --largo: 38svh; --paso-col: 6svh; }
+  .pq-doc { view-timeline: --pq-doc block; }
+  .pq-doc__hoja { animation: pq-doc-sube var(--pq-curva-columna) both; animation-timeline: --pq-doc;
+    animation-range: cover calc(var(--desde) + var(--n) * var(--paso-col)) cover calc(var(--desde) + var(--n) * var(--paso-col) + var(--largo)); }
+} }
+
+@media (max-width: 1024px) {
+  .pq-docs { row-gap: 8px; }
+  .pq-docs__lista { grid-column: var(--pq-col-toda); }
+}
+/* Celular: una fila por documento, el ícono a la izquierda y el nombre al lado. */
+@media (max-width: 760px) {
+  .pq-docs { row-gap: 24px; }
+  .pq-docs__lista { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .pq-doc { --n: 0 !important; }
+  .pq-doc__hoja { flex-direction: row; align-items: center; justify-content: flex-start; gap: 16px; min-height: 0; padding: 18px 20px; border-radius: var(--pq-radio-foto); }
+  .pq-doc__i { width: 26px; flex: none; }
+  .pq-doc__t { padding-right: 32px; }
+  .pq-doc__flecha { right: 20px; bottom: 50%; translate: 0 50%; }
+  .pq-docs__lista { --sube: 48px; --largo: 24svh; }
+}

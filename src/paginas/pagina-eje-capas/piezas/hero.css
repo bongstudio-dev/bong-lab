@@ -1,0 +1,24 @@
+/* --- Hero (Hero.astro): la foto es la capa lenta (va a 0,15 de la velocidad de la página, casi quieta); el nombre va
+   con la página. La foto entra alejándose (por tiempo, con la entrada de la página); al terminar queda solo su capa de
+   scroll. Alto: el de cabecera de las otras secciones del sitio (--pf-campo-alto) más lo que la hoja sube encima. --- */
+.pq-hero { position: relative; z-index: 0; height: calc(var(--pf-campo-alto, 55svh) + var(--pq-hoja-sube)); overflow: clip; background: var(--pe-1); color: var(--tiza); }
+.pq-hero__fondo { position: absolute; inset: 0; will-change: translate; }
+.pq-hero__fondo picture, .pq-hero__img { display: block; width: 100%; height: 100%; }
+.pq-hero__img { object-fit: cover; }
+/* Velo negro al 20% sobre toda la foto: contraste para el nombre y para la barra de arriba. */
+.pq-hero::after { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: rgb(0 0 0 / .2); }
+/* El nombre se apoya un aire de apertura arriba del borde de la hoja. */
+.pq-hero__nombre { position: absolute; left: var(--pq-m); right: var(--pq-m); bottom: calc(var(--pq-hoja-sube) + 48 * var(--u)); z-index: 1; margin: 0;
+  font: 600 var(--pq-t-hero)/.944 var(--f-display); letter-spacing: var(--pq-tracking-display); text-wrap: balance; }
+@media (max-width: 760px) { .pq-hero__nombre { bottom: calc(var(--pq-hoja-sube) + 32px); } }
+/* La foto baja 1700 de cada 2000 que sube la página: va a 0,15 de su velocidad. */
+@keyframes pq-lenta { to { translate: 0 1700px; } }
+@keyframes pq-aleja { from { scale: 1.14; } }
+@media (prefers-reduced-motion: no-preference) {
+  .pq-hero__img { animation: pq-aleja var(--pq-dur-aleja) var(--ease) both; }
+  .pf-entrada:not(.pf-entrada--va) .pq-hero__img { animation-play-state: paused; }
+  .pq-hero--quieta .pq-hero__img { animation: none; }
+  @supports (animation-timeline: scroll()) {
+    .pq-hero__fondo { animation: pq-lenta linear both; animation-timeline: scroll(root); animation-range: 0px 2000px; }
+  }
+}

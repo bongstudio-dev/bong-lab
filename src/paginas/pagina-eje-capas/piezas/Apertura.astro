@@ -1,0 +1,14 @@
+---
+// Apertura: el nombre de la página en la columna del título (como los títulos de sección) y la frase y la nota en las
+// columnas de las frases. Es lo primero de la hoja.
+//   titulo, frase (la bajada) y nota (opcional): de contenido.mjs.
+import Revela from "./Revela.astro";
+interface Props { titulo: string; frase: string; nota?: string }
+const { titulo, frase, nota } = Astro.props;
+---
+<section class="pq-apertura pq-grilla" aria-label={titulo}>
+  <!-- El nombre de la página va acá, en la hoja, como los títulos de sección (?titulo-foto: sobre la foto). -->
+  <Revela as="h1" class="pq-titulo pq-fijo pq-fijo--sin-linea pq-apertura__t" texto={titulo} />
+  <Revela class="pq-frase" texto={frase} />
+  {nota && <Revela class="pq-nota" texto={nota} />}
+</section>

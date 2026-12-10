@@ -7,7 +7,7 @@ const F = "sala-de-prensa/fotos/";
 // Retratos del Equipo de Dirección: provisorios, generados con IA, todos con el mismo fondo de estudio. No son las personas
 // reales: se reemplazan por los retratos del equipo cuando lleguen (mismo encuadre y mismo fondo). Los usa la plantilla E.
 const RE = "pagina-eje-capas/media/retrato-";
-const PL = F + "planta-ingeniero-white/", UR = F + "urea/", CA = F + "profertil-en-el-campo/", BA = F + "oficinas-de-buenos-aires/", VI = F + "vida-para-tierra/";
+const PL = F + "planta-ingeniero-white/", UR = F + "urea/", CA = F + "profertil-en-el-campo/", BA = F + "oficinas-de-buenos-aires/", VI = F + "vida-para-tierra/", TN = F + "terminales-norte/";
 
 // Color de cada eje: la primera tiñe el encabezado, los títulos y los botones; la segunda, los acentos.
 export const COLORES = {
@@ -67,6 +67,46 @@ export const PAGINAS_EJE = [
         { t: "Política de Derechos Humanos" }] },
     ],
     cierre: null,
+  },
+  {
+    id: "ubicacion-y-logistica", eje: "empresa", nombre: "Ubicación y logística", forma: "capas", foto: TN + "01.webp",
+    titulo: "Ubicación y logística",
+    bajada: "Nuestra planta está en el puerto de Ingeniero White. Con cinco puntos de distribución llegamos a productores de todo el país.",
+    bloques: [
+      { tipo: "fichas", id: "donde-estamos", titulo: "Dónde estamos", variante: "lugares", items: [
+        { t: "Bahía Blanca", s: "Planta productiva y centro de despacho", c: "150.000 t de urea y 20.000 t de amoníaco", d: "Puerto Ingeniero White, Zona Cangrejales (8103)", tel: "(0291) 459-8000", href: "tel:+542914598000" },
+        { t: "San Nicolás", s: "Planta logística", c: "75.000 t de sólidos y 35.500 t de líquidos", d: "Subiza (ex Rivadavia) s/n y calle acceso PNA (2900)", tel: "(0336) 4477-000", href: "tel:+543364477000" },
+        { t: "Puerto General San Martín", s: "Planta logística", c: "200.000 t de sólidos", d: "Héroes de Malvinas 8608, Santa Fe", tel: "(0341) 429-2300", href: "tel:+543414292300" },
+        { t: "Necochea", s: "Depósito", c: "70.000 t de sólidos", d: "Calle 582 N° 5010, Quequén (7631)" },
+        { t: "Loma Paraguaya", s: "Depósito", c: "24.000 t de sólidos" },
+        { t: "Martínez", s: "Oficinas administrativas" }] },
+      { tipo: "lista", id: "accesos", titulo: "Si venís a cargar o a comprar", items: [
+        { t: "Gestión de transportistas", p: "Para coordinar los retiros en nuestras plantas.", i: "camion", e: "https://logistica.profertil.com.ar/logistica/pages/login.php" },
+        { t: "Servicios", p: "Mezclas a medida, despacho a granel y embolsado.", i: "acuerdo" },
+        { t: "Atención regional", p: "Encontrá a quién llamar según dónde producís.", i: "atencion" }] },
+    ],
+    cierre: null,
+  },
+  {
+    id: "personas-cultura-y-tecnologia", eje: "empresa", nombre: "Personas, Cultura y Tecnología", forma: "flor", foto: PL + "07.webp",
+    titulo: "Personas, Cultura y Tecnología",
+    bajada: "Nuestra gente es la que hace la diferencia. Queremos que cada persona potencie su talento y aporte lo mejor de sí.",
+    bloques: [
+      { tipo: "filas", id: "como-trabajamos", titulo: "Cómo trabajamos", items: [
+        { t: "Cultura", p: "Todos los años medimos la satisfacción de nuestro equipo. A partir de esos resultados adoptamos medidas concretas en los puntos en los que encontramos oportunidades de mejora.", f: PL + "08.webp" },
+        { t: "Desarrollo", p: "Priorizamos a los candidatos internos para cubrir vacantes, con oportunidades de desarrollo concretas. El indicador de movilidad interna, considerando contratistas, asciende al 61%.", f: PL + "11.webp" },
+        { t: "Diversidad e inclusión", p: "Promovemos espacios seguros y diversos. Nuestro Manifiesto reúne diez compromisos, entre ellos brindar igualdad de oportunidades para todos, promover la equidad de género y rechazar cualquier tipo de discriminación, maltrato y acoso.", f: PL + "09.webp" },
+        { t: "Salud y seguridad", p: "Buscamos un ambiente de trabajo seguro y saludable, con exámenes médicos, vacunación y talleres de RCP y primeros auxilios. Cada tarea en planta se analiza y autoriza con quienes la ejecutan y quienes la supervisan.", f: PL + "01.webp" }] },
+      { tipo: "desplegables", id: "areas", titulo: "Cómo nos organizamos", items: [
+        { t: "Administración y Finanzas", p: "Gestiona los recursos económicos y las finanzas." },
+        { t: "Asuntos Corporativos", p: "Reúne a Compliance y a Relaciones Institucionales, que se ocupa de la comunidad, la comunicación y los asuntos públicos." },
+        { t: "Comercial", p: "Da a conocer los productos, atiende a los clientes y acompaña a los productores en el uso correcto de los nutrientes." },
+        { t: "Medio Ambiente, Salud y Seguridad", p: "Cuida el ambiente, la salud y la seguridad en todas las actividades." },
+        { t: "Operaciones Industriales", p: "Es el equipo más numeroso. Reúne a Producción, Mantenimiento, Técnica y Proyectos Especiales." },
+        { t: "Personas, Cultura y Tecnología", p: "Trabaja en el desarrollo del equipo, las comunicaciones internas, las relaciones laborales y los sistemas." },
+        { t: "Supply Chain", p: "Abastece a la planta de materias primas, bienes y servicios, y coordina la logística." }] },
+    ],
+    cierre: { frase: "¿Te gustaría trabajar acá? Mirá los beneficios, las becas, las pasantías y las búsquedas abiertas.", boton: "Ver Empleo y Formación" },
   },
   {
     id: "quienes-somos", eje: "empresa", nombre: "Quiénes somos", forma: "flor", foto: PL + "15.webp",

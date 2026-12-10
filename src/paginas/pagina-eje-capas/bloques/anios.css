@@ -1,0 +1,128 @@
+/* --- Años (Anios.astro): la historia. ---
+   Dos variantes con la misma mecánica, la de la Lista apilada: cada año se pega un poco (--canto) más abajo que el
+   anterior y lo tapa; el que llega a la pila se enciende en el color del eje y los demás esperan apagados.
+   - línea (lo de siempre): a pantalla completa, cada año de --alto con cabecera (tipo y año) y cuerpo (ícono, texto y
+     foto); las cabeceras quedan apiladas debajo del titular como un índice.
+   - pila (?pila): filas con filete en la columna de contenido, con el titular fijo en la columna del título. */
+
+/* Pila (?pila) */
+.pq-hitos { --alto: calc(115 * var(--u)); --canto: calc(10 * var(--u)); --apagado: var(--pq-apagado); }
+.pq-hitos__lista { grid-column: var(--pq-col-contenido); list-style: none; margin: 0; padding: 0; }
+.pq-hito { position: relative; display: grid; grid-template-columns: 24.5% minmax(0, 1fr); align-items: center; box-sizing: border-box; min-height: var(--alto);
+  padding-block: calc(24 * var(--u)); background: var(--bg); border-top: 1px solid var(--pq-filete); }
+.pq-hito:last-child { border-bottom: 1px solid var(--pq-filete); }
+.pq-hito__n { font: 600 var(--pq-t-cifra)/.906 var(--f-display); letter-spacing: var(--pq-tracking-display); color: var(--pe-1); font-variant-numeric: tabular-nums; }
+.pq-hito__p { margin: 0; max-width: 30em; font: 400 var(--pq-t-texto)/1.33 var(--f-body); color: var(--ink); text-wrap: pretty; }
+/* El año se revela un paso antes que el texto, para separar los planos. */
+.pq-hito__p { --rv-desde: 8svh; }
+/* En la pila, el titular se pega a media pantalla, a la altura de la pila de años. */
+@media (prefers-reduced-motion: no-preference) and (min-height: 480px) and (min-width: 1025px) {
+  :root:not([data-historia="linea"]) .pq-hitos > .pq-fijo { top: calc(50svh - 12 * var(--u)); }
+}
+@media (min-height: 480px) and (prefers-reduced-motion: no-preference) {
+  .pq-hito { position: sticky; top: calc(var(--pq-tope) + var(--n) * var(--canto)); margin-bottom: calc((var(--total) - 1 - var(--n)) * var(--canto)); }
+  .pq-hito + .pq-hito { margin-top: calc((var(--total) - var(--n)) * var(--canto) * -1); }
+  /* El foco se mide contra la lista, que no se pega: exit-crossing 0% es su borde de arriba en el borde de la pantalla.
+     --llega: cuánto falta desde ahí para que la fila quede pegada. Se enciende cuando empieza a tapar a la anterior, y
+     ese mismo tramo apaga a la anterior. La última queda encendida. */
+  @supports (animation-timeline: view()) {
+    .pq-hitos__lista { view-timeline: --pq-hitos block; }
+    .pq-hito { --paso: calc(var(--alto) - var(--canto)); --llega: calc(var(--n) * var(--paso) - var(--pq-tope)); }
+    .pq-hito :is(.pq-hito__n, .pq-hito__p) {
+      animation: pq-prende linear both, pq-apaga linear forwards; animation-timeline: --pq-hitos, --pq-hitos;
+      animation-range: exit-crossing calc(var(--llega) - .85 * var(--paso)) exit-crossing calc(var(--llega) - .62 * var(--paso)),
+        exit-crossing calc(var(--llega) + .15 * var(--paso)) exit-crossing calc(var(--llega) + .38 * var(--paso));
+    }
+    .pq-hito:last-child :is(.pq-hito__n, .pq-hito__p) { animation-name: pq-prende, none; }
+  }
+}
+/* Tipo, ícono y foto solo los usa la línea de tiempo. */
+.pq-hito__tipo, .pq-hito__i, .pq-hito__foto { display: none; }
+
+@media (max-width: 1024px) {
+  .pq-hitos { row-gap: 8px; --pq-tope: calc(var(--pq-barra-vista) + 32px + var(--pq-t-titular-seccion)); }
+  @media (prefers-reduced-motion: no-preference) { .pq-hito { transition: top var(--pq-dur-pega) var(--pq-curva-pega); } }
+  .pq-hitos__lista { grid-column: var(--pq-col-toda); }
+}
+@media (max-width: 1024px) and (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
+  /* Con Se apila la historia sube con radio: su titular toma fondo cuando el radio pasó (la sección arranca --pq-m antes). */
+  :root[data-salida="apila"] .pq-bloque--filas + .pq-bloque > .pq-hitos { --pq-borde: calc(var(--pq-radio) - var(--pq-m)); }
+} }
+@media (max-width: 760px) {
+  .pq-hito { grid-template-columns: minmax(0, 1fr); row-gap: 8px; padding-block: 20px; }
+  .pq-hitos { --alto: 150px; --canto: 8px; }
+}
+
+/* Línea de tiempo (lo de siempre). --canto es el alto de la cabecera. */
+:root[data-historia="linea"] .pq-hitos { --alto: 64svh; --canto: calc(var(--pq-t-cifra-chica) + 40 * var(--u)); row-gap: 0;
+  --pq-tope: calc(var(--pq-barra-vista) + 40 * var(--u) + var(--pq-t-titular-seccion)); }
+:root[data-historia="linea"] .pq-hitos > .pq-fijo { grid-column: var(--pq-col-toda); z-index: 3; margin-inline: calc(var(--pq-m) * -1);
+  padding: calc(20 * var(--u)) var(--pq-m); background: var(--bg); }
+:root[data-historia="linea"] .pq-hitos__lista { grid-column: var(--pq-col-toda); }
+/* Cada año mide lo mismo para que la pila funcione, pero en el último queda fondo vacío debajo del texto. La sección
+   siguiente sube sobre ese fondo y conserva su aire de siempre desde el texto. El fondo vacío es el alto del año menos
+   la cabecera, el margen y el texto (--hist-txt: dos renglones en escritorio, tres en celular). Lleva el fondo de la
+   página para tapar la línea de abajo del último año. */
+:root[data-historia="linea"] .pq-bloque--secuencia:has(> .pq-hitos) + .pq-bloque { position: relative; z-index: 4; background: var(--bg);
+  --hist-alto: 64svh; --hist-canto: calc(var(--pq-t-cifra-chica) + 40 * var(--u)); --hist-mt: calc(32 * var(--u)); --hist-txt: calc(2 * var(--pq-t-frase-2) * var(--pq-interlinea-frase));
+  margin-top: calc(var(--pq-aire) - (var(--hist-alto) - var(--hist-canto) - var(--hist-mt) - var(--hist-txt))); }
+@media (max-width: 760px) {
+  :root[data-historia="linea"] .pq-bloque--secuencia:has(> .pq-hitos) + .pq-bloque { --hist-alto: 46svh; --hist-canto: 60px; --hist-mt: 20px; --hist-txt: calc(3 * var(--pq-t-frase-2) * var(--pq-interlinea-frase)); }
+}
+/* Con foto en cada año, lo que ocupa el cuerpo del último es la foto (la mitad del cuerpo, --hito-foto) o el texto, si
+   es más alto. En celular no hay fotos: el último año mide lo que su texto. */
+:root[data-historia="linea"] .pq-bloque--secuencia:has(.pq-hito__foto) + .pq-bloque { --hist-txt: max(calc(2 * var(--pq-t-frase-2) * var(--pq-interlinea-frase)), calc((var(--hist-alto) - var(--hist-canto) - 2 * var(--hist-mt)) * .5)); }
+@media (max-width: 760px) {
+  :root[data-historia="linea"] .pq-bloque--secuencia:has(.pq-hito__foto) + .pq-bloque { --hist-txt: calc(3 * var(--pq-t-frase-2) * var(--pq-interlinea-frase)); }
+}
+:root[data-historia="linea"] .pq-hito { grid-template-columns: repeat(var(--pq-columnas), minmax(0, 1fr)); grid-template-rows: var(--canto) 1fr; column-gap: var(--pq-g);
+  align-items: start; height: var(--alto); min-height: 0; padding: 0; }
+:root[data-historia="linea"] .pq-hito__tipo, :root[data-historia="linea"] .pq-hito__i, :root[data-historia="linea"] .pq-hito__foto { display: block; }
+:root[data-historia="linea"] .pq-hito__tipo { grid-area: 1 / 1; align-self: center; font: 600 var(--pq-t-rotulo)/1 var(--f-body); letter-spacing: var(--pq-tracking-rotulo); text-transform: uppercase; color: var(--pe-1); }
+:root[data-historia="linea"] .pq-hito__n { grid-area: 1 / 2; align-self: center; font-size: var(--pq-t-cifra-chica); line-height: 1; letter-spacing: var(--pq-tracking-titular); }
+:root[data-historia="linea"] .pq-hito__i { grid-area: 2 / 1; width: max(48px, 4.44vw); margin-top: calc(32 * var(--u)); color: var(--pe-1); }
+:root[data-historia="linea"] .pq-hito__i svg { display: block; width: 100%; height: auto; }
+:root[data-historia="linea"] .pq-hito__p { grid-area: 2 / 2 / 3 / 4; margin-top: calc(32 * var(--u)); max-width: 20em; font-size: var(--pq-t-frase-2); line-height: var(--pq-interlinea-frase); letter-spacing: var(--pq-tracking-frase); }
+/* La foto de cada año va en la última columna, en el cuerpo del año, arrancando a la altura del texto: apaisada, con el
+   ancho de la columna y una fracción (--hito-foto) del alto del año menos la cabecera y los dos márgenes. La tapa el
+   año siguiente al apilarse. */
+:root[data-historia="linea"] .pq-hitos { --hito-foto: .5; }
+:root[data-historia="linea"] .pq-hito__foto { grid-area: 2 / 4; align-self: start; justify-self: end; margin-top: calc(32 * var(--u));
+  width: 100%; height: calc((var(--alto) - var(--canto) - 2 * 32 * var(--u)) * var(--hito-foto)); border-radius: var(--pq-radio-foto); }
+/* Al entrar, la foto crece desde el centro hasta su tamaño, atada al scroll de su marco. */
+@keyframes pq-hito-crece { from { scale: .6; } }
+@media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
+  :root[data-historia="linea"] .pq-hito__foto { animation: pq-hito-crece var(--pq-curva-entra) both;
+    animation-timeline: --pq-marco; animation-range: cover 0% cover 50svh; }
+} }
+@media (min-height: 480px) and (prefers-reduced-motion: no-preference) {
+  :root[data-historia="linea"] .pq-hitos > .pq-fijo { position: sticky; top: var(--pq-barra-vista); transition: top var(--pq-dur-pega) var(--pq-curva-pega); }
+  /* El titular se suelta junto con la pila: su margen de abajo llega hasta donde termina la pila armada (cabeceras más
+     el último año entero) y la lista sube lo mismo para quedar en su lugar. */
+  :root[data-historia="linea"] .pq-hitos { --pila: calc((var(--total) - 1) * var(--canto) + var(--alto)); }
+  :root[data-historia="linea"] .pq-hitos > .pq-fijo { margin-bottom: var(--pila); }
+  :root[data-historia="linea"] .pq-hitos__lista { margin-top: calc(var(--pila) * -1 + var(--pq-hist-aire, 0px)); }
+  /* En escritorio el titular llega antes que la lista, con medio aire de sección entre los dos. */
+  @media (min-width: 761px) { :root[data-historia="linea"] .pq-hitos { --pq-hist-aire: calc(var(--pq-aire) / 2); } }
+  @supports (animation-timeline: view()) {
+    :root[data-historia="linea"] .pq-hito :is(.pq-hito__tipo, .pq-hito__i) {
+      animation: pq-prende linear both, pq-apaga linear forwards; animation-timeline: --pq-hitos, --pq-hitos;
+      animation-range: exit-crossing calc(var(--llega) - .85 * var(--paso)) exit-crossing calc(var(--llega) - .62 * var(--paso)),
+        exit-crossing calc(var(--llega) + .15 * var(--paso)) exit-crossing calc(var(--llega) + .38 * var(--paso));
+    }
+    :root[data-historia="linea"] .pq-hito:last-child :is(.pq-hito__tipo, .pq-hito__i) { animation-name: pq-prende, none; }
+  }
+}
+@media (max-width: 760px) {
+  :root[data-historia="linea"] .pq-hitos { --alto: 46svh; --canto: 60px; --pq-tope: calc(var(--pq-barra-vista) + 32px + var(--pq-t-titular-seccion)); }
+  :root[data-historia="linea"] .pq-hitos > .pq-fijo { padding: 16px var(--pq-m); }
+  /* En celular, dos columnas: tipo e ícono en una angosta, año y texto en la ancha (1/3 y 2/3: con cuatro columnas la
+     primera mide 75 px y "Certificación" pide 99). */
+  :root[data-historia="linea"] .pq-hito { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); grid-template-rows: var(--canto) 1fr; column-gap: var(--pq-g); }
+  :root[data-historia="linea"] .pq-hito__tipo { grid-area: 1 / 1; font-size: 12px; }
+  :root[data-historia="linea"] .pq-hito__n { grid-area: 1 / 2; }
+  :root[data-historia="linea"] .pq-hito__i { grid-area: 2 / 1; width: 44px; margin-top: 20px; }
+  :root[data-historia="linea"] .pq-hito__p { grid-area: 2 / 2; margin-top: 20px; }
+  /* En celular los años van sin foto (con loading="lazy" y oculta, tampoco se baja). */
+  :root[data-historia="linea"] .pq-hito__foto { display: none; }
+}

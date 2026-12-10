@@ -1,0 +1,47 @@
+/* --- Contactos (Contactos.astro): titular fijo, la línea que explica en las columnas de la frase y una fila por canal
+   en las de contenido, sobre un filete: el rótulo en la columna 2 y el dato grande en la 3 y la 4, con una flecha que
+   avanza al pasar el mouse. Planos: el titular queda fijo y cada fila sube entera, atada al scroll y escalonada, más
+   lenta que la página. --- */
+.pq-contactos { row-gap: calc(56 * var(--u)); }
+.pq-contactos__linea { grid-column: var(--pq-col-frase); margin: 0; max-width: 20em; font: 400 var(--pq-t-frase)/var(--pq-interlinea-frase) var(--f-body);
+  letter-spacing: var(--pq-tracking-frase); color: var(--ink); text-wrap: pretty; }
+/* El titular queda fijo a la altura de la línea; la lista arranca en la fila siguiente. */
+.pq-contactos > .pq-fijo { grid-row: 1 / span 2; }
+.pq-contactos__lista { grid-column: var(--pq-col-contenido); list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--pq-filete); }
+.pq-contacto { border-top: 1px solid var(--pq-filete); }
+.pq-contacto__grupo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--pq-g); align-items: baseline; padding-block: calc(28 * var(--u)); }
+.pq-contacto__s { font: 600 var(--pq-t-rotulo)/1 var(--f-body); letter-spacing: var(--pq-tracking-rotulo); text-transform: uppercase; color: var(--pe-1); }
+.pq-contacto__datos { grid-column: 2 / 4; display: grid; row-gap: calc(8 * var(--u)); }
+.pq-contacto__t { display: inline-flex; align-items: baseline; gap: calc(16 * var(--u)); justify-self: start; max-width: 100%;
+  font: 500 var(--pq-t-frase)/1.1 var(--f-display); letter-spacing: var(--pq-tracking-titular); color: var(--pe-1); text-decoration: none; overflow-wrap: anywhere; }
+.pq-contacto__t svg { flex: none; width: .62em; height: .62em; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
+  transition: translate var(--pq-dur-pega) var(--pq-curva-pega); }
+.pq-contacto__t:hover svg, .pq-contacto__t:focus-visible svg { translate: .2em 0; }
+.pq-contacto__t:hover .pq-rv { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .14em; }
+.pq-contacto__t .pq-rv { --rv-desde: 6svh; }
+.pq-contactos__linea { --rv-desde: var(--pq-rv-desde); }
+
+@keyframes pq-contacto-sube { from { translate: 0 var(--sube); } }
+@media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
+  .pq-contactos__lista { --sube: calc(80 * var(--u)); --desde: 0svh; --largo: 34svh; --paso-fila: 5svh; }
+  .pq-contacto { view-timeline: --pq-contacto block; }
+  .pq-contacto__grupo { animation: pq-contacto-sube var(--pq-curva-columna) both; animation-timeline: --pq-contacto;
+    animation-range: cover calc(var(--desde) + var(--n) * var(--paso-fila)) cover calc(var(--desde) + var(--n) * var(--paso-fila) + var(--largo)); }
+} }
+
+@media (max-width: 1024px) {
+  .pq-contactos { row-gap: 32px; }
+  .pq-contactos > .pq-fijo { grid-row: auto; }
+  .pq-contactos__linea { grid-column: var(--pq-col-contenido); }
+  .pq-contactos__lista { grid-column: var(--pq-col-toda); }
+}
+/* Celular: rótulo arriba y dato abajo. */
+@media (max-width: 760px) {
+  /* El titular fijo ya lleva su filete: la primera fila no repite el suyo. */
+  .pq-contacto:first-child { border-top: 0; }
+  .pq-contactos { row-gap: 24px; }
+  .pq-contacto__grupo { grid-template-columns: minmax(0, 1fr); row-gap: 10px; padding-block: 20px; }
+  .pq-contacto__datos { grid-column: 1; }
+  .pq-contacto__t { font-size: var(--pq-t-frase-2); gap: 10px; }
+  .pq-contactos__lista { --sube: 40px; }
+}

@@ -1,0 +1,28 @@
+---
+// Bloque "valores": los valores de la marca, solo los nombres (como en el manual). Variantes en prueba por ?valores=
+// (ver valores.css). fotos y fotos-scroll llevan su propio encabezado centrado y una foto chica por valor.
+//   b.items   los nombres. b.linea: la bajada, opcional.
+//   e.valores { titulo, linea, fotos }: el rótulo chico, la frase grande y la foto de cada valor (variantes de fotos).
+import Seccion from "../piezas/Seccion.astro";
+import Revela from "../piezas/Revela.astro";
+import { sitio } from "../../../lib/productos";
+const { b, e } = Astro.props;
+const total = b.items.length;
+// Separadores para leerlos de corrido (variante enciende): comas, "e" antes del último y punto final.
+const sep = (n) => (n < total - 2 ? ", " : n === total - 2 ? " e " : ".");
+---
+<Seccion clase="pq-valores" titulo={b.titulo} id={b.id} style={"--total: " + total}>
+  {b.linea && <Revela class="pq-valores__linea" texto={b.linea} />}
+  <div class="pq-valores__fijo">
+  {e.valores && <Revela class="pq-valores__rotulo" aria-hidden="true" texto={e.valores.titulo} />}
+  {e.valores && <Revela class="pq-valores__lema" texto={e.valores.linea} />}
+  <ol class="pq-valores__lista">
+    {b.items.map((x, n) => (
+      <li class="pq-valor" style={"--n: " + n}>
+        <span class="pq-valor__num" aria-hidden="true">{String(n + 1).padStart(2, "0")}</span>
+        <span class="pq-valor__t">{x}{e.valores && e.valores.fotos[x] && <span class="pq-valor__foto" aria-hidden="true"><img data-src={sitio(e.valores.fotos[x])} alt="" decoding="async" /></span>}</span><span class="pq-valor__sep">{sep(n)}</span>
+      </li>
+    ))}
+  </ol>
+  </div>
+</Seccion>

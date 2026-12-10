@@ -1,0 +1,100 @@
+/* Tokens de la plantilla E (capas). Las medidas, tamaños, radios y tiempos del sistema viven acá y solo acá: los
+   componentes los usan y no escriben valores propios del sistema. Cambiar un token cambia todas las páginas.
+   Ver SISTEMA.md para las reglas y el porqué de cada uno. */
+
+:root {
+  /* --- Escala ---
+     El diseño es de 1440 de ancho. --u vale 1px hasta 1440 y desde ahí 1/1440 del ancho: todo lo que se mide en --u
+     crece en proporción, sin tope, como una página editorial. Los textos crecen en vw con un piso en px. */
+  --u: max(1px, 100vw / 1440);
+
+  /* --- Grilla: 4 columnas, margen 32 y medianil 16 a 1440 (en celular, una columna con margen 20) --- */
+  --pq-columnas: 4;
+  --pq-m: calc(32 * var(--u));
+  --pq-g: calc(16 * var(--u));
+  /* Qué columnas usa cada cosa. El título de sección en la 1, el contenido en la 2 a la 4, las frases en la 3 y la 4. */
+  --pq-col-titulo: 1;
+  --pq-col-contenido: 2 / 5;
+  --pq-col-frase: 3 / 5;
+  --pq-col-toda: 1 / -1;
+
+  /* --- Aire ---
+     Entre bloques: una idea por pantalla (13,9 vw, 200 a 1440, con piso de 96). La hoja deja aire arriba y abajo de la
+     apertura y al final, antes del pie. */
+  --pq-aire: max(96px, 13.9vw);
+  --pq-aire-apertura: calc(68 * var(--u));
+  --pq-aire-apertura-fin: calc(172 * var(--u));
+  --pq-aire-hoja-fin: calc(160 * var(--u));
+  /* Cuánto sube la hoja sobre el hero. */
+  --pq-hoja-sube: calc(80 * var(--u));
+
+  /* --- Barra y topes ---
+     --pq-barra-vista: el alto de la barra que se ve (0 cuando se esconde, ?esconde). --pq-tope: donde se pegan los
+     títulos fijos y las pilas, un margen debajo de la barra. */
+  --pq-barra-vista: var(--pf-barra-h, 76px);
+  --pq-tope: calc(var(--pf-barra-h, 76px) + calc(32 * var(--u)));
+
+  /* --- Tipografía ---
+     Titulares en Familjen Grotesk (--f-display), textos en DM Sans (--f-body). Cada rol tiene un tamaño. */
+  --pq-t-hero: max(44px, 5vw);                  /* el nombre de la página sobre la foto (?titulo-foto) */
+  --pq-t-titular: max(20px, calc(18 * var(--u))); /* títulos de sección fijos, de las cards, de las tarjetas del cierre */
+  --pq-t-titular-seccion: max(26px, 2.22vw);    /* los títulos que abren un tramo: la historia y el cierre */
+  --pq-t-frase: max(24px, 2.36vw);              /* la frase de la apertura y los textos grandes de las cards */
+  --pq-t-frase-2: var(--pq-t-frase);            /* textos grandes que en celular bajan (años, frase de valores) */
+  --pq-t-texto: max(18px, 1.67vw);              /* textos de lectura */
+  --pq-t-nota: max(17px, 1.39vw);               /* la nota de la apertura */
+  --pq-t-cifra: max(44px, 4.44vw);              /* años grandes */
+  --pq-t-cifra-chica: max(28px, 2.22vw);        /* años en la cabecera de la línea de tiempo */
+  --pq-t-cifra-grande: max(72px, 8.33vw);       /* cifras de un bloque de datos (120 a 1440) */
+  --pq-t-palabra: max(44px, 5vw);               /* palabras grandes (valores) */
+  --pq-t-rotulo: max(13px, .97vw);              /* rótulos en mayúscula y numeración */
+  --pq-t-nombre: calc(16 * var(--u));           /* nombre de una persona */
+  --pq-t-cargo: calc(14 * var(--u));            /* cargo de una persona */
+  --pq-t-cierre: max(28px, 2.6vw);              /* títulos del cierre en la variante ?cierre-grande */
+  --pq-tracking-display: -.04em;
+  --pq-tracking-titular: -.03em;
+  --pq-tracking-frase: -.01em;
+  --pq-tracking-rotulo: .06em;
+  --pq-interlinea-frase: 1.18;
+
+  /* --- Radios ---
+     Superficies (la hoja, el bloque azul) con el radio de tarjeta del sitio; fotos con el de media. Fijos: no escalan. */
+  --pq-radio: var(--radio-tarjeta, 26px);
+  --pq-radio-foto: var(--radio-media, 19px);
+
+  /* --- Color --- El color del eje llega en --pe-1 (títulos, superficies) y --pe-2 (acentos). */
+  --titulo: var(--pe-1);
+  --barra: var(--pe-1);
+  --pq-filete: color-mix(in srgb, var(--ink) 18%, var(--bg));
+  --pq-apagado: var(--ink-3);
+
+  /* --- Movimiento ---
+     Revelado Sube: cada renglón empieza cuando el texto asomó --pq-rv-desde, tarda --pq-rv-largo de scroll y el
+     siguiente sale --pq-rv-paso después. Los títulos que abren un tramo se arman de a palabras y más tarde. */
+  --pq-rv-desde: 4svh;
+  --pq-rv-paso: 4.5svh;
+  --pq-rv-largo: 22svh;
+  --pq-rv-desde-palabras: 15svh;
+  --pq-rv-paso-palabras: 5svh;
+  --pq-rv-largo-palabras: 20svh;
+  /* Desfasaje entre el título y el texto de una misma pieza: el segundo plano llega después. */
+  --pq-rv-segundo: 9svh;
+  --pq-curva-sube: cubic-bezier(.33, 1, .68, 1);   /* el revelado */
+  --pq-curva-entra: cubic-bezier(.2, .6, .3, 1);   /* fotos que llegan a su lugar */
+  --pq-curva-columna: cubic-bezier(.39, .575, .565, 1); /* tarjetas que suben atadas al scroll */
+  --pq-curva-pega: cubic-bezier(.3, 0, .15, 1);    /* títulos fijos que acompañan a la barra */
+  --pq-dur-pega: .4s;
+  --pq-dur-aleja: 1.8s;                             /* la foto del hero al entrar */
+}
+
+/* Tipografía en celular: tamaños fijos. */
+@media (max-width: 760px) {
+  :root {
+    --pq-m: 20px; --pq-g: 12px; --pq-aire: 96px;
+    --pq-aire-apertura: 40px; --pq-aire-apertura-fin: 96px;
+    --pq-t-titular: 18px; --pq-t-titular-seccion: 26px;
+    --pq-t-hero: 46px; --pq-t-frase: 24px; --pq-t-frase-2: 20px; --pq-t-texto: 17px;
+    --pq-t-cifra: 40px; --pq-t-cifra-grande: 72px; --pq-t-palabra: 36px;
+    --pq-t-nombre: 14px; --pq-t-cargo: 12px;
+  }
+}

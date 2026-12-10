@@ -1,0 +1,18 @@
+/* --- Apertura (Apertura.astro): el nombre en la columna del título, frase y nota en las columnas de las frases --- */
+.pq-apertura { padding-top: var(--pq-aire-apertura); padding-bottom: var(--pq-aire-apertura-fin); color: var(--pe-1); }
+.pq-frase, .pq-nota { grid-column: var(--pq-col-frase); margin: 0; }
+/* El nombre va en la hoja y la foto queda limpia (lo de siempre; ?titulo-foto, sobre la foto). */
+.pq-apertura__t { display: none; }
+:root[data-titulo="hoja"] .pq-apertura__t { display: block; }
+:root[data-titulo="hoja"] .pq-hero__nombre { display: none; }
+.pq-frase { font: 400 var(--pq-t-frase)/var(--pq-interlinea-frase) var(--f-body); letter-spacing: var(--pq-tracking-frase); text-wrap: pretty; }
+.pq-nota { max-width: 22em; margin-top: calc(32 * var(--u)); font: 400 var(--pq-t-nota)/1.3 var(--f-body); text-wrap: pretty; }
+@media (max-width: 1024px) { .pq-frase, .pq-nota { grid-column: var(--pq-col-contenido); } }
+@media (max-width: 760px) {
+  :root[data-titulo="hoja"] .pq-apertura { padding-top: 16px; }
+  .pq-apertura > .pq-apertura__t { margin-bottom: 8px; }
+}
+/* El título fijo de la apertura va sin fondo hasta que el radio de la hoja pasa debajo de la barra (ver seccion.css). */
+@media (max-width: 1024px) and (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
+  .pq-apertura { view-timeline: --pq-titulo block; --pq-borde: var(--pq-radio); }
+} }

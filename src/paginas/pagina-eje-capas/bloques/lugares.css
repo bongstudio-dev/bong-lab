@@ -1,0 +1,52 @@
+/* --- Lugares (Lugares.astro): una pila de fichas en las columnas de contenido, con la mecánica de la Lista apilada (la
+   de la historia). Cada ficha mide --alto: arriba su cabecera (--canto: qué es en la columna 2, el nombre en la 3 y la
+   4) y abajo el cuerpo (dirección y teléfono en la 3, capacidad en la 4). Al pegarse, cada ficha queda --canto más abajo
+   que la anterior y la tapa, así que las cabeceras quedan apiladas como un índice. La que llega se enciende en el color
+   del eje y la anterior se apaga. Planos: el titular fijo, la pila que se arma y el texto que se revela. --- */
+.pq-lugares { --canto: calc(var(--pq-t-titular-seccion) + 40 * var(--u)); --alto: calc(var(--canto) + 168 * var(--u)); --apagado: var(--pq-apagado); }
+.pq-lugares__lista { grid-column: var(--pq-col-contenido); list-style: none; margin: 0; padding: 0; }
+.pq-lugar { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: var(--canto) auto; column-gap: var(--pq-g);
+  align-items: start; align-content: start; box-sizing: border-box; height: var(--alto); background: var(--bg); border-top: 1px solid var(--pq-filete); }
+.pq-lugar:last-child { border-bottom: 1px solid var(--pq-filete); }
+/* La última no tapa nada: mide lo que su contenido, así la pila se suelta sin dejar un cuerpo vacío. */
+.pq-lugar:last-child { height: auto; min-height: var(--canto); padding-bottom: calc(32 * var(--u)); }
+.pq-lugar__s { grid-area: 1 / 1; align-self: center; max-width: 16em; font: 600 var(--pq-t-rotulo)/1.25 var(--f-body); letter-spacing: var(--pq-tracking-rotulo); text-transform: uppercase; color: var(--pe-1); }
+.pq-lugar__t { grid-area: 1 / 2 / 2 / 4; align-self: center; margin: 0; font: 600 var(--pq-t-titular-seccion)/1 var(--f-display); letter-spacing: var(--pq-tracking-titular); color: var(--pe-1); }
+.pq-lugar__donde { grid-area: 2 / 2; display: grid; row-gap: calc(8 * var(--u)); padding-top: calc(16 * var(--u)); }
+.pq-lugar__d { margin: 0; font: 400 var(--pq-t-texto)/1.3 var(--f-body); color: var(--ink); text-wrap: pretty; }
+.pq-lugar__tel { justify-self: start; font: 400 var(--pq-t-texto)/1.3 var(--f-body); color: var(--pe-1); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .16em; }
+.pq-lugar__c { grid-area: 2 / 3; margin: 0; padding-top: calc(16 * var(--u)); font: 400 var(--pq-t-texto)/1.3 var(--f-body); color: var(--ink); text-wrap: balance; }
+.pq-lugar__donde .pq-rv, .pq-lugar__c { --rv-desde: var(--pq-rv-segundo); }
+
+@media (min-height: 480px) and (prefers-reduced-motion: no-preference) {
+  .pq-lugar { position: sticky; top: calc(var(--pq-tope) + var(--n) * var(--canto)); margin-bottom: calc((var(--total) - 1 - var(--n)) * var(--canto)); }
+  .pq-lugar + .pq-lugar { margin-top: calc((var(--total) - var(--n)) * var(--canto) * -1); }
+  /* El foco se mide contra la lista, que no se pega (lo mismo que en la historia): --llega es cuánto falta desde que su
+     borde de arriba pasa el de la pantalla para que la ficha quede pegada. */
+  @supports (animation-timeline: view()) {
+    .pq-lugares__lista { view-timeline: --pq-lugares block; }
+    .pq-lugar { --paso: calc(var(--alto) - var(--canto)); --llega: calc(var(--n) * var(--paso) - var(--pq-tope)); }
+    .pq-lugar :is(.pq-lugar__s, .pq-lugar__t) {
+      animation: pq-prende linear both, pq-apaga linear forwards; animation-timeline: --pq-lugares, --pq-lugares;
+      animation-range: exit-crossing calc(var(--llega) - .85 * var(--paso)) exit-crossing calc(var(--llega) - .62 * var(--paso)),
+        exit-crossing calc(var(--llega) + .15 * var(--paso)) exit-crossing calc(var(--llega) + .38 * var(--paso));
+    }
+    .pq-lugar:last-child :is(.pq-lugar__s, .pq-lugar__t) { animation-name: pq-prende, none; }
+  }
+}
+
+@media (max-width: 1024px) {
+  .pq-lugares { row-gap: 8px; --pq-tope: calc(var(--pq-barra-vista) + 32px + var(--pq-t-titular-seccion)); }
+  .pq-lugares__lista { grid-column: var(--pq-col-toda); }
+  @media (prefers-reduced-motion: no-preference) { .pq-lugar { transition: top var(--pq-dur-pega) var(--pq-curva-pega); } }
+}
+/* Celular: cabecera con el nombre y, debajo, qué es, la dirección, el teléfono y la capacidad en la columna. El titular
+   fijo mide su texto, su aire y su filete (--pq-tope). */
+@media (max-width: 760px) {
+  .pq-lugares { --canto: 56px; --alto: 236px; row-gap: 0; --pq-tope: calc(var(--pq-barra-vista) + 32px + var(--pq-t-titular)); }
+  .pq-lugar { grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--canto) auto auto auto; }
+  .pq-lugar__t { grid-area: 1 / 1; }
+  .pq-lugar__s { grid-area: 2 / 1; align-self: start; }
+  .pq-lugar__donde { grid-area: 3 / 1; padding-top: 12px; }
+  .pq-lugar__c { grid-area: 4 / 1; padding-top: 8px; }
+}

@@ -1,0 +1,20 @@
+/* --- Revelado con scroll, variante Sube (Revela.astro) ---
+   Cada línea sube desde atrás de su base (la palabra recorta lo que queda debajo), escalonadas y atadas al scroll del
+   texto. Arranca cuando el texto asomó --rv-desde y cada línea tarda --rv-largo de scroll; la siguiente sale --rv-paso
+   después. El orden (--rv-n) es el renglón (--l, que mide el JS) o, de a palabras, el orden de la palabra (--i).
+   Una pieza que quiere otro ritmo cambia --rv-desde, --rv-paso o --rv-largo en su propio CSS, con los tokens. */
+.pq-rv { --rv-desde: var(--pq-rv-desde); --rv-paso: var(--pq-rv-paso); --rv-largo: var(--pq-rv-largo); }
+.pq-rv__w { display: inline-block; vertical-align: top; clip-path: inset(-1em -1em -.15em -1em); }
+.pq-rv__p { display: inline-block; vertical-align: top; --rv-n: var(--l, 0); }
+/* De a palabras: cada una sale --rv-paso después de la anterior, por su orden en el texto y no por renglón. */
+.pq-rv--palabras { --rv-desde: var(--pq-rv-desde-palabras); --rv-paso: var(--pq-rv-paso-palabras); --rv-largo: var(--pq-rv-largo-palabras); }
+.pq-rv--palabras .pq-rv__p { --rv-n: var(--i, 0); }
+/* Corte de renglón a ojo (solo escritorio): un elemento de bloque entre dos palabras. */
+.pq-rv__corte { display: none; }
+@media (min-width: 761px) { .pq-rv__corte { display: block; } }
+@keyframes pq-sube { from { transform: translateY(100%) translateY(.2em); opacity: 0; } 70% { opacity: 1; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
+  .pq-rv { view-timeline: --pq-rv block; }
+  .pq-rv__p { animation: pq-sube var(--pq-curva-sube) both; animation-timeline: --pq-rv;
+    animation-range: cover calc(var(--rv-desde) + var(--rv-n) * var(--rv-paso)) cover calc(var(--rv-desde) + var(--rv-n) * var(--rv-paso) + var(--rv-largo)); }
+} }

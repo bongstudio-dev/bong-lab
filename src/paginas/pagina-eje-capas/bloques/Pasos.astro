@@ -1,0 +1,24 @@
+---
+// Bloque "secuencia", variante "pasos": un proceso en orden, como un recorrido. Titular fijo y, en las columnas de
+// contenido, un riel vertical que va de punto a punto y se llena con el scroll; cada paso tiene su número y su punto
+// sobre el riel, que se encienden en el color del eje cuando el paso llega a la mitad de la pantalla.
+//   b.items   [{ t: nombre del paso, p: qué pasa }].
+import Seccion from "../piezas/Seccion.astro";
+import Revela from "../piezas/Revela.astro";
+const { b } = Astro.props;
+const dos = (n) => String(n).padStart(2, "0");
+---
+<Seccion clase="pq-pasos" titulo={b.titulo} id={b.id} style={"--total: " + b.items.length}>
+  <ol class="pq-pasos__lista">
+    {b.items.map((x, i) => (
+      <li class="pq-paso" style={"--n: " + i}>
+        <span class="pq-paso__punto" aria-hidden="true"></span>
+        <Revela as="span" class="pq-paso__n" texto={dos(i + 1)} aria-hidden="true" />
+        <div class="pq-paso__txt">
+          <Revela as="h3" class="pq-paso__t" texto={x.t} />
+          <Revela class="pq-paso__p" texto={x.p} />
+        </div>
+      </li>
+    ))}
+  </ol>
+</Seccion>

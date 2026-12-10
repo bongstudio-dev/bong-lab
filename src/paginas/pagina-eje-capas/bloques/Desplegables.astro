@@ -1,0 +1,28 @@
+---
+// Bloque "desplegables": el detalle que se abre solo si interesa. Titular fijo y una fila por tema en las columnas de
+// contenido: cerrada ocupa un renglón (el tema y un signo más); abierta, muestra el texto en las columnas de la frase.
+// Es un <details> nativo: se abre con el teclado y sin JS. Las filas suben escalonadas con el scroll.
+//   b.items   [{ t: tema, p: lo que se abre }].
+import Seccion from "../piezas/Seccion.astro";
+import Revela from "../piezas/Revela.astro";
+const { b } = Astro.props;
+const dos = (n) => String(n).padStart(2, "0");
+---
+<Seccion clase="pq-desplegables" titulo={b.titulo} id={b.id}>
+  <ul class="pq-desplegables__lista">
+    {b.items.map((x, i) => (
+      <li class="pq-desplegable">
+        <details class="pq-desplegable__d">
+          <summary class="pq-desplegable__s">
+            <Revela as="span" class="pq-desplegable__n" texto={dos(i + 1)} aria-hidden="true" />
+            <Revela as="span" class="pq-desplegable__t" texto={x.t} />
+            <span class="pq-desplegable__signo" aria-hidden="true"></span>
+          </summary>
+          <div class="pq-desplegable__cuerpo">
+            <Revela class="pq-desplegable__p" texto={x.p} />
+          </div>
+        </details>
+      </li>
+    ))}
+  </ul>
+</Seccion>

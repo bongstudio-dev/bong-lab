@@ -7,8 +7,11 @@
 // cortes   en escritorio, la palabra después de la que pasa de renglón el texto de cada año, por año (ajuste a ojo).
 // sin      ids de bloques que esta página no lleva en la plantilla E.
 // cierre   las Formas y las fotos de "Seguí explorando": las de las columnas del cierre de la portada del eje.
+// valores  variante ?valores=fotos: el rótulo chico, la frase grande de abajo y la foto que se abre junto a cada valor al
+//          pasar el mouse, por valor.
 // formas   la Forma de una columna de "Seguí explorando" distinta a la de la portada, por título (una con más cuerpo).
 const M = "pagina-eje-capas/media/";
+const F = "sala-de-prensa/fotos/", PL = F + "planta-ingeniero-white/", UR = F + "urea/", CA = F + "profertil-en-el-campo/", TN = F + "terminales-norte/", BA = F + "oficinas-de-buenos-aires/";
 
 export const CAPAS = {
   "quienes-somos": {
@@ -16,6 +19,21 @@ export const CAPAS = {
     fotos: { "Qué hacemos": M + "que-hacemos.webp", "Hacia dónde vamos": M + "hacia-donde-vamos.webp" },
     hitos: { "2001": M + "hito-2001.webp", "2012": M + "hito-2012.webp", "2015": M + "hito-2015.webp", "2019": M + "hito-2019.webp", "2026": M + "hito-2026.webp" },
     cortes: { "2001": "abrimos", "2012": "Puerto", "2015": "ampliación", "2026": "renovamos" },
+    valores: { titulo: "Valores", linea: "Guían nuestras acciones y definen quiénes somos como empresa.", fotos: { "Compromiso": M + "valor-compromiso.webp", "Profesionalismo": M + "valor-profesionalismo.webp", "Transparencia": M + "valor-transparencia.webp",
+      "Seguridad": M + "valor-seguridad.webp", "Cercanía": M + "valor-cercania.webp", "Sostenibilidad": M + "valor-sostenibilidad.webp", "Innovación": M + "valor-innovacion.webp" } },
     formas: { "Personas, Cultura y Tecnología": "plantas" },
+  },
+  produccion: {
+    hero: PL + "14.webp",
+    fotos: { "Para qué lo hacemos": CA + "04.webp", "Cómo es nuestra urea": UR + "02.webp" },
+  },
+  compliance: {
+    hero: BA + "01.webp",
+  },
+  "ubicacion-y-logistica": {
+    hero: TN + "01.webp",
+  },
+  "personas-cultura-y-tecnologia": {
+    hero: PL + "07.webp",
   },
 };

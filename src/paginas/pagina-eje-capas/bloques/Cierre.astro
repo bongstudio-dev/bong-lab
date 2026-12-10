@@ -1,0 +1,53 @@
+---
+// Cierre, "Seguí explorando": las columnas del cierre de la portada del eje (mismas Formas, mismo movimiento), sin la
+// página actual. Lo pone la plantilla al final de toda página; no es un bloque de contenido.mjs.
+//   p   la página (de contenido.mjs). e: lo propio de la página (paginas.mjs); e.formas pisa la Forma de una columna.
+import Revela from "../piezas/Revela.astro";
+import { sitio } from "../../../lib/productos";
+import { MENU } from "../../../lib/sistema.mjs";
+import { FORMAS } from "../../../lib/piezas.mjs";
+import { PORTADAS } from "../../../lib/portadas-eje/contenido.mjs";
+const { p, e } = Astro.props;
+const seccion = MENU.secciones.find((s) => s.id === p.eje);
+const FLECHA = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>';
+
+// Las páginas del eje en el menú, sin la actual, con la Forma y la foto de su columna en el cierre de la portada.
+const portada = PORTADAS.find((x) => x.seccion === p.eje);
+const columnas = seccion.items.filter((x) => x.n !== p.nombre).map((x) => {
+  const c = portada && portada.cierre.columnas.find((k) => k.t === x.n);
+  if (!c) throw new Error(`Plantilla E (${p.id}): "${x.n}" no está en el cierre de la portada de ${seccion.nombre}.`);
+  return { t: x.n, forma: (e.formas && e.formas[x.n]) || c.forma, foto: sitio("portada-eje/media/" + portada.id + "/cierre-" + c.foto + ".webp"), href: x.e || (x.r ? sitio(x.r) : null), externo: !!x.e };
+});
+// La Forma de cada columna: un marco del color del fondo con el hueco de la Forma encima de la foto, y un dibujo
+// transparente de la misma Forma que recibe el puntero (como en la portada de eje).
+function marco(nombre, i) {
+  const F = FORMAS[nombre];
+  const vb = F.vb.split(" ").map(Number), m = .07;
+  const caja = [vb[0] - vb[2] * m, vb[1] - vb[3] * m, vb[2] * (1 + 2 * m), vb[3] * (1 + 2 * m)];
+  const rect = `x="${caja[0]}" y="${caja[1]}" width="${caja[2]}" height="${caja[3]}"`;
+  // Industria son dos piezas que se tocan justo en el borde: en el hueco la chica baja un poco más y no se ve la unión.
+  const d = F.d.replace("39.4724V77.4833H", "39.4724V80H");
+  return { ar: vb[2] / vb[3], svg: `<svg class="pe-cf__marco" viewBox="${caja.join(" ")}" preserveAspectRatio="none" aria-hidden="true">` +
+    `<mask id="pq-hueco-${i}" maskUnits="userSpaceOnUse" ${rect}><rect ${rect} fill="#fff"/><g fill="#000">${d}</g></mask>` +
+    `<rect ${rect} style="fill: var(--bg)" mask="url(#pq-hueco-${i})"/></svg><svg class="pe-cf__toca" viewBox="${F.vb}" aria-hidden="true">${F.d}</svg>` };
+}
+---
+{columnas.length > 0 && (
+  <section class="pq-bloque pq-cierre" aria-labelledby="pq-cierre-t">
+    <Revela as="h2" class="pq-cierre__t pq-titulo pq-titulo--grande pq-rv--palabras" id="pq-cierre-t" texto={"Seguí explorando " + seccion.nombre} />
+    <nav class="pe-cf__lista" aria-label={"Más de " + seccion.nombre} style={"--cf-total: " + columnas.length}>
+      {columnas.map((c, i) => {
+        const mk = marco(c.forma, i);
+        return (
+          <a class="pe-cf__item" href={c.href || undefined} target={c.externo ? "_blank" : undefined} rel={c.externo ? "noopener" : undefined}>
+            <div class="pe-cf__grupo">
+              <div class="pe-cf__escena"><div class="pe-cf__forma" style={"--ar: " + mk.ar}><div class="pe-cf__foto"><img src={c.foto} alt="" loading="lazy" /></div><Fragment set:html={mk.svg} /></div></div>
+              <Revela as="h3" class="pe-h2" texto={c.t} />
+              <span class="pf-boton-color">Ver más<Fragment set:html={FLECHA} /></span>
+            </div>
+          </a>
+        );
+      })}
+    </nav>
+  </section>
+)}

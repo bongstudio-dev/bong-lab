@@ -1,0 +1,79 @@
+/* --- Cierre (Cierre.astro), "Seguí explorando": la lista del cierre de la portada de eje (mismas Formas, mismo
+   movimiento), sin la página actual. En escritorio, columnas que suben escalonadas; en celular, un mazo de tarjetas que
+   se pegan debajo del titular. Titular grande (pq-titulo--grande, seccion.css). --- */
+.pq-cierre { --cf-alto: 34svh; --cf-ancho: 17vw; color: var(--pe-1); }
+/* El cierre termina la página: sin alto mínimo ni aire del panel abajo, el pie llega justo después de los botones. */
+.pq-panel:has(> .pq-cierre:last-child) { padding-bottom: 0; }
+.pq-cierre__t { padding-inline: var(--pq-m); }
+.pe-cf__lista { position: relative; margin-top: calc(48 * var(--u)); display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); color: var(--pe-1); }
+.pe-cf__item { --cf-aire: clamp(48px, 7svh, 80px); display: flex; overflow: clip; color: inherit; text-decoration: none; text-align: center; -webkit-tap-highlight-color: transparent; }
+.pe-cf__grupo { position: relative; flex: 1; min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+  gap: clamp(24px, 3.4svh, 40px); padding: var(--cf-aire) max(16px, 2.4vw) clamp(72px, 10svh, 120px); }
+.pe-cf__escena { display: flex; align-items: center; justify-content: center; width: 100%; height: var(--cf-alto); }
+/* La foto es un rectángulo común y encima va un marco del color del fondo con el hueco de la Forma. */
+.pe-cf__forma { position: relative; flex: none; width: min(100%, var(--cf-ancho), calc(var(--cf-alto) * var(--ar))); aspect-ratio: var(--ar); }
+.pe-cf__foto { position: absolute; inset: -1px; overflow: clip; }
+.pe-cf__foto img { position: absolute; left: 0; top: -12%; width: 100%; height: 124%; object-fit: cover; }
+.pe-cf__marco { position: absolute; left: -7%; top: -7%; width: 114%; height: 114%; }
+.pe-cf__forma, .pe-cf__forma * { pointer-events: none; }
+.pe-cf__toca { position: absolute; inset: 0; width: 100%; height: 100%; fill: transparent; }
+.pe-cf__forma .pe-cf__toca path { pointer-events: fill; }
+.pe-cf__item .pe-h2, .pe-cf__item .pf-boton-color { position: relative; z-index: 1; }
+.pe-cf__item .pe-h2 { margin: 0; font: 600 var(--pq-t-cierre)/1.02 var(--f-display); letter-spacing: -.035em; text-wrap: balance; }
+/* Los títulos de las tarjetas, con el tamaño de los titulares (lo de siempre; ?cierre-grande, más grandes). */
+:root[data-cierre="chico"] .pe-cf__item .pe-h2 { font-size: var(--pq-t-titular); line-height: 1.1; letter-spacing: var(--pq-tracking-titular); }
+/* En celular, un poco más: la tarjeta ocupa casi toda la pantalla. */
+@media (max-width: 760px) { :root[data-cierre="chico"] .pe-cf__item .pe-h2 { font-size: calc(var(--pq-t-titular) + 4px); } }
+.pe-cf__lista .pf-boton-color { background: var(--pe-1); color: var(--tiza); }
+.pe-cf__lista .pf-boton-color:active { background: color-mix(in srgb, var(--pe-1) 72%, var(--ink)); }
+.pe-cf__item:focus-visible { outline: 2px solid var(--pe-1); outline-offset: -8px; }
+.pe-cf__item:not([href]) { cursor: default; }
+.pe-cf__item { --n: 0; }
+.pe-cf__item:nth-child(2) { --n: 1; }
+.pe-cf__item:nth-child(3) { --n: 2; }
+.pe-cf__item:nth-child(4) { --n: 3; }
+.pe-cf__item:nth-child(5) { --n: 4; }
+.pe-cf__item + .pe-cf__item .pe-cf__grupo::before { content: ""; position: absolute; left: 0; top: var(--cf-aire); bottom: 0; width: 1px; background: color-mix(in srgb, var(--pe-1) 35%, transparent); }
+@keyframes pe-cf-sube { from { translate: 0 var(--cf-sube); } to { translate: 0 0; } }
+@keyframes pe-cf-foto { from { translate: 0 -9.5%; } to { translate: 0 9.5%; } }
+@media (prefers-reduced-motion: no-preference) {
+  .pe-cf__lista { --cf-sube: 32svh; --cf-desde: 20svh; --cf-largo: 42svh; --cf-paso: 8svh; --cf-curva: cubic-bezier(.19, 1, .22, 1); }
+  @media (min-width: 761px) { @supports (animation-timeline: view()) {
+    .pe-cf__item { view-timeline: --pe-cf-item block; }
+    .pe-cf__grupo { animation: pe-cf-sube cubic-bezier(.39, .575, .565, 1) both; animation-timeline: --pe-cf-item;
+      animation-range: cover calc(var(--cf-desde) + var(--n) * var(--cf-paso)) cover calc(var(--cf-desde) + var(--n) * var(--cf-paso) + var(--cf-largo)); }
+  } }
+  .pe-cf__marco { transition: scale 2s var(--cf-curva); }
+  .pe-cf__forma img { transition: scale 3s var(--cf-curva); }
+  @supports (animation-timeline: view()) {
+    .pe-cf__forma img { animation: pe-cf-foto linear both; animation-timeline: view(); animation-range: cover 0% cover 100%; }
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  /* La foto responde solo con el mouse sobre la Forma; el botón, sobre el botón. */
+  .pe-cf__forma:hover .pe-cf__marco { scale: .92; }
+  .pe-cf__forma:hover img { scale: 1.08; }
+  .pe-cf__lista .pf-boton-color:hover { background: color-mix(in srgb, var(--pe-1) 72%, var(--ink)); }
+}
+@media (max-width: 1024px) and (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
+  /* Su titular toma fondo como los títulos fijos (seccion.css). */
+  .pq-cierre { view-timeline: --pq-titulo block; --pq-borde: 0px; }
+} }
+@media (max-width: 760px) {
+  .pq-cierre { --cf-alto: 32svh; --cf-ancho: 64vw; }
+  /* El titular queda fijo debajo de la barra con el fondo de la página, como los de las otras secciones, con su filete
+     (seccion.css). El mazo se pega debajo de él (su cuerpo + 16 arriba y abajo). */
+  .pq-cierre__t { position: relative; z-index: 3; padding: 16px var(--pq-m); background: var(--bg); }
+  @media (prefers-reduced-motion: no-preference) and (min-height: 480px) {
+    .pq-cierre__t { position: sticky; top: var(--pq-barra-vista); transition: top var(--pq-dur-pega) var(--pq-curva-pega); }
+  }
+  .pe-cf__lista { --cf-tope: calc(var(--pq-barra-vista) + 32px + var(--pq-t-titular-seccion)); --cf-canto: 12px; --cf-tarjeta: 58svh; grid-auto-flow: row; min-height: 0; margin-top: 8px; }
+  .pe-cf__item { min-height: var(--cf-tarjeta); background: var(--bg); }
+  /* El filete de arriba de cada tarjeta va dentro de los márgenes, del mismo largo y tono que el del titular. */
+  .pe-cf__item + .pe-cf__item { background: linear-gradient(var(--pq-filete) 0 0) top center / calc(100% - 2 * var(--pq-m)) 1px no-repeat, var(--bg); }
+  .pe-cf__grupo { gap: 16px; padding: 20px; justify-content: center; }
+  .pe-cf__item + .pe-cf__item .pe-cf__grupo::before { content: none; }
+  @media (min-height: 480px) and (prefers-reduced-motion: no-preference) {
+    .pe-cf__item { position: sticky; top: calc(var(--cf-tope) + var(--n) * var(--cf-canto)); margin-bottom: calc((var(--cf-total, 4) - 1 - var(--n)) * var(--cf-canto)); }
+  }
+}

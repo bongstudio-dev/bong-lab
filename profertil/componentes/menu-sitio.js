@@ -18,10 +18,10 @@
       { id: "empresa", nombre: "Empresa", bajada: "Quiénes somos, cómo y dónde producimos, y las reglas con las que trabajamos.", breve: "Quiénes somos y cómo producimos.", foto: BA + "01.webp",
         items: [
           { n: "Quiénes somos", d: "Nuestra historia, el propósito y el equipo directivo.", f: BA + "02.webp", r: "empresa/quienes-somos/" },
-          { n: "Producción", d: "El proceso, la planta de Ingeniero White y su capacidad.", f: PL + "14.webp", r: "pagina-eje/produccion/" },
-          { n: "Ubicación y logística", d: "Plantas, puertos y cómo llega el producto.", f: TN + "01.webp" },
-          { n: "Personas, Cultura y Tecnología", d: "Cómo trabajamos y quiénes lo hacen posible.", f: PL + "07.webp" },
-          { n: "Compliance", d: "Integridad, ética y canales de denuncia.", f: BA + "03.webp", r: "pagina-eje/compliance/", h: [{ n: "Código de conducta ética para terceros" }] }
+          { n: "Producción", d: "El proceso, la planta de Ingeniero White y su capacidad.", f: PL + "14.webp", r: "empresa/produccion/" },
+          { n: "Ubicación y logística", d: "Plantas, puertos y cómo llega el producto.", f: TN + "01.webp", r: "empresa/ubicacion-y-logistica/" },
+          { n: "Personas, Cultura y Tecnología", d: "Cómo trabajamos y quiénes lo hacen posible.", f: PL + "07.webp", r: "empresa/personas-cultura-y-tecnologia/" },
+          { n: "Compliance", d: "Integridad, ética y canales de denuncia.", f: BA + "03.webp", r: "empresa/compliance/", h: [{ n: "Código de conducta ética para terceros" }] }
         ] },
       { id: "comercial", nombre: "Comercial", bajada: "Nuestros productos, cómo se usan y con quién hablar en cada zona.", breve: "Productos, servicios y clientes.", foto: CA + "04.webp", r: "productos/",
         items: [

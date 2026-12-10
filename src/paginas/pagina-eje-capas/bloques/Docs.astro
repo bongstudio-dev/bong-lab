@@ -1,0 +1,32 @@
+---
+// Bloque "docs": archivos para leer o descargar. Titular fijo y una hoja por documento en las columnas de contenido,
+// de a tres: el ícono de documento arriba y el nombre abajo, con una flecha. Las hojas suben con el scroll, de
+// izquierda a derecha. Un documento sin archivo todavía se ve igual pero no es un enlace (queda marcado con
+// data-sin-archivo para completarlo).
+//   b.items   [{ t: nombre, u?: ruta del archivo desde /profertil/ o URL }].
+import fs from "node:fs";
+import path from "node:path";
+import Seccion from "../piezas/Seccion.astro";
+import Revela from "../piezas/Revela.astro";
+import { sitio } from "../../../lib/productos";
+const { b } = Astro.props;
+const ICONO = fs.readFileSync(path.resolve("src/lib/iconos-portadas/documentos.svg"), "utf8").trim();
+const FLECHA = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M4 9l4 4 4-4"/></svg>';
+const url = (u) => (/^https?:/.test(u) ? u : sitio(u));
+---
+<Seccion clase="pq-docs" titulo={b.titulo} id={b.id}>
+  <ul class="pq-docs__lista">
+    {b.items.map((x, i) => {
+      const Tag = x.u ? "a" : "div";
+      return (
+        <li class="pq-doc" style={"--n: " + (i % 3)}>
+          <Tag class="pq-doc__hoja" href={x.u ? url(x.u) : undefined} target={x.u ? "_blank" : undefined} rel={x.u ? "noopener" : undefined} data-sin-archivo={x.u ? undefined : ""}>
+            <span class="pq-doc__i" set:html={ICONO} />
+            <Revela as="span" class="pq-doc__t" texto={x.t} />
+            {x.u && <span class="pq-doc__flecha" set:html={FLECHA} />}
+          </Tag>
+        </li>
+      );
+    })}
+  </ul>
+</Seccion>

@@ -1,0 +1,29 @@
+/* Base de la plantilla E: la grilla, el aire entre bloques y lo que es de la página entera (fondo, barra, pie).
+   Sin soporte de animation-timeline, o con movimiento reducido, todo queda en su lugar y a la vista. */
+body { background: var(--bg); }
+.pf-barra--solida::before { box-shadow: none; }
+.pf-pie { position: relative; z-index: 3; }
+
+/* La grilla de 4 columnas. Cada bloque la usa con .pq-grilla y ubica sus piezas con los tokens --pq-col-*. */
+.pq-grilla { display: grid; grid-template-columns: repeat(var(--pq-columnas), minmax(0, 1fr)); column-gap: var(--pq-g); padding-inline: var(--pq-m); }
+
+/* Cada bloque es una sección con el aire del sistema entre una y otra. */
+.pq-bloque { scroll-margin-top: var(--pf-barra-h, 76px); }
+.pq-bloque + .pq-bloque { margin-top: var(--pq-aire); }
+
+/* En celular, una sola columna: todo lo de la grilla va en ella. */
+@media (max-width: 760px) {
+  .pq-grilla { grid-template-columns: minmax(0, 1fr); }
+  .pq-grilla > * { grid-column: 1 !important; }
+}
+
+/* Variante ?esconde: la barra sube y se va al bajar (la clase la pone el JS según el sentido del scroll). */
+:root[data-barra="esconde"] .pf-barra { transition: transform var(--pq-dur-pega) var(--pq-curva-pega); }
+:root[data-barra="esconde"] .pf-barra.pq-barra--fuera:not(:has(.pf-buscando, :focus-visible)) { transform: translateY(-100%); }
+:root.pq-sin-barra { --pq-barra-vista: 0px; }
+@media (prefers-reduced-motion: reduce) { :root[data-barra="esconde"] .pf-barra { transition: none; } }
+
+/* Pilas (la historia, los lugares): el que llega se enciende desde --apagado y el anterior se apaga a --apagado. Cada
+   bloque que apila declara su --apagado y los rangos de la animación. */
+@keyframes pq-prende { from { color: var(--apagado); } }
+@keyframes pq-apaga { to { color: var(--apagado); } }

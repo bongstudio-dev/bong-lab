@@ -1,0 +1,36 @@
+/* --- Cifras (Cifras.astro): titular fijo y una cifra por fila en las columnas de contenido, sobre un filete del color
+   del eje. El número va en las columnas 2 y 3 y su texto en la 4, apoyados en la misma base. Planos: el titular queda
+   fijo, el filete se dibuja de izquierda a derecha al entrar la fila y el número llega desde la derecha, más lento que
+   su texto. --- */
+.pq-cifras__lista { grid-column: var(--pq-col-contenido); list-style: none; margin: 0; padding: 0; }
+.pq-cifra { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--pq-g); align-items: end;
+  padding-block: calc(28 * var(--u)) calc(56 * var(--u)); }
+.pq-cifra::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--pe-1); transform-origin: 0 50%; }
+.pq-cifra__n { grid-column: 1 / 3; font: 600 var(--pq-t-cifra-grande)/.86 var(--f-display); letter-spacing: var(--pq-tracking-display);
+  color: var(--pe-1); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pq-cifra__txt { grid-column: 3; }
+.pq-cifra__t { margin: 0; max-width: 14em; font: 400 var(--pq-t-texto)/1.25 var(--f-body); color: var(--ink); text-wrap: balance; }
+.pq-cifra__fuente { margin: calc(8 * var(--u)) 0 0; font: 400 var(--pq-t-cargo)/1.4 var(--f-body); color: var(--ink-2); }
+/* El texto llega después del número. */
+.pq-cifra__t { --rv-desde: var(--pq-rv-segundo); }
+.pq-cifra__fuente { --rv-desde: calc(var(--pq-rv-segundo) * 2); }
+
+@keyframes pq-cifra-filete { from { scale: 0 1; } }
+@keyframes pq-cifra-llega { from { translate: calc(96 * var(--u)) 0; } }
+@media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
+  .pq-cifra { view-timeline: --pq-cifra block; }
+  .pq-cifra::before { animation: pq-cifra-filete var(--pq-curva-entra) both; animation-timeline: --pq-cifra; animation-range: cover 4svh cover 44svh; }
+  .pq-cifra__n { animation: pq-cifra-llega var(--pq-curva-entra) both; animation-timeline: --pq-cifra; animation-range: cover 0% cover 60svh; }
+} }
+
+@media (max-width: 1024px) {
+  .pq-cifras { row-gap: 8px; }
+  .pq-cifras__lista { grid-column: var(--pq-col-toda); }
+}
+/* Celular: el número arriba y su texto abajo, en la columna. */
+@media (max-width: 760px) {
+  .pq-cifras { row-gap: 24px; }
+  .pq-cifra { grid-template-columns: minmax(0, 1fr); row-gap: 12px; padding-block: 20px 36px; }
+  .pq-cifra__n, .pq-cifra__txt { grid-column: 1; }
+  @keyframes pq-cifra-llega { from { translate: 48px 0; } }
+}

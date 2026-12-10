@@ -1,0 +1,22 @@
+---
+// Bloque "cifras": datos que se entienden de un vistazo. Titular fijo y, en las columnas de contenido, una cifra por
+// fila sobre un filete del color del eje, como en las presentaciones de la marca: el número grande en las columnas 2 y
+// 3, lo que cuenta en la 4. El filete se dibuja con el scroll y el número llega más lento que su texto.
+//   b.items   [{ n: número, t: qué cuenta, fuente?: de dónde sale }].
+import Seccion from "../piezas/Seccion.astro";
+import Revela from "../piezas/Revela.astro";
+const { b } = Astro.props;
+---
+<Seccion clase="pq-cifras" titulo={b.titulo} id={b.id}>
+  <ul class="pq-cifras__lista">
+    {b.items.map((x, i) => (
+      <li class="pq-cifra" style={"--n: " + i}>
+        <Revela as="span" class="pq-cifra__n" texto={x.n} />
+        <div class="pq-cifra__txt">
+          <Revela class="pq-cifra__t" texto={x.t} />
+          {x.fuente && <Revela class="pq-cifra__fuente" texto={x.fuente} />}
+        </div>
+      </li>
+    ))}
+  </ul>
+</Seccion>

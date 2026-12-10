@@ -1,0 +1,12 @@
+---
+// Revelado con scroll, variante Sube. Todo texto de la plantilla pasa por acá: las líneas suben desde su base,
+// escalonadas y atadas al scroll (revela.css).
+//   as     la etiqueta (p, h2, h3, span...). Por defecto, p.
+//   texto  el texto.
+//   corte  opcional: la palabra después de la que corta el renglón en escritorio.
+//   class, id, aria-hidden: pasan a la etiqueta. La clase pq-rv la pone el componente.
+import { revela } from "./revela.mjs";
+interface Props { as?: string; texto: string; corte?: string; class?: string; id?: string; "aria-hidden"?: "true" }
+const { as: Tag = "p", texto, corte, class: clase, id, "aria-hidden": oculto } = Astro.props;
+---
+<Tag class={clase ? clase + " pq-rv" : "pq-rv"} id={id} aria-hidden={oculto} set:html={revela(texto, corte)} />

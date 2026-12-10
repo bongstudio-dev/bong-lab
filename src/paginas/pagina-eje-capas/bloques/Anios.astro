@@ -1,0 +1,27 @@
+---
+// Bloque "secuencia", variante "anios" (la historia): la línea de tiempo a pantalla completa. Cada año con su cabecera
+// (tipo y año), ícono, texto y foto; las cabeceras se apilan debajo del titular como un índice (?pila, la variante
+// anterior: la Lista apilada en la columna de contenido).
+//   b.items   [{ n: año, p: texto, tipo?, icono? }]. Los íconos salen de src/lib/iconos-historia.
+//   e.hitos   la foto de cada año, por año. e.cortes: la palabra tras la que corta el texto en escritorio, por año.
+import fs from "node:fs";
+import path from "node:path";
+import Seccion from "../piezas/Seccion.astro";
+import Revela from "../piezas/Revela.astro";
+import Marco from "../piezas/Marco.astro";
+const { b, e } = Astro.props;
+const icono = (n) => fs.readFileSync(path.resolve("src/lib/iconos-historia", n + ".svg"), "utf8").trim();
+---
+<Seccion clase="pq-hitos" titulo={b.titulo} id={b.id} grande style={"--total: " + b.items.length}>
+  <ol class="pq-hitos__lista">
+    {b.items.map((x, n) => (
+      <li class="pq-hito" style={"--n: " + n}>
+        {x.tipo && <span class="pq-hito__tipo">{x.tipo}</span>}
+        <Revela as="span" class="pq-hito__n" texto={x.n} />
+        {x.icono && <span class="pq-hito__i" set:html={icono(x.icono)} />}
+        <Revela class="pq-hito__p" texto={x.p} corte={e.cortes && e.cortes[x.n]} />
+        {e.hitos && e.hitos[x.n] && <Marco class="pq-hito__foto" src={e.hitos[x.n]} />}
+      </li>
+    ))}
+  </ol>
+</Seccion>

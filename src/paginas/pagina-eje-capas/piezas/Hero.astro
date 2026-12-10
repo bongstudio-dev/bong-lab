@@ -1,0 +1,19 @@
+---
+// Hero: la foto del eje (capa lenta, casi quieta) y el nombre de la página (capa a la velocidad de la página). La foto
+// entra alejándose. El nombre se arma palabra por palabra con la entrada compartida, que lo busca en #pf-cab; por
+// defecto el nombre va en la hoja (Apertura) y este queda oculto (?titulo-foto lo muestra sobre la foto).
+//   titulo     el nombre de la página.
+//   foto       la foto de escritorio; fotoChica, opcional, la de celular. Rutas desde /profertil/.
+import { sitio } from "../../../lib/productos";
+interface Props { titulo: string; foto: string; fotoChica?: string }
+const { titulo, foto, fotoChica } = Astro.props;
+---
+<header class="pq-hero" id="pf-cab">
+  <div class="pq-hero__fondo" aria-hidden="true">
+    <picture>
+      {fotoChica && <source media="(max-width: 760px)" srcset={sitio(fotoChica)} />}
+      <img class="pq-hero__img" src={sitio(foto)} alt="" fetchpriority="high" />
+    </picture>
+  </div>
+  <h1 class="pq-hero__nombre">{titulo}</h1>
+</header>

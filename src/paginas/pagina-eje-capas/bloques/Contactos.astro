@@ -1,0 +1,31 @@
+---
+// Bloque "fichas", variante "contactos": cómo comunicarse. Titular fijo, una línea que explica (en las columnas de la
+// frase) y una fila por canal sobre un filete: el rótulo del canal en la columna 2 y el dato, grande y con su enlace,
+// en la 3 y la 4. Las filas suben escalonadas con el scroll. Los datos van completos: son para usar.
+//   b.linea   la línea que explica (opcional).
+//   b.items   [{ s: canal, t: dato, href, externo?, mas?: { t, href } (un segundo dato del mismo canal) }].
+import Seccion from "../piezas/Seccion.astro";
+import Revela from "../piezas/Revela.astro";
+const { b } = Astro.props;
+const FLECHA = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>';
+const datos = (x) => [{ t: x.t, href: x.href }, ...(x.mas ? [x.mas] : [])];
+---
+<Seccion clase="pq-contactos" titulo={b.titulo} id={b.id}>
+  {b.linea && <Revela class="pq-contactos__linea" texto={b.linea} />}
+  <ul class="pq-contactos__lista">
+    {b.items.map((x, i) => (
+      <li class="pq-contacto" style={"--n: " + i}>
+        <div class="pq-contacto__grupo">
+          <Revela as="span" class="pq-contacto__s" texto={x.s} />
+          <div class="pq-contacto__datos">
+            {datos(x).map((d) => (
+              <a class="pq-contacto__t" href={d.href} target={x.externo ? "_blank" : undefined} rel={x.externo ? "noopener" : undefined}>
+                <Revela as="span" texto={d.t} /><Fragment set:html={FLECHA} />
+              </a>
+            ))}
+          </div>
+        </div>
+      </li>
+    ))}
+  </ul>
+</Seccion>

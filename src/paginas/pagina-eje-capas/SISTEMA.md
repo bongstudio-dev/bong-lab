@@ -1,0 +1,226 @@
+# Plantilla E (capas): el sistema
+
+Las páginas internas de cada eje se arman con piezas. Una página es una lista de bloques en
+`src/lib/paginas-eje/contenido.mjs`; la plantilla pone el hero, la hoja y la apertura, arma cada bloque con el
+componente de su tipo y cierra con "Seguí explorando". Cada pieza vive en un solo lugar: si cambia, cambia en todas
+las páginas.
+
+```
+pagina-eje-capas/
+  Plantilla.astro     la página: cabeza, Hero, Hoja (Apertura, bloques, Cierre), pie y el JS que mide
+  SISTEMA.md          este documento
+  paginas.mjs         lo propio de cada página: fotos, cortes de renglón, bloques que no lleva
+  bloques.mjs         el registro de tipos de bloque (y los que faltan)
+  sistema/
+    tokens.css        todos los tokens: grilla, columnas, aire, tipografía, radios, color y movimiento
+    base.css          la grilla, el aire entre bloques, la barra y el pie
+  piezas/
+    Revela.astro      Revelado con scroll, variante Sube (+ revela.mjs, revela.css)
+    Hero.astro        foto del eje y nombre de la página (+ hero.css)
+    Hoja.astro        la hoja que sube sobre el hero (+ hoja.css)
+    Apertura.astro    nombre, frase y nota (+ apertura.css)
+    Seccion.astro     envoltorio de sección: grilla y titular fijo (+ seccion.css)
+    Marco.astro       foto en su marco (+ marco.css)
+  bloques/
+    Filas.astro       filas: cards de foto y texto, el bloque azul (+ filas.css)
+    Anios.astro       secuencia/anios: la historia (+ anios.css)
+    Valores.astro     valores, con sus variantes en prueba (+ valores.css)
+    Personas.astro    fichas/personas: el equipo (+ personas.css)
+    Cifras.astro      cifras: números grandes sobre un filete (+ cifras.css)
+    Pasos.astro       secuencia/pasos: un proceso como recorrido (+ pasos.css)
+    Contactos.astro   fichas/contactos: canales con su dato completo (+ contactos.css)
+    Desplegables.astro desplegables: el detalle que se abre (+ desplegables.css)
+    Docs.astro        docs: una hoja por documento (+ docs.css)
+    Lugares.astro     fichas/lugares: una pila de fichas con cabecera (+ lugares.css)
+    Lista.astro       lista: piezas con ícono, nombre y línea (+ lista.css)
+    Cierre.astro      "Seguí explorando", al final de toda página (+ cierre.css)
+```
+
+El CSS de la página se arma en este orden: tokens, base, piezas, bloques (en el orden del registro) y cierre. Cada
+archivo trae lo suyo para escritorio, tablet y celular, y sus variantes.
+
+## Reglas que no se negocian
+
+1. Todo texto lleva el Revelado con scroll, variante Sube: se pone con `<Revela>`, nunca a mano.
+2. En cada bloque hay al menos dos planos a distinta velocidad (un titular fijo y el contenido que pasa, una foto que
+   se desliza en su marco, tarjetas que suben escalonadas).
+3. Todo lo que se mueve con el scroll lo mueve el navegador, con `animation-timeline` (`scroll()` o `view-timeline`).
+   El JS solo mide los renglones del revelado y el alto de la barra, y otra vez solo si cambia el ancho. Nada de
+   alturas ni posiciones por JS: en Safari tironea.
+4. Scroll suave con Lenis en escritorio; con el dedo y con movimiento reducido, el nativo.
+5. Sin soporte de `animation-timeline`, o con movimiento reducido, todo queda en su lugar y a la vista.
+6. Los componentes usan los tokens de `sistema/tokens.css`. Un valor del sistema (un tamaño de letra, un margen, un
+   radio, una curva) no se escribe a mano en un componente.
+
+## Grilla
+
+Cuatro columnas, margen 32 y medianil 16, medidos a 1440 de ancho:
+
+| Ancho | Margen | Medianil | Columna | Col. 2 a 4 | Col. 3 y 4 |
+|---|---|---|---|---|---|
+| 1440 | 32 | 16 | 332 | 1028 | 680 |
+| 1920 | 42,7 | 21,3 | 442,7 | 1370,7 | 906,7 |
+| 393 (celular) | 20 | 12 | una columna de 353 | | |
+
+Qué columnas usa cada cosa (tokens `--pq-col-*`):
+
+- **Columna 1** (`--pq-col-titulo`): el titular de cada sección, fijo mientras pasa el contenido.
+- **Columnas 2 a 4** (`--pq-col-contenido`): el contenido de los bloques (listas, tarjetas, años en la pila).
+- **Columnas 3 y 4** (`--pq-col-frase`): las frases (la apertura) y los textos de las cards, con la foto en la 1 y
+  la 2.
+- **Todo el ancho** (`--pq-col-toda`): lo que es un momento de la página (la línea de tiempo, el cierre).
+
+Por qué funciona: la columna 1 queda libre de contenido y hace de lomo de la página. Los titulares se pegan ahí
+mientras el contenido pasa al lado, y eso da el primer plano de profundidad sin agregar nada. Las frases en las dos
+últimas columnas tienen una medida de lectura de unos 680 (20 em a 34 px, unas 10 a 12 palabras por renglón) y
+alinean con el texto de las cards, así que la página tiene dos ejes verticales que se repiten bloque a bloque.
+
+### Escala
+
+El diseño es de 1440. `--u` vale 1px hasta 1440 y desde ahí 1/1440 del ancho: todo lo que se mide en `--u` crece en
+proporción, sin tope, como una página editorial. Los textos crecen en `vw` con un piso en px, así que a 1440 son los
+del diseño, más chicos nunca bajan de un tamaño de lectura y más grandes siguen la proporción. La barra del sitio no
+escala.
+
+### Tablet y celular
+
+- **Hasta 1024**: el titular de sección deja la columna 1 y se pega arriba, debajo de la barra, a todo el ancho y con
+  el fondo de la página; el contenido pasa por debajo. Las listas de la historia y del equipo toman todo el ancho; la
+  frase de la apertura pasa a las columnas 2 a 4.
+- **Hasta 760 (celular)**: una sola columna, margen 20 y medianil 12. Todo lo de la grilla va en esa columna. Los
+  tamaños de letra son fijos (ver la tabla de abajo), el aire entre bloques es 96 y los titulares fijos llevan un
+  filete abajo, dentro de los márgenes. Las cards del bloque azul van foto arriba y texto abajo; la historia, a dos
+  columnas (tipo e ícono en una angosta, año y texto en la ancha) y sin fotos; el equipo, de a dos; el cierre, un mazo
+  de tarjetas que se pegan debajo del titular.
+- Los titulares fijos no tienen fondo hasta que el borde redondeado de su sección pasó debajo de la barra (en Safari de
+  iPhone el título fijo va en una capa propia y taparía la curva).
+
+## Aire
+
+- `--pq-aire`: entre bloques, una idea por pantalla. 13,9 vw (200 a 1440) con piso de 96; 96 en celular.
+- `--pq-aire-apertura` y `--pq-aire-apertura-fin`: arriba y abajo de la apertura (68 y 172; 40 y 96 en celular).
+- `--pq-aire-hoja-fin`: al final de la hoja, antes del pie (160). Si la página termina con el cierre, no va.
+- `--pq-hoja-sube`: cuánto sube la hoja sobre el hero (80).
+- Las distancias internas de un componente se escriben en `--u` (`calc(12 * var(--u))`), así escalan con el resto.
+
+## Tipografía
+
+Titulares en Familjen Grotesk (`--f-display`), textos en DM Sans (`--f-body`). Un token por rol:
+
+| Token | Rol | 1440 | Celular |
+|---|---|---|---|
+| `--pq-t-hero` | nombre sobre la foto (`?titulo-foto`) | 72 | 46 |
+| `--pq-t-titular` | titulares fijos, de cards, de tarjetas del cierre | 20 | 18 |
+| `--pq-t-titular-seccion` | titulares que abren un tramo (historia, cierre) | 32 | 26 |
+| `--pq-t-frase` | frase de la apertura, texto de las cards | 34 | 24 |
+| `--pq-t-frase-2` | textos grandes que bajan en celular (años, frase de valores) | 34 | 20 |
+| `--pq-t-texto` | textos de lectura | 24 | 17 |
+| `--pq-t-nota` | nota de la apertura | 20 | 17 |
+| `--pq-t-cifra` | años grandes | 64 | 40 |
+| `--pq-t-cifra-chica` | años en la cabecera de la línea de tiempo | 32 | 28 |
+| `--pq-t-cifra-grande` | cifras de un bloque de datos | 120 | 72 |
+| `--pq-t-palabra` | palabras grandes (valores) | 72 | 36 |
+| `--pq-t-rotulo` | rótulos en mayúscula y numeración | 14 | 13 |
+| `--pq-t-nombre` / `--pq-t-cargo` | persona | 16 / 14 | 14 / 12 |
+
+Tracking: `--pq-tracking-display` (-0,04 em) en tamaños grandes, `--pq-tracking-titular` (-0,03 em) en titulares,
+`--pq-tracking-frase` (-0,01 em) en frases. Interlínea de frase: `--pq-interlinea-frase` (1,18).
+
+## Radios
+
+- `--pq-radio`: superficies (la hoja, el bloque azul, la sección que sube encima). El radio de tarjeta del sitio, 26.
+- `--pq-radio-foto`: fotos sueltas. El radio de media del sitio, 19.
+- Fijos: no escalan desde 1440.
+- Una foto dentro de una superficie toma el radio óptico: el de la superficie menos media calle (en el bloque azul,
+  26 - 26 / 2 = 13). La cuenta geométrica (menos la calle entera) da casi 0 y la foto queda recta.
+
+## Movimiento
+
+- **Revelado Sube** (`--pq-rv-*`): cada renglón arranca cuando el texto asomó 4 svh, tarda 22 svh de scroll y el
+  siguiente sale 4,5 svh después. De a palabras (titulares grandes, clase `pq-rv--palabras`): desde 15 svh, de a 5 svh,
+  20 svh cada una. El segundo texto de una pieza llega `--pq-rv-segundo` (9 svh) después del primero.
+- **Curvas**: `--pq-curva-sube` (revelado), `--pq-curva-entra` (fotos que llegan a su lugar), `--pq-curva-columna`
+  (tarjetas que suben escalonadas), `--pq-curva-pega` con `--pq-dur-pega` (títulos que acompañan a la barra).
+- **Planos**: el hero va a 0,15 de la velocidad de la página; las fotos se deslizan dentro de su marco; los titulares
+  se pegan; las pilas (historia, lugares, cierre en celular) se apilan con la mecánica de la Lista apilada. Las
+  animaciones `pq-prende` y `pq-apaga` de las pilas (encender el que llega, apagar el anterior) viven en
+  `sistema/base.css`: cada pila declara su `--apagado` y sus rangos.
+
+## Piezas
+
+| Pieza | Recibe | Qué hace |
+|---|---|---|
+| `Revela` | `as`, `texto`, `corte?`, `class?`, `id?`, `aria-hidden?` | Revelado Sube. Pone `pq-rv`. |
+| `Hero` | `titulo`, `foto`, `fotoChica?` | Foto lenta y nombre. |
+| `Hoja` | slot | La hoja marfil; contiene la página. |
+| `Apertura` | `titulo`, `frase`, `nota?` | Nombre en la columna 1, frase y nota en la 3 y la 4. |
+| `Seccion` | `clase`, `titulo`, `id`, `grande?`, `style?`, slot | Grilla con el titular fijo; el contenido va en el slot. |
+| `Marco` | `src`, `class?`, `provisoria?` | Foto que se desliza en su marco. |
+
+## Sumar un tipo de bloque
+
+Las páginas que vienen pueden traer tipos que todavía no tienen diseño en esta plantilla (hoy, solo `formulario`).
+Están en `PENDIENTES` de `bloques.mjs`: mientras estén ahí, una página que los use no se arma y el build dice cuál
+falta.
+
+Para sumar uno:
+
+1. **Componente**: `bloques/<Nombre>.astro`. Recibe dos props:
+   - `b`: el bloque de `contenido.mjs` (`tipo`, `id`, `titulo`, `variante?`, `items` y lo que el tipo traiga).
+   - `e`: lo propio de la página en `paginas.mjs` (fotos y ajustes por página).
+
+   Devuelve lo de adentro de la sección. La plantilla ya pone
+   `<section class="pq-bloque pq-bloque--<tipo>" id="<id>" aria-labelledby="<id>-t">`, así que el bloque necesita un
+   elemento con id `<id>-t`: su titular con `<Seccion>` (lo normal) o un título oculto (`class="pf-oculto"`).
+2. **Estilo**: `bloques/<nombre>.css`, con solo los tokens. Lleva escritorio, tablet (1024) y celular (760), el
+   movimiento dentro de `@media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {...} }`
+   y nada que dependa de una altura medida por JS. Las clases del bloque empiezan con `pq-` y su nombre.
+3. **Registro**: una línea en `BLOQUES` de `bloques.mjs`, `{ tipo, variante?, componente, css }`, y sacarlo de
+   `PENDIENTES`. Con `variante`, el registro solo sirve para esa variante (`secuencia/pasos` no usa el de los años).
+
+Lo que tiene que cumplir:
+
+- Todos sus textos con `<Revela>`; sus fotos con `<Marco>`.
+- Dos planos como mínimo, atados al scroll por CSS.
+- Columnas con `--pq-col-*`: si el bloque tiene titular, va con `<Seccion>` y el contenido en `--pq-col-contenido`.
+- Un comportamiento definido en celular (una columna) y con movimiento reducido (todo a la vista).
+- Si una página necesita algo propio (fotos, un corte de renglón), va en su entrada de `paginas.mjs`, no en el
+  componente.
+
+## Cambiar algo en todas las páginas
+
+| Quiero cambiar | Dónde |
+|---|---|
+| Márgenes, medianil, columnas, aire, tamaños de letra, radios, curvas | `sistema/tokens.css` |
+| Cómo se revela el texto | `piezas/revela.css` (y `revela.mjs` para cómo se parte) |
+| El hero o la hoja | `piezas/Hero.astro`, `hero.css`, `Hoja.astro`, `hoja.css` |
+| El titular de sección, su filete, cómo se pega | `piezas/Seccion.astro`, `seccion.css` |
+| Las fotos en su marco | `piezas/Marco.astro`, `marco.css` |
+| Un tipo de bloque | `bloques/<Nombre>.astro` y su CSS |
+| "Seguí explorando" | `bloques/Cierre.astro`, `cierre.css` |
+| Fotos o ajustes de una sola página | `paginas.mjs` |
+
+## Tipos de bloque
+
+| Tipo | Qué trae (`b`) | Cómo se ve | Planos |
+|---|---|---|---|
+| `filas` | `items: [{ t, p, f }]` | el bloque azul: foto y texto, alternando | foto fija que se desliza, texto que pasa, Se apila al irse |
+| `secuencia/anios` | `items: [{ n, p, tipo?, icono? }]` | la historia: línea de tiempo a pantalla completa | pila de años con cabeceras como índice |
+| `secuencia/pasos` | `items: [{ t, p }]` | un riel vertical de punto a punto; número en la col 2, paso en la 3 y la 4 | titular fijo, riel que se llena, punto y número que se encienden a mitad de pantalla |
+| `valores` | `items`, `linea` | palabras grandes (variantes en prueba) | según la variante |
+| `cifras` | `items: [{ n, t, fuente? }]` | una cifra por fila sobre un filete del color del eje: número en las cols 2 y 3, texto en la 4 | titular fijo, filete que se dibuja, número que llega más lento que su texto |
+| `fichas/personas` | `items: [{ t, s, f? }]` | tarjetas con retrato, de a cuatro | tarjetas que suben escalonadas, retrato en su marco |
+| `fichas/contactos` | `linea?`, `items: [{ s, t, href, externo?, mas? }]` | la línea en las cols 3 y 4; una fila por canal: rótulo en la col 2, dato grande con enlace en la 3 y la 4 | titular fijo, filas que suben escalonadas |
+| `fichas/lugares` | `items: [{ t, s, c?, d?, tel?, href? }]` | pila de fichas: cabecera (qué es y nombre) y cuerpo (dirección, teléfono, capacidad) | pila con cabeceras como índice, la que llega se enciende |
+| `desplegables` | `items: [{ t, p }]` | `<details>` nativo: número, tema y signo más; abierto, el texto en las cols 3 y 4 | titular fijo, filas que suben; abrir es una transición de alto a auto sin medir |
+| `docs` | `items: [{ t, u? }]` | una hoja por documento, de a tres; sin `u` no es enlace y queda punteada (`data-sin-archivo`) | titular fijo, hojas que suben de izquierda a derecha |
+| `lista` | `items: [{ t, p, i?, r?, e? }]` | una pieza por columna sobre un filete del color del eje: ícono, nombre, línea y flecha si es enlace | titular fijo, piezas que suben de izquierda a derecha, filete que se dibuja |
+
+## Piezas compartidas entre bloques
+
+- `--pq-t-cifra-grande` (120 a 1440, 72 en celular): los números de `cifras`.
+- `pq-prende` y `pq-apaga` (`sistema/base.css`): encender y apagar en las pilas (historia y lugares).
+- La corrección de aire del bloque que sigue a la historia mira solo la historia (`.pq-bloque--secuencia:has(> .pq-hitos)`):
+  un bloque que sigue a `secuencia/pasos` tiene el aire de siempre.
+- En celular, si el titular fijo ya lleva su filete, la primera fila de una lista con filetes no repite el suyo
+  (contactos, desplegables).

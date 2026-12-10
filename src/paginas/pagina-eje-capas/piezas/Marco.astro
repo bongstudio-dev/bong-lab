@@ -1,0 +1,11 @@
+---
+// Foto en su marco: el marco recorta y la foto se desliza adentro, más lenta que el marco (segundo plano). Toda foto
+// de un bloque va en un Marco.
+//   src         la foto, ruta desde /profertil/.
+//   class       la clase del bloque para ubicarla y darle forma (pq-fila__foto...).
+//   provisoria  marca una foto que todavía no es la definitiva.
+import { sitio } from "../../../lib/productos";
+interface Props { src: string; class?: string; provisoria?: boolean }
+const { src, class: clase, provisoria } = Astro.props;
+---
+<figure class={"pq-marco" + (clase ? " " + clase : "")} data-provisoria={provisoria ? "" : undefined}><img src={sitio(src)} alt="" loading="lazy" /></figure>

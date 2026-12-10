@@ -1,0 +1,44 @@
+/* --- Lista (Lista.astro): titular fijo y una pieza por columna en las de contenido (de a tres; si son más, siguen en
+   otra fila), cada una sobre un filete del color del eje: ícono, nombre y línea. Las que son enlace llevan una flecha
+   que avanza al pasar el mouse. Planos: el titular queda fijo y las piezas suben atadas al scroll, de izquierda a
+   derecha, mientras su filete se dibuja. --- */
+.pq-lista__items { grid-column: var(--pq-col-contenido); list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: calc(56 * var(--u)) var(--pq-g); }
+.pq-item__grupo { position: relative; display: flex; flex-direction: column; height: 100%; box-sizing: border-box; padding-top: calc(24 * var(--u)); color: var(--ink); text-decoration: none; }
+.pq-item__grupo::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--pe-1); transform-origin: 0 50%; }
+.pq-item__i { width: max(36px, calc(44 * var(--u))); margin-bottom: calc(40 * var(--u)); color: var(--pe-1); }
+.pq-item__i svg, .pq-item__flecha svg { display: block; width: 100%; height: auto; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.pq-item__t { margin: 0 0 calc(10 * var(--u)); font: 600 var(--pq-t-titular)/1.1 var(--f-display); letter-spacing: var(--pq-tracking-titular); color: var(--pe-1); }
+.pq-item__p { margin: 0; max-width: 16em; padding-right: calc(24 * var(--u)); font: 400 var(--pq-t-texto)/1.3 var(--f-body); text-wrap: pretty; }
+.pq-item__p { --rv-desde: var(--pq-rv-segundo); }
+.pq-item__flecha { width: max(18px, calc(22 * var(--u))); margin-top: calc(20 * var(--u)); color: var(--pe-1); transition: translate var(--pq-dur-pega) var(--pq-curva-pega); }
+a.pq-item__grupo:hover .pq-item__flecha, a.pq-item__grupo:focus-visible .pq-item__flecha { translate: calc(8 * var(--u)) 0; }
+a.pq-item__grupo:hover .pq-item__t { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .14em; }
+a.pq-item__grupo:focus-visible { outline: 2px solid var(--pe-1); outline-offset: 6px; border-radius: 4px; }
+
+@keyframes pq-item-sube { from { translate: 0 var(--sube); } }
+@keyframes pq-item-filete { from { scale: 0 1; } }
+@media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
+  .pq-lista__items { --sube: 18svh; --desde: 4svh; --largo: 36svh; --paso-col: 6svh; }
+  .pq-item { view-timeline: --pq-item block; }
+  .pq-item__grupo, .pq-item__grupo::before { animation-fill-mode: both; animation-timeline: --pq-item;
+    animation-range: cover calc(var(--desde) + var(--n) * var(--paso-col)) cover calc(var(--desde) + var(--n) * var(--paso-col) + var(--largo)); }
+  .pq-item__grupo { animation-name: pq-item-sube; animation-timing-function: var(--pq-curva-columna); }
+  .pq-item__grupo::before { animation-name: pq-item-filete; animation-timing-function: var(--pq-curva-entra); }
+} }
+
+@media (max-width: 1024px) {
+  .pq-lista { row-gap: 8px; }
+  .pq-lista__items { grid-column: var(--pq-col-toda); }
+}
+/* Celular: una pieza debajo de la otra, el ícono al lado del nombre. */
+@media (max-width: 760px) {
+  .pq-lista { row-gap: 24px; }
+  .pq-lista__items { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .pq-item { --n: 0 !important; }
+  .pq-item__grupo { display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 16px; padding-top: 20px; }
+  .pq-item__i { grid-row: 1 / span 3; width: 32px; margin: 0; }
+  .pq-item__t, .pq-item__p, .pq-item__flecha { grid-column: 2; }
+  .pq-item__flecha { margin-top: 12px; }
+  .pq-lista__items { --sube: 48px; --largo: 24svh; }
+}

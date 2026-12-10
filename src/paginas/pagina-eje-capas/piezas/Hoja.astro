@@ -1,0 +1,9 @@
+---
+// La hoja marfil: sube sobre el hero (la entrada de Productos, atada a la cortina entre páginas) y tapa la foto, que
+// sigue más lenta debajo. Adentro va todo el contenido de la página (slot). .pq-marca es el punto que la barra mira
+// para pasar a sólida cuando la hoja llega arriba.
+---
+<main class="pq-panel pf-hoja" id="pq-panel" tabindex="-1">
+  <i class="pq-marca" aria-hidden="true"></i>
+  <slot />
+</main>

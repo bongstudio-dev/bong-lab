@@ -1,0 +1,59 @@
+/* --- Desplegables (Desplegables.astro): titular fijo y una fila por tema en las columnas de contenido, sobre un
+   filete. Cerrada: el número en la columna 2, el tema en la 3 y la 4 y un signo más que gira a cruz al abrir. Abierta:
+   el texto en las columnas de la frase. Planos: el titular queda fijo y cada fila sube entera, atada al scroll y
+   escalonada. Abrir y cerrar es una transición de alto a auto (interpolate-size), sin medir nada; donde el navegador no
+   la tiene, abre sin transición. --- */
+.pq-desplegables { --signo: calc(22 * var(--u)); }
+.pq-desplegables__lista { grid-column: var(--pq-col-contenido); list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--pq-filete); }
+.pq-desplegable { border-top: 1px solid var(--pq-filete); }
+.pq-desplegable__s { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--pq-g); align-items: baseline;
+  padding-block: calc(26 * var(--u)); cursor: pointer; list-style: none; color: var(--ink); }
+.pq-desplegable__s::-webkit-details-marker { display: none; }
+.pq-desplegable__n { font: 600 var(--pq-t-rotulo)/1 var(--f-body); letter-spacing: var(--pq-tracking-rotulo); color: var(--pq-apagado); font-variant-numeric: tabular-nums; }
+.pq-desplegable__t { grid-column: 2 / 4; padding-right: calc(var(--signo) + 32 * var(--u)); font: 500 var(--pq-t-frase-2)/1.12 var(--f-display);
+  letter-spacing: var(--pq-tracking-titular); color: var(--pe-1); text-wrap: balance; }
+/* El signo: dos trazos; al abrir, gira y queda una cruz. */
+.pq-desplegable__s { position: relative; }
+.pq-desplegable__signo { position: absolute; right: 0; top: 50%; width: var(--signo); height: var(--signo); translate: 0 -50%; color: var(--pe-1);
+  transition: rotate var(--pq-dur-pega) var(--pq-curva-pega); }
+.pq-desplegable__signo::before, .pq-desplegable__signo::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1.5px; translate: 0 -50%; background: currentColor; border-radius: 1px; }
+.pq-desplegable__signo::after { rotate: 90deg; }
+.pq-desplegable__d[open] .pq-desplegable__signo { rotate: 45deg; }
+.pq-desplegable__s:hover .pq-desplegable__t { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .14em; }
+.pq-desplegable__s:focus-visible { outline: 2px solid var(--pe-1); outline-offset: 4px; border-radius: 4px; }
+.pq-desplegable__cuerpo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--pq-g); padding-bottom: calc(36 * var(--u)); }
+.pq-desplegable__p { grid-column: 2 / 4; margin: 0; max-width: 26em; padding-right: calc(var(--signo) + 32 * var(--u)); font: 400 var(--pq-t-texto)/1.35 var(--f-body); color: var(--ink); text-wrap: pretty; }
+/* Al abrir, el texto ya está en pantalla: aparece entero. */
+.pq-desplegable__p { --rv-desde: 0svh; --rv-paso: 0svh; --rv-largo: 1svh; }
+
+/* Abrir y cerrar con transición de alto (solo donde hay interpolate-size y ::details-content). */
+@media (prefers-reduced-motion: no-preference) { @supports (interpolate-size: allow-keywords) {
+  .pq-desplegables__lista { interpolate-size: allow-keywords; }
+  .pq-desplegable__d::details-content { block-size: 0; overflow: clip; transition: block-size var(--pq-dur-pega) var(--pq-curva-pega), content-visibility var(--pq-dur-pega) allow-discrete; }
+  .pq-desplegable__d[open]::details-content { block-size: auto; }
+} }
+
+@keyframes pq-desplegable-sube { from { translate: 0 var(--sube); } }
+@media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
+  .pq-desplegables__lista { --sube: calc(64 * var(--u)); --desde: 0svh; --largo: 30svh; --paso-fila: 4svh; }
+  .pq-desplegable { view-timeline: --pq-desplegable block; }
+  .pq-desplegable__d { animation: pq-desplegable-sube var(--pq-curva-columna) both; animation-timeline: --pq-desplegable;
+    animation-range: cover var(--desde) cover calc(var(--desde) + var(--largo)); }
+} }
+
+@media (max-width: 1024px) {
+  .pq-desplegables { row-gap: 8px; }
+  .pq-desplegables__lista { grid-column: var(--pq-col-toda); }
+}
+/* Celular: el número sobre el tema y el texto en la columna. */
+@media (max-width: 760px) {
+  /* El titular fijo ya lleva su filete: la primera fila no repite el suyo. */
+  .pq-desplegable:first-child { border-top: 0; }
+  .pq-desplegables { --signo: 18px; row-gap: 16px; }
+  .pq-desplegable__s { grid-template-columns: minmax(0, 1fr); row-gap: 8px; padding-block: 20px; }
+  .pq-desplegable__t { grid-column: 1; padding-right: 40px; }
+  .pq-desplegable__signo { top: auto; bottom: 20px; translate: 0 -25%; }
+  .pq-desplegable__cuerpo { grid-template-columns: minmax(0, 1fr); padding-bottom: 24px; }
+  .pq-desplegable__p { grid-column: 1; padding-right: 0; }
+  .pq-desplegables__lista { --sube: 40px; }
+}

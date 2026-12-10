@@ -1,0 +1,15 @@
+---
+// Envoltorio de sección: la grilla de 4 columnas con el titular de la sección fijo en la columna del título (en tablet
+// y celular, fijo arriba con un filete abajo) y el contenido del bloque (slot) en las columnas que el bloque elija.
+//   clase    la clase del bloque (pq-hitos, pq-valores...), para su propio CSS.
+//   titulo   el titular de la sección; id, el del bloque (el titular lleva id + "-t", al que apunta la sección).
+//   grande   el titular va grande y centrado, de a palabras: para los bloques que abren un tramo de la página.
+//   style    variables del bloque (--total...).
+import Revela from "./Revela.astro";
+interface Props { clase: string; titulo: string; id: string; grande?: boolean; style?: string }
+const { clase, titulo, id, grande, style } = Astro.props;
+---
+<div class={clase + " pq-grilla pq-seccion"} style={style}>
+  <Revela as="h2" class={"pq-titulo pq-fijo" + (grande ? " pq-titulo--grande pq-rv--palabras" : "")} id={id + "-t"} texto={titulo} />
+  <slot />
+</div>

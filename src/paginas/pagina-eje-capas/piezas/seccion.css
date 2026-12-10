@@ -1,0 +1,51 @@
+/* --- Titulares y envoltorio de sección (Seccion.astro) --- */
+.pq-titulo { margin: 0; font: 600 var(--pq-t-titular-seccion)/1 var(--f-display); letter-spacing: var(--pq-tracking-titular); color: var(--pe-1); text-wrap: balance; }
+/* Los titulares fijos de la columna 1, del tamaño de todos los titulares (--pq-t-titular). */
+.pq-titulo.pq-fijo { font-size: var(--pq-t-titular); }
+/* Titular grande: los que abren un tramo de la página (la historia, el cierre) van más grandes, centrados y se arman de
+   a palabras (pq-rv--palabras, más tarde que el revelado común: entran desde abajo de la pantalla y así se arman
+   mientras suben hasta la mitad). */
+.pq-titulo.pq-titulo--grande { font-size: var(--pq-t-titular-seccion); text-align: center; }
+.pq-seccion { align-items: start; }
+
+/* Los títulos de sección quedan fijos en la columna del título mientras pasa el contenido: dos planos. */
+.pq-fijo { grid-column: var(--pq-col-titulo); align-self: start; }
+@media (prefers-reduced-motion: no-preference) and (min-height: 480px) { .pq-fijo { position: sticky; top: var(--pq-tope); } }
+/* Variante del título fijo sin la línea de abajo (en celular los títulos fijos la llevan). */
+.pq-fijo--sin-linea::after { content: none !important; }
+
+/* Tablet y celular: el título de la sección queda fijo arriba, debajo de la barra, con el fondo de la página, y lo que
+   sigue pasa por debajo. Se pega en --pq-barra-vista (el alto de la barra, o 0 cuando se esconde con ?esconde), así
+   entre la barra y el título nunca queda un hueco. */
+@media (max-width: 1024px) {
+  .pq-fijo { grid-column: var(--pq-col-toda); z-index: 3; margin-inline: calc(var(--pq-m) * -1); padding: 16px var(--pq-m); background: var(--bg); }
+  @media (prefers-reduced-motion: no-preference) {
+    .pq-fijo { position: sticky; top: var(--pq-barra-vista); transition: top var(--pq-dur-pega) var(--pq-curva-pega); }
+  }
+}
+
+/* El fondo de los títulos fijos (y su extensión hacia arriba en celular) no puede tapar las esquinas redondeadas de la
+   hoja ni de la sección que sube con Se apila: el rectángulo del título cortaba la curva, y recortarlo no alcanza (en
+   Safari de iPhone el título fijo va en una capa propia y el radio no lo recorta). El título va sin fondo mientras está
+   en su lugar, sobre el fondo de su sección, y lo toma recién cuando el borde de la sección y su radio pasaron debajo
+   de la barra. Atado al scroll de la sección (--pq-titulo), contra el borde de arriba de la pantalla.
+   --pq-borde: cuánto tiene que pasar la sección por debajo de la barra para que su radio quede tapado; sin radio, 0.
+   Cada sección con título fijo declara la línea de tiempo --pq-titulo (acá, la de Seccion; la apertura y el cierre,
+   en su CSS). */
+@keyframes pq-titulo-sin-fondo { from { background-color: transparent; } }
+@keyframes pq-sin-extension { from { opacity: 0; } }
+@media (max-width: 1024px) and (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
+  .pq-seccion { view-timeline: --pq-titulo block; --pq-borde: 0px; }
+  :is(.pq-fijo, .pq-cierre__t), :is(.pq-fijo, .pq-cierre__t)::before { animation-timing-function: steps(1, end); animation-fill-mode: both;
+    animation-timeline: --pq-titulo; animation-range: cover 0% exit-crossing calc(var(--pq-borde) - var(--pq-barra-vista)); }
+  :is(.pq-fijo, .pq-cierre__t) { animation-name: pq-titulo-sin-fondo; }
+  :is(.pq-fijo, .pq-cierre__t)::before { animation-name: pq-sin-extension; }
+} }
+
+@media (max-width: 760px) {
+  /* Los títulos fijos llevan un filete abajo, dentro de los márgenes. */
+  :is(.pq-fijo, .pq-cierre__t)::after { content: ""; position: absolute; left: var(--pq-m); right: var(--pq-m); bottom: 0; height: 1px; background: var(--pq-filete); }
+  /* El fondo de los títulos fijos sigue para arriba, por debajo de la barra: si la barra cambia de alto (al pasar a
+     sólida, o la del navegador en el iPhone) no queda una tira por donde se vea lo que pasa detrás. */
+  :is(.pq-fijo, .pq-cierre__t)::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 48px; background: var(--bg); pointer-events: none; }
+}

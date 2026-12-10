@@ -1,0 +1,20 @@
+---
+// Bloque "filas" (el bloque azul): cards de foto y texto. La foto en dos columnas y el texto en las otras dos,
+// alternando de lado. El titular de la sección queda solo para lectores de pantalla: cada card trae el suyo.
+//   b.items   [{ t: título, p: texto, f: foto }]. e.fotos pisa la foto de una card, por título.
+import Revela from "../piezas/Revela.astro";
+import Marco from "../piezas/Marco.astro";
+const { b, e } = Astro.props;
+---
+<h2 class="pf-oculto" id={b.id + "-t"}>{b.titulo}</h2>
+<ol class="pq-filas">
+  {b.items.map((x) => (
+    <li class="pq-fila pq-grilla">
+      <Marco class="pq-fila__foto" src={(e.fotos && e.fotos[x.t]) || x.f} />
+      <div class="pq-fila__txt">
+        <Revela as="h3" class="pq-fila__t" texto={x.t} />
+        <Revela class="pq-fila__p" texto={x.p} />
+      </div>
+    </li>
+  ))}
+</ol>

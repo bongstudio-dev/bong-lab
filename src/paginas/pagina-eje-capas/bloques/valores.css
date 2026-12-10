@@ -1,0 +1,199 @@
+/* --- Valores (Valores.astro): los valores de la marca, solo los nombres. Titular fijo en la columna del título y la
+   lista en las de contenido. La palabra activa toma el color del eje y las demás quedan apagadas. Variantes en prueba
+   (data-valores, ?valores=): filas (lo de siempre), palabras, enciende, fotos y fotos-scroll. Todo atado al scroll por
+   CSS; el JS de la plantilla solo marca el valor activo con el mouse en ?valores=fotos. --- */
+.pq-valores { --apagado: var(--pq-apagado); --valor: var(--pq-t-palabra); }
+.pq-valores__linea { grid-column: var(--pq-col-contenido); margin: 0 0 calc(48 * var(--u)); max-width: 24em; font: 400 var(--pq-t-texto)/1.33 var(--f-body); color: var(--ink); text-wrap: pretty; }
+.pq-valores__lista { grid-column: var(--pq-col-contenido); list-style: none; margin: 0; padding: 0; color: var(--pe-1); }
+.pq-valor__t { font: 600 var(--valor)/1 var(--f-display); letter-spacing: var(--pq-tracking-display); }
+.pq-valor__num { font: 600 var(--pq-t-rotulo)/1 var(--f-body); letter-spacing: var(--pq-tracking-rotulo); font-variant-numeric: tabular-nums; }
+.pq-valor__sep { display: none; }
+@keyframes pq-valor-luz { 0%, 100% { color: var(--apagado); } 35%, 65% { color: var(--pe-1); } }
+@keyframes pq-valor-prende { from { color: var(--apagado); } }
+
+/* Filas (la de siempre): filas numeradas con filete; se enciende la que cruza la mitad de la pantalla. */
+:root[data-valores="filas"] .pq-valor { display: grid; grid-template-columns: 24.5% minmax(0, 1fr); align-items: baseline; padding-block: calc(20 * var(--u));
+  border-top: 1px solid var(--pq-filete); }
+:root[data-valores="filas"] .pq-valor:last-child { border-bottom: 1px solid var(--pq-filete); }
+
+/* Palabras: la sección queda quieta (la lista se pega debajo de la barra) y el scroll enciende una palabra por vez,
+   en partes iguales del recorrido: --paso de scroll por valor. */
+:root[data-valores="palabras"] .pq-valores { --paso: 45svh; }
+:root[data-valores="palabras"] .pq-valores__lista { position: relative; }
+:root[data-valores="palabras"] .pq-valor { display: block; }
+:root[data-valores="palabras"] .pq-valor__num { display: none; }
+:root[data-valores="palabras"] .pq-valor__t { font-size: min(var(--valor), calc((100svh - var(--pq-tope) - var(--pq-m)) / var(--total) / 1.02)); }
+
+/* Enciende: una frase con los siete, de corrido, que se enciende palabra por palabra al scrollear (el animador
+   Enciende de la galería). Queda encendida. */
+:root[data-valores="enciende"] .pq-valores__lista { text-wrap: balance; }
+:root[data-valores="enciende"] .pq-valor { display: inline; }
+:root[data-valores="enciende"] .pq-valor__num { display: none; }
+:root[data-valores="enciende"] .pq-valor__sep { display: inline; font: 600 var(--valor)/1.05 var(--f-display); letter-spacing: var(--pq-tracking-display); }
+:root[data-valores="enciende"] .pq-valor__t { line-height: 1.05; }
+
+/* Fotos (?valores=fotos y ?valores=fotos-scroll): encabezado propio centrado (paginas.mjs, valores): un rótulo chico
+   del tamaño de los titulares ("Hacia dónde vamos") y abajo la frase en DM Sans, del tamaño de los que abren un tramo
+   (--pq-t-titular-seccion). "Nuestros valores" queda solo para lectores de pantalla y la bajada de contenido.mjs se oculta.
+   Los valores van centrados, separados por puntos medios, todos encendidos. Cada uno lleva una foto chica dentro del
+   renglón, entre la palabra y su punto: una ventana de ancho 0 que se abre (de 0 a 1,3 em, del alto de la letra) y
+   corre las palabras de su renglón. Adentro, la foto ya tiene su ancho final, centrada, y se asienta de 1,35 a 1
+   mientras aparece. En fotos la abre el mouse; en fotos-scroll, el scroll (ver más abajo). */
+.pq-valores__rotulo, .pq-valores__lema, .pq-valor__foto { display: none; }
+.pq-valores__fijo { display: contents; }
+:root[data-valores^="fotos"] .pq-valores { --valor: max(36px, 3.6vw); --foto-w: 1.3em; --foto-h: .74em; }
+:root[data-valores^="fotos"] .pq-valores > .pq-titulo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+:root[data-valores^="fotos"] .pq-valores > .pq-titulo::before, :root[data-valores^="fotos"] .pq-valores > .pq-titulo::after { display: none; }
+:root[data-valores^="fotos"] .pq-valores__linea { display: none; }
+:root[data-valores^="fotos"] :is(.pq-valores__rotulo, .pq-valores__lema) { display: block; grid-column: 1 / -1; justify-self: center; text-align: center; color: var(--pe-1);
+  --rv-desde: var(--pq-rv-desde-palabras); --rv-paso: 3svh; --rv-largo: var(--pq-rv-largo-palabras); }
+:root[data-valores^="fotos"] .pq-valores__rotulo { margin: 0 0 calc(10 * var(--u)); font: 600 var(--pq-t-titular)/1 var(--f-display); letter-spacing: var(--pq-tracking-titular); }
+:root[data-valores^="fotos"] .pq-valores__lema { max-width: 20em; margin: 0 0 calc(56 * var(--u));
+  font: 400 var(--pq-t-frase-2)/var(--pq-interlinea-frase) var(--f-body); letter-spacing: var(--pq-tracking-frase); color: var(--ink); text-wrap: balance; }
+:root[data-valores^="fotos"] .pq-valores__lista { grid-column: 1 / -1; text-align: center; text-wrap: balance; }
+:root[data-valores^="fotos"] .pq-valor { display: inline; transition: opacity .4s var(--ease); }
+:root[data-valores^="fotos"] .pq-valor__num, :root[data-valores^="fotos"] .pq-valor__sep { display: none; }
+/* Sin cortes dentro del valor (palabra, foto y punto): la foto cerrada abriría un corte antes del punto. */
+:root[data-valores^="fotos"] .pq-valor__t { line-height: 1.1; white-space: nowrap; }
+/* El punto va dentro de la palabra (con espacio duro), así nunca empieza un renglón. */
+:root[data-valores^="fotos"] .pq-valor:not(:last-child) .pq-valor__t::after { content: "\a0·\20"; color: var(--apagado); }
+:root[data-valores^="fotos"] .pq-valor__foto { position: relative; overflow: hidden; width: 0; height: var(--foto-h); margin-left: 0;
+  vertical-align: -.02em; border-radius: .14em; pointer-events: none; }
+:root[data-valores^="fotos"] .pq-valor__foto img { position: absolute; top: 0; left: 50%; width: var(--foto-w); height: 100%; object-fit: cover;
+  opacity: 0; transform: translateX(-50%) scale(1.35); }
+:root[data-valores="fotos-scroll"] .pq-valor__foto { display: inline-block; }
+/* fotos-scroll alterna el lado de la foto: a la derecha en los impares, a la izquierda en los pares (con order dentro
+   de la palabra; el punto queda siempre después). --ml y --mr son el aire entre foto y palabra de cada lado. */
+:root[data-valores="fotos-scroll"] .pq-valor__t { display: inline-flex; align-items: baseline; }
+:root[data-valores="fotos-scroll"] .pq-valor__foto { top: .02em; --ml: .16em; --mr: 0em; }
+:root[data-valores="fotos-scroll"] .pq-valor:nth-child(even) .pq-valor__foto { order: -1; --ml: 0em; --mr: .16em; }
+/* Dentro del flex el espacio final del punto se pierde: va duro (los renglones ya son fijos, ver abajo). */
+:root[data-valores="fotos-scroll"] .pq-valor:not(:last-child) .pq-valor__t::after { content: "\a0·\a0"; }
+
+/* fotos: la abre el mouse. El valor activo lo marca el JS (.pq-valor--activo) después de una espera corta, y no se
+   suelta al moverse el texto: solo cambia al entrar en otro valor o al salir de la lista. La curva arranca lento y
+   frena largo; los demás valores se apagan un poco. Con el dedo, sin fotos. */
+@media (hover: hover) and (pointer: fine) {
+  :root[data-valores="fotos"] .pq-valores { --abre: cubic-bezier(.55, 0, .15, 1); }
+  :root[data-valores="fotos"] .pq-valor__foto { display: inline-block; transition: width .7s var(--abre), margin-left .7s var(--abre); }
+  :root[data-valores="fotos"] .pq-valor__foto img { transition: opacity .25s linear, transform .9s var(--abre); }
+  :root[data-valores="fotos"] .pq-valor--activo .pq-valor__foto { width: 1.3em; margin-left: .16em; }
+  :root[data-valores="fotos"] .pq-valor--activo .pq-valor__foto img { opacity: 1; transform: translateX(-50%) scale(1); }
+  :root[data-valores="fotos"] .pq-valores__lista:has(.pq-valor--activo) .pq-valor:not(.pq-valor--activo) { opacity: .35; }
+}
+/* Renglones fijos en escritorio (2, 2 y 3 valores, el reparto que da el balanceo con los siete): así al abrirse una
+   foto ningún valor cambia de renglón, solo se corren los de su renglón. Si cambian los valores, revisar el reparto. */
+@media (min-width: 1025px) {
+  :root[data-valores="fotos-scroll"] .pq-valores__lista { white-space: nowrap; text-wrap: nowrap; }
+  :root[data-valores="fotos-scroll"] .pq-valor:is(:nth-child(2), :nth-child(4))::after { content: "\A"; white-space: pre; }
+}
+@media (hover: hover) and (pointer: fine) and (min-width: 1025px) {
+  :root[data-valores="fotos"] .pq-valores__lista { white-space: nowrap; text-wrap: nowrap; }
+  :root[data-valores="fotos"] .pq-valor:is(:nth-child(2), :nth-child(4))::after { content: "\A"; white-space: pre; }
+}
+/* En el celular, fotos-scroll va un valor por renglón (sin puntos): así la foto que se abre nunca pasa nada de renglón. */
+@media (max-width: 1024px) {
+  :root[data-valores="fotos-scroll"] .pq-valor { display: block; }
+  :root[data-valores="fotos-scroll"] .pq-valor:not(:last-child) .pq-valor__t::after { content: none; }
+}
+
+/* fotos-scroll: el bloque (rótulo, frase y valores, en .pq-valores__fijo) queda fijo en la pantalla mientras pasa un
+   recorrido de --paso por valor, y ese recorrido abre las fotos de a una: cada valor se enciende y abre su foto en su
+   tramo, y la cierra al llegar el siguiente. Todo por CSS (view-timeline de la sección y position: sticky): el JS no
+   mide nada. Sin soporte de animation-timeline o con movimiento reducido, queda como lista quieta sin fotos. */
+/* Acordeón: los tramos de dos valores vecinos se pisan en el cambio (.4 de paso antes y otro tanto después del borde)
+   y en ese cruce uno se cierra exactamente lo que el otro se abre, con la misma curva: la suma no cambia, así que la
+   lista no se estira ni se encoge, solo pasa el espacio de un valor al siguiente. Cada tramo mide 1,8 pasos: el
+   cruce es largo (casi todo el paso) y la curva suave, así el cambio no tiene tirones. El primero arranca abierto y el último
+   termina abierto (--a0 y --a1 en 1: el estado de las puntas del tramo). */
+:root[data-valores="fotos-scroll"] .pq-valor { --a0: 0; --a1: 0; }
+:root[data-valores="fotos-scroll"] .pq-valor:first-child { --a0: 1; }
+:root[data-valores="fotos-scroll"] .pq-valor:last-child { --a1: 1; }
+@keyframes pq-vf-abre { 0%, 55.56% { animation-timing-function: cubic-bezier(.37, 0, .63, 1); }
+  0% { width: calc(var(--foto-w) * var(--a0)); margin-left: calc(var(--ml) * var(--a0)); margin-right: calc(var(--mr) * var(--a0)); }
+  44.44%, 55.56% { width: var(--foto-w); margin-left: var(--ml); margin-right: var(--mr); }
+  100% { width: calc(var(--foto-w) * var(--a1)); margin-left: calc(var(--ml) * var(--a1)); margin-right: calc(var(--mr) * var(--a1)); } }
+@keyframes pq-vf-abre-v { 0%, 55.56% { animation-timing-function: cubic-bezier(.37, 0, .63, 1); }
+  0% { height: calc(var(--foto-h) * var(--a0)); margin-top: calc(.3em * var(--a0)); }
+  44.44%, 55.56% { height: var(--foto-h); margin-top: .3em; }
+  100% { height: calc(var(--foto-h) * var(--a1)); margin-top: calc(.3em * var(--a1)); } }
+@keyframes pq-vf-foto { 0%, 55.56% { animation-timing-function: cubic-bezier(.37, 0, .63, 1); }
+  0% { opacity: var(--a0); transform: translateX(-50%) scale(calc(1.2 - .2 * var(--a0))); }
+  44.44%, 55.56% { opacity: 1; transform: translateX(-50%) scale(1); }
+  100% { opacity: var(--a1); transform: translateX(-50%) scale(calc(1.1 - .1 * var(--a1))); } }
+@keyframes pq-vf-luz { 0%, 55.56% { animation-timing-function: cubic-bezier(.37, 0, .63, 1); }
+  0% { color: color-mix(in srgb, var(--pe-1) calc(var(--a0) * 100%), var(--apagado)); }
+  44.44%, 55.56% { color: var(--pe-1); }
+  100% { color: color-mix(in srgb, var(--pe-1) calc(var(--a1) * 100%), var(--apagado)); } }
+@media (prefers-reduced-motion: reduce) { :root[data-valores="fotos-scroll"] .pq-valor__foto { display: none; } }
+
+@media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
+  /* Fotos: la bajada-título se arma de a palabras, como los títulos centrados. */
+  :root[data-valores^="fotos"] :is(.pq-valores__rotulo, .pq-valores__lema) .pq-rv__p { --rv-n: var(--i, 0); }
+  /* fotos-scroll: la sección es alta (el bloque más el recorrido) y el bloque se pega bajo la barra, centrado en lo
+     que queda de pantalla. Cada valor tiene su tramo del recorrido (contain, en partes iguales). */
+  :root[data-valores="fotos-scroll"] .pq-valores { --paso: 48svh; view-timeline: --pq-vf block; grid-template-rows: auto calc(var(--paso) * var(--total)); }
+  :root[data-valores="fotos-scroll"] .pq-valores__fijo { display: flex; flex-direction: column; align-items: center; justify-content: center;
+    grid-column: 1 / -1; grid-row: 1 / 3; align-self: start; position: sticky; top: var(--pq-barra-vista);
+    min-height: calc(100svh - var(--pq-barra-vista)); }
+  :root[data-valores="fotos-scroll"] .pq-valores__lista { width: 100%; }
+  :root[data-valores="fotos-scroll"] .pq-valor { animation: pq-vf-luz linear both; animation-timeline: --pq-vf;
+    animation-range: contain calc((var(--n) - .4) * 100% / var(--total)) contain calc((var(--n) + 1.4) * 100% / var(--total)); }
+  :root[data-valores="fotos-scroll"] .pq-valor__foto { animation: pq-vf-abre linear both; animation-timeline: --pq-vf;
+    animation-range: contain calc((var(--n) - .4) * 100% / var(--total)) contain calc((var(--n) + 1.4) * 100% / var(--total)); }
+  :root[data-valores="fotos-scroll"] .pq-valor__foto img { animation: pq-vf-foto linear both; animation-timeline: --pq-vf;
+    animation-range: contain calc((var(--n) - .4) * 100% / var(--total)) contain calc((var(--n) + 1.4) * 100% / var(--total)); }
+  /* Encendida mientras la fila cruza la mitad de la pantalla (una sola a la vez). */
+  :root[data-valores="filas"] .pq-valor { animation: pq-valor-luz linear both; animation-timeline: view(); animation-range: cover 40svh cover 62svh; }
+  /* El recorrido es una fila más de la grilla, debajo de la lista: la lista y el título la abarcan y se quedan pegados
+     mientras pasa (en celular, la lista debajo del título fijo). */
+  :root[data-valores="palabras"] .pq-valores { view-timeline: --pq-valores block, --pq-titulo block;
+    grid-template-rows: auto auto calc(var(--paso) * var(--total)); }
+  :root[data-valores="palabras"] .pq-valores > .pq-fijo { grid-row: 1 / 4; }
+  :root[data-valores="palabras"] .pq-valores__linea { grid-row: 1; }
+  :root[data-valores="palabras"] .pq-valores__lista { grid-row: 2 / 4; align-self: start; position: sticky; top: var(--pq-tope); }
+  @media (max-width: 1024px) {
+    :root[data-valores="palabras"] .pq-valores { grid-template-rows: auto auto auto calc(var(--paso) * var(--total)); }
+    :root[data-valores="palabras"] .pq-valores > .pq-fijo { grid-row: 1; }
+    :root[data-valores="palabras"] .pq-valores__linea { grid-row: 2; }
+    :root[data-valores="palabras"] .pq-valores__lista { grid-row: 3 / 5; }
+  }
+  :root[data-valores="palabras"] .pq-valor { animation: pq-valor-luz linear both; animation-timeline: --pq-valores;
+    animation-range: contain calc(var(--n) * 100% / var(--total)) contain calc((var(--n) + 1) * 100% / var(--total)); }
+  :root[data-valores="enciende"] .pq-valores__lista { view-timeline: --pq-enciende block; }
+  :root[data-valores="enciende"] .pq-valor { animation: pq-valor-prende linear both; animation-timeline: --pq-enciende;
+    animation-range: cover calc(20% + var(--n) * 6%) cover calc(26% + var(--n) * 6%); }
+} }
+@media (max-width: 1024px) { .pq-valores { --pq-tope: calc(var(--pq-barra-vista) + 32px + var(--pq-t-titular)); } }
+@media (max-width: 760px) {
+  .pq-valores__linea { margin-bottom: 24px; }
+  :root[data-valores="filas"] .pq-valor { padding-block: 14px; }
+  :root[data-valores="enciende"] .pq-valores { --valor: 32px; }
+  /* En celular los valores van grandes, uno por renglón, con la foto más grande: "Profesionalismo" con su foto
+     abierta entra en el ancho (unos 8em). La frase, del tamaño del texto de los años. */
+  :root[data-valores^="fotos"] .pq-valores { --valor: min(40px, 10.5vw); --foto-w: 1.6em; --foto-h: .88em; }
+  /* fotos-scroll en celular: la foto va debajo de su valor, como el contenido de un acordeón (la palabra queda quieta),
+     a todo el ancho de la fila, y se abre hacia abajo empujando el resto de la lista. Mismo recorrido y mismas curvas
+     que en escritorio, en alto en vez de ancho. */
+  :root[data-valores="fotos-scroll"] .pq-valores { --valor: min(28px, 7.5vw); --foto-w: 100%; --foto-h: 4.4em; }
+  /* Cada valor es una fila de acordeón: filete arriba (y abajo en el último), como las filas de la variante de siempre,
+     y aire propio para leerse como piezas separadas. La foto abre dentro de su fila, debajo de la palabra. */
+  :root[data-valores="fotos-scroll"] .pq-valor { padding-block: 16px; border-top: 1px solid var(--pq-filete); }
+  :root[data-valores="fotos-scroll"] .pq-valor:last-child { border-bottom: 1px solid var(--pq-filete); }
+  :root[data-valores="fotos-scroll"] .pq-valor__t { display: flex; flex-direction: column; align-items: center; }
+  :root[data-valores="fotos-scroll"] .pq-valor:nth-child(n) .pq-valor__foto { order: 1; top: 0; width: var(--foto-w); height: 0; margin: 0;
+    border-radius: var(--pq-radio-foto); animation-name: pq-vf-abre-v; }
+  /* La foto ocupa el ancho de la fila y se desliza en su marco mientras dura su tramo, como las fotos de más arriba
+     (pq-foto-fila: sobra arriba y abajo, y recorre una fracción). */
+  :root[data-valores="fotos-scroll"] .pq-valor__foto img { --sobra: 15%; --viaje: 11.5%; top: 50%; width: 100%;
+    height: calc(var(--foto-h) * 1.3); margin-top: calc(var(--foto-h) * -.65); animation-name: pq-vf-foto, pq-foto-fila; }
+  :root[data-valores^="fotos"] .pq-valores__rotulo { margin-bottom: 8px; }
+  :root[data-valores^="fotos"] .pq-valores__lema { margin-bottom: 32px; }
+  /* Fijo, el bloque va arriba (no centrado en la pantalla) y con alto fijo: la foto que se abre no cambia el alto de
+     la sección (si no, el recorrido se movería mientras se abre). Todo entra en una pantalla de 667. */
+  :root[data-valores="fotos-scroll"] .pq-valores__fijo { justify-content: flex-start; padding-top: 16px;
+    height: calc(100svh - var(--pq-barra-vista)); min-height: 0; }
+  :root[data-valores="fotos-scroll"] .pq-valores__lema { margin-bottom: 20px; }
+  /* En pantallas bajas (tipo SE) las filas se aprietan para que entre todo. */
+  @media (max-height: 720px) { :root[data-valores="fotos-scroll"] .pq-valor { padding-block: 7px; } }
+}
