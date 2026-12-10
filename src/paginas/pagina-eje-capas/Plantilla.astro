@@ -229,6 +229,8 @@ const url = new URL(Astro.url.pathname, Astro.site);
           if (a.effect.getComputedTiming().progress > 0) a.cancel();
         }); });
       };
+      // A mano para los bloques con su propio script que cambian de alto (el acordeón del mapa): pqFijarEntradas(el).
+      window.pqFijarEntradas = fijarEntradas;
       document.querySelectorAll(".pq-desplegable__s").forEach(function (s) {
         s.addEventListener("click", function () {
           var lista = s.closest(".pq-desplegables__lista");

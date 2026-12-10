@@ -89,7 +89,8 @@ const pct = (v, total) => ((v / total) * 100).toFixed(2) + "%";
     const abrir = (n: number | null, toque = true) => {
       // Desde el primer toque las filas quedan quietas y a la vista: si siguieran atadas al scroll, al abrir una las de
       // abajo cambian de lugar en la pantalla, recalculan su subida y quedan corridas (huecos, filetes partidos).
-      if (toque) lista.classList.add("pq-mapa__lista--usada");
+      // Y lo que sigue a la lista no deshace su entrada cuando el lugar abierto lo empuja (ver SISTEMA.md, Movimiento).
+      if (toque) { lista.classList.add("pq-mapa__lista--usada"); (window as any).pqFijarEntradas?.(lista); }
       lugares.forEach((li) => {
         const si = li.dataset.n === String(n);
         li.toggleAttribute("data-abierto", si);

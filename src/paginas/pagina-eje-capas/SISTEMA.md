@@ -159,7 +159,10 @@ Tracking: `--pq-tracking-display` (-0,04 em) en tamaños grandes, `--pq-tracking
     `traza`, `punto`, `riel` o `aleja` (la lista `ENTRADA` del JS). Una entrada nueva con otro nombre no queda fija:
     renombrarla o sumar la palabra a la lista.
   - Lo de adentro del bloque que crece se libera entero al primer toque (`pq-desplegables__lista--usada`).
-  Un bloque nuevo que cambie de alto después de cargar tiene que llamar a esto mismo antes del cambio.
+  Un bloque que cambie de alto después de cargar llama a esto mismo antes del cambio: si tiene su propio script,
+  con `window.pqFijarEntradas(el)`, donde `el` es lo que crece (así lo hace el acordeón del mapa). En Chrome el
+  problema casi no se ve porque el navegador compensa el scroll (scroll anchoring); Safari no lo hace: probar ahí, o en
+  Chrome con `overflow-anchor: none` en `html` y `body`.
 
 ## Piezas
 
