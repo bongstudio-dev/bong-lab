@@ -30,5 +30,7 @@ const icono = (n) => fs.readFileSync(path.resolve("src/lib/iconos-eje", n + ".sv
         </details>
       </li>
     ))}
+    {/* El filete de abajo de la lista, como pieza aparte: sube con el scroll y, al abrir la última fila, baja con lo que sigue. */}
+    <li class="pq-desplegable pq-desplegable--fin" aria-hidden="true"><div class="pq-desplegable__fin"></div></li>
   </ul>
 </Seccion>

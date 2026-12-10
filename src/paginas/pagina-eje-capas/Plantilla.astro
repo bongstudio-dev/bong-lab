@@ -227,7 +227,12 @@ const url = new URL(Astro.url.pathname, Astro.site);
             var abre = !d.open;
             // Las filas: esta y las de abajo. Dónde se las ve ahora (con su entrada a medio camino, si la tienen).
             var filas = [d];
-            for (var x = li.nextElementSibling; x; x = x.nextElementSibling) filas.push(x.querySelector(".pq-desplegable__d"));
+            for (var x = li.nextElementSibling; x; x = x.nextElementSibling) filas.push(x.querySelector(".pq-desplegable__d, .pq-desplegable__fin"));
+            // Lo que sigue a la lista baja como un bloque: sus animaciones atadas al scroll (el revelado del texto, la
+            // Forma del cierre) se congelan antes de abrir, mientras dura y siguen al final. Si no, las recalculan a mitad de camino.
+            var sig = siguientes(lista), quietas = [];
+            sig.forEach(function (x) { x.getAnimations({ subtree: true }).forEach(function (a) {
+              if (a.timeline && a.timeline !== document.timeline && a.playState === "running") { a.pause(); quietas.push(a); } }); });
             var antes = filas.map(function (f) { return f.getBoundingClientRect().top; });
             lista.classList.add("pq-desplegables__lista--usada");
             if (abre) d.open = true; else d.setAttribute("data-cierra", "");
@@ -239,13 +244,14 @@ const url = new URL(Astro.url.pathname, Astro.site);
               if (abre) return f.animate([{ transform: "translateY(" + desde + "px)" }, { transform: "none" }], op);
               var dy = (k === 0 ? 0 : -alto) + desde;
               return f.animate([{ transform: "translateY(" + desde + "px)" }, { transform: "translateY(" + dy + "px)" }], op);
-            }).concat(siguientes(lista).map(function (x) {
+            }).concat(sig.map(function (x) {
               return x.animate([{ transform: abre ? corrido : "none" }, { transform: abre ? "none" : corrido }], op);
             }));
             anims.push(cuerpo.animate([{ clipPath: abre ? tapado : destapado }, { clipPath: abre ? destapado : tapado }], op));
             Promise.all(anims.map(function (a) { return a.finished; })).then(function () {
               if (!abre) { d.open = false; d.removeAttribute("data-cierra"); }
               anims.forEach(function (a) { a.cancel(); }); anims = [];
+              quietas.forEach(function (a) { a.play(); });
             });
           });
         });

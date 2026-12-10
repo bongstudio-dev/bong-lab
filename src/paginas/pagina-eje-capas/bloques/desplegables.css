@@ -8,7 +8,7 @@
    nunca pasa por encima de una línea. */
 .pq-desplegables__lista { grid-column: var(--pq-col-contenido); list-style: none; margin: 0; padding: 0; }
 .pq-desplegable__d { border-top: 1px solid var(--pq-filete); }
-.pq-desplegable:last-child .pq-desplegable__d { border-bottom: 1px solid var(--pq-filete); }
+.pq-desplegable__fin { border-top: 1px solid var(--pq-filete); }
 .pq-desplegable__s { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--pq-g); align-items: baseline;
   padding-block: calc(26 * var(--u)); cursor: pointer; list-style: none; color: var(--ink); }
 .pq-desplegable__s::-webkit-details-marker { display: none; }
@@ -48,12 +48,12 @@
 @media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
   .pq-desplegables__lista { --sube: calc(64 * var(--u)); --desde: 0svh; --largo: 30svh; --paso-fila: 4svh; }
   .pq-desplegable { view-timeline: --pq-desplegable block; }
-  .pq-desplegable__d { animation: pq-desplegable-sube var(--pq-curva-columna) both; animation-timeline: --pq-desplegable;
+  :is(.pq-desplegable__d, .pq-desplegable__fin) { animation: pq-desplegable-sube var(--pq-curva-columna) both; animation-timeline: --pq-desplegable;
     animation-range: cover var(--desde) cover calc(var(--desde) + var(--largo)); }
 } }
 
 /* Desde el primer toque (Safari, ver el JS de la plantilla) las filas quedan a la vista y quietas: ya no se atan al scroll. */
-.pq-desplegables__lista--usada :is(.pq-desplegable__d, .pq-rv__p) { animation: none; }
+.pq-desplegables__lista--usada :is(.pq-desplegable__d, .pq-desplegable__fin, .pq-rv__p) { animation: none; }
 
 @media (max-width: 1024px) {
   .pq-desplegables { row-gap: 8px; }
