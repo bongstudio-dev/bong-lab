@@ -52,6 +52,9 @@
     animation-range: cover var(--desde) cover calc(var(--desde) + var(--largo)); }
 } }
 
+/* Desde el primer toque (Safari, ver el JS de la plantilla) las filas quedan a la vista y quietas: ya no se atan al scroll. */
+.pq-desplegables__lista--usada :is(.pq-desplegable__d, .pq-rv__p) { animation: none; }
+
 @media (max-width: 1024px) {
   .pq-desplegables { row-gap: 8px; }
   .pq-desplegables__lista { grid-column: var(--pq-col-toda); }
