@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1260" width="900" height="1260">
+  <!-- Retrato provisorio: silueta genérica con el encuadre de los demás retratos (cabeza arriba del centro, hombros al pie). -->
+  <rect width="900" height="1260" fill="#E6E1D6"/>
+  <g fill="#CDC6B6">
+    <ellipse cx="450" cy="490" rx="158" ry="196"/>
+    <path d="M0 1260 L0 960 C0 840 110 770 250 745 C310 734 360 728 450 728 C540 728 590 734 650 745 C790 770 900 840 900 960 L900 1260 Z"/>
+  </g>
+</svg>

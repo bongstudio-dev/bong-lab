@@ -133,7 +133,7 @@ export const PAGINAS_EJE = [
       { tipo: "valores", id: "valores", titulo: "Nuestros valores", linea: "Estos valores guían nuestras acciones y definen quiénes somos como empresa.",
         items: ["Compromiso", "Profesionalismo", "Transparencia", "Seguridad", "Cercanía", "Sostenibilidad", "Innovación"] },
       { tipo: "fichas", id: "direccion", titulo: "Equipo de Dirección", variante: "personas", items: [
-        { t: "Mariano Bosch", s: "Presidente del Directorio", f: RE + "bosch-provisorio.webp", provisoria: true },
+        { t: "Nombre Apellido", s: "CEO", f: RE + "placeholder.svg", provisoria: true },
         { t: "Cr. Federico Maquez", s: "Administración y Finanzas", f: RE + "maquez.webp" },
         { t: "Dr. Ariel Diego Blázquez", s: "Asuntos Corporativos", f: RE + "blazquez.webp" },
         { t: "Lic. Félix Alejandro Piñeyro", s: "Comercial", f: RE + "pineyro.webp" },
