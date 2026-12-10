@@ -76,6 +76,21 @@ mientras el contenido pasa al lado, y eso da el primer plano de profundidad sin 
 últimas columnas tienen una medida de lectura de unos 680 (20 em a 34 px, unas 10 a 12 palabras por renglón) y
 alinean con el texto de las cards, así que la página tiene dos ejes verticales que se repiten bloque a bloque.
 
+### Enroque de columnas (ejemplo: Línea de Conducta Ética, en Compliance)
+
+Cuando un bloque es una línea que explica más unos pocos datos para usar (contactos), todo va en las columnas 3 y 4:
+la línea arriba y la lista debajo, en el mismo eje. La columna 2 queda vacía a propósito.
+
+- **Un solo eje de lectura**: la línea, los rótulos y los datos arrancan en el mismo borde; el ojo baja en vertical sin
+  saltar entre ejes.
+- **El titular gana peso por singularidad**: solo en la columna 1 y con aire alrededor, se lee como una marca, sin
+  subir de tamaño.
+- **Jerarquía por tamaño y rol**: línea en `--pq-t-texto` (DM Sans 400), rótulo en `--pq-t-rotulo` (mayúscula, color
+  del eje), dato en `--pq-t-texto` con `--f-display` 500 y color del eje. Los datos son para usar: completos, con
+  enlace y flecha.
+- Solo en escritorio. Hasta 1024 la lista vuelve a todo el ancho. Zonas, que reusa la lista con personas de a dos,
+  sigue en las columnas 2 a 4 porque necesita el ancho.
+
 ### Escala
 
 El diseño es de 1440. `--u` vale 1px hasta 1440 y desde ahí 1/1440 del ancho: todo lo que se mide en `--u` crece en

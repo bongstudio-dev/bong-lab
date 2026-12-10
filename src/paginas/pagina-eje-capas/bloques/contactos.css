@@ -1,6 +1,7 @@
-/* --- Contactos (Contactos.astro): titular fijo, la línea que explica en las columnas de la frase y una fila por canal
-   en las de contenido, sobre un filete: el rótulo en la columna 2 y el dato grande en la 3 y la 4, con una flecha que
-   avanza al pasar el mouse. Planos: el titular queda fijo y cada fila sube entera, atada al scroll y escalonada, más
+/* --- Contactos (Contactos.astro): titular fijo en la columna 1, y en las columnas de la frase (3 y 4) la línea que
+   explica y debajo una fila por canal, sobre un filete: el rótulo a la izquierda y el dato grande a la derecha, con una
+   flecha que avanza al pasar el mouse. La columna 2 queda vacía a propósito: todo se lee en un solo eje y el titular,
+   solo y con aire alrededor, gana peso por singularidad (ver SISTEMA.md, "Enroque de columnas"). Planos: el titular queda fijo y cada fila sube entera, atada al scroll y escalonada, más
    lenta que la página. --- */
 .pq-contactos { row-gap: calc(56 * var(--u)); }
 /* La línea y los datos van del tamaño de los textos de lectura (--pq-t-texto), no de frase: con todo en tamaño de frase
@@ -12,6 +13,9 @@
 /* Los filetes van en la pieza que sube con el scroll (no en la fila quieta): así se mueven con el texto y el texto
    nunca pasa por encima de una línea. */
 .pq-contactos__lista { grid-column: var(--pq-col-contenido); list-style: none; margin: 0; padding: 0; }
+/* En escritorio, los canales van debajo de la línea, en sus mismas columnas. Zonas (que reusa esta lista) sigue en las
+   de contenido: lleva personas de a dos y necesita el ancho. */
+@media (min-width: 1025px) { .pq-contactos:not(.pq-zonas) > .pq-contactos__lista { grid-column: var(--pq-col-frase); } }
 .pq-contacto__grupo { border-top: 1px solid var(--pq-filete); }
 .pq-contacto:last-child .pq-contacto__grupo { border-bottom: 1px solid var(--pq-filete); }
 .pq-contacto__grupo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--pq-g); align-items: baseline; padding-block: calc(28 * var(--u)); }
