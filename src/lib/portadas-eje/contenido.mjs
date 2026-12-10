@@ -38,7 +38,7 @@ export const PORTADAS = [
       { forma: "trigo", foto: "quienes-somos", t: "Quiénes somos", r: "empresa/quienes-somos/", b: "Conocernos" },
       { forma: "industria", foto: "produccion", t: "Producción", r: "empresa/produccion/", b: "Ver cómo producimos" },
       { forma: "capas", foto: "logistica", t: "Ubicación y logística", r: "empresa/ubicacion-y-logistica/", b: "Ver dónde estamos" },
-      { forma: "flor", foto: "personas", t: "Personas, Cultura y Tecnología", r: "empresa/personas-cultura-y-tecnologia/", b: "Conocer al equipo" },
+      { forma: "plantas", foto: "personas", t: "Personas, Cultura y Tecnología", r: "empresa/personas-cultura-y-tecnologia/", b: "Conocer al equipo" },
       { forma: "escudo", foto: "compliance", t: "Compliance", r: "empresa/compliance/", b: "Ver el programa" },
     ] },
   },
