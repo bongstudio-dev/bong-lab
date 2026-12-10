@@ -57,6 +57,8 @@ const TR_ANIM = (() => {
 // Las páginas con transición, para saber en qué links usarla: las de src/pages/profertil/ (una página nueva entra sola) y
 // los listados de producto, que salen de [linea].astro.
 const LINEAS = leerJson("profertil", "productos", "fuente", "vistas.json").filter((v) => v.tipo === "linea").map((v) => v.ruta);
+// Las vistas por cultivo (/productos/<cultivo>/) son el catálogo filtrado, no fichas: entre ellas y la lista no hay persiana.
+const CULTIVOS = leerJson("profertil", "productos", "fuente", "vistas.json").filter((v) => v.tipo === "cultivo").map((v) => v.ruta.split("/")[1]);
 // Los ejes con páginas internas (/profertil/<eje>/<pagina>/). Se leen del texto del contenido y no con import: contenido.mjs
 // importa datos.mjs, que importa este archivo, y el ciclo dejaría leerJson sin definir.
 const EJES = [...new Set([...leer("src", "lib", "paginas-eje", "contenido.mjs").matchAll(/\beje: "([a-z-]+)"/g)].map((m) => m[1]))];
@@ -72,7 +74,7 @@ export function transicion(variante) {
   const d = `transicion/${variante}`;
   return {
     css: compartido(`${d}/transicion.css`) + "\n" + TR_ANIM,
-    cabeza: compartido(`${d}/transicion-cabeza.js`) + "\n" + armar(compartido("transicion/secciones.js"), { __LINEAS__: LINEAS.join("|"), __EJES__: EJES.join("|") }),
+    cabeza: compartido(`${d}/transicion-cabeza.js`) + "\n" + armar(compartido("transicion/secciones.js"), { __LINEAS__: LINEAS.join("|"), __EJES__: EJES.join("|"), __CULTIVOS__: CULTIVOS.join("|") }),
     js: armar(compartido(`${d}/transicion.js`), { __PAGINAS__: PAGINAS }),
     velo: '<div class="pf-tr-velo" id="pf-tr-velo" aria-hidden="true"><svg class="pf-tr-logo" viewBox="0 0 1458 1021"><use href="#pf-logo-blanco"/></svg>'
       + LOGO_ANIMADO + "</div>\n",
