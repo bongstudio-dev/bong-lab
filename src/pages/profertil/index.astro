@@ -18,7 +18,7 @@ for (const p of PORTADAS) portada[p.seccion] = "portada-eje/" + p.id + "/";
 
 // Deja las páginas con prototipo; un grupo sin página propia sube sus hijos. Una solapa de la página de su padre sobra.
 // Páginas con prototipo que no se muestran acá (ni en la fila ni en la barra de avance).
-const FUERA = new Set(["pagina-eje/produccion/", "pagina-eje/compliance/"]);
+const FUERA = new Set(["pagina-eje/produccion/", "pagina-eje/compliance/", "pagina-eje/visitas-a-planta/"]);
 const ramas = (items: any[] = [], padre = ""): Nodo[] => items.flatMap((x) => {
   const h = ramas(x.h, x.r);
   if (!x.r || FUERA.has(x.r)) return h;
