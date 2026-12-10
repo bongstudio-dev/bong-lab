@@ -66,6 +66,9 @@
 :root[data-historia="linea"] .pq-bloque--secuencia:has(> .pq-hitos) + .pq-bloque { position: relative; z-index: 4; background: var(--bg);
   --hist-alto: 64svh; --hist-canto: calc(var(--pq-t-cifra-chica) + 40 * var(--u)); --hist-mt: calc(32 * var(--u)); --hist-txt: calc(2 * var(--pq-t-frase-2) * var(--pq-interlinea-frase));
   margin-top: calc(var(--pq-aire) - (var(--hist-alto) - var(--hist-canto) - var(--hist-mt) - var(--hist-txt))); }
+/* Esa sección ya sube sobre el fondo del último año: no lleva el relleno de fondo hacia arriba que tienen las secciones
+   después de Se apila (filas.css). Si no, el relleno tapaba el último renglón del texto del año. */
+:root[data-historia="linea"] .pq-bloque--secuencia:has(> .pq-hitos) + .pq-bloque::before { content: none; }
 @media (max-width: 760px) {
   :root[data-historia="linea"] .pq-bloque--secuencia:has(> .pq-hitos) + .pq-bloque { --hist-alto: 46svh; --hist-canto: 60px; --hist-mt: 20px; --hist-txt: calc(3 * var(--pq-t-frase-2) * var(--pq-interlinea-frase)); }
 }
