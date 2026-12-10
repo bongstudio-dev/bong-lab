@@ -3,8 +3,9 @@
 // El contenido está en src/lib/paginas-eje/contenido.mjs y la plantilla en src/paginas/pagina-eje/.
 import Plantilla from "../../../paginas/pagina-eje/Plantilla.astro";
 import { PAGINAS_EJE } from "../../../lib/paginas-eje/contenido.mjs";
+import { sinMapa } from "../../../lib/paginas-eje/sin-mapa.mjs";
 export function getStaticPaths() {
-  return PAGINAS_EJE.map((p) => ({ params: { pagina: p.id }, props: { p } }));
+  return PAGINAS_EJE.map((p) => ({ params: { pagina: p.id }, props: { p: sinMapa(p) } }));
 }
 ---
 <Plantilla p={Astro.props.p} />
