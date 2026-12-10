@@ -84,8 +84,9 @@ const url = new URL(Astro.url.pathname, Astro.site);
       // Cuando se va el bloque azul, la sección siguiente sube encima y lo de adentro del azul se achica atrás (Transiciones
       // de sección, Se apila, sin sombra). ?sin-apila: la variante anterior, sin transición.
       if (!/[?&]sin-apila\b/.test(location.search)) document.documentElement.dataset.salida = "apila";
-      // Valores, en prueba: ?valores=palabras, enciende, fotos o fotos-scroll (sin nada, filas).
-      document.documentElement.dataset.valores = (location.search.match(/[?&]valores=(palabras|enciende|fotos-scroll|fotos)\b/) || [0, "filas"])[1];
+      // Valores: sin nada, numeros (palabra y número grandes en la misma fila). En prueba: ?valores=filas, palabras,
+      // enciende, fotos o fotos-scroll.
+      document.documentElement.dataset.valores = (location.search.match(/[?&]valores=(filas|palabras|enciende|fotos-scroll|fotos)\b/) || [0, "numeros"])[1];
       // Lugares, en prueba: ?lugares=mapa, la lista compacta con el lugar del mapa (sin nada, la pila).
       if (/[?&]lugares=mapa\b/.test(location.search)) document.documentElement.dataset.lugares = "mapa";
       // ?solapa: cards solapadas, en prueba (ver "Solapadas" en el CSS).

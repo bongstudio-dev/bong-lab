@@ -22,7 +22,7 @@
      Entre bloques: una idea por pantalla (13,9 vw, 200 a 1440, con piso de 96). La hoja deja aire arriba y abajo de la
      apertura y al final, antes del pie. */
   --pq-aire: max(96px, 13.9vw);
-  --pq-aire-apertura: calc(68 * var(--u));
+  --pq-aire-apertura: calc(44 * var(--u));
   --pq-aire-apertura-fin: calc(172 * var(--u));
   --pq-aire-hoja-fin: calc(160 * var(--u));
   /* Cuánto sube la hoja sobre el hero. */

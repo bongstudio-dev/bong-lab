@@ -33,6 +33,8 @@
 @media (max-width: 760px) {
   .pq-cifras { row-gap: 24px; }
   .pq-cifra { grid-template-columns: minmax(0, 1fr); row-gap: 12px; padding-block: 20px 36px; }
+  /* En celular el filete va abajo de cada cifra: el titular fijo ya lleva el suyo y arriba quedaban dos líneas juntas. */
+  .pq-cifra::before { top: auto; bottom: 0; }
   .pq-cifra__n, .pq-cifra__txt { grid-column: 1; }
   @keyframes pq-cifra-llega { from { translate: 48px 0; } }
 }

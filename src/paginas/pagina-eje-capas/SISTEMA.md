@@ -98,7 +98,7 @@ escala.
 ## Aire
 
 - `--pq-aire`: entre bloques, una idea por pantalla. 13,9 vw (200 a 1440) con piso de 96; 96 en celular.
-- `--pq-aire-apertura` y `--pq-aire-apertura-fin`: arriba y abajo de la apertura (68 y 172; 40 y 96 en celular).
+- `--pq-aire-apertura` y `--pq-aire-apertura-fin`: arriba y abajo de la apertura (44 y 172; 40 y 96 en celular).
 - `--pq-aire-hoja-fin`: al final de la hoja, antes del pie (160). Si la página termina con el cierre, no va.
 - `--pq-hoja-sube`: cuánto sube la hoja sobre el hero (80).
 - Las distancias internas de un componente se escriben en `--u` (`calc(12 * var(--u))`), así escalan con el resto.
@@ -207,10 +207,10 @@ Lo que tiene que cumplir:
 | `filas` | `items: [{ t, p, f }]` | el bloque azul: foto y texto, alternando | foto fija que se desliza, texto que pasa, Se apila al irse |
 | `secuencia/anios` | `items: [{ n, p, tipo?, icono? }]` | la historia: línea de tiempo a pantalla completa | pila de años con cabeceras como índice |
 | `secuencia/pasos` | `items: [{ t, p }]` | un riel vertical de punto a punto; número en la col 2, paso en la 3 y la 4 | titular fijo, riel que se llena, punto y número que se encienden a mitad de pantalla |
-| `valores` | `items`, `linea` | palabras grandes (variantes en prueba) | según la variante |
-| `cifras` | `items: [{ n, t, fuente? }]` | una cifra por fila sobre un filete del color del eje: número en las cols 2 y 3, texto en la 4 | titular fijo, filete que se dibuja, número que llega más lento que su texto |
+| `valores` | `items`, `linea` | una fila por valor con filete: palabra a la izquierda y su número a la derecha, del mismo tamaño (otras variantes en prueba con `?valores=`) | titular fijo, la fila que cruza la mitad de la pantalla se enciende |
+| `cifras` | `items: [{ n, t, fuente? }]` | una cifra por fila sobre un filete del color del eje: número en las cols 2 y 3, texto en la 4; en celular el filete va abajo (el titular ya lleva el suyo) | titular fijo, filete que se dibuja, número que llega más lento que su texto |
 | `fichas/personas` | `items: [{ t, s, f? }]` | tarjetas con retrato, de a cuatro | tarjetas que suben escalonadas, retrato en su marco |
-| `fichas/contactos` | `linea?`, `items: [{ s, t, href, externo?, mas? }]` | la línea en las cols 3 y 4; una fila por canal: rótulo en la col 2, dato grande con enlace en la 3 y la 4 | titular fijo, filas que suben escalonadas |
+| `fichas/contactos` | `linea?`, `items: [{ s, t, href, externo?, mas? }]` | la línea en las cols 3 y 4, datos y línea en tamaño de texto de lectura; una fila por canal: rótulo en la col 2, dato grande con enlace en la 3 y la 4 | titular fijo, filas que suben escalonadas |
 | `fichas/lugares` | `items: [{ t, s, c?, d?, tel?, href? }]` | pila de fichas: cabecera (qué es y nombre) y cuerpo (dirección, teléfono, capacidad). Variante `?lugares=mapa`: mapa al lado y todas las fichas a la vista, en letra chica y sin pila | pila con cabeceras como índice, la que llega se enciende |
 | `desplegables` | `items: [{ t, p, i? }]` | `<details>` nativo: ícono (`i`, de `src/lib/iconos-eje/`) o número, tema y signo más; con ícono, el tema y el texto van pegados al ícono; sin ícono, el texto en las cols 3 y 4. El filete de abajo es una fila aparte | titular fijo, filas que suben; abrir es una transición de alto a auto sin medir. En Safari (sin `interpolate-size`) lo anima el JS de la plantilla: transform y recorte, nunca el alto, y la lista deja de atarse al scroll al primer toque |
 | `docs` | `items: [{ t, u? }]` | una hoja por documento, de a tres; sin `u` no es enlace y queda punteada (`data-sin-archivo`) | titular fijo, hojas que suben de izquierda a derecha |
@@ -227,6 +227,8 @@ Lo que tiene que cumplir:
 
 - `--pq-t-cifra-grande` (120 a 1440, 72 en celular): los números de `cifras`.
 - `pq-prende` y `pq-apaga` (`sistema/base.css`): encender y apagar en las pilas (historia y lugares).
+- Después del bloque azul con Se apila, todo bloque va encima del azul y con fondo, también en el aire entre bloques
+  (`filas.css`): si la sección que lo tapa es más corta que una pantalla, el azul sigue quieto abajo y asomaba.
 - La corrección de aire del bloque que sigue a la historia mira solo la historia (`.pq-bloque--secuencia:has(> .pq-hitos)`):
   un bloque que sigue a `secuencia/pasos` tiene el aire de siempre.
 - En celular, si el titular fijo ya lleva su filete, la primera fila de una lista con filetes no repite el suyo

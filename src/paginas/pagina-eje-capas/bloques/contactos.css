@@ -3,7 +3,9 @@
    avanza al pasar el mouse. Planos: el titular queda fijo y cada fila sube entera, atada al scroll y escalonada, más
    lenta que la página. --- */
 .pq-contactos { row-gap: calc(56 * var(--u)); }
-.pq-contactos__linea { grid-column: var(--pq-col-frase); margin: 0; max-width: 20em; font: 400 var(--pq-t-frase)/var(--pq-interlinea-frase) var(--f-body);
+/* La línea y los datos van del tamaño de los textos de lectura (--pq-t-texto), no de frase: con todo en tamaño de frase
+   la sección no tenía jerarquía. */
+.pq-contactos__linea { grid-column: var(--pq-col-frase); margin: 0; max-width: 24em; font: 400 var(--pq-t-texto)/1.33 var(--f-body);
   letter-spacing: var(--pq-tracking-frase); color: var(--ink); text-wrap: pretty; }
 /* El titular queda fijo a la altura de la línea; la lista arranca en la fila siguiente. */
 .pq-contactos > .pq-fijo { grid-row: 1 / span 2; }
@@ -16,7 +18,7 @@
 .pq-contacto__s { font: 600 var(--pq-t-rotulo)/1 var(--f-body); letter-spacing: var(--pq-tracking-rotulo); text-transform: uppercase; color: var(--pe-1); }
 .pq-contacto__datos { grid-column: 2 / 4; display: grid; row-gap: calc(8 * var(--u)); }
 .pq-contacto__t { display: inline-flex; align-items: baseline; gap: calc(16 * var(--u)); justify-self: start; max-width: 100%;
-  font: 500 var(--pq-t-frase)/1.1 var(--f-display); letter-spacing: var(--pq-tracking-titular); color: var(--pe-1); text-decoration: none; overflow-wrap: anywhere;
+  font: 500 var(--pq-t-texto)/1.1 var(--f-display); letter-spacing: var(--pq-tracking-titular); color: var(--pe-1); text-decoration: none; overflow-wrap: anywhere;
   transition: color var(--pq-dur-pega) var(--pq-curva-pega); }
 .pq-contacto__t svg { flex: none; width: .62em; height: .62em; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
   transition: translate var(--pq-dur-pega) var(--pq-curva-pega); }
@@ -48,6 +50,6 @@
   .pq-contactos { row-gap: 24px; }
   .pq-contacto__grupo { grid-template-columns: minmax(0, 1fr); row-gap: 10px; padding-block: 20px; }
   .pq-contacto__datos { grid-column: 1; }
-  .pq-contacto__t { font-size: var(--pq-t-frase-2); gap: 10px; }
+  .pq-contacto__t { gap: 10px; }
   .pq-contactos__lista { --sube: 40px; }
 }

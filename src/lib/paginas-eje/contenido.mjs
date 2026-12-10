@@ -16,6 +16,8 @@ export const COLORES = {
 };
 
 const conducta = PROVEEDORES.find((d) => d.id === "proveedores-codigo-de-conducta-etica");
+// Los PDF de Compliance, tal como están publicados en la página de Compliance del sitio actual.
+const WP = "https://www.profertil.com.ar/wp-content/uploads/";
 
 export const PAGINAS_EJE = [
   {
@@ -58,13 +60,13 @@ export const PAGINAS_EJE = [
         { t: "Prevención de fraude y corrupción", i: "fraude", p: "No toleramos sobornos ni fraudes. Los prevenimos con capacitaciones, evaluación de riesgos y auditorías internas." },
         { t: "Prevención de lavado de activos", i: "lavado", p: "Permite identificar actividades sospechosas y conocer mejor a los clientes, proveedores y entidades con los que operamos." }] },
       { tipo: "docs", id: "documentos", titulo: "Documentos", items: [
-        { t: "Código de Conducta Ética" },
+        { t: "Código de Conducta Ética", u: WP + "2026/09/CODIGO-DE-CONDUCTA-ETICA-Junio-2023.pdf" },
         { t: "Código de Conducta Ética para Terceros", u: conducta?.u },
-        { t: "Declaración de adhesión al Código para Terceros" },
-        { t: "Política de Integridad para Terceros" },
-        { t: "Declaración de conflicto de interés para terceros" },
-        { t: "Política de Propiedad y Responsabilidad" },
-        { t: "Política de Derechos Humanos" }] },
+        { t: "Declaración de adhesión al Código para Terceros", u: WP + "2021/05/Declaracion-Adhesion-al-Codigo-de-Conducta-Etica-para-Terceros.pdf" },
+        { t: "Política de Integridad para Terceros", u: WP + "2020/08/Politica-de-Integridad-para-terceros-de-Profertil.pdf" },
+        { t: "Declaración de conflicto de interés para terceros", u: WP + "2020/08/Declaracion-Conflicto-de-Intereses-para-Terceros-Profertil.pdf" },
+        { t: "Política de Propiedad y Responsabilidad", u: WP + "2023/04/Politica-de-Propiedad-y-Responsabilidad.pdf" },
+        { t: "Política de Derechos Humanos", u: WP + "2026/09/Politicas-DDHH-2026-V2.pdf" }] },
     ],
     cierre: null,
   },

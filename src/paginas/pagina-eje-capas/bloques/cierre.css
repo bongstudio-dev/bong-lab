@@ -60,7 +60,9 @@
   .pq-cierre { view-timeline: --pq-titulo block; --pq-borde: 0px; }
 } }
 @media (max-width: 760px) {
-  .pq-cierre { --cf-alto: 32svh; --cf-ancho: 64vw; }
+  /* Aire abajo de la caja del mazo antes del pie (el pie se monta --pq-radio sobre la hoja): sin esto la última tarjeta
+     quedaba pegada al pie. */
+  .pq-cierre { --cf-alto: 32svh; --cf-ancho: 64vw; padding-bottom: calc(56px + var(--pq-radio)); }
   /* El titular queda fijo debajo de la barra con el fondo de la página, como los de las otras secciones, con su filete
      (seccion.css). El mazo se pega debajo de él (su cuerpo + 16 arriba y abajo). */
   .pq-cierre__t { position: relative; z-index: 3; padding: 16px var(--pq-m); background: var(--bg); }

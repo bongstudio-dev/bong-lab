@@ -1,6 +1,6 @@
 /* --- Valores (Valores.astro): los valores de la marca, solo los nombres. Titular fijo en la columna del título y la
    lista en las de contenido. La palabra activa toma el color del eje y las demás quedan apagadas. Variantes en prueba
-   (data-valores, ?valores=): filas (lo de siempre), palabras, enciende, fotos y fotos-scroll. Todo atado al scroll por
+   (data-valores, ?valores=): numeros (lo de siempre), filas, palabras, enciende, fotos y fotos-scroll. Todo atado al scroll por
    CSS; el JS de la plantilla solo marca el valor activo con el mouse en ?valores=fotos. --- */
 .pq-valores { --apagado: var(--pq-apagado); --valor: var(--pq-t-palabra); }
 .pq-valores__linea { grid-column: var(--pq-col-contenido); margin: 0 0 calc(48 * var(--u)); max-width: 24em; font: 400 var(--pq-t-texto)/1.33 var(--f-body); color: var(--ink); text-wrap: pretty; }
@@ -11,10 +11,17 @@
 @keyframes pq-valor-luz { 0%, 100% { color: var(--apagado); } 35%, 65% { color: var(--pe-1); } }
 @keyframes pq-valor-prende { from { color: var(--apagado); } }
 
-/* Filas (la de siempre): filas numeradas con filete; se enciende la que cruza la mitad de la pantalla. */
+/* Filas (?valores=filas): filas numeradas con filete; se enciende la que cruza la mitad de la pantalla. */
 :root[data-valores="filas"] .pq-valor { display: grid; grid-template-columns: 24.5% minmax(0, 1fr); align-items: baseline; padding-block: calc(20 * var(--u));
   border-top: 1px solid var(--pq-filete); }
 :root[data-valores="filas"] .pq-valor:last-child { border-bottom: 1px solid var(--pq-filete); }
+
+/* Números (lo de siempre): una fila por valor con filete, la palabra a la izquierda y su número a la derecha, los dos del
+   mismo tamaño y en la misma base. Se enciende la fila que cruza la mitad de la pantalla (la misma luz que filas). */
+:root[data-valores="numeros"] .pq-valor { display: flex; align-items: baseline; justify-content: space-between; gap: var(--pq-g);
+  padding-block: calc(20 * var(--u)); border-top: 1px solid var(--pq-filete); }
+:root[data-valores="numeros"] .pq-valor:last-child { border-bottom: 1px solid var(--pq-filete); }
+:root[data-valores="numeros"] .pq-valor__num { order: 1; font: 500 var(--valor)/1 var(--f-display); letter-spacing: var(--pq-tracking-display); }
 
 /* Palabras: la sección queda quieta (la lista se pega debajo de la barra) y el scroll enciende una palabra por vez,
    en partes iguales del recorrido: --paso de scroll por valor. */
@@ -144,7 +151,7 @@
   :root[data-valores="fotos-scroll"] .pq-valor__foto img { animation: pq-vf-foto linear both; animation-timeline: --pq-vf;
     animation-range: contain calc((var(--n) - .4) * 100% / var(--total)) contain calc((var(--n) + 1.4) * 100% / var(--total)); }
   /* Encendida mientras la fila cruza la mitad de la pantalla (una sola a la vez). */
-  :root[data-valores="filas"] .pq-valor { animation: pq-valor-luz linear both; animation-timeline: view(); animation-range: cover 40svh cover 62svh; }
+  :root[data-valores="filas"] .pq-valor, :root[data-valores="numeros"] .pq-valor { animation: pq-valor-luz linear both; animation-timeline: view(); animation-range: cover 40svh cover 62svh; }
   /* El recorrido es una fila más de la grilla, debajo de la lista: la lista y el título la abarcan y se quedan pegados
      mientras pasa (en celular, la lista debajo del título fijo). */
   :root[data-valores="palabras"] .pq-valores { view-timeline: --pq-valores block, --pq-titulo block;
@@ -170,9 +177,9 @@
      (.pq-grilla > *) no alcanza: sin esto la lista sigue en las columnas 2 a 4 y la grilla arma cuatro columnas. */
   .pq-valores__fijo > * { grid-column: 1 !important; }
   .pq-valores__linea { margin-bottom: 24px; }
-  :root[data-valores="filas"] .pq-valor { padding-block: 14px; }
+  :root[data-valores="filas"] .pq-valor, :root[data-valores="numeros"] .pq-valor { padding-block: 14px; }
   /* El titular fijo ya lleva su filete: la primera fila no repite el suyo. */
-  :root[data-valores="filas"] .pq-valor:first-child { border-top: 0; }
+  :root[data-valores="filas"] .pq-valor:first-child, :root[data-valores="numeros"] .pq-valor:first-child { border-top: 0; }
   :root[data-valores="enciende"] .pq-valores { --valor: 32px; }
   /* En celular los valores van grandes, uno por renglón, con la foto más grande: "Profesionalismo" con su foto
      abierta entra en el ancho (unos 8em). La frase, del tamaño del texto de los años. */

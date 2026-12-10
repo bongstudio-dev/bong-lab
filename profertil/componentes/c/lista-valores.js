@@ -15,7 +15,7 @@
     id: "lista-valores", nombre: "Lista de valores", grupo: "Listas", alto: 680,
     bajada: "Palabras grandes en lista: la activa se enciende, al costado su texto y una marca que dice dónde estás.",
     nota: "Scrolleá dentro del escenario. Los valores y sus textos son de ejemplo.",
-    variantes: [["palabras", "Palabras fijas", "La sección queda quieta; el scroll enciende una palabra por vez y cambia el texto del costado."], ["filas", "Filas que se abren", "Filas numeradas: la que cruza el centro se enciende y abre su texto."], ["columna", "Índice al costado", "Índice chico fijo a la izquierda con una marca; a la derecha, un bloque largo por valor."]],
+    variantes: [["numeros", "Palabra y número", "Una fila por valor: la palabra a la izquierda y su número a la derecha, del mismo tamaño. Se enciende la que cruza la mitad de la pantalla."], ["palabras", "Palabras fijas", "La sección queda quieta; el scroll enciende una palabra por vez y cambia el texto del costado."], ["filas", "Filas que se abren", "Filas numeradas: la que cruza el centro se enciende y abre su texto."], ["columna", "Índice al costado", "Índice chico fijo a la izquierda con una marca; a la derecha, un bloque largo por valor."]],
     tamano: "ancha", previa: .28,
     claves: ["Siempre hay una sola activa; las demás quedan al 15% de opacidad.", "La marca de posición dice cuánto falta de la lista: en Palabras fijas es una montañita en la regla de la izquierda, que avanza con el scroll; en mobile la regla va a la mitad de tamaño.", "Palabras fijas reparte el tramo en partes iguales: 70vh de scroll por valor.", "El tamaño de la palabra es el de una pantalla de 1440 y baja en proporción al ancho: nunca se corta.", "En Filas e Índice, la activa es la que cruza la mitad de la pantalla.", "En el índice, tocar un nombre lleva a su bloque."],
     accesibilidad: "Es una lista ordenada con su texto real; la activa se marca solo con opacidad. Con movimiento reducido no hay transiciones.",
@@ -63,6 +63,14 @@
         ".pf-lv__barra { position: absolute; left: clamp(20px, 3.4vw, 48px); top: 0; bottom: 0; width: 2px; background: color-mix(in srgb, var(--ink) 10%, transparent); }",
         ".pf-lv__barra::after { content: \"\"; position: absolute; inset: 0 0 auto; height: calc(var(--p, 0) * 100%); background: var(--acento); }",
         "",
+        "/* Palabra y número: filas con filete, la palabra a la izquierda y el número a la derecha en la misma base y del mismo tamaño. */",
+        ".pf-lv__nums { list-style: none; margin: 0; padding: 0 clamp(20px, 5vw, 64px); }",
+        ".pf-lv__num-fila { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: calc(20 * var(--k)) 0; border-top: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); }",
+        ".pf-lv__num-fila:last-child { border-bottom: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); }",
+        ".pf-lv__num-fila .pf-lv__palabra, .pf-lv__num-fila .pf-lv__n { font: 500 calc(var(--tam) * var(--k) * .75)/1 var(--f-display); letter-spacing: -.04em; color: var(--acento); opacity: var(--apagado); transition: opacity .5s var(--curva); }",
+        ".pf-lv__n { font-variant-numeric: tabular-nums; }",
+        ".pf-lv__num-fila.pf-activa .pf-lv__palabra, .pf-lv__num-fila.pf-activa .pf-lv__n { opacity: 1; }",
+        "",
         "/* Índice al costado: la lista chica queda fija a la izquierda y una marca señala la activa. */",
         ".pf-lv__dos { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(0, 2.4fr); gap: 48px; padding: 0 clamp(20px, 5vw, 64px); }",
         ".pf-lv__indice { position: sticky; top: 0; height: 100vh; display: flex; align-items: center; }",
@@ -95,6 +103,10 @@
           '      <ol>' + VALORES.map(function (x, i) { return '<li class="pf-lv__palabra' + (i ? '' : ' pf-activa') + '">' + x[0] + '</li>'; }).join("") + '</ol>\n' +
           '      <div class="pf-lv__textos">' + VALORES.map(function (x, i) { return '<p' + (i ? '' : ' class="pf-activa"') + '>' + x[1] + '</p>'; }).join("") + '</div>\n' +
           '    </div>\n  </div>\n';
+      } else if (v === "numeros") {
+        h += '  <ol class="pf-lv__nums">\n' + VALORES.map(function (x, i) {
+          return '    <li class="pf-lv__num-fila"><span class="pf-lv__palabra">' + x[0] + '</span><span class="pf-lv__n" aria-hidden="true">0' + (i + 1) + '</span></li>';
+        }).join("\n") + '\n  </ol>\n';
       } else if (v === "filas") {
         h += '  <ol class="pf-lv__filas">\n    <span class="pf-lv__barra" aria-hidden="true"></span>\n' + VALORES.map(function (x, i) {
           return '    <li class="pf-lv__fila"><span class="pf-lv__num">0' + (i + 1) + '</span><span class="pf-lv__palabra">' + x[0] + '</span><div class="pf-lv__abre"><p>' + x[1] + '</p></div></li>';
@@ -112,6 +124,13 @@
         "(function () {",
         "  var raiz = document.querySelector('.pf-lv');",
         "  function marcar(lista, i) { lista.forEach(function (e, j) { e.classList.toggle('pf-activa', i === j); }); }",
+        "  var nums = raiz.querySelector('.pf-lv__nums');",
+        "  if (nums) {",
+        "    // Palabra y número: se enciende la fila que cruza la mitad de la pantalla.",
+        "    var ns = [].slice.call(nums.children);",
+        "    var io3 = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) marcar(ns, ns.indexOf(e.target)); }); }, { rootMargin: '-45% 0px -55% 0px' });",
+        "    ns.forEach(function (f) { io3.observe(f); }); marcar(ns, 0);",
+        "  }",
         "  var pin = raiz.querySelector('.pf-lv__pin'), filas = raiz.querySelector('.pf-lv__filas'), dos = raiz.querySelector('.pf-lv__dos');",
         "  if (pin) {",
         "    // Palabras fijas: el avance dentro de la sección decide qué palabra se enciende.",
