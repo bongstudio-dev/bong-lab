@@ -26,10 +26,11 @@
 .pq-mapa__punto.pq-mapa--activo .pq-mapa__centro { fill: var(--punto); scale: 1.2; }
 .pq-mapa__punto.pq-mapa--activo .pq-mapa__halo { opacity: .16; scale: 1; }
 
-/* El nombre al lado del punto, sobre el fondo para que no lo corten los límites de provincia. */
-.pq-mapa__rotulo { position: absolute; z-index: 1; translate: calc(18 * var(--u)) -50%; padding: calc(3 * var(--u)) calc(7 * var(--u));
-  border-radius: calc(5 * var(--u)); background: var(--bg); white-space: nowrap; pointer-events: none;
-  font: 600 var(--pq-t-rotulo)/1.2 var(--f-body); letter-spacing: var(--pq-tracking-rotulo); text-transform: uppercase; color: var(--pe-1);
+/* El nombre al lado del punto: una pastilla del color del eje con el texto en tiza (como las cards del bloque azul), así
+   se lee sobre cualquier provincia y no la cortan los límites. */
+.pq-mapa__rotulo { position: absolute; z-index: 1; translate: calc(18 * var(--u)) -50%; padding: calc(5 * var(--u)) calc(9 * var(--u)) calc(4 * var(--u));
+  border-radius: calc(5 * var(--u)); background: var(--pe-1); white-space: nowrap; pointer-events: none;
+  font: 600 var(--pq-t-rotulo)/1.2 var(--f-body); letter-spacing: var(--pq-tracking-rotulo); text-transform: uppercase; color: var(--tiza);
   opacity: 0; transition: opacity var(--pq-dur-pega) var(--pq-curva-pega); }
 .pq-mapa__rotulo--izq { translate: calc(-100% - 18 * var(--u)) -50%; }
 .pq-mapa__rotulo:is(.pq-mapa--activo, .pq-mapa--encima) { opacity: 1; }
