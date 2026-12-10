@@ -35,11 +35,11 @@ export const PORTADAS = [
       { foto: "integridad", forma: "escudo", foco: "45% 50%", t: "Reglas claras y a la vista", p: "El Programa de Integridad reúne el Código de Conducta Ética y las políticas que guían nuestras decisiones. Si ves algo que no corresponde, tenés una línea ética externa y anónima para contarlo." },
     ],
     cierre: { frase: "Detrás de cada grano hay una planta y mucha gente. Conocé quiénes somos, cómo producimos y hasta dónde llegamos.", columnas: [
-      { forma: "trigo", foto: "quienes-somos", t: "Quiénes somos" },
-      { forma: "industria", foto: "produccion", t: "Producción" },
-      { forma: "capas", foto: "logistica", t: "Ubicación y logística" },
-      { forma: "flor", foto: "personas", t: "Personas, Cultura y Tecnología" },
-      { forma: "escudo", foto: "compliance", t: "Compliance" },
+      { forma: "trigo", foto: "quienes-somos", t: "Quiénes somos", r: "empresa/quienes-somos/", b: "Conocernos" },
+      { forma: "industria", foto: "produccion", t: "Producción", r: "empresa/produccion/", b: "Ver cómo producimos" },
+      { forma: "capas", foto: "logistica", t: "Ubicación y logística", r: "empresa/ubicacion-y-logistica/", b: "Ver dónde estamos" },
+      { forma: "flor", foto: "personas", t: "Personas, Cultura y Tecnología", r: "empresa/personas-cultura-y-tecnologia/", b: "Conocer al equipo" },
+      { forma: "escudo", foto: "compliance", t: "Compliance", r: "empresa/compliance/", b: "Ver el programa" },
     ] },
   },
   {
