@@ -146,6 +146,21 @@ const pct = (v, total) => ((v / total) * 100).toFixed(2) + "%";
     abrir(primero, false);
     celular.addEventListener("change", () => (celular.matches ? ordenar(primero) : desordenar()));
 
+    // Que ningún nombre quede debajo de una flecha: si al costado del punto choca, se prueba abajo y después arriba.
+    const flechas = [...sec.querySelectorAll<HTMLElement>(".pq-mapa__paso")];
+    const choca = (el: HTMLElement) => {
+      const a = el.getBoundingClientRect();
+      return flechas.some((f) => { const c = f.getBoundingClientRect(); return a.right > c.left && a.left < c.right && a.bottom > c.top && a.top < c.bottom; });
+    };
+    const acomodar = () => rotulos.forEach((r) => {
+      r.classList.remove("pq-mapa__rotulo--abajo", "pq-mapa__rotulo--arriba");
+      if (!celular.matches || !choca(r)) return;
+      r.classList.add("pq-mapa__rotulo--abajo");
+      if (choca(r)) r.classList.replace("pq-mapa__rotulo--abajo", "pq-mapa__rotulo--arriba");
+    });
+    acomodar();
+    new ResizeObserver(acomodar).observe(mapa);
+
     // Las flechas a los costados del mapa: el lugar anterior o el siguiente en la vuelta.
     sec.querySelectorAll<HTMLButtonElement>(".pq-mapa__paso").forEach((b) => b.addEventListener("click", (e) => {
       e.stopPropagation(); // que no lo tome el toque sobre el mapa

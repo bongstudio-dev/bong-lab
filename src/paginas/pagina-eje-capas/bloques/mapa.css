@@ -127,4 +127,7 @@
   .pq-mapa__boton { padding-block: 14px; row-gap: 4px; }
   .pq-mapa__rotulo { translate: 14px -50%; }
   .pq-mapa__rotulo--izq { translate: calc(-100% - 14px) -50%; }
+  /* Si al costado del punto el nombre choca con una flecha, va centrado abajo (o arriba) del punto (lo decide el script). */
+  .pq-mapa__rotulo.pq-mapa__rotulo--abajo { translate: -50% 16px; }
+  .pq-mapa__rotulo.pq-mapa__rotulo--arriba { translate: -50% calc(-100% - 16px); }
 }
