@@ -42,6 +42,14 @@ const pct = (v, total) => ((v / total) * 100).toFixed(2) + "%";
     {lugares.map((x) => (
       <span class={"pq-mapa__rotulo" + (izq(x) ? " pq-mapa__rotulo--izq" : "")} data-n={x.n} style={`left: ${pct(x.x, ANCHO)}; top: ${pct(x.y, ALTO)}`} aria-hidden="true">{x.t}</span>
     ))}
+    {/* Celular: pasar de un lugar al otro sin bajar a la lista. El lugar marcado queda primero en la lista y los demás
+        siguen debajo en el mismo orden, como una vuelta (ver el script). */}
+    <button class="pq-mapa__paso pq-mapa__paso--ant" type="button" data-paso="-1" aria-label="Lugar anterior">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 12H7M11 8l-4 4 4 4" /></svg>
+    </button>
+    <button class="pq-mapa__paso pq-mapa__paso--sig" type="button" data-paso="1" aria-label="Lugar siguiente">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12h10M13 8l4 4-4 4" /></svg>
+    </button>
   </div>
   <ol class="pq-mapa__lista">
     {lugares.map((x) => (
@@ -86,21 +94,63 @@ const pct = (v, total) => ((v / total) * 100).toFixed(2) + "%";
       const p = n === null ? null : prov(n);
       provs.forEach((el) => el.classList.toggle(clase, el.dataset.prov === p));
     };
+    // Celular: la lista es una vuelta que empieza en el lugar marcado (el orden se corre con order de CSS, el HTML no
+    // cambia). Al correrse, las filas viajan a su lugar nuevo enteras; la que da la vuelta (de arriba al final o del
+    // final arriba) no cruza la lista: aparece en su lugar.
+    const N = lugares.length;
+    const celular = matchMedia("(max-width: 760px)");
+    const quieto = matchMedia("(prefers-reduced-motion: reduce)");
+    let primero = 0, ultimo = 0;
+    const ordenar = (n: number) => lugares.forEach((li, i) => { const o = (i - n + N) % N; li.style.order = String(o); li.dataset.orden = String(o); });
+    const desordenar = () => lugares.forEach((li) => { li.style.removeProperty("order"); delete li.dataset.orden; });
+
     const abrir = (n: number | null, toque = true) => {
       // Desde el primer toque las filas quedan quietas y a la vista: si siguieran atadas al scroll, al abrir una las de
       // abajo cambian de lugar en la pantalla, recalculan su subida y quedan corridas (huecos, filetes partidos).
       // Y lo que sigue a la lista no deshace su entrada cuando el lugar abierto lo empuja (ver SISTEMA.md, Movimiento).
       if (toque) { lista.classList.add("pq-mapa__lista--usada"); (window as any).pqFijarEntradas?.(lista); }
+      const vuelta = celular.matches && n !== null && n !== primero;
+      const antes = vuelta && toque && !quieto.matches ? lugares.map((li) => li.getBoundingClientRect().top) : null;
+      // Mientras la lista da la vuelta, abrir y cerrar es instantáneo: las filas tienen que medir su lugar final.
+      if (vuelta) lista.classList.add("pq-mapa__lista--vuelta");
       lugares.forEach((li) => {
         const si = li.dataset.n === String(n);
         li.toggleAttribute("data-abierto", si);
         li.querySelector("button")!.setAttribute("aria-expanded", String(si));
       });
       marcar("pq-mapa--activo", n);
+      if (n !== null) ultimo = n;
+      if (!vuelta) return;
+      const corre = (n! - primero + N) % N;           // cuántos lugares sube cada fila
+      const sube = corre <= N / 2;                    // la vuelta corta: hacia arriba o hacia abajo
+      const viejo = lugares.map((li) => +(li.dataset.orden ?? li.dataset.n!));
+      ordenar(n!); primero = n!;
+      if (antes) {
+        const ms = parseFloat(getComputedStyle(sec).getPropertyValue("--pq-dur-pega")) * 1000 * 1.5 || 600;
+        const curva = getComputedStyle(sec).getPropertyValue("--pq-curva-pega").trim() || "ease-out";
+        lugares.forEach((li, i) => {
+          const o = +li.dataset.orden!;
+          const viaja = sube ? o < viejo[i] : o > viejo[i];
+          if (viaja) {
+            const d = antes[i] - li.getBoundingClientRect().top;
+            if (d) li.animate([{ translate: `0 ${d}px` }, { translate: "0 0" }], { duration: ms, easing: curva });
+          } else li.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms, delay: ms * .5, easing: curva, fill: "backwards" });
+        });
+      }
+      requestAnimationFrame(() => lista.classList.remove("pq-mapa__lista--vuelta"));
     };
 
     sec.dataset.js = "";
-    abrir(lugares.findIndex((li) => li.hasAttribute("data-abierto")), false);
+    primero = Math.max(0, lugares.findIndex((li) => li.hasAttribute("data-abierto")));
+    if (celular.matches) ordenar(primero);
+    abrir(primero, false);
+    celular.addEventListener("change", () => (celular.matches ? ordenar(primero) : desordenar()));
+
+    // Las flechas a los costados del mapa: el lugar anterior o el siguiente en la vuelta.
+    sec.querySelectorAll<HTMLButtonElement>(".pq-mapa__paso").forEach((b) => b.addEventListener("click", (e) => {
+      e.stopPropagation(); // que no lo tome el toque sobre el mapa
+      abrir((ultimo + +b.dataset.paso! + N) % N);
+    }));
 
     lugares.forEach((li, n) => {
       li.querySelector("button")!.addEventListener("click", () => abrir(li.hasAttribute("data-abierto") ? null : n));

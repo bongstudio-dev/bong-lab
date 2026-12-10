@@ -35,6 +35,16 @@
 .pq-mapa__rotulo--izq { translate: calc(-100% - 18 * var(--u)) -50%; }
 .pq-mapa__rotulo:is(.pq-mapa--activo, .pq-mapa--encima) { opacity: 1; }
 
+/* Las flechas para pasar de lugar: solo en celular (ver abajo). */
+.pq-mapa__paso { display: none; position: absolute; z-index: 2; top: 50%; translate: 0 -50%; place-items: center; width: 44px; height: 44px;
+  padding: 0; border: 0; border-radius: 50%; background: var(--pe-1); color: var(--tiza); cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: scale var(--pq-dur-pega) var(--pq-curva-pega); }
+.pq-mapa__paso--ant { left: 0; }
+.pq-mapa__paso--sig { right: 0; }
+.pq-mapa__paso:active { scale: .92; }
+.pq-mapa__paso svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pq-mapa__paso:focus-visible { outline: 2px solid var(--pe-1); outline-offset: 3px; }
+
 /* La lista: queda fija al lado del mapa mientras el mapa pasa. */
 .pq-mapa__lista { grid-column: 4; list-style: none; margin: 0; padding: 0; }
 @media (prefers-reduced-motion: no-preference) and (min-height: 480px) { .pq-mapa__lista { position: sticky; top: var(--pq-tope); } }
@@ -106,8 +116,14 @@
   .pq-mapa__centro { stroke-width: 4; }
   /* Más grandes para el dedo, pero sin que se pisen Bahía Blanca y Loma Paraguaya (24 unidades entre centros). */
   .pq-mapa__punto circle.pq-mapa__centro { r: 10.5px; }
+  /* La lista es una vuelta que empieza en el lugar marcado (el script le pone el orden a cada fila). */
+  .pq-mapa__lista { display: flex; flex-direction: column; }
+  .pq-mapa__fin { order: 99; }
+  .pq-mapa__lista--vuelta .pq-mapa__cuerpo { transition: none; }
   /* El titular fijo ya lleva su filete: la primera fila no repite el suyo. */
-  .pq-mapa__lugar:first-child .pq-mapa__cabeza { border-top: 0; }
+  .pq-mapa:not([data-js]) .pq-mapa__lugar:first-child .pq-mapa__cabeza, .pq-mapa__lugar[data-orden="0"] .pq-mapa__cabeza { border-top: 0; }
+  /* Las flechas: redondas, del color del eje, a los costados del mapa. Solo con JS (sin él no hay a qué pasar). */
+  .pq-mapa[data-js] .pq-mapa__paso { display: grid; }
   .pq-mapa__boton { padding-block: 14px; row-gap: 4px; }
   .pq-mapa__rotulo { translate: 14px -50%; }
   .pq-mapa__rotulo--izq { translate: calc(-100% - 14px) -50%; }
