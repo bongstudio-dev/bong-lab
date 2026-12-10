@@ -17,6 +17,8 @@ const lugares = b.items.map((x, n) => {
   return { ...x, n, x: +(px + dx).toFixed(1), y: +(py + dy).toFixed(1) };
 });
 const conLugar = new Set(lugares.map((x) => x.prov));
+// El nombre va a la derecha del punto, salvo cerca del borde derecho o si a la derecha hay otro punto pegado (lo taparía).
+const izq = (x) => x.x > ANCHO * .62 || lugares.some((o) => o !== x && o.x > x.x && o.x - x.x < 80 && Math.abs(o.y - x.y) < 30);
 const pct = (v, total) => ((v / total) * 100).toFixed(2) + "%";
 ---
 <Seccion clase="pq-mapa" titulo={b.titulo} id={b.id}>
@@ -38,7 +40,7 @@ const pct = (v, total) => ((v / total) * 100).toFixed(2) + "%";
     </svg>
     {/* El nombre del lugar marcado, al lado de su punto. En HTML y no en el SVG: así usa la letra y el tamaño del sistema. */}
     {lugares.map((x) => (
-      <span class={"pq-mapa__rotulo" + (x.x > ANCHO * .62 ? " pq-mapa__rotulo--izq" : "")} data-n={x.n} style={`left: ${pct(x.x, ANCHO)}; top: ${pct(x.y, ALTO)}`} aria-hidden="true">{x.t}</span>
+      <span class={"pq-mapa__rotulo" + (izq(x) ? " pq-mapa__rotulo--izq" : "")} data-n={x.n} style={`left: ${pct(x.x, ANCHO)}; top: ${pct(x.y, ALTO)}`} aria-hidden="true">{x.t}</span>
     ))}
   </div>
   <ol class="pq-mapa__lista">

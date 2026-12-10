@@ -102,8 +102,9 @@
   .pq-mapa__mapa { grid-column: var(--pq-col-toda); width: min(100%, calc(56svh * 1000 / 1150)); }
   .pq-mapa__lista { grid-column: var(--pq-col-toda); position: static; --sube: 32px; }
   .pq-mapa__prov { stroke-width: 2.6; }
-  .pq-mapa__centro { stroke-width: 5; }
-  .pq-mapa__punto circle.pq-mapa__centro { r: 13px; }
+  .pq-mapa__centro { stroke-width: 4; }
+  /* Más grandes para el dedo, pero sin que se pisen Bahía Blanca y Loma Paraguaya (24 unidades entre centros). */
+  .pq-mapa__punto circle.pq-mapa__centro { r: 10.5px; }
   /* El titular fijo ya lleva su filete: la primera fila no repite el suyo. */
   .pq-mapa__lugar:first-child .pq-mapa__cabeza { border-top: 0; }
   .pq-mapa__boton { padding-block: 14px; row-gap: 4px; }
