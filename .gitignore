@@ -10,3 +10,6 @@ dist/
 # Checkpoints que arma scripts/checkpoints.mjs en el build
 profertil/**/v-*.html
 profertil/**/versiones.html
+
+# Dirección privada del panel de avance (en GitHub va como secreto)
+.env
