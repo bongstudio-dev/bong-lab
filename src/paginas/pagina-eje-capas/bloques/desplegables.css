@@ -28,12 +28,19 @@
 .pq-desplegable__signo path { vector-effect: non-scaling-stroke; }
 /* data-cierra: el JS de Safari cierra con animación y el [open] sigue puesto hasta el final; el signo vuelve al empezar. */
 .pq-desplegable__d[open]:not([data-cierra]) .pq-desplegable__signo { rotate: 45deg; }
-/* El subrayado va en cada palabra (.pq-rv__p) y no en el renglón: las palabras del revelado son piezas aparte y, puesto
-   en el renglón, solo se subrayan los espacios. Solo con mouse: en el iPhone el toque deja el estado pegado. */
-@media (hover: hover) { .pq-desplegable__s:hover .pq-desplegable__t .pq-rv__p { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .14em; } }
+/* Al pasar el mouse, el color del eje se oscurece (como en las portadas de eje), sin subrayado. Solo con mouse: en el
+   iPhone el toque deja el estado pegado. */
+.pq-desplegable__s :is(.pq-desplegable__t, .pq-desplegable__i, .pq-desplegable__signo) { transition: color var(--pq-dur-pega) var(--pq-curva-pega), rotate var(--pq-dur-pega) var(--pq-curva-pega); }
+@media (hover: hover) { .pq-desplegable__s:hover :is(.pq-desplegable__t, .pq-desplegable__i, .pq-desplegable__signo) { color: color-mix(in srgb, var(--pe-1) 72%, var(--ink)); } }
 .pq-desplegable__s:focus-visible { outline: 2px solid var(--pe-1); outline-offset: 4px; border-radius: 4px; }
 .pq-desplegable__cuerpo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--pq-g); padding-bottom: calc(36 * var(--u)); }
 .pq-desplegable__p { grid-column: 2 / 4; margin: 0; max-width: 26em; padding-right: calc(var(--signo) + 32 * var(--u)); font: 400 var(--pq-t-texto)/1.35 var(--f-body); color: var(--ink); text-wrap: pretty; }
+/* Con ícono: el tema va pegado al ícono, no en la columna de la grilla, y el texto de adentro arranca donde el tema. */
+@media (min-width: 761px) {
+  .pq-desplegable__d:has(.pq-desplegable__i) :is(.pq-desplegable__s, .pq-desplegable__cuerpo) {
+    grid-template-columns: calc(36 * var(--u)) minmax(0, 1fr); column-gap: calc(32 * var(--u)); }
+  .pq-desplegable__d:has(.pq-desplegable__i) :is(.pq-desplegable__t, .pq-desplegable__p) { grid-column: 2; }
+}
 /* Al abrir, el texto ya está en pantalla: aparece entero. */
 .pq-desplegable__p { --rv-desde: 0svh; --rv-paso: 0svh; --rv-largo: 1svh; }
 
