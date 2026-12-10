@@ -209,14 +209,34 @@ const url = new URL(Astro.url.pathname, Astro.site);
       // lugar con transform, mientras el texto se destapa con un recorte. Al cerrar, al revés, y recién al final se cierra.
       // Las filas de la lista dejan de estar atadas al scroll desde el primer toque (pq-desplegables__lista--usada): si no,
       // al bajar de golpe recalculan su entrada, el texto de las de abajo se esconde a medias y al final saltan.
+      // Lo que sigue a la lista en la página: sus hermanas y las de cada caja que la contiene (bloques, pie).
+      var siguientes = function (el) {
+        var out = [];
+        for (var n = el; n && n !== document.body; n = n.parentElement)
+          for (var x = n.nextElementSibling; x; x = x.nextElementSibling) if (x.tagName !== "SCRIPT") out.push(x);
+        return out;
+      };
+      // Una entrada atada al scroll depende de dónde está el elemento en pantalla, no de si ya entró: cuando un
+      // desplegable abierto empuja lo de abajo, para el navegador es como volver a subir y la entrada se deshace (el texto
+      // se esconde, las hojas bajan). Por eso, al tocar un desplegable, las entradas de lo que sigue que ya empezaron
+      // quedan terminadas para siempre; las que todavía no asomaron siguen esperando su scroll. Solo las entradas: las
+      // que terminan en el estado natural del elemento (sube, prende, crece...). Las de recorrido continuo (paralaje de
+      // fotos, apagados) siguen atadas. Una entrada nueva tiene que llevar una de estas palabras en el nombre.
+      var ENTRADA = /sube|prende|crece|entra|filete|llega|traza|punto|riel|aleja/;
+      var fijarEntradas = function (lista) {
+        siguientes(lista).forEach(function (x) { x.getAnimations({ subtree: true }).forEach(function (a) {
+          if (!a.timeline || a.timeline === document.timeline || !ENTRADA.test(a.animationName || "")) return;
+          if (a.effect.getComputedTiming().progress > 0) a.cancel();
+        }); });
+      };
+      document.querySelectorAll(".pq-desplegable__s").forEach(function (s) {
+        s.addEventListener("click", function () {
+          var lista = s.closest(".pq-desplegables__lista");
+          lista.classList.add("pq-desplegables__lista--usada");
+          fijarEntradas(lista);
+        });
+      });
       if (!CSS.supports("interpolate-size", "allow-keywords") && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        // Lo que sigue a la lista en la página: sus hermanas y las de cada caja que la contiene (bloques, pie).
-        var siguientes = function (el) {
-          var out = [];
-          for (var n = el; n && n !== document.body; n = n.parentElement)
-            for (var x = n.nextElementSibling; x; x = x.nextElementSibling) if (x.tagName !== "SCRIPT") out.push(x);
-          return out;
-        };
         document.querySelectorAll(".pq-desplegable__d").forEach(function (d) {
           var cuerpo = d.querySelector(".pq-desplegable__cuerpo"), anims = [];
           var lista = d.closest(".pq-desplegables__lista"), li = d.closest("li");

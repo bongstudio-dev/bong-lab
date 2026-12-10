@@ -146,6 +146,20 @@ Tracking: `--pq-tracking-display` (-0,04 em) en tamaños grandes, `--pq-tracking
   se pegan; las pilas (historia, lugares, cierre en celular) se apilan con la mecánica de la Lista apilada. Las
   animaciones `pq-prende` y `pq-apaga` de las pilas (encender el que llega, apagar el anterior) viven en
   `sistema/base.css`: cada pila declara su `--apagado` y sus rangos.
+- **Entradas y alturas que cambian.** Una entrada atada al scroll (algo que sube, prende o crece al asomar) se calcula
+  por dónde está el elemento en pantalla, no por si ya entró. Si algo de arriba cambia de alto con la página ya
+  scrolleada (un desplegable que se abre, un acordeón, una imagen que carga tarde), lo de abajo baja, el navegador lo
+  toma como si se hubiera vuelto a subir y la entrada se deshace: el texto se esconde a medias, las tarjetas bajan y
+  queda un hueco. Pasa en todos los navegadores y en Safari se nota más. Acotar el `animation-range` no lo arregla.
+  Cómo se procede (es lo que hace `fijarEntradas` en el JS de `Plantilla.astro` al tocar un desplegable):
+  - Antes de cambiar el alto, las entradas de lo que sigue que ya empezaron (progreso mayor a 0) se cancelan con
+    `animation.cancel()`: quedan en su estado final y ya no se atan al scroll. Las que todavía no asomaron siguen igual.
+  - Las de recorrido continuo (paralaje de fotos, `pq-apaga`, pilas) no se tocan.
+  - Se reconocen por el nombre del keyframe: tiene que llevar `sube`, `prende`, `crece`, `entra`, `filete`, `llega`,
+    `traza`, `punto`, `riel` o `aleja` (la lista `ENTRADA` del JS). Una entrada nueva con otro nombre no queda fija:
+    renombrarla o sumar la palabra a la lista.
+  - Lo de adentro del bloque que crece se libera entero al primer toque (`pq-desplegables__lista--usada`).
+  Un bloque nuevo que cambie de alto después de cargar tiene que llamar a esto mismo antes del cambio.
 
 ## Piezas
 
@@ -185,6 +199,9 @@ Lo que tiene que cumplir:
 - Dos planos como mínimo, atados al scroll por CSS.
 - Columnas con `--pq-col-*`: si el bloque tiene titular, va con `<Seccion>` y el contenido en `--pq-col-contenido`.
 - Un comportamiento definido en celular (una columna) y con movimiento reducido (todo a la vista).
+- Si cambia de alto después de cargar (abre, despliega, carga algo), fija las entradas de lo que sigue antes del
+  cambio, como los desplegables (ver Movimiento, "Entradas y alturas que cambian"). Las entradas que suma llevan en el
+  nombre del keyframe una de las palabras de `ENTRADA`.
 - Si una página necesita algo propio (fotos, un corte de renglón), va en su entrada de `paginas.mjs`, no en el
   componente.
 
@@ -214,7 +231,7 @@ Lo que tiene que cumplir:
 | `fichas/contactos` | `linea?`, `items: [{ s, t, href, externo?, mas? }]` | la línea en las cols 3 y 4, datos y línea en tamaño de texto de lectura; una fila por canal: rótulo en la col 2, dato grande con enlace en la 3 y la 4 | titular fijo, filas que suben escalonadas |
 | `fichas/lugares` | `items: [{ t, s, c?, d?, tel?, href? }]` | pila de fichas: cabecera (qué es y nombre) y cuerpo (dirección, teléfono, capacidad). Variante `?lugares=mapa`: mapa al lado y todas las fichas a la vista, en letra chica y sin pila | pila con cabeceras como índice, la que llega se enciende |
 | `fichas/mapa` | `items: [{ t, s, geo: [lat, lon], prov, c?, d?, tel?, href?, ajuste? }]` | mapa en las cols 2 y 3 (provincias del centro y el norte, `src/lib/mapa-argentina`, de Natural Earth, dominio público, sin atribución) y los lugares en la 4 como acordeón de un solo abierto: cerrado, qué es y nombre; abierto, capacidad, dirección y teléfono en `--pq-t-dato`. Tocar el mapa abre el lugar más cercano; abrir un lugar tiñe su provincia y marca su punto. Abrir es `grid-template-rows` 0fr a 1fr (anda en Safari, sin medir). Sin JS, todos abiertos. En celular, mapa arriba y lista debajo | titular fijo, lista fija al lado del mapa, contorno que se dibuja, puntos que aparecen de a uno, filas que suben |
-| `desplegables` | `items: [{ t, p, i? }]` | `<details>` nativo: ícono (`i`, de `src/lib/iconos-eje/`) o número, tema y signo más; con ícono, el tema y el texto van pegados al ícono; sin ícono, el texto en las cols 3 y 4. El filete de abajo es una fila aparte | titular fijo, filas que suben; abrir es una transición de alto a auto sin medir. En Safari (sin `interpolate-size`) lo anima el JS de la plantilla: transform y recorte, nunca el alto, y la lista deja de atarse al scroll al primer toque |
+| `desplegables` | `items: [{ t, p, i? }]` | `<details>` nativo: ícono (`i`, de `src/lib/iconos-eje/`) o número, tema y signo más; con ícono, el tema y el texto van pegados al ícono; sin ícono, el texto en las cols 3 y 4. El filete de abajo es una fila aparte | titular fijo, filas que suben; abrir es una transición de alto a auto sin medir. En Safari (sin `interpolate-size`) lo anima el JS de la plantilla: transform y recorte, nunca el alto, y la lista deja de atarse al scroll al primer toque. En todos los navegadores, al tocar, las entradas de lo que sigue que ya empezaron quedan fijas (`fijarEntradas`) |
 | `docs` | `items: [{ t, u? }]` | una hoja por documento, de a tres; sin `u` no es enlace y queda punteada (`data-sin-archivo`) | titular fijo, hojas que suben de izquierda a derecha |
 | `lista` | `items: [{ t, p, i?, r?, e? }]` | una pieza por columna sobre un filete del color del eje: ícono, nombre, línea y flecha si es enlace; en celular el filete va abajo | titular fijo, piezas que suben de izquierda a derecha, filete que se dibuja |
 
