@@ -83,7 +83,7 @@ export const PAGINAS_EJE = [
         { t: "Puerto General San Martín", s: "Planta logística", geo: [-32.72, -60.73], prov: "S", c: "200.000 t de sólidos", d: "Héroes de Malvinas 8608, Santa Fe", tel: "(0341) 429-2300", href: "tel:+543414292300" },
         { t: "Necochea", s: "Depósito", geo: [-38.57, -58.71], prov: "B", c: "70.000 t de sólidos", d: "Calle 582 N° 5010, Quequén (7631)" },
         { t: "Loma Paraguaya", s: "Depósito", geo: [-38.74, -62.33], prov: "B", ajuste: [-22, -16], c: "24.000 t de sólidos" },
-        { t: "Martínez", s: "Oficinas administrativas", geo: [-34.49, -58.50], prov: "B" }] },
+        { t: "Martínez", s: "Oficinas administrativas", geo: [-34.50, -58.52], prov: "B", d: "Av. Fondo de la Legua 936, Martínez (B1640)" }] },
       { tipo: "lista", id: "accesos", titulo: "Si venís a cargar o a comprar", items: [
         { t: "Gestión de transportistas", p: "Para coordinar los retiros en nuestras plantas.", i: "camion", e: "https://logistica.profertil.com.ar/logistica/pages/login.php" },
         // Servicios y Atención regional: rutas tentativas, las páginas internas de Comercial que todavía no están armadas.

@@ -60,6 +60,9 @@ const pct = (v, total) => ((v / total) * 100).toFixed(2) + "%";
         </div>
       </li>
     ))}
+    {/* El filete de abajo de la lista, como pieza aparte: sube con el scroll como las filas (si fuera el borde de la última
+        fila, quieta, se separaría del filete de la cabeza mientras la lista entra). */}
+    <li class="pq-mapa__fin" aria-hidden="true"></li>
   </ol>
 </Seccion>
 
@@ -68,6 +71,7 @@ const pct = (v, total) => ((v / total) * 100).toFixed(2) + "%";
   // Abrir y cerrar es una transición de la fila de la grilla (0fr a 1fr): anda igual en Safari y no mide alturas.
   document.querySelectorAll<HTMLElement>(".pq-mapa").forEach((sec) => {
     const lugares = [...sec.querySelectorAll<HTMLElement>(".pq-mapa__lugar")];
+    const lista = sec.querySelector<HTMLElement>(".pq-mapa__lista")!;
     const puntos = [...sec.querySelectorAll<SVGGElement>(".pq-mapa__punto")];
     const provs = [...sec.querySelectorAll<SVGPathElement>(".pq-mapa__prov")];
     const rotulos = [...sec.querySelectorAll<HTMLElement>(".pq-mapa__rotulo")];
@@ -80,7 +84,10 @@ const pct = (v, total) => ((v / total) * 100).toFixed(2) + "%";
       const p = n === null ? null : prov(n);
       provs.forEach((el) => el.classList.toggle(clase, el.dataset.prov === p));
     };
-    const abrir = (n: number | null) => {
+    const abrir = (n: number | null, toque = true) => {
+      // Desde el primer toque las filas quedan quietas y a la vista: si siguieran atadas al scroll, al abrir una las de
+      // abajo cambian de lugar en la pantalla, recalculan su subida y quedan corridas (huecos, filetes partidos).
+      if (toque) lista.classList.add("pq-mapa__lista--usada");
       lugares.forEach((li) => {
         const si = li.dataset.n === String(n);
         li.toggleAttribute("data-abierto", si);
@@ -90,7 +97,7 @@ const pct = (v, total) => ((v / total) * 100).toFixed(2) + "%";
     };
 
     sec.dataset.js = "";
-    abrir(lugares.findIndex((li) => li.hasAttribute("data-abierto")));
+    abrir(lugares.findIndex((li) => li.hasAttribute("data-abierto")), false);
 
     lugares.forEach((li, n) => {
       li.querySelector("button")!.addEventListener("click", () => abrir(li.hasAttribute("data-abierto") ? null : n));

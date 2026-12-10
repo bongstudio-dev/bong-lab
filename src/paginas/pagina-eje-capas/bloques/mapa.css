@@ -39,7 +39,7 @@
 @media (prefers-reduced-motion: no-preference) and (min-height: 480px) { .pq-mapa__lista { position: sticky; top: var(--pq-tope); } }
 /* El filete va en la pieza que sube con el scroll (la cabeza), no en la fila quieta. */
 .pq-mapa__cabeza { margin: 0; border-top: 1px solid var(--pq-filete); }
-.pq-mapa__lugar:last-child { border-bottom: 1px solid var(--pq-filete); }
+.pq-mapa__fin { border-top: 1px solid var(--pq-filete); }
 .pq-mapa__boton { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); row-gap: calc(6 * var(--u)); width: 100%;
   padding: calc(18 * var(--u)) calc(var(--signo) + 16 * var(--u)) calc(18 * var(--u)) 0; border: 0; background: none; color: inherit;
   font: inherit; text-align: left; cursor: pointer; }
@@ -80,10 +80,14 @@
   .pq-mapa__punto { transform-box: fill-box; transform-origin: center; animation: pq-mapa-punto var(--pq-curva-entra) both; animation-timeline: --pq-mapa;
     animation-range: cover calc(30% + var(--n) * 2.5%) cover calc(40% + var(--n) * 2.5%); }
   .pq-mapa__lista { --sube: calc(56 * var(--u)); }
-  .pq-mapa__lugar { view-timeline: --pq-mapa-fila block; }
-  .pq-mapa__cabeza, .pq-mapa__datos { animation: pq-mapa-sube var(--pq-curva-columna) both; animation-timeline: --pq-mapa-fila;
+  .pq-mapa__lugar, .pq-mapa__fin { view-timeline: --pq-mapa-fila block; }
+  .pq-mapa__fin { --n: 6; }
+  .pq-mapa__cabeza, .pq-mapa__datos, .pq-mapa__fin { animation: pq-mapa-sube var(--pq-curva-columna) both; animation-timeline: --pq-mapa-fila;
     animation-range: cover calc(var(--n) * 2svh) cover calc(var(--n) * 2svh + 28svh); }
 } }
+
+/* Desde el primer toque (el JS del bloque) las filas, su filete y su texto quedan a la vista y quietos. */
+.pq-mapa__lista--usada :is(.pq-mapa__cabeza, .pq-mapa__datos, .pq-mapa__fin, .pq-rv__p) { animation: none; }
 
 /* Tablet: el mapa en la 1 y la 2, la lista en la 3 y la 4 (el titular va arriba, a todo el ancho). */
 @media (max-width: 1024px) {
