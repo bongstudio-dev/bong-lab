@@ -48,6 +48,7 @@
   --pq-t-cifra-grande: max(72px, 8.33vw);       /* cifras de un bloque de datos (120 a 1440) */
   --pq-t-palabra: max(44px, 5vw);               /* palabras grandes (valores) */
   --pq-t-rotulo: max(13px, .97vw);              /* rótulos en mayúscula y numeración */
+  --pq-t-dato: max(15px, 1.11vw);               /* datos chicos que van juntos: dirección, teléfono, capacidad (mapa) */
   --pq-t-nombre: calc(16 * var(--u));           /* nombre de una persona */
   --pq-t-cargo: calc(14 * var(--u));            /* cargo de una persona */
   --pq-t-cierre: max(28px, 2.6vw);              /* títulos del cierre en la variante ?cierre-grande */
@@ -95,6 +96,6 @@
     --pq-t-titular: 18px; --pq-t-titular-seccion: 26px;
     --pq-t-hero: 46px; --pq-t-frase: 24px; --pq-t-frase-2: 20px; --pq-t-texto: 17px;
     --pq-t-cifra: 40px; --pq-t-cifra-grande: 72px; --pq-t-palabra: 36px;
-    --pq-t-nombre: 14px; --pq-t-cargo: 12px;
+    --pq-t-nombre: 14px; --pq-t-cargo: 12px; --pq-t-dato: 15px;
   }
 }

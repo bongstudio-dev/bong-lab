@@ -28,6 +28,8 @@ import Docs from "./bloques/Docs.astro";
 import docs from "./bloques/docs.css?raw";
 import Lugares from "./bloques/Lugares.astro";
 import lugares from "./bloques/lugares.css?raw";
+import Mapa from "./bloques/Mapa.astro";
+import mapa from "./bloques/mapa.css?raw";
 import Lista from "./bloques/Lista.astro";
 import lista from "./bloques/lista.css?raw";
 
@@ -44,6 +46,7 @@ export const BLOQUES = [
   { tipo: "desplegables", componente: Desplegables, css: desplegables },
   { tipo: "docs", componente: Docs, css: docs },
   { tipo: "fichas", variante: "lugares", componente: Lugares, css: lugares },
+  { tipo: "fichas", variante: "mapa", componente: Mapa, css: mapa },
   { tipo: "lista", componente: Lista, css: lista },
 ];
 

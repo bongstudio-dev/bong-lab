@@ -75,13 +75,15 @@ export const PAGINAS_EJE = [
     titulo: "Ubicación y logística",
     bajada: "Nuestra planta está en el puerto de Ingeniero White. Con cinco puntos de distribución llegamos a productores de todo el país.",
     bloques: [
-      { tipo: "fichas", id: "donde-estamos", titulo: "Dónde estamos", variante: "lugares", items: [
-        { t: "Bahía Blanca", s: "Planta productiva y centro de despacho", c: "150.000 t de urea y 20.000 t de amoníaco", d: "Puerto Ingeniero White, Zona Cangrejales (8103)", tel: "(0291) 459-8000", href: "tel:+542914598000" },
-        { t: "San Nicolás", s: "Planta logística", c: "75.000 t de sólidos y 35.500 t de líquidos", d: "Subiza (ex Rivadavia) s/n y calle acceso PNA (2900)", tel: "(0336) 4477-000", href: "tel:+543364477000" },
-        { t: "Puerto General San Martín", s: "Planta logística", c: "200.000 t de sólidos", d: "Héroes de Malvinas 8608, Santa Fe", tel: "(0341) 429-2300", href: "tel:+543414292300" },
-        { t: "Necochea", s: "Depósito", c: "70.000 t de sólidos", d: "Calle 582 N° 5010, Quequén (7631)" },
-        { t: "Loma Paraguaya", s: "Depósito", c: "24.000 t de sólidos" },
-        { t: "Martínez", s: "Oficinas administrativas" }] },
+      { tipo: "fichas", id: "donde-estamos", titulo: "Dónde estamos", variante: "mapa", items: [
+        // geo: [latitud, longitud] del lugar; prov: su provincia (ISO 3166-2 sin AR-). Loma Paraguaya: ubicación
+        // aproximada en Bahía Blanca, a confirmar; con ajuste para que no tape el punto de la planta.
+        { t: "Bahía Blanca", s: "Planta productiva y centro de despacho", geo: [-38.79, -62.26], prov: "B", c: "150.000 t de urea y 20.000 t de amoníaco", d: "Puerto Ingeniero White, Zona Cangrejales (8103)", tel: "(0291) 459-8000", href: "tel:+542914598000" },
+        { t: "San Nicolás", s: "Planta logística", geo: [-33.33, -60.21], prov: "B", c: "75.000 t de sólidos y 35.500 t de líquidos", d: "Subiza (ex Rivadavia) s/n y calle acceso PNA (2900)", tel: "(0336) 4477-000", href: "tel:+543364477000" },
+        { t: "Puerto General San Martín", s: "Planta logística", geo: [-32.72, -60.73], prov: "S", c: "200.000 t de sólidos", d: "Héroes de Malvinas 8608, Santa Fe", tel: "(0341) 429-2300", href: "tel:+543414292300" },
+        { t: "Necochea", s: "Depósito", geo: [-38.57, -58.71], prov: "B", c: "70.000 t de sólidos", d: "Calle 582 N° 5010, Quequén (7631)" },
+        { t: "Loma Paraguaya", s: "Depósito", geo: [-38.74, -62.33], prov: "B", ajuste: [-22, -16], c: "24.000 t de sólidos" },
+        { t: "Martínez", s: "Oficinas administrativas", geo: [-34.49, -58.50], prov: "B" }] },
       { tipo: "lista", id: "accesos", titulo: "Si venís a cargar o a comprar", items: [
         { t: "Gestión de transportistas", p: "Para coordinar los retiros en nuestras plantas.", i: "camion", e: "https://logistica.profertil.com.ar/logistica/pages/login.php" },
         // Servicios y Atención regional: rutas tentativas, las páginas internas de Comercial que todavía no están armadas.

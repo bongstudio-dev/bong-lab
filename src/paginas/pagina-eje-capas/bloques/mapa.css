@@ -1,0 +1,108 @@
+/* --- Mapa (Mapa.astro): titular fijo en la columna 1, el mapa en la 2 y la 3 y los lugares en la 4, en un acordeón de
+   un solo abierto. Letra chica para que todos los lugares entren juntos a la vista: cerrado, qué es (rótulo) y el
+   nombre (titular); abierto, la capacidad, la dirección y el teléfono en --pq-t-dato.
+   Planos: el titular fijo, la lista que queda fija al lado del mapa mientras el mapa pasa, el contorno que se dibuja con
+   el scroll y los puntos que aparecen después. El lugar abierto tiñe su provincia y marca su punto; con mouse, pasar
+   por un lugar (en la lista o en el mapa) lo anticipa más suave. --- */
+.pq-mapa { --signo: calc(16 * var(--u)); --punto: var(--pe-1); }
+
+/* El mapa: a lo ancho de sus dos columnas, pero nunca más alto que la pantalla (el ancho sale del alto disponible y la
+   proporción del dibujo, 1000 x 1150). Abajo se desvanece: es un recorte, el país sigue. */
+.pq-mapa__mapa { grid-column: 2 / 4; justify-self: center; position: relative; width: min(100%, calc((100svh - var(--pq-tope) - 48 * var(--u)) * 1000 / 1150)); }
+.pq-mapa__svg { display: block; width: 100%; height: auto; overflow: visible;
+  mask-image: linear-gradient(to bottom, #000 93%, transparent); -webkit-mask-image: linear-gradient(to bottom, #000 93%, transparent); }
+.pq-mapa__mapa--apunta { cursor: pointer; }
+
+.pq-mapa__prov { fill: var(--bg); stroke: color-mix(in srgb, var(--pe-1) 55%, var(--bg)); stroke-width: 1.5; stroke-linejoin: round;
+  transition: fill var(--pq-dur-pega) var(--pq-curva-pega); }
+.pq-mapa__prov.pq-mapa--encima { fill: color-mix(in srgb, var(--pe-1) 10%, var(--bg)); }
+.pq-mapa__prov.pq-mapa--activo { fill: color-mix(in srgb, var(--pe-1) 18%, var(--bg)); }
+
+/* Los puntos: aro del color del eje; el marcado se llena y suelta un halo. */
+.pq-mapa__punto circle { transform-box: fill-box; transform-origin: center; transition: scale var(--pq-dur-pega) var(--pq-curva-pega), fill var(--pq-dur-pega) var(--pq-curva-pega), opacity var(--pq-dur-pega) var(--pq-curva-pega); }
+.pq-mapa__centro { fill: var(--bg); stroke: var(--punto); stroke-width: 3.5; }
+.pq-mapa__halo { fill: var(--punto); opacity: 0; scale: .4; }
+.pq-mapa__punto.pq-mapa--encima .pq-mapa__centro { fill: color-mix(in srgb, var(--punto) 45%, var(--bg)); }
+.pq-mapa__punto.pq-mapa--activo .pq-mapa__centro { fill: var(--punto); scale: 1.2; }
+.pq-mapa__punto.pq-mapa--activo .pq-mapa__halo { opacity: .16; scale: 1; }
+
+/* El nombre al lado del punto, sobre el fondo para que no lo corten los límites de provincia. */
+.pq-mapa__rotulo { position: absolute; z-index: 1; translate: calc(18 * var(--u)) -50%; padding: calc(3 * var(--u)) calc(7 * var(--u));
+  border-radius: calc(5 * var(--u)); background: var(--bg); white-space: nowrap; pointer-events: none;
+  font: 600 var(--pq-t-rotulo)/1.2 var(--f-body); letter-spacing: var(--pq-tracking-rotulo); text-transform: uppercase; color: var(--pe-1);
+  opacity: 0; transition: opacity var(--pq-dur-pega) var(--pq-curva-pega); }
+.pq-mapa__rotulo--izq { translate: calc(-100% - 18 * var(--u)) -50%; }
+.pq-mapa__rotulo:is(.pq-mapa--activo, .pq-mapa--encima) { opacity: 1; }
+
+/* La lista: queda fija al lado del mapa mientras el mapa pasa. */
+.pq-mapa__lista { grid-column: 4; list-style: none; margin: 0; padding: 0; }
+@media (prefers-reduced-motion: no-preference) and (min-height: 480px) { .pq-mapa__lista { position: sticky; top: var(--pq-tope); } }
+/* El filete va en la pieza que sube con el scroll (la cabeza), no en la fila quieta. */
+.pq-mapa__cabeza { margin: 0; border-top: 1px solid var(--pq-filete); }
+.pq-mapa__lugar:last-child { border-bottom: 1px solid var(--pq-filete); }
+.pq-mapa__boton { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); row-gap: calc(6 * var(--u)); width: 100%;
+  padding: calc(18 * var(--u)) calc(var(--signo) + 16 * var(--u)) calc(18 * var(--u)) 0; border: 0; background: none; color: inherit;
+  font: inherit; text-align: left; cursor: pointer; }
+.pq-mapa__s { font: 600 var(--pq-t-rotulo)/1.25 var(--f-body); letter-spacing: var(--pq-tracking-rotulo); text-transform: uppercase; color: var(--pq-apagado);
+  transition: color var(--pq-dur-pega) var(--pq-curva-pega); }
+.pq-mapa__t { font: 600 var(--pq-t-titular)/1.15 var(--f-display); letter-spacing: var(--pq-tracking-titular); color: var(--pe-1); text-wrap: balance;
+  transition: color var(--pq-dur-pega) var(--pq-curva-pega); }
+.pq-mapa__lugar[data-abierto] .pq-mapa__s { color: var(--pe-1); }
+.pq-mapa__signo { position: absolute; right: 0; top: 50%; width: var(--signo); height: var(--signo); translate: 0 -50%; overflow: visible;
+  fill: none; stroke: var(--pe-1); stroke-width: 1.5px; transition: rotate var(--pq-dur-pega) var(--pq-curva-pega); }
+.pq-mapa__signo path { vector-effect: non-scaling-stroke; }
+.pq-mapa__lugar[data-abierto] .pq-mapa__signo { rotate: 45deg; }
+@media (hover: hover) {
+  .pq-mapa__boton:hover :is(.pq-mapa__t, .pq-mapa__s) { color: color-mix(in srgb, var(--pe-1) 72%, var(--ink)); }
+}
+.pq-mapa__boton:focus-visible { outline: 2px solid var(--pe-1); outline-offset: 4px; border-radius: 4px; }
+
+/* Abrir y cerrar: la fila de la grilla va de 0fr a 1fr (anda en todos los navegadores y no mide nada). Sin JS, abiertos. */
+.pq-mapa__cuerpo { display: grid; grid-template-rows: 1fr; transition: grid-template-rows var(--pq-dur-pega) var(--pq-curva-pega), visibility var(--pq-dur-pega) allow-discrete; }
+.pq-mapa[data-js] .pq-mapa__lugar:not([data-abierto]) .pq-mapa__cuerpo { grid-template-rows: 0fr; visibility: hidden; }
+.pq-mapa__datos { display: grid; row-gap: calc(6 * var(--u)); min-height: 0; overflow: hidden; }
+.pq-mapa__datos > :last-child { margin-bottom: calc(22 * var(--u)); }
+.pq-mapa__datos :is(p, a) { margin: 0; font: 400 var(--pq-t-dato)/1.35 var(--f-body); text-wrap: pretty; }
+.pq-mapa__c { color: var(--ink); }
+.pq-mapa__d { color: var(--ink-2); }
+.pq-mapa__tel { justify-self: start; color: var(--pe-1); text-decoration: none; }
+.pq-mapa__tel .pq-rv__p { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .16em; }
+/* Al abrir, el texto ya está en pantalla: aparece entero (como en los desplegables). */
+.pq-mapa__datos .pq-rv { --rv-desde: 0svh; --rv-paso: 0svh; --rv-largo: 1svh; }
+
+/* Con el scroll: el contorno se dibuja, después aparecen los puntos (de a uno) y las filas suben escalonadas. */
+@keyframes pq-mapa-traza { from { stroke-dashoffset: 1; } }
+@keyframes pq-mapa-punto { from { opacity: 0; scale: .2; } }
+@keyframes pq-mapa-sube { from { translate: 0 var(--sube); } }
+@media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
+  .pq-mapa__mapa { view-timeline: --pq-mapa block; }
+  .pq-mapa__prov { stroke-dasharray: 1; animation: pq-mapa-traza linear both; animation-timeline: --pq-mapa; animation-range: entry 10% cover 42%; }
+  .pq-mapa__punto { transform-box: fill-box; transform-origin: center; animation: pq-mapa-punto var(--pq-curva-entra) both; animation-timeline: --pq-mapa;
+    animation-range: cover calc(30% + var(--n) * 2.5%) cover calc(40% + var(--n) * 2.5%); }
+  .pq-mapa__lista { --sube: calc(56 * var(--u)); }
+  .pq-mapa__lugar { view-timeline: --pq-mapa-fila block; }
+  .pq-mapa__cabeza, .pq-mapa__datos { animation: pq-mapa-sube var(--pq-curva-columna) both; animation-timeline: --pq-mapa-fila;
+    animation-range: cover calc(var(--n) * 2svh) cover calc(var(--n) * 2svh + 28svh); }
+} }
+
+/* Tablet: el mapa en la 1 y la 2, la lista en la 3 y la 4 (el titular va arriba, a todo el ancho). */
+@media (max-width: 1024px) {
+  .pq-mapa { row-gap: 8px; --signo: 16px; }
+  .pq-mapa__mapa { grid-column: 1 / 3; width: min(100%, calc((100svh - var(--pq-tope) - 48px) * 1000 / 1150)); }
+  .pq-mapa__lista { grid-column: 3 / 5; top: calc(var(--pq-barra-vista) + 32px + var(--pq-t-titular)); }
+  .pq-mapa__prov { stroke-width: 2; }
+}
+/* Celular: el mapa arriba, más bajo, y la lista debajo, sin quedar fija. Los puntos más grandes para el dedo. */
+@media (max-width: 760px) {
+  .pq-mapa { row-gap: 16px; }
+  .pq-mapa__mapa { grid-column: var(--pq-col-toda); width: min(100%, calc(56svh * 1000 / 1150)); }
+  .pq-mapa__lista { grid-column: var(--pq-col-toda); position: static; --sube: 32px; }
+  .pq-mapa__prov { stroke-width: 2.6; }
+  .pq-mapa__centro { stroke-width: 5; }
+  .pq-mapa__punto circle.pq-mapa__centro { r: 13px; }
+  /* El titular fijo ya lleva su filete: la primera fila no repite el suyo. */
+  .pq-mapa__lugar:first-child .pq-mapa__cabeza { border-top: 0; }
+  .pq-mapa__boton { padding-block: 14px; row-gap: 4px; }
+  .pq-mapa__rotulo { translate: 14px -50%; }
+  .pq-mapa__rotulo--izq { translate: calc(-100% - 14px) -50%; }
+}

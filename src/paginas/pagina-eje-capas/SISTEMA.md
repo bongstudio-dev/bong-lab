@@ -32,6 +32,7 @@ pagina-eje-capas/
     Desplegables.astro desplegables: el detalle que se abre (+ desplegables.css)
     Docs.astro        docs: una hoja por documento (+ docs.css)
     Lugares.astro     fichas/lugares: una pila de fichas con cabecera (+ lugares.css)
+    Mapa.astro        fichas/mapa: mapa de provincias y lugares en acordeón, sincronizados (+ mapa.css)
     Lista.astro       lista: piezas con ícono, nombre y línea (+ lista.css)
     Cierre.astro      "Seguí explorando", al final de toda página (+ cierre.css)
 ```
@@ -212,6 +213,7 @@ Lo que tiene que cumplir:
 | `fichas/personas` | `items: [{ t, s, f? }]` | tarjetas con retrato, de a cuatro | tarjetas que suben escalonadas, retrato en su marco |
 | `fichas/contactos` | `linea?`, `items: [{ s, t, href, externo?, mas? }]` | la línea en las cols 3 y 4, datos y línea en tamaño de texto de lectura; una fila por canal: rótulo en la col 2, dato grande con enlace en la 3 y la 4 | titular fijo, filas que suben escalonadas |
 | `fichas/lugares` | `items: [{ t, s, c?, d?, tel?, href? }]` | pila de fichas: cabecera (qué es y nombre) y cuerpo (dirección, teléfono, capacidad). Variante `?lugares=mapa`: mapa al lado y todas las fichas a la vista, en letra chica y sin pila | pila con cabeceras como índice, la que llega se enciende |
+| `fichas/mapa` | `items: [{ t, s, geo: [lat, lon], prov, c?, d?, tel?, href?, ajuste? }]` | mapa en las cols 2 y 3 (provincias del centro y el norte, `src/lib/mapa-argentina`, de Natural Earth, dominio público, sin atribución) y los lugares en la 4 como acordeón de un solo abierto: cerrado, qué es y nombre; abierto, capacidad, dirección y teléfono en `--pq-t-dato`. Tocar el mapa abre el lugar más cercano; abrir un lugar tiñe su provincia y marca su punto. Abrir es `grid-template-rows` 0fr a 1fr (anda en Safari, sin medir). Sin JS, todos abiertos. En celular, mapa arriba y lista debajo | titular fijo, lista fija al lado del mapa, contorno que se dibuja, puntos que aparecen de a uno, filas que suben |
 | `desplegables` | `items: [{ t, p, i? }]` | `<details>` nativo: ícono (`i`, de `src/lib/iconos-eje/`) o número, tema y signo más; con ícono, el tema y el texto van pegados al ícono; sin ícono, el texto en las cols 3 y 4. El filete de abajo es una fila aparte | titular fijo, filas que suben; abrir es una transición de alto a auto sin medir. En Safari (sin `interpolate-size`) lo anima el JS de la plantilla: transform y recorte, nunca el alto, y la lista deja de atarse al scroll al primer toque |
 | `docs` | `items: [{ t, u? }]` | una hoja por documento, de a tres; sin `u` no es enlace y queda punteada (`data-sin-archivo`) | titular fijo, hojas que suben de izquierda a derecha |
 | `lista` | `items: [{ t, p, i?, r?, e? }]` | una pieza por columna sobre un filete del color del eje: ícono, nombre, línea y flecha si es enlace; en celular el filete va abajo | titular fijo, piezas que suben de izquierda a derecha, filete que se dibuja |

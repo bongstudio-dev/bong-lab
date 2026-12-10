@@ -1,0 +1,131 @@
+---
+// Bloque "fichas", variante "mapa": lugares con siempre los mismos datos, sobre un mapa. Titular fijo en la columna 1,
+// el mapa en la 2 y la 3 y los lugares en la 4, como un acordeón de un solo abierto: cerrado, cada lugar muestra qué
+// es y su nombre; abierto, la capacidad, la dirección y el teléfono. Mapa y lista van juntos: tocar el mapa abre el
+// lugar más cercano al toque, y abrir un lugar lo marca en el mapa y tiñe su provincia.
+// Sin JS, todos los lugares quedan abiertos (el acordeón lo arma el script de abajo).
+//   b.items   [{ t: nombre, s: qué es, geo: [latitud, longitud], prov: provincia (código ISO sin AR-, ver
+//              src/lib/mapa-argentina), c?: capacidad, d?: dirección, tel?: teléfono, href?: enlace del teléfono,
+//              ajuste?: [dx, dy] en unidades del mapa, para separar dos lugares que caen casi en el mismo punto }].
+import Seccion from "../piezas/Seccion.astro";
+import Revela from "../piezas/Revela.astro";
+import { ANCHO, ALTO, PROVINCIAS, punto } from "../../../lib/mapa-argentina/mapa.mjs";
+const { b } = Astro.props;
+const lugares = b.items.map((x, n) => {
+  const [px, py] = punto(x.geo);
+  const [dx, dy] = x.ajuste || [0, 0];
+  return { ...x, n, x: +(px + dx).toFixed(1), y: +(py + dy).toFixed(1) };
+});
+const conLugar = new Set(lugares.map((x) => x.prov));
+const pct = (v, total) => ((v / total) * 100).toFixed(2) + "%";
+---
+<Seccion clase="pq-mapa" titulo={b.titulo} id={b.id}>
+  <div class="pq-mapa__mapa" data-ancho={ANCHO} data-alto={ALTO}>
+    <svg class="pq-mapa__svg" viewBox={`0 0 ${ANCHO} ${ALTO}`} aria-hidden="true">
+      <g class="pq-mapa__provincias">
+        {PROVINCIAS.map((p) => (
+          <path class={"pq-mapa__prov" + (conLugar.has(p.id) ? " pq-mapa__prov--con" : "")} data-prov={p.id} d={p.d} pathLength="1" />
+        ))}
+      </g>
+      <g class="pq-mapa__puntos">
+        {lugares.map((x) => (
+          <g class="pq-mapa__punto" data-n={x.n} style={`--x: ${x.x}px; --y: ${x.y}px`}>
+            <circle class="pq-mapa__halo" cx={x.x} cy={x.y} r="22" />
+            <circle class="pq-mapa__centro" cx={x.x} cy={x.y} r="9" />
+          </g>
+        ))}
+      </g>
+    </svg>
+    {/* El nombre del lugar marcado, al lado de su punto. En HTML y no en el SVG: así usa la letra y el tamaño del sistema. */}
+    {lugares.map((x) => (
+      <span class={"pq-mapa__rotulo" + (x.x > ANCHO * .62 ? " pq-mapa__rotulo--izq" : "")} data-n={x.n} style={`left: ${pct(x.x, ANCHO)}; top: ${pct(x.y, ALTO)}`} aria-hidden="true">{x.t}</span>
+    ))}
+  </div>
+  <ol class="pq-mapa__lista">
+    {lugares.map((x) => (
+      <li class="pq-mapa__lugar" data-n={x.n} data-prov={x.prov} style={"--n: " + x.n} data-abierto={x.n === 0 ? "" : undefined}>
+        <h3 class="pq-mapa__cabeza">
+          <button class="pq-mapa__boton" type="button" aria-expanded="true" aria-controls={b.id + "-l" + x.n}>
+            <Revela as="span" class="pq-mapa__s" texto={x.s} />
+            <Revela as="span" class="pq-mapa__t" texto={x.t} />
+            <svg class="pq-mapa__signo" viewBox="0 0 22 22" aria-hidden="true"><path d="M0 11H22M11 0V22" /></svg>
+          </button>
+        </h3>
+        <div class="pq-mapa__cuerpo" id={b.id + "-l" + x.n} role="region" aria-label={x.t}>
+          <div class="pq-mapa__datos">
+            {x.c && <Revela class="pq-mapa__c" texto={x.c} />}
+            {x.d && <Revela class="pq-mapa__d" texto={x.d} />}
+            {x.tel && <a class="pq-mapa__tel" href={x.href}><Revela as="span" texto={x.tel} /></a>}
+          </div>
+        </div>
+      </li>
+    ))}
+  </ol>
+</Seccion>
+
+<script>
+  // El acordeón y el mapa. Un solo lugar abierto a la vez; se puede cerrar el abierto y quedan todos cerrados.
+  // Abrir y cerrar es una transición de la fila de la grilla (0fr a 1fr): anda igual en Safari y no mide alturas.
+  document.querySelectorAll<HTMLElement>(".pq-mapa").forEach((sec) => {
+    const lugares = [...sec.querySelectorAll<HTMLElement>(".pq-mapa__lugar")];
+    const puntos = [...sec.querySelectorAll<SVGGElement>(".pq-mapa__punto")];
+    const provs = [...sec.querySelectorAll<SVGPathElement>(".pq-mapa__prov")];
+    const rotulos = [...sec.querySelectorAll<HTMLElement>(".pq-mapa__rotulo")];
+    const mapa = sec.querySelector<HTMLElement>(".pq-mapa__mapa")!;
+    const svg = sec.querySelector<SVGSVGElement>(".pq-mapa__svg")!;
+    const prov = (n: number) => sec.querySelector<HTMLElement>(`.pq-mapa__lugar[data-n="${n}"]`)?.dataset.prov;
+
+    const marcar = (clase: string, n: number | null) => {
+      [...puntos, ...rotulos].forEach((el) => el.classList.toggle(clase, el.dataset.n === String(n)));
+      const p = n === null ? null : prov(n);
+      provs.forEach((el) => el.classList.toggle(clase, el.dataset.prov === p));
+    };
+    const abrir = (n: number | null) => {
+      lugares.forEach((li) => {
+        const si = li.dataset.n === String(n);
+        li.toggleAttribute("data-abierto", si);
+        li.querySelector("button")!.setAttribute("aria-expanded", String(si));
+      });
+      marcar("pq-mapa--activo", n);
+    };
+
+    sec.dataset.js = "";
+    abrir(lugares.findIndex((li) => li.hasAttribute("data-abierto")));
+
+    lugares.forEach((li, n) => {
+      li.querySelector("button")!.addEventListener("click", () => abrir(li.hasAttribute("data-abierto") ? null : n));
+      // Con mouse, pasar por un lugar de la lista lo marca en el mapa.
+      li.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") marcar("pq-mapa--encima", n); });
+      li.addEventListener("pointerleave", () => marcar("pq-mapa--encima", null));
+    });
+
+    // El mapa: el lugar más cercano al puntero (dentro de un radio), así no hace falta acertarle al punto.
+    const cercano = (e: PointerEvent) => {
+      const r = svg.getBoundingClientRect();
+      const k = (+mapa.dataset.ancho!) / r.width;
+      const x = (e.clientX - r.left) * k, y = (e.clientY - r.top) * k;
+      let mejor: number | null = null, dist = 70;
+      puntos.forEach((p) => {
+        const c = p.querySelector("circle")!;
+        const d = Math.hypot(+c.getAttribute("cx")! - x, +c.getAttribute("cy")! - y);
+        if (d < dist) { dist = d; mejor = +p.dataset.n!; }
+      });
+      return mejor;
+    };
+    mapa.addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "mouse") return;
+      const n = cercano(e);
+      mapa.classList.toggle("pq-mapa__mapa--apunta", n !== null);
+      marcar("pq-mapa--encima", n);
+    });
+    mapa.addEventListener("pointerleave", () => { mapa.classList.remove("pq-mapa__mapa--apunta"); marcar("pq-mapa--encima", null); });
+    mapa.addEventListener("click", (e) => {
+      const n = cercano(e as PointerEvent);
+      if (n === null) return;
+      abrir(n);
+      // En celular la lista queda abajo del mapa: se lleva el lugar a la vista si no se lo ve.
+      const li = lugares[n], r = li.getBoundingClientRect();
+      if (r.top > innerHeight - 80 || r.bottom < 0) li.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+    });
+  });
+</script>
