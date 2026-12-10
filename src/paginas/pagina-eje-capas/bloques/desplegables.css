@@ -4,12 +4,18 @@
    escalonada. Abrir y cerrar es una transición de alto a auto (interpolate-size), sin medir nada; donde el navegador no
    la tiene (Safari), la hace el JS de la plantilla con el mismo tiempo y la misma curva. --- */
 .pq-desplegables { --signo: calc(22 * var(--u)); }
-.pq-desplegables__lista { grid-column: var(--pq-col-contenido); list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--pq-filete); }
-.pq-desplegable { border-top: 1px solid var(--pq-filete); }
+/* Los filetes van en la pieza que sube con el scroll (no en la fila quieta): así se mueven con el texto y el texto
+   nunca pasa por encima de una línea. */
+.pq-desplegables__lista { grid-column: var(--pq-col-contenido); list-style: none; margin: 0; padding: 0; }
+.pq-desplegable__d { border-top: 1px solid var(--pq-filete); }
+.pq-desplegable:last-child .pq-desplegable__d { border-bottom: 1px solid var(--pq-filete); }
 .pq-desplegable__s { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--pq-g); align-items: baseline;
   padding-block: calc(26 * var(--u)); cursor: pointer; list-style: none; color: var(--ink); }
 .pq-desplegable__s::-webkit-details-marker { display: none; }
 .pq-desplegable__n { font: 600 var(--pq-t-rotulo)/1 var(--f-body); letter-spacing: var(--pq-tracking-rotulo); color: var(--pq-apagado); font-variant-numeric: tabular-nums; }
+/* El ícono, en lugar del número: alineado con el primer renglón del tema. */
+.pq-desplegable__i { align-self: center; display: block; width: calc(36 * var(--u)); height: calc(36 * var(--u)); color: var(--pe-1); }
+.pq-desplegable__i svg { display: block; width: 100%; height: 100%; }
 .pq-desplegable__t { grid-column: 2 / 4; padding-right: calc(var(--signo) + 32 * var(--u)); font: 500 var(--pq-t-frase-2)/1.12 var(--f-display);
   letter-spacing: var(--pq-tracking-titular); color: var(--pe-1); text-wrap: balance; }
 /* El signo: dos trazos; al abrir, gira y queda una cruz. */
@@ -53,10 +59,11 @@
 /* Celular: el número sobre el tema y el texto en la columna. */
 @media (max-width: 760px) {
   /* El titular fijo ya lleva su filete: la primera fila no repite el suyo. */
-  .pq-desplegable:first-child { border-top: 0; }
+  .pq-desplegable:first-child .pq-desplegable__d { border-top: 0; }
   .pq-desplegables { --signo: 18px; row-gap: 16px; }
   .pq-desplegable__s { grid-template-columns: minmax(0, 1fr); row-gap: 8px; padding-block: 20px; }
   .pq-desplegable__t { grid-column: 1; padding-right: 40px; }
+  .pq-desplegable__i { align-self: start; width: 28px; height: 28px; }
   .pq-desplegable__signo { top: auto; bottom: 20px; translate: 0 -25%; }
   .pq-desplegable__cuerpo { grid-template-columns: minmax(0, 1fr); padding-bottom: 24px; }
   .pq-desplegable__p { grid-column: 1; padding-right: 0; }

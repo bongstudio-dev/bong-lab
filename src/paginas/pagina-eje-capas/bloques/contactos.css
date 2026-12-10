@@ -7,8 +7,11 @@
   letter-spacing: var(--pq-tracking-frase); color: var(--ink); text-wrap: pretty; }
 /* El titular queda fijo a la altura de la línea; la lista arranca en la fila siguiente. */
 .pq-contactos > .pq-fijo { grid-row: 1 / span 2; }
-.pq-contactos__lista { grid-column: var(--pq-col-contenido); list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--pq-filete); }
-.pq-contacto { border-top: 1px solid var(--pq-filete); }
+/* Los filetes van en la pieza que sube con el scroll (no en la fila quieta): así se mueven con el texto y el texto
+   nunca pasa por encima de una línea. */
+.pq-contactos__lista { grid-column: var(--pq-col-contenido); list-style: none; margin: 0; padding: 0; }
+.pq-contacto__grupo { border-top: 1px solid var(--pq-filete); }
+.pq-contacto:last-child .pq-contacto__grupo { border-bottom: 1px solid var(--pq-filete); }
 .pq-contacto__grupo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--pq-g); align-items: baseline; padding-block: calc(28 * var(--u)); }
 .pq-contacto__s { font: 600 var(--pq-t-rotulo)/1 var(--f-body); letter-spacing: var(--pq-tracking-rotulo); text-transform: uppercase; color: var(--pe-1); }
 .pq-contacto__datos { grid-column: 2 / 4; display: grid; row-gap: calc(8 * var(--u)); }
@@ -40,7 +43,7 @@
 /* Celular: rótulo arriba y dato abajo. */
 @media (max-width: 760px) {
   /* El titular fijo ya lleva su filete: la primera fila no repite el suyo. */
-  .pq-contacto:first-child { border-top: 0; }
+  .pq-contacto:first-child .pq-contacto__grupo { border-top: 0; }
   .pq-contactos { row-gap: 24px; }
   .pq-contacto__grupo { grid-template-columns: minmax(0, 1fr); row-gap: 10px; padding-block: 20px; }
   .pq-contacto__datos { grid-column: 1; }
