@@ -17,7 +17,9 @@
 .pq-contacto__t svg { flex: none; width: .62em; height: .62em; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
   transition: translate var(--pq-dur-pega) var(--pq-curva-pega); }
 .pq-contacto__t:hover svg, .pq-contacto__t:focus-visible svg { translate: .2em 0; }
-.pq-contacto__t:hover .pq-rv { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .14em; }
+/* El subrayado va en cada palabra (.pq-rv__p) y no en el renglón: las palabras del revelado son piezas aparte y, puesto
+   en el renglón, solo se subrayan los espacios. Solo con mouse: en el iPhone el toque deja el estado pegado. */
+@media (hover: hover) { .pq-contacto__t:hover .pq-rv__p { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .14em; } }
 .pq-contacto__t .pq-rv { --rv-desde: 6svh; }
 .pq-contactos__linea { --rv-desde: var(--pq-rv-desde); }
 

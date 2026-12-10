@@ -16,7 +16,7 @@ const dos = (n) => String(n).padStart(2, "0");
           <summary class="pq-desplegable__s">
             <Revela as="span" class="pq-desplegable__n" texto={dos(i + 1)} aria-hidden="true" />
             <Revela as="span" class="pq-desplegable__t" texto={x.t} />
-            <span class="pq-desplegable__signo" aria-hidden="true"></span>
+            <svg class="pq-desplegable__signo" viewBox="0 0 22 22" aria-hidden="true"><path d="M0 11H22M11 0V22" /></svg>
           </summary>
           <div class="pq-desplegable__cuerpo">
             <Revela class="pq-desplegable__p" texto={x.p} />

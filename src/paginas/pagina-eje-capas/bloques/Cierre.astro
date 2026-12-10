@@ -1,12 +1,13 @@
 ---
 // Cierre, "Seguí explorando": las columnas del cierre de la portada del eje (mismas Formas, mismo movimiento), sin la
 // página actual. Lo pone la plantilla al final de toda página; no es un bloque de contenido.mjs.
-//   p   la página (de contenido.mjs). e: lo propio de la página (paginas.mjs); e.formas pisa la Forma de una columna.
+//   p   la página (de contenido.mjs). e: lo propio de la página (paginas.mjs); e.formas y FORMAS_CIERRE pisan la Forma de una columna.
 import Revela from "../piezas/Revela.astro";
 import { sitio } from "../../../lib/productos";
 import { MENU } from "../../../lib/sistema.mjs";
 import { FORMAS } from "../../../lib/piezas.mjs";
 import { PORTADAS } from "../../../lib/portadas-eje/contenido.mjs";
+import { FORMAS_CIERRE } from "../paginas.mjs";
 const { p, e } = Astro.props;
 const seccion = MENU.secciones.find((s) => s.id === p.eje);
 const FLECHA = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>';
@@ -16,7 +17,7 @@ const portada = PORTADAS.find((x) => x.seccion === p.eje);
 const columnas = seccion.items.filter((x) => x.n !== p.nombre).map((x) => {
   const c = portada && portada.cierre.columnas.find((k) => k.t === x.n);
   if (!c) throw new Error(`Plantilla E (${p.id}): "${x.n}" no está en el cierre de la portada de ${seccion.nombre}.`);
-  return { t: x.n, forma: (e.formas && e.formas[x.n]) || c.forma, foto: sitio("portada-eje/media/" + portada.id + "/cierre-" + c.foto + ".webp"), href: x.e || (x.r ? sitio(x.r) : null), externo: !!x.e };
+  return { t: x.n, forma: (e.formas && e.formas[x.n]) || FORMAS_CIERRE[x.n] || c.forma, foto: sitio("portada-eje/media/" + portada.id + "/cierre-" + c.foto + ".webp"), href: x.e || (x.r ? sitio(x.r) : null), externo: !!x.e };
 });
 // La Forma de cada columna: un marco del color del fondo con el hueco de la Forma encima de la foto, y un dibujo
 // transparente de la misma Forma que recibe el puntero (como en la portada de eje).

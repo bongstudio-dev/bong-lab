@@ -13,7 +13,9 @@
 .pq-item__p { --rv-desde: var(--pq-rv-segundo); }
 .pq-item__flecha { width: max(18px, calc(22 * var(--u))); margin-top: calc(20 * var(--u)); color: var(--pe-1); transition: translate var(--pq-dur-pega) var(--pq-curva-pega); }
 a.pq-item__grupo:hover .pq-item__flecha, a.pq-item__grupo:focus-visible .pq-item__flecha { translate: calc(8 * var(--u)) 0; }
-a.pq-item__grupo:hover .pq-item__t { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .14em; }
+/* El subrayado va en cada palabra (.pq-rv__p) y no en el renglón: las palabras del revelado son piezas aparte y, puesto
+   en el renglón, solo se subrayan los espacios. Solo con mouse: en el iPhone el toque deja el estado pegado. */
+@media (hover: hover) { a.pq-item__grupo:hover .pq-item__t .pq-rv__p { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .14em; } }
 a.pq-item__grupo:focus-visible { outline: 2px solid var(--pe-1); outline-offset: 6px; border-radius: 4px; }
 
 @keyframes pq-item-sube { from { translate: 0 var(--sube); } }

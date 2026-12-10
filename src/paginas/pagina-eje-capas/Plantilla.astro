@@ -86,6 +86,8 @@ const url = new URL(Astro.url.pathname, Astro.site);
       if (!/[?&]sin-apila\b/.test(location.search)) document.documentElement.dataset.salida = "apila";
       // Valores, en prueba: ?valores=palabras, enciende, fotos o fotos-scroll (sin nada, filas).
       document.documentElement.dataset.valores = (location.search.match(/[?&]valores=(palabras|enciende|fotos-scroll|fotos)\b/) || [0, "filas"])[1];
+      // Lugares, en prueba: ?lugares=mapa, la lista compacta con el lugar del mapa (sin nada, la pila).
+      if (/[?&]lugares=mapa\b/.test(location.search)) document.documentElement.dataset.lugares = "mapa";
       // ?solapa: cards solapadas, en prueba (ver "Solapadas" en el CSS).
       if (/[?&]solapa\b/.test(location.search)) document.documentElement.dataset.solapa = "";
       // El nombre de la página va en la hoja marfil, del tamaño de los títulos de sección. ?titulo-foto: sobre la foto del hero.
@@ -199,6 +201,32 @@ const url = new URL(Astro.url.pathname, Astro.site);
         // En fotos-scroll las abre el scroll: se bajan siempre.
         if (document.documentElement.dataset.valores === "fotos-scroll" || matchMedia("(hover: hover) and (pointer: fine)").matches) lista.querySelectorAll("img[data-src]").forEach(function (i) { i.src = i.dataset.src; });
       });
+
+      // Desplegables: donde el navegador no anima el alto hasta auto (Safari no tiene interpolate-size), abrir y cerrar lo
+      // anima esto, con el tiempo y la curva del CSS. Solo al tocar, no con el scroll: no corre nada por cuadro.
+      if (!CSS.supports("interpolate-size", "allow-keywords") && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        document.querySelectorAll(".pq-desplegable__d").forEach(function (d) {
+          var cuerpo = d.querySelector(".pq-desplegable__cuerpo"), anim = null;
+          d.querySelector("summary").addEventListener("click", function (ev) {
+            ev.preventDefault();
+            var cs = getComputedStyle(d), dur = parseFloat(cs.getPropertyValue("--pq-dur-pega")) * 1000 || 400;
+            var curva = cs.getPropertyValue("--pq-curva-pega").trim() || "ease";
+            var abre = !d.open || d.hasAttribute("data-cierra");
+            // Cerrado, el cuerpo puede seguir midiendo su alto (en Chrome lo oculta ::details-content): arranca de 0.
+            var desde = anim || d.open ? cuerpo.getBoundingClientRect().height : 0;
+            if (anim) anim.cancel();
+            d.open = true;
+            if (abre) d.removeAttribute("data-cierra"); else d.setAttribute("data-cierra", "");
+            cuerpo.style.overflow = "clip";
+            var hasta = abre ? cuerpo.scrollHeight : 0;
+            anim = cuerpo.animate([{ height: desde + "px" }, { height: hasta + "px" }], { duration: dur, easing: curva });
+            anim.onfinish = function () {
+              anim = null; cuerpo.style.overflow = "";
+              if (!abre) { d.open = false; d.removeAttribute("data-cierra"); }
+            };
+          });
+        });
+      }
     })();
   </script>
 

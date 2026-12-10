@@ -2,7 +2,12 @@
    Sin soporte de animation-timeline, o con movimiento reducido, todo queda en su lugar y a la vista. */
 body { background: var(--bg); }
 .pf-barra--solida::before { box-shadow: none; }
-.pf-pie { position: relative; z-index: 3; }
+/* El pie se monta sobre el final de la hoja con su radio: entre la hoja y el pie no queda una franja del fondo. */
+.pf-pie { position: relative; z-index: 3; margin-top: calc(var(--pq-radio) * -1); }
+@media (max-width: 760px) { .pf-pie { margin-top: calc(var(--pq-radio) * -1); } }
+/* Lo que entra de costado con el scroll (las cifras, el cierre) no agranda el ancho de la página: en Safari de iPhone
+   eso abre un scroll lateral. clip, no hidden: no crea una caja de scroll y los titulares fijos siguen pegándose. */
+.pq-panel { overflow-x: clip; }
 
 /* La grilla de 4 columnas. Cada bloque la usa con .pq-grilla y ubica sus piezas con los tokens --pq-col-*. */
 .pq-grilla { display: grid; grid-template-columns: repeat(var(--pq-columnas), minmax(0, 1fr)); column-gap: var(--pq-g); padding-inline: var(--pq-m); }

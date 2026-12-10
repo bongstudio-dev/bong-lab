@@ -2,12 +2,15 @@
 // Bloque "fichas", variante "lugares": lugares con siempre los mismos datos. Una pila de fichas en las columnas de
 // contenido (la mecánica de la historia): cada ficha tiene su cabecera (qué es y el nombre) y su cuerpo (la dirección,
 // el teléfono y la capacidad); al llegar arriba tapa a la anterior y las cabeceras quedan apiladas como un índice.
+// ?lugares=mapa: variante en prueba, una lista compacta que entra entera en una pantalla, sin pila, y al lado el
+// lugar del mapa (por ahora vacío).
 //   b.items   [{ t: nombre, s: qué es, c?: capacidad, d?: dirección, tel?: teléfono, href?: enlace del teléfono }].
 import Seccion from "../piezas/Seccion.astro";
 import Revela from "../piezas/Revela.astro";
 const { b } = Astro.props;
 ---
 <Seccion clase="pq-lugares" titulo={b.titulo} id={b.id} style={"--total: " + b.items.length}>
+  <div class="pq-lugares__mapa" aria-hidden="true"><span>Mapa</span></div>
   <ol class="pq-lugares__lista">
     {b.items.map((x, n) => (
       <li class="pq-lugar" style={"--n: " + n}>

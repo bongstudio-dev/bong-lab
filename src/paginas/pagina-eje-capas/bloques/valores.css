@@ -166,8 +166,13 @@
 } }
 @media (max-width: 1024px) { .pq-valores { --pq-tope: calc(var(--pq-barra-vista) + 32px + var(--pq-t-titular)); } }
 @media (max-width: 760px) {
+  /* .pq-valores__fijo es display: contents, así que lo de adentro son piezas de la grilla que la regla de una columna
+     (.pq-grilla > *) no alcanza: sin esto la lista sigue en las columnas 2 a 4 y la grilla arma cuatro columnas. */
+  .pq-valores__fijo > * { grid-column: 1 !important; }
   .pq-valores__linea { margin-bottom: 24px; }
   :root[data-valores="filas"] .pq-valor { padding-block: 14px; }
+  /* El titular fijo ya lleva su filete: la primera fila no repite el suyo. */
+  :root[data-valores="filas"] .pq-valor:first-child { border-top: 0; }
   :root[data-valores="enciende"] .pq-valores { --valor: 32px; }
   /* En celular los valores van grandes, uno por renglón, con la foto más grande: "Profesionalismo" con su foto
      abierta entra en el ancho (unos 8em). La frase, del tamaño del texto de los años. */

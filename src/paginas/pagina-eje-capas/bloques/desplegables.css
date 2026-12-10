@@ -2,7 +2,7 @@
    filete. Cerrada: el número en la columna 2, el tema en la 3 y la 4 y un signo más que gira a cruz al abrir. Abierta:
    el texto en las columnas de la frase. Planos: el titular queda fijo y cada fila sube entera, atada al scroll y
    escalonada. Abrir y cerrar es una transición de alto a auto (interpolate-size), sin medir nada; donde el navegador no
-   la tiene, abre sin transición. --- */
+   la tiene (Safari), la hace el JS de la plantilla con el mismo tiempo y la misma curva. --- */
 .pq-desplegables { --signo: calc(22 * var(--u)); }
 .pq-desplegables__lista { grid-column: var(--pq-col-contenido); list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--pq-filete); }
 .pq-desplegable { border-top: 1px solid var(--pq-filete); }
@@ -16,10 +16,15 @@
 .pq-desplegable__s { position: relative; }
 .pq-desplegable__signo { position: absolute; right: 0; top: 50%; width: var(--signo); height: var(--signo); translate: 0 -50%; color: var(--pe-1);
   transition: rotate var(--pq-dur-pega) var(--pq-curva-pega); }
-.pq-desplegable__signo::before, .pq-desplegable__signo::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1.5px; translate: 0 -50%; background: currentColor; border-radius: 1px; }
-.pq-desplegable__signo::after { rotate: 90deg; }
-.pq-desplegable__d[open] .pq-desplegable__signo { rotate: 45deg; }
-.pq-desplegable__s:hover .pq-desplegable__t { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .14em; }
+/* Los dos trazos son un solo dibujo con el mismo grosor (non-scaling-stroke): dos rectángulos de 1,5 px caían en
+   medios píxeles distintos y uno se veía más grueso que el otro. */
+.pq-desplegable__signo { overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+.pq-desplegable__signo path { vector-effect: non-scaling-stroke; }
+/* data-cierra: el JS de Safari cierra con animación y el [open] sigue puesto hasta el final; el signo vuelve al empezar. */
+.pq-desplegable__d[open]:not([data-cierra]) .pq-desplegable__signo { rotate: 45deg; }
+/* El subrayado va en cada palabra (.pq-rv__p) y no en el renglón: las palabras del revelado son piezas aparte y, puesto
+   en el renglón, solo se subrayan los espacios. Solo con mouse: en el iPhone el toque deja el estado pegado. */
+@media (hover: hover) { .pq-desplegable__s:hover .pq-desplegable__t .pq-rv__p { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .14em; } }
 .pq-desplegable__s:focus-visible { outline: 2px solid var(--pe-1); outline-offset: 4px; border-radius: 4px; }
 .pq-desplegable__cuerpo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--pq-g); padding-bottom: calc(36 * var(--u)); }
 .pq-desplegable__p { grid-column: 2 / 4; margin: 0; max-width: 26em; padding-right: calc(var(--signo) + 32 * var(--u)); font: 400 var(--pq-t-texto)/1.35 var(--f-body); color: var(--ink); text-wrap: pretty; }
