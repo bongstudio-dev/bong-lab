@@ -69,11 +69,19 @@
    Las dos miden lo mismo: el alto es el del contenido más alto (la lista o el eje más largo), con tope en la mitad
    de la pantalla; si un eje no entra, su ventana se desplaza por dentro.
 
-   Una sola duración y una sola curva para el movimiento de las cajas (--t-barra y --ease), como el resto del
-   sitio. Los textos entran con un corrimiento corto, sin desenfoque.
+   Movimiento. La caja hace un solo cambio (ancho, alto, radio y velo
+   juntos, con la misma curva): arranca lento, acelera y se asienta con una cola larga, sin rebote. Al 90% llega a
+   los 400 ms; lo que sigue es asentamiento. Los textos no viajan con la caja: ya están en su lugar y la caja los
+   destapa. Entran cuando la caja va por dos tercios, uno cada 33 ms, subiendo 19 px. Al cerrar se van primero,
+   en orden inverso y hacia abajo, mientras la caja recién arranca. Sin desenfoque.
    ========================================================================== */
 :root {
-  --nv-t: var(--t-barra);
+  --nv-t: 750ms;                                  /* la caja al abrir */
+  --nv-c: cubic-bezier(0.55, 0.2, 0, 1);
+  --nv-t-cierra: 725ms;                           /* la caja al cerrar */
+  --nv-c-cierra: cubic-bezier(0.6, 0.05, 0, 1);
+  --nv-texto: 270ms;                              /* cuándo entra el primer texto, desde el clic */
+  --nv-paso: 33ms;                                /* entre un texto y el siguiente */
   --nv-alto: 56px;          /* alto de la pastilla */
   --nv-arriba: 16px;        /* distancia al borde de arriba */
   --nv-w: 360px;            /* ancho de las dos ventanas */
@@ -100,8 +108,8 @@ html.nv-bloqueo { overflow: hidden; }
 
 /* ---------- Velo ---------- */
 .nv-velo { position: fixed; inset: 0; z-index: 40; background: color-mix(in srgb, var(--ink) 34%, transparent); opacity: 0; visibility: hidden;
-  transition: opacity var(--nv-t) var(--ease), visibility 0s linear var(--nv-t); }
-.nv-abierto .nv-velo { opacity: 1; visibility: visible; transition: opacity var(--nv-t) var(--ease), visibility 0s; }
+  transition: opacity var(--nv-t-cierra) var(--nv-c-cierra), visibility 0s linear var(--nv-t-cierra); }
+.nv-abierto .nv-velo { opacity: 1; visibility: visible; transition: opacity var(--nv-t) var(--nv-c), visibility 0s; }
 
 /* ---------- El conjunto: arriba al centro, una ventana debajo de la otra ---------- */
 .nv { position: fixed; z-index: 50; left: 50%; top: calc(var(--nv-arriba) + env(safe-area-inset-top, 0px)); display: flex; flex-direction: column; align-items: center; transform: translateX(-50%); }
@@ -109,15 +117,17 @@ html.nv-bloqueo { overflow: hidden; }
 /* Una ventana: caja tiza que cambia de ancho, alto y radio. El contenido va adentro con su ancho propio, anclado
    arriba: la caja lo destapa mientras crece y nada se reacomoda. */
 .nv-v { position: relative; overflow: hidden; background: var(--card); border-radius: var(--nv-r);
-  transition: width var(--nv-t) var(--ease), height var(--nv-t) var(--ease), border-radius var(--nv-t) var(--ease); }
+  transition: width var(--nv-t-cierra) var(--nv-c-cierra), height var(--nv-t-cierra) var(--nv-c-cierra), border-radius var(--nv-t-cierra) var(--nv-c-cierra); }
+.nv-abierto .nv-v { transition: width var(--nv-t) var(--nv-c), height var(--nv-t) var(--nv-c), border-radius var(--nv-t) var(--nv-c); }
 .nv-v__in { position: absolute; left: 0; top: 0; }
 .nv-quieto, .nv-quieto .nv-v { transition: none !important; }
 
 /* ---------- La pastilla (ventana 1 cerrada) ---------- */
 .nv-v1 { z-index: 2; width: var(--nv-pw, 248px); height: var(--nv-alto); border-radius: calc(var(--nv-alto) / 2); }
 .nv-pas { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 6px; height: var(--nv-alto); padding: 0 8px 0 18px; white-space: nowrap;
-  transition: opacity 160ms ease 120ms; }
-.nv-abierto .nv-pas { opacity: 0; pointer-events: none; transition: opacity 120ms ease; }
+  transition: opacity 100ms ease calc(var(--nv-t-cierra) - 70ms); }
+/* Al abrir se apaga enseguida; al cerrar vuelve cuando la caja ya es pastilla. */
+.nv-abierto .nv-pas { opacity: 0; pointer-events: none; transition: opacity 35ms linear; }
 .nv-logo { display: block; width: 52px; height: 36px; flex: none; background: url(../sala-de-prensa/logos/Profertil_Logo_Principal_Color.svg) center / contain no-repeat; }
 .nv-pas__menu { position: relative; display: inline-flex; align-items: center; gap: 8px; height: 40px; margin-left: 6px; padding: 0 14px; border: 0; border-radius: 999px; background: none; cursor: pointer;
   font: 500 var(--texto-chico)/1 var(--f-body); color: var(--ink); transition: background 200ms ease; }
@@ -161,8 +171,8 @@ html.nv-bloqueo { overflow: hidden; }
 /* ---------- Ventana 2: el eje ----------
    Cerrada espera escondida detrás de la primera (mismo tamaño); al abrir baja a su lugar, debajo. */
 .nv-v2 { z-index: 1; width: var(--nv-w); height: var(--nv-h, 0px); margin-top: var(--nv-gap); opacity: 0; pointer-events: none;
-  transform: translateY(calc(-100% - var(--nv-gap))); transition: transform var(--nv-t) var(--ease), opacity 0s linear var(--nv-t); }
-.nv-con-eje .nv-v2 { opacity: 1; pointer-events: auto; transform: none; transition: transform var(--nv-t) var(--ease), opacity 0s; }
+  transform: translateY(calc(-100% - var(--nv-gap))); transition: transform var(--nv-t-cierra) var(--nv-c-cierra), opacity 0s linear var(--nv-t-cierra); }
+.nv-con-eje .nv-v2 { opacity: 1; pointer-events: auto; transform: none; transition: transform var(--nv-t) var(--nv-c), opacity 0s; }
 .nv-dos { width: var(--nv-w); height: var(--nv-h, auto); padding: 20px 22px 18px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
 .nv-dos::-webkit-scrollbar { display: none; }
 .nv-dos.nv-sale { pointer-events: none; }
@@ -191,10 +201,13 @@ html.nv-bloqueo { overflow: hidden; }
 @media (hover: hover) and (pointer: fine) { .nv-ir:hover { background: var(--azul); color: var(--tiza); } .nv-ir:hover svg { transform: translateX(3px); } }
 
 /* ---------- Entrada de los textos ----------
-   Cada fila lleva --i (su orden). Entran cuando la caja ya casi llegó; salen todas juntas y rápido. */
-.nv-f { opacity: 0; transform: translateY(8px); transition: opacity 140ms ease, transform 0s linear 140ms; }
-.nv-ve .nv-f { opacity: 1; transform: none;
-  transition: opacity 320ms ease calc(var(--nv-d, 200ms) + var(--i, 0) * 32ms), transform 520ms var(--ease) calc(var(--nv-d, 200ms) + var(--i, 0) * 32ms); }
+   Cada texto lleva --i (su orden) y el contenedor --n (cuántos son). Entran uno cada 33 ms subiendo 19 px:
+   opacidad en 150 ms, movimiento en 350 ms. Salen en orden inverso, uno cada 20 ms, bajando 10 px en 90 ms. */
+.nv-f { opacity: 0; transform: translateY(10px);
+  transition: opacity 90ms ease-in calc((var(--n, 1) - 1 - var(--i, 0)) * 20ms), transform 90ms ease-in calc((var(--n, 1) - 1 - var(--i, 0)) * 20ms); }
+.nv-ve .nv-f { opacity: 1; transform: none; animation: nv-sube 350ms cubic-bezier(0.2, 0.7, 0.3, 1) both; animation-delay: calc(var(--nv-d, 270ms) + var(--i, 0) * var(--nv-paso));
+  transition: opacity 150ms ease-out calc(var(--nv-d, 270ms) + var(--i, 0) * var(--nv-paso)); }
+@keyframes nv-sube { from { transform: translateY(19px); } to { transform: none; } }
 
 /* ---------- Celular: las dos ventanas ocupan el ancho, con 12 px de margen ---------- */
 @media (max-width: 720px) {
@@ -204,7 +217,8 @@ html.nv-bloqueo { overflow: hidden; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .nv-v, .nv-velo, .nv-f { transition-duration: 0s !important; transition-delay: 0s !important; }
+  .nv-v, .nv-velo, .nv-f, .nv-pas { transition-duration: 0s !important; transition-delay: 0s !important; }
+  .nv-f { animation: none !important; }
 }
 </style>
 </head>
@@ -250,7 +264,7 @@ html.nv-bloqueo { overflow: hidden; }
 
   const raiz = document.documentElement, nv = document.getElementById("nv"), v1 = document.getElementById("v1"), v2 = document.getElementById("v2");
   const uno = document.getElementById("uno"), pas = document.getElementById("pas"), abrir = document.getElementById("abrir"), velo = document.getElementById("velo");
-  const T = parseFloat(getComputedStyle(raiz).getPropertyValue("--t-barra")) || 520;
+  const T = 750;
   const px = (n) => Math.round(n) + "px";
 
   /* ---------- Contenido ---------- */
@@ -269,6 +283,7 @@ html.nv-bloqueo { overflow: hidden; }
       `<div class="nv-pie">` +
       f(util.map((u) => `<a${L(u)}>${esc(u.n)}</a>`).join("") + (contacto ? `<a class="nv-util__fuerte"${L(contacto)}>${esc(contacto.n)}</a>` : ""), "div", "nv-util") +
       `</div>`;
+    uno.style.setProperty("--n", i);
   }
 
   function armarDos(s) {
@@ -283,7 +298,7 @@ html.nv-bloqueo { overflow: hidden; }
         (it.h ? `<ul class="nv-hijos">${it.h.map((h) => `<li><a${L(h)}>${esc(h.n)}${h.e ? EXT : ""}</a></li>`).join("")}</ul>` : ""), "li")).join("")}</ul>`;
     }
     const ir = s.r ? f(`${s.notas ? "Todas las novedades" : "Ir a " + esc(s.nombre)}${IR}`, "a", "nv-ir", L(s)) : "";
-    return `<div class="nv-v__in nv-dos" data-eje="${s.id}">${cab}${cuerpo}${ir}</div>`;
+    return `<div class="nv-v__in nv-dos" data-eje="${s.id}" style="--n:${i}">${cab}${cuerpo}${ir}</div>`;
   }
 
   /* ---------- Medidas ----------
@@ -323,7 +338,7 @@ html.nv-bloqueo { overflow: hidden; }
     uno.hidden = false;
     raiz.classList.add("nv-abierto", "nv-bloqueo");
     abrir.setAttribute("aria-expanded", "true");
-    uno.style.setProperty("--nv-d", Math.round(T * .42) + "ms");
+    uno.style.setProperty("--nv-d", "270ms");
     // La caja crece primero; los textos se encienden ya, con su demora propia.
     v1.style.width = px(v1.offsetWidth); v1.style.height = px(v1.offsetHeight);
     v1.offsetWidth;
@@ -340,15 +355,13 @@ html.nv-bloqueo { overflow: hidden; }
     // vuelve a pastilla.
     uno.classList.remove("nv-ve");
     v2.querySelectorAll(".nv-dos").forEach((d) => d.classList.remove("nv-ve"));
+    // Como la curva de cierre arranca lenta, la caja puede salir ya: los textos se van antes de que se note.
     const c = ++cambio;
-    setTimeout(() => { if (c === cambio) cerrarEje(); }, 120);
-    setTimeout(() => {
-      if (c !== cambio) return;
-      pastilla();
-      raiz.classList.remove("nv-abierto", "nv-bloqueo");
-      abrir.setAttribute("aria-expanded", "false");
-      setTimeout(() => { if (!abierto) uno.hidden = true; }, T);
-    }, eje ? 120 + T * .55 : 150);
+    cerrarEje();
+    pastilla();
+    raiz.classList.remove("nv-abierto", "nv-bloqueo");
+    abrir.setAttribute("aria-expanded", "false");
+    setTimeout(() => { if (c === cambio && !abierto) uno.hidden = true; }, T);
     abrir.focus({ preventScroll: true });
   }
 
@@ -364,7 +377,8 @@ html.nv-bloqueo { overflow: hidden; }
     v2.querySelectorAll(".nv-dos").forEach((d) => { d.classList.remove("nv-ve"); d.classList.add("nv-sale"); });
     v2.insertAdjacentHTML("beforeend", armarDos(s));
     const d = v2.lastElementChild;
-    d.style.setProperty("--nv-d", habia ? "120ms" : Math.round(T * .38) + "ms");
+    // Primera vez, como la ventana 1: el texto entra cuando la caja va por dos tercios. Al cambiar de eje, enseguida.
+    d.style.setProperty("--nv-d", habia ? "90ms" : "270ms");
     requestAnimationFrame(() => { if (c === cambio || eje === id) d.classList.add("nv-ve"); });
     setTimeout(() => v2.querySelectorAll(".nv-sale").forEach((n) => n.remove()), 300);
   }
