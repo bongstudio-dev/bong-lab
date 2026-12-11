@@ -23,7 +23,7 @@
       #############        #######
 
       PROFERTIL · NAVEGACIÓN EN VENTANAS
-      Una pastilla chica que se abre en dos ventanas: en la primera, todo el sitio; en la segunda, el eje desplegado.
+      Una pastilla chica arriba que baja en dos ventanas del mismo tamaño: en la primera, todo el sitio; debajo, el eje desplegado.
 
       Hola. Si estás leyendo esto, te gusta ver cómo están hechas las cosas.
       A nosotros también.
@@ -46,7 +46,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Navegación en ventanas</title>
-<meta name="description" content="Navegación compacta para la web de Profertil: una pastilla que se abre en dos ventanas, el sitio entero y el eje desplegado.">
+<meta name="description" content="Navegación compacta para la web de Profertil: una pastilla arriba que baja en dos ventanas del mismo tamaño, el sitio entero y debajo el eje desplegado.">
 <link rel="icon" href="../../favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -58,26 +58,25 @@
 <style>
 /* ==========================================================================
    Navegación en ventanas.
-   Cerrada es una pastilla chica abajo al centro: logo, Menú y Contacto. Al abrir, la pastilla misma crece y se
-   vuelve la primera ventana; recién cuando la caja llegó a su tamaño entran los textos, de arriba hacia abajo.
+   Arriba al centro queda una pastilla chica: logo, Menú y Contacto. Al abrir, la pastilla misma crece hacia abajo
+   y se vuelve la primera ventana; recién cuando la caja llegó a su tamaño entran los textos, de arriba hacia abajo.
    Al cerrar es al revés: primero se van los textos y después la caja vuelve a ser pastilla.
 
-   Dos niveles, dos ventanas:
-   1  El sitio entero: los siete ejes, accesos y Contacto. Siempre a la vista mientras el menú está abierto.
-   2  El eje desplegado: su bajada, sus páginas y lo que hay adentro de cada una, y el paso a la portada.
-      Sale de atrás de la primera, como una puerta que se abre hacia la derecha; el par queda centrado.
-      Al cambiar de eje la ventana no se cierra: cambia de alto y los textos se reemplazan.
-   En el celular las dos ventanas son la misma caja: el eje entra en su lugar, con Volver.
+   Dos niveles, dos ventanas del mismo tamaño, una debajo de la otra:
+   1  El sitio entero: los siete ejes, accesos y Contacto. Queda a la vista mientras el menú está abierto.
+   2  El eje elegido: su bajada, sus páginas y lo que hay adentro de cada una, y el paso a la portada.
+      Sale de atrás de la primera y baja a su lugar. Al cambiar de eje no se mueve: se reemplazan los textos.
+   Las dos miden lo mismo: el alto es el del contenido más alto (la lista o el eje más largo), con tope en la mitad
+   de la pantalla; si un eje no entra, su ventana se desplaza por dentro.
 
-   Una sola duración y una sola curva para todo el movimiento de las cajas (--t-barra y --ease), como el resto
-   del sitio. Los textos entran con un corrimiento corto, sin desenfoque.
+   Una sola duración y una sola curva para el movimiento de las cajas (--t-barra y --ease), como el resto del
+   sitio. Los textos entran con un corrimiento corto, sin desenfoque.
    ========================================================================== */
 :root {
   --nv-t: var(--t-barra);
   --nv-alto: 56px;          /* alto de la pastilla */
-  --nv-abajo: 20px;         /* distancia al borde de abajo */
-  --nv-w1: 296px;           /* ancho de la ventana 1 */
-  --nv-w2: 388px;           /* ancho de la ventana 2 */
+  --nv-arriba: 16px;        /* distancia al borde de arriba */
+  --nv-w: 360px;            /* ancho de las dos ventanas */
   --nv-gap: 8px;
   --nv-r: var(--radio-tarjeta);
 }
@@ -90,10 +89,10 @@ html.nv-bloqueo { overflow: hidden; }
 .nv-hero { position: relative; height: 100svh; min-height: 560px; overflow: hidden; background: var(--azul); }
 .nv-hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .nv-hero::after { content: ""; position: absolute; inset: 0; background: rgba(0, 0, 0, .34); }
-.nv-hero__txt { position: absolute; z-index: 1; left: 0; right: 0; top: clamp(72px, 16vh, 180px); width: min(100% - 32px, 1320px); margin-inline: auto; color: var(--tiza); }
+.nv-hero__txt { position: absolute; z-index: 1; left: 0; right: 0; bottom: clamp(40px, 8vh, 96px); width: min(100% - 32px, 1320px); margin-inline: auto; color: var(--tiza); }
 .nv-hero h1 { margin: 0; max-width: 14ch; font: 600 var(--texto-display)/.95 var(--f-display); letter-spacing: -.03em; }
 .nv-hero p { margin: 18px 0 0; max-width: 46ch; font-size: var(--texto-destacado); color: var(--foto-texto); }
-.nv-relleno { width: min(100% - 32px, 1320px); margin: 0 auto; padding: 96px 0 180px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; }
+.nv-relleno { width: min(100% - 32px, 1320px); margin: 0 auto; padding: 96px 0 160px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; }
 .nv-relleno h2 { grid-column: 1 / -1; margin: 0 0 12px; max-width: 18ch; font: 600 var(--texto-titulo)/1 var(--f-display); letter-spacing: -.02em; color: var(--titulo); }
 .nv-relleno article { padding: 28px; border-radius: var(--radio-tarjeta); background: var(--card); min-height: 240px; }
 .nv-relleno article b { display: block; font: 600 var(--texto-subtitulo)/1.1 var(--f-display); color: var(--azul); margin-bottom: 10px; }
@@ -104,25 +103,22 @@ html.nv-bloqueo { overflow: hidden; }
   transition: opacity var(--nv-t) var(--ease), visibility 0s linear var(--nv-t); }
 .nv-abierto .nv-velo { opacity: 1; visibility: visible; transition: opacity var(--nv-t) var(--ease), visibility 0s; }
 
-/* ---------- El conjunto: las dos ventanas lado a lado, centradas, pegadas abajo ---------- */
-.nv { position: fixed; z-index: 50; left: 50%; bottom: calc(var(--nv-abajo) + env(safe-area-inset-bottom, 0px)); display: flex; align-items: flex-end;
-  transform: translateX(-50%); transition: transform var(--nv-t) var(--ease); }
-/* Abierto, las ventanas suben para dejar lugar a la cruz, que queda donde estaba la pastilla. */
-.nv-abierto .nv { transform: translate(-50%, calc(-1 * (44px + 12px))); }
+/* ---------- El conjunto: arriba al centro, una ventana debajo de la otra ---------- */
+.nv { position: fixed; z-index: 50; left: 50%; top: calc(var(--nv-arriba) + env(safe-area-inset-top, 0px)); display: flex; flex-direction: column; align-items: center; transform: translateX(-50%); }
 
-/* Una ventana: caja tiza que cambia de ancho, alto y radio. El contenido va adentro con su ancho propio,
-   así la caja lo recorta mientras crece y nada se reacomoda. */
+/* Una ventana: caja tiza que cambia de ancho, alto y radio. El contenido va adentro con su ancho propio, anclado
+   arriba: la caja lo destapa mientras crece y nada se reacomoda. */
 .nv-v { position: relative; overflow: hidden; background: var(--card); border-radius: var(--nv-r);
-  transition: width var(--nv-t) var(--ease), height var(--nv-t) var(--ease), border-radius var(--nv-t) var(--ease), margin var(--nv-t) var(--ease); }
-.nv-v__in { position: absolute; left: 0; bottom: 0; }
+  transition: width var(--nv-t) var(--ease), height var(--nv-t) var(--ease), border-radius var(--nv-t) var(--ease); }
+.nv-v__in { position: absolute; left: 0; top: 0; }
 .nv-quieto, .nv-quieto .nv-v { transition: none !important; }
 
 /* ---------- La pastilla (ventana 1 cerrada) ---------- */
-.nv-v1 { width: var(--nv-pw, 248px); height: var(--nv-alto); border-radius: calc(var(--nv-alto) / 2); }
+.nv-v1 { z-index: 2; width: var(--nv-pw, 248px); height: var(--nv-alto); border-radius: calc(var(--nv-alto) / 2); }
 .nv-pas { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 6px; height: var(--nv-alto); padding: 0 8px 0 18px; white-space: nowrap;
   transition: opacity 160ms ease 120ms; }
 .nv-abierto .nv-pas { opacity: 0; pointer-events: none; transition: opacity 120ms ease; }
-.nv-pas__logo { width: 52px; height: 36px; flex: none; background: url(../sala-de-prensa/logos/Profertil_Logo_Principal_Color.svg) center / contain no-repeat; }
+.nv-logo { display: block; width: 52px; height: 36px; flex: none; background: url(../sala-de-prensa/logos/Profertil_Logo_Principal_Color.svg) center / contain no-repeat; }
 .nv-pas__menu { position: relative; display: inline-flex; align-items: center; gap: 8px; height: 40px; margin-left: 6px; padding: 0 14px; border: 0; border-radius: 999px; background: none; cursor: pointer;
   font: 500 var(--texto-chico)/1 var(--f-body); color: var(--ink); transition: background 200ms ease; }
 .nv-pas__menu i { display: grid; grid-template-columns: 5px 5px; gap: 3px; }
@@ -137,41 +133,47 @@ html.nv-bloqueo { overflow: hidden; }
 }
 
 /* ---------- Ventana 1: el sitio ---------- */
-.nv-uno { width: var(--nv-w1); padding: 18px 18px 18px; }
-.nv-uno__cab { display: flex; align-items: center; justify-content: space-between; height: 36px; margin: 0 0 10px 4px; }
-.nv-uno__cab a { display: block; width: 52px; height: 36px; background: url(../sala-de-prensa/logos/Profertil_Logo_Principal_Color.svg) center / contain no-repeat; }
+.nv-uno { display: flex; flex-direction: column; width: var(--nv-w); height: var(--nv-h, auto); padding: 14px 18px 16px; }
+/* La cruz flota arriba a la derecha, a la altura del primer eje: la pastilla ya mostró el logo y así la ventana es más corta. */
+.nv-cierra { position: absolute; top: 10px; right: 10px; z-index: 1; }
+.nv-x { display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--bg); color: var(--ink); cursor: pointer; transition: background 200ms ease, color 200ms ease; }
+.nv-x svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+@media (hover: hover) and (pointer: fine) { .nv-x:hover { background: var(--azul); color: var(--tiza); } }
 .nv-ejes { list-style: none; margin: 0; padding: 0; }
-.nv-eje { position: relative; display: flex; align-items: center; justify-content: space-between; width: 100%; height: 38px; padding: 0 10px 0 4px; border: 0; border-radius: var(--radio-control); background: none; cursor: pointer; text-align: left;
+.nv-eje { position: relative; display: flex; align-items: center; justify-content: space-between; width: 100%; height: 36px; padding: 0 10px 0 4px; border: 0; border-radius: var(--radio-control); background: none; cursor: pointer; text-align: left;
   font: 500 19px/1 var(--f-body); letter-spacing: -.01em; color: var(--ink); transition: color 200ms ease, padding 300ms var(--ease); }
-.nv-eje svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transform: translateX(-6px); transition: opacity 200ms ease, transform 300ms var(--ease); }
-/* Con un eje abierto, el resto baja de tono y el elegido va en azul con la flecha: como la página actual del menú de la refe. */
+.nv-eje svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transform: translateY(-4px) rotate(90deg); transition: opacity 200ms ease, transform 300ms var(--ease); }
+/* Con un eje abierto, el resto baja de tono y el elegido va en azul con la flecha hacia abajo, que apunta a su ventana. */
 .nv-con-eje .nv-eje { color: var(--ink-3); }
 .nv-con-eje .nv-eje[aria-expanded="true"] { color: var(--azul); padding-left: 10px; }
-.nv-eje[aria-expanded="true"] svg { opacity: 1; transform: none; }
+/* El primer eje deja lugar a la cruz. */
+.nv-ejes li:first-child .nv-eje { width: calc(100% - 40px); }
+.nv-eje[aria-expanded="true"] svg { opacity: 1; transform: rotate(90deg); }
 @media (hover: hover) and (pointer: fine) { .nv-con-eje .nv-eje:hover { color: var(--ink); } .nv-con-eje .nv-eje[aria-expanded="true"]:hover { color: var(--azul); } }
 .nv-eje:focus-visible, .nv-dos a:focus-visible, .nv-uno a:focus-visible, .nv-x:focus-visible, .nv-pas button:focus-visible, .nv-pas a:focus-visible { outline: 2px solid var(--azul); outline-offset: 2px; }
 
+.nv-pie { margin-top: auto; }
 .nv-util { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; margin: 14px 4px 0; padding-top: 14px; border-top: 1px solid var(--line); }
 .nv-util a { color: var(--ink-2); font-size: var(--texto-mini); line-height: 1.5; transition: color 200ms ease; }
+.nv-util a.nv-util__fuerte { color: var(--azul); font-weight: 500; }
 @media (hover: hover) and (pointer: fine) { .nv-util a:hover { color: var(--azul); } }
-.nv-boton { display: flex; align-items: center; justify-content: center; gap: 8px; height: 44px; margin-top: 16px; border-radius: var(--radio-control); background: var(--azul); color: var(--tiza); font: 500 var(--texto-chico)/1 var(--f-body);
-  transition: background 200ms ease; }
-.nv-boton svg { color: currentColor; }
-@media (hover: hover) and (pointer: fine) { .nv-boton:hover svg { transform: translateX(3px); } .nv-boton:hover { background: color-mix(in srgb, var(--azul) 86%, #000); } }
 
-/* ---------- Ventana 2: el eje ---------- */
-/* Sin eje se apaga mientras se cierra: así no queda un punto al lado de la pastilla. */
-.nv-v2 { width: 0; height: 0; margin-left: 0; border-radius: var(--nv-r); opacity: 0;
-  transition: width var(--nv-t) var(--ease), height var(--nv-t) var(--ease), margin var(--nv-t) var(--ease), opacity 180ms ease; }
-.nv-con-eje .nv-v2 { margin-left: var(--nv-gap); opacity: 1; transition: width var(--nv-t) var(--ease), height var(--nv-t) var(--ease), margin var(--nv-t) var(--ease), opacity 0s; }
-.nv-dos { width: var(--nv-w2); padding: 22px 22px 18px; }
+/* ---------- Ventana 2: el eje ----------
+   Cerrada espera escondida detrás de la primera (mismo tamaño); al abrir baja a su lugar, debajo. */
+.nv-v2 { z-index: 1; width: var(--nv-w); height: var(--nv-h, 0px); margin-top: var(--nv-gap); opacity: 0; pointer-events: none;
+  transform: translateY(calc(-100% - var(--nv-gap))); transition: transform var(--nv-t) var(--ease), opacity 0s linear var(--nv-t); }
+.nv-con-eje .nv-v2 { opacity: 1; pointer-events: auto; transform: none; transition: transform var(--nv-t) var(--ease), opacity 0s; }
+.nv-dos { width: var(--nv-w); height: var(--nv-h, auto); padding: 20px 22px 18px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.nv-dos::-webkit-scrollbar { display: none; }
+.nv-dos.nv-sale { pointer-events: none; }
 .nv-dos h2 { margin: 0; font: 600 28px/1 var(--f-display); letter-spacing: -.02em; color: var(--azul); }
 .nv-dos__bajada { margin: 8px 0 0; color: var(--ink-2); font-size: var(--texto-chico); line-height: 1.45; max-width: 34ch; }
-.nv-pags { list-style: none; margin: 16px 0 0; padding: 0; border-top: 1px solid var(--line); }
-.nv-pags > li { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.nv-pags { list-style: none; margin: 14px 0 0; padding: 0; border-top: 1px solid var(--line); }
+.nv-pags > li { padding: 9px 0; border-bottom: 1px solid var(--line); }
 .nv-pag { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--ink); font: 500 var(--texto-cuerpo)/1.25 var(--f-body); transition: color 200ms ease; }
-.nv-pag svg, .nv-hijos svg, .nv-ir svg, .nv-boton svg { width: 14px; height: 14px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; color: var(--ink-3); transition: transform 240ms var(--ease), color 200ms ease; }
-.nv-hijos { list-style: none; display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 6px 0 0; padding: 0; }
+.nv-pag svg, .nv-hijos svg, .nv-ir svg { width: 14px; height: 14px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; color: var(--ink-3); transition: transform 240ms var(--ease), color 200ms ease; }
+.nv-ir svg { color: currentColor; }
+.nv-hijos { list-style: none; display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 5px 0 0; padding: 0; }
 .nv-hijos a { display: inline-flex; align-items: center; gap: 3px; color: var(--ink-2); font-size: var(--texto-chico); line-height: 1.5; transition: color 200ms ease; }
 .nv-hijos svg { width: 12px; height: 12px; }
 .nv-dos a:not([href]) { cursor: default; }
@@ -180,18 +182,13 @@ html.nv-bloqueo { overflow: hidden; }
   .nv-pag[href]:hover svg { transform: translateX(3px); color: var(--azul); }
 }
 /* Novedades: las notas con su miniatura. */
-.nv-notas .nv-pag { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 12px; align-items: center; font-size: var(--texto-chico); line-height: 1.35; }
-.nv-notas img { width: 52px; height: 52px; border-radius: 12px; object-fit: cover; }
+.nv-notas .nv-pag { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 12px; align-items: center; font-size: var(--texto-chico); line-height: 1.35; }
+.nv-notas img { width: 48px; height: 48px; border-radius: 12px; object-fit: cover; }
 .nv-notas small { display: block; margin-top: 3px; color: var(--ink-3); font: 400 var(--texto-mini)/1 var(--f-body); }
 .nv-notas b { font-weight: 500; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.nv-ir { display: inline-flex; align-items: center; gap: 8px; height: 40px; margin-top: 16px; padding: 0 16px; border-radius: var(--radio-control); background: var(--chip-fondo); color: var(--chip-texto); font: 500 var(--texto-chico)/1 var(--f-body);
+.nv-ir { display: inline-flex; align-items: center; gap: 8px; height: 40px; margin-top: 14px; padding: 0 16px; border-radius: var(--radio-control); background: var(--chip-fondo); color: var(--chip-texto); font: 500 var(--texto-chico)/1 var(--f-body);
   transition: background 200ms ease, color 200ms ease; }
-.nv-ir svg { color: currentColor; }
 @media (hover: hover) and (pointer: fine) { .nv-ir:hover { background: var(--azul); color: var(--tiza); } .nv-ir:hover svg { transform: translateX(3px); } }
-
-/* Volver (solo celular). */
-.nv-volver { display: none; align-items: center; gap: 4px; height: 34px; margin: 0 0 14px -4px; padding: 0 12px 0 6px; border: 0; border-radius: 999px; background: var(--chip-fondo); color: var(--chip-texto); cursor: pointer; font: 500 var(--texto-chico)/1 var(--f-body); }
-.nv-volver svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ---------- Entrada de los textos ----------
    Cada fila lleva --i (su orden). Entran cuando la caja ya casi llegó; salen todas juntas y rápido. */
@@ -199,28 +196,15 @@ html.nv-bloqueo { overflow: hidden; }
 .nv-ve .nv-f { opacity: 1; transform: none;
   transition: opacity 320ms ease calc(var(--nv-d, 200ms) + var(--i, 0) * 32ms), transform 520ms var(--ease) calc(var(--nv-d, 200ms) + var(--i, 0) * 32ms); }
 
-/* ---------- La cruz: donde estaba la pastilla ---------- */
-.nv-x { position: absolute; left: 50%; top: calc(100% + 12px); width: 44px; height: 44px; margin-left: -22px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--card); color: var(--ink); cursor: pointer;
-  opacity: 0; transform: scale(.6); pointer-events: none; transition: opacity 200ms ease, transform var(--nv-t) var(--ease); }
-.nv-x svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-.nv-abierto .nv-x { opacity: 1; transform: none; pointer-events: auto; transition: opacity 260ms ease 160ms, transform var(--nv-t) var(--ease) 80ms; }
-
-/* ---------- Celular: una sola caja; el eje entra en el lugar de la lista ---------- */
+/* ---------- Celular: las dos ventanas ocupan el ancho, con 12 px de margen ---------- */
 @media (max-width: 720px) {
-  :root { --nv-w1: calc(100vw - 24px); --nv-w2: calc(100vw - 24px); --nv-abajo: 14px; }
-  .nv-v2 { display: none; }
-  .nv-v1 .nv-dos { position: absolute; left: 0; bottom: 0; }
-  .nv-volver { display: inline-flex; }
-  .nv-uno, .nv-v1 .nv-dos { transition: transform var(--nv-t) var(--ease), opacity 200ms ease; }
-  .nv-v1 .nv-dos { transform: translateX(24px); opacity: 0; pointer-events: none; }
-  .nv-con-eje .nv-v1 .nv-uno { transform: translateX(-24px); opacity: 0; pointer-events: none; }
-  .nv-con-eje .nv-v1 .nv-dos { transform: none; opacity: 1; pointer-events: auto; }
-  .nv-eje { height: 44px; font-size: 20px; }
-  .nv-util a { font-size: var(--texto-chico); line-height: 1.9; }
+  :root { --nv-w: calc(100vw - 24px); --nv-arriba: 12px; }
+  .nv-eje { height: 40px; font-size: 20px; }
+  .nv-util a { font-size: var(--texto-chico); line-height: 1.8; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .nv, .nv-v, .nv-velo, .nv-x, .nv-f, .nv-uno, .nv-dos { transition-duration: 0s !important; transition-delay: 0s !important; }
+  .nv-v, .nv-velo, .nv-f { transition-duration: 0s !important; transition-delay: 0s !important; }
 }
 </style>
 </head>
@@ -235,9 +219,9 @@ html.nv-bloqueo { overflow: hidden; }
 </header>
 <main class="nv-relleno">
   <h2>Una navegación que ocupa lo justo</h2>
-  <article><b>Siempre a mano</b><p>La pastilla queda abajo, al alcance del pulgar en el celular y fuera del camino de la lectura.</p></article>
-  <article><b>Todo el sitio en una ventana</b><p>Los siete ejes, los accesos y el contacto, sin tapar la página entera.</p></article>
-  <article><b>El eje, al lado</b><p>Al elegir un eje se abre una segunda ventana con sus páginas y lo que hay adentro de cada una.</p></article>
+  <article><b>Chica y a mano</b><p>Arriba queda solo una pastilla con el logo, el menú y el contacto. La página se ve entera.</p></article>
+  <article><b>Todo el sitio en una ventana</b><p>Los siete ejes, los accesos y el contacto, sin tapar la pantalla.</p></article>
+  <article><b>El eje, debajo</b><p>Al elegir un eje baja una segunda ventana, del mismo tamaño, con sus páginas y lo que hay adentro de cada una.</p></article>
 </main>
 
 <div class="nv-velo" id="velo"></div>
@@ -245,14 +229,13 @@ html.nv-bloqueo { overflow: hidden; }
 <nav class="nv nv-quieto" id="nv" aria-label="Menú principal">
   <div class="nv-v nv-v1" id="v1">
     <div class="nv-pas" id="pas">
-      <span class="nv-pas__logo" role="img" aria-label="Profertil"></span>
+      <span class="nv-logo" role="img" aria-label="Profertil"></span>
       <button class="nv-pas__menu" id="abrir" type="button" aria-expanded="false" aria-controls="v1"><i><b></b><b></b><b></b><b></b></i>Menú</button>
       <a class="nv-pas__cta" href="../contacto/contacto-directo/">Contacto</a>
     </div>
     <div class="nv-v__in nv-uno" id="uno" hidden></div>
   </div>
   <div class="nv-v nv-v2" id="v2" aria-live="polite"></div>
-  <button class="nv-x" id="cerrar" type="button" aria-label="Cerrar menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
 </nav>
 
 <script>
@@ -260,15 +243,15 @@ html.nv-bloqueo { overflow: hidden; }
   const M = window.MENU_SITIO, R = "../";
   const IR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12h10M13 8l4 4-4 4"/></svg>';
   const EXT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16l8-8M10 8h6v6"/></svg>';
-  const IZQ = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>';
+  const X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const L = (x) => M.link(x, R);
   const IC = (x) => (x.e ? EXT : x.r ? IR : "");
 
   const raiz = document.documentElement, nv = document.getElementById("nv"), v1 = document.getElementById("v1"), v2 = document.getElementById("v2");
-  const uno = document.getElementById("uno"), pas = document.getElementById("pas"), abrir = document.getElementById("abrir"), cerrar = document.getElementById("cerrar"), velo = document.getElementById("velo");
-  const celu = matchMedia("(max-width: 720px)");
+  const uno = document.getElementById("uno"), pas = document.getElementById("pas"), abrir = document.getElementById("abrir"), velo = document.getElementById("velo");
   const T = parseFloat(getComputedStyle(raiz).getPropertyValue("--t-barra")) || 520;
+  const px = (n) => Math.round(n) + "px";
 
   /* ---------- Contenido ---------- */
   let i = 0;
@@ -277,18 +260,20 @@ html.nv-bloqueo { overflow: hidden; }
   function armarUno() {
     i = 0;
     const ejes = M.secciones.map((s) => f(`<button class="nv-eje" type="button" data-eje="${s.id}" aria-expanded="false">${esc(s.nombre)}${IR}</button>`, "li")).join("");
+    // Accesos: los de la barra de utilidad y los dos portales más usados; Contacto directo, último y en azul.
     const util = M.utilidad.filter((u) => !/contacto/i.test(u.n)).concat([{ n: "Portal de empleo", e: "https://profertil.hiringroom.com/jobs" }, { n: "Portal de clientes", e: "https://profertilprd.cpp.cfapps.eu10.hana.ondemand.com/site/PortalClientes" }]);
+    const contacto = M.utilidad.find((u) => /contacto/i.test(u.n));
     uno.innerHTML =
-      f(`<a href="${R}" aria-label="Profertil, inicio"></a>`, "div", "nv-uno__cab") +
+      f(`<button class="nv-x" id="cerrar" type="button" aria-label="Cerrar menú">${X}</button>`, "div", "nv-cierra") +
       `<ul class="nv-ejes">${ejes}</ul>` +
-      f(util.map((u) => `<a${L(u)}>${esc(u.n)}</a>`).join(""), "div", "nv-util") +
-      f(`Contacto directo${IR}`, "a", "nv-boton", ` href="${R}contacto/contacto-directo/"`);
+      `<div class="nv-pie">` +
+      f(util.map((u) => `<a${L(u)}>${esc(u.n)}</a>`).join("") + (contacto ? `<a class="nv-util__fuerte"${L(contacto)}>${esc(contacto.n)}</a>` : ""), "div", "nv-util") +
+      `</div>`;
   }
 
   function armarDos(s) {
     i = 0;
-    const cab = f(`<button class="nv-volver" type="button" data-volver>${IZQ}Menú</button>`, "div") +
-      f(esc(s.nombre), "h2") + f(esc(s.bajada), "p", "nv-dos__bajada");
+    const cab = f(esc(s.nombre), "h2") + f(esc(s.bajada), "p", "nv-dos__bajada");
     let cuerpo;
     if (s.notas) {
       cuerpo = `<ul class="nv-pags nv-notas">${s.notas.map((n) => f(`<a class="nv-pag"${L(n)}><img src="${R + n.f}" alt="" loading="lazy"><span><b>${esc(n.t)}</b><small>${n.fe}</small></span></a>`, "li")).join("")}</ul>`;
@@ -301,22 +286,32 @@ html.nv-bloqueo { overflow: hidden; }
     return `<div class="nv-v__in nv-dos" data-eje="${s.id}">${cab}${cuerpo}${ir}</div>`;
   }
 
-  /* ---------- Medidas ---------- */
-  const px = (n) => Math.round(n) + "px";
-  function medirPastilla() {
-    v1.style.setProperty("--nv-pw", px(pas.scrollWidth));
+  /* ---------- Medidas ----------
+     Las dos ventanas miden lo mismo: el alto natural más grande entre la lista y todos los ejes, con tope en la
+     mitad de lo que queda de pantalla. Se mide una vez (y al cambiar el tamaño de la ventana). */
+  function medirPastilla() { v1.style.setProperty("--nv-pw", px(pas.scrollWidth)); }
+  let H = 0;
+  function medirAlto() {
+    const prueba = document.createElement("div");
+    prueba.style.cssText = "position:absolute;visibility:hidden;left:-9999px;top:0";
+    prueba.innerHTML = M.secciones.map(armarDos).join("");
+    nv.appendChild(prueba);
+    raiz.style.setProperty("--nv-h", "auto");
+    const altos = [...prueba.children].map((d) => d.offsetHeight);
+    const eraOculto = uno.hidden; uno.hidden = false;
+    altos.push(uno.offsetHeight);
+    uno.hidden = eraOculto;
+    prueba.remove();
+    const tope = (innerHeight - nv.getBoundingClientRect().top - 16 - 8) / 2;
+    const h1 = altos.pop();
+    H = Math.max(h1, Math.min(Math.max(...altos), tope));
+    raiz.style.setProperty("--nv-h", px(H));
   }
-  function altoDe(el) { return el.offsetHeight; }
   function ventana1() {
-    // En el celular la caja toma el alto de lo que se ve: la lista o el eje.
-    const ver = celu.matches && eje ? v1.querySelector(".nv-dos") : uno;
-    v1.style.width = px(ver.offsetWidth);
-    v1.style.height = px(altoDe(ver));
-    v1.style.borderRadius = "";
+    v1.style.width = px(uno.offsetWidth);
+    v1.style.height = px(H);
   }
-  function pastilla() {
-    v1.style.width = ""; v1.style.height = ""; v1.style.borderRadius = "";
-  }
+  function pastilla() { v1.style.width = ""; v1.style.height = ""; v1.style.borderRadius = ""; }
 
   /* ---------- Estado ---------- */
   let abierto = false, eje = null, cambio = 0;
@@ -324,13 +319,13 @@ html.nv-bloqueo { overflow: hidden; }
   function abrirMenu() {
     if (abierto) return;
     abierto = true;
-    nv.classList.remove("nv-quieto");
+    cambio++;
     uno.hidden = false;
     raiz.classList.add("nv-abierto", "nv-bloqueo");
     abrir.setAttribute("aria-expanded", "true");
     uno.style.setProperty("--nv-d", Math.round(T * .42) + "ms");
     // La caja crece primero; los textos se encienden ya, con su demora propia.
-    v1.style.width = v1.offsetWidth + "px"; v1.style.height = v1.offsetHeight + "px";
+    v1.style.width = px(v1.offsetWidth); v1.style.height = px(v1.offsetHeight);
     v1.offsetWidth;
     ventana1();
     v1.style.borderRadius = getComputedStyle(raiz).getPropertyValue("--radio-tarjeta");
@@ -341,18 +336,19 @@ html.nv-bloqueo { overflow: hidden; }
   function cerrarMenu() {
     if (!abierto) return;
     abierto = false;
-    // Primero se van los textos; después la caja vuelve a pastilla.
+    // Primero se van los textos; la segunda ventana sube y se esconde detrás de la primera; después la caja
+    // vuelve a pastilla.
     uno.classList.remove("nv-ve");
-    const d = v2.querySelector(".nv-dos"); d && d.classList.remove("nv-ve");
+    v2.querySelectorAll(".nv-dos").forEach((d) => d.classList.remove("nv-ve"));
     const c = ++cambio;
+    setTimeout(() => { if (c === cambio) cerrarEje(); }, 120);
     setTimeout(() => {
       if (c !== cambio) return;
-      cerrarEje(true);
       pastilla();
       raiz.classList.remove("nv-abierto", "nv-bloqueo");
       abrir.setAttribute("aria-expanded", "false");
       setTimeout(() => { if (!abierto) uno.hidden = true; }, T);
-    }, 150);
+    }, eje ? 120 + T * .55 : 150);
     abrir.focus({ preventScroll: true });
   }
 
@@ -364,78 +360,51 @@ html.nv-bloqueo { overflow: hidden; }
     raiz.classList.add("nv-con-eje");
     uno.querySelectorAll(".nv-eje").forEach((b) => b.setAttribute("aria-expanded", String(b.dataset.eje === id)));
     const c = ++cambio;
-
-    if (celu.matches) {
-      // Una sola caja: el eje entra en el lugar de la lista.
-      const viejo = v1.querySelector(".nv-dos"); viejo && viejo.remove();
-      v1.insertAdjacentHTML("beforeend", armarDos(s));
-      const d = v1.querySelector(".nv-dos");
-      d.style.setProperty("--nv-d", "120ms");
-      ventana1();
-      requestAnimationFrame(() => d.classList.add("nv-ve"));
-      return;
-    }
-
-    const viejo = v2.querySelector(".nv-dos");
-    if (viejo) viejo.classList.remove("nv-ve");
-    const poner = () => {
-      if (c !== cambio) return;
-      v2.querySelectorAll(".nv-dos").forEach((n) => n.remove());
-      v2.insertAdjacentHTML("beforeend", armarDos(s));
-      const d = v2.querySelector(".nv-dos");
-      // Primera vez: la ventana sale de atrás de la primera con el alto ya puesto. Después: solo cambia de alto.
-      if (!habia) { v2.style.height = px(d.offsetHeight); v2.offsetWidth; }
-      d.style.setProperty("--nv-d", habia ? "60ms" : Math.round(T * .36) + "ms");
-      v2.style.width = px(d.offsetWidth);
-      v2.style.height = px(d.offsetHeight);
-      requestAnimationFrame(() => d.classList.add("nv-ve"));
-    };
-    viejo ? setTimeout(poner, 130) : poner();
+    // La ventana no se mueve: la que estaba se apaga y la nueva entra encima, en el mismo lugar.
+    v2.querySelectorAll(".nv-dos").forEach((d) => { d.classList.remove("nv-ve"); d.classList.add("nv-sale"); });
+    v2.insertAdjacentHTML("beforeend", armarDos(s));
+    const d = v2.lastElementChild;
+    d.style.setProperty("--nv-d", habia ? "120ms" : Math.round(T * .38) + "ms");
+    requestAnimationFrame(() => { if (c === cambio || eje === id) d.classList.add("nv-ve"); });
+    setTimeout(() => v2.querySelectorAll(".nv-sale").forEach((n) => n.remove()), 300);
   }
 
-  function cerrarEje(todo) {
+  function cerrarEje() {
     if (!eje) return;
     eje = null;
     raiz.classList.remove("nv-con-eje");
     uno.querySelectorAll(".nv-eje").forEach((b) => b.setAttribute("aria-expanded", "false"));
-    v2.style.width = ""; v2.style.height = "";
-    if (celu.matches && !todo) { const d = v1.querySelector(".nv-dos"); d && d.classList.remove("nv-ve"); ventana1(); }
-    setTimeout(() => { if (!eje) { v2.innerHTML = ""; const d = v1.querySelector(".nv-dos"); d && d.remove(); } }, T);
+    setTimeout(() => { if (!eje) v2.innerHTML = ""; }, T);
   }
 
   /* ---------- Eventos ---------- */
   armarUno();
   medirPastilla();
-  document.fonts && document.fonts.ready.then(medirPastilla);
+  medirAlto();
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { medirPastilla(); medirAlto(); });
   requestAnimationFrame(() => nv.classList.remove("nv-quieto"));
 
   abrir.addEventListener("click", () => (abierto ? cerrarMenu() : abrirMenu()));
-  cerrar.addEventListener("click", cerrarMenu);
   velo.addEventListener("click", cerrarMenu);
-  document.addEventListener("keydown", (e) => {
-    if (e.key !== "Escape" || !abierto) return;
-    if (eje && celu.matches) cerrarEje(); else cerrarMenu();
-  });
-
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && abierto) cerrarMenu(); });
   uno.addEventListener("click", (e) => {
+    if (e.target.closest("#cerrar")) return cerrarMenu();
     const b = e.target.closest(".nv-eje");
     if (b) abrirEje(b.dataset.eje);
   });
-  nv.addEventListener("click", (e) => { if (e.target.closest("[data-volver]")) cerrarEje(); });
 
   // En escritorio, pasar el cursor por un eje ya lo abre (con una pausa corta, para que cruzar la lista no lo dispare).
   let espera;
   uno.addEventListener("pointerover", (e) => {
-    if (e.pointerType !== "mouse" || celu.matches) return;
+    if (e.pointerType !== "mouse") return;
     const b = e.target.closest(".nv-eje");
     clearTimeout(espera);
     if (b) espera = setTimeout(() => abrirEje(b.dataset.eje), eje ? 90 : 160);
   });
   uno.addEventListener("pointerleave", () => clearTimeout(espera));
 
-  // Al cruzar el corte entre celular y escritorio, se cierra el eje para que la caja se rearme bien.
-  celu.addEventListener("change", () => { if (eje) cerrarEje(true); if (abierto) ventana1(); });
-  addEventListener("resize", () => { if (abierto && !eje) ventana1(); });
+  let tr;
+  addEventListener("resize", () => { clearTimeout(tr); tr = setTimeout(() => { medirAlto(); if (abierto) { nv.classList.add("nv-quieto"); ventana1(); requestAnimationFrame(() => nv.classList.remove("nv-quieto")); } }, 120); });
 })();
 </script>
 </body>
