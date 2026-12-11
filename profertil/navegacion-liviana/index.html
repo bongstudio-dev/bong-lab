@@ -164,13 +164,15 @@ html.nl-bloqueo { overflow: hidden; }
 .nl-in[hidden] { display: none; }
 .nl-cuerpo { position: relative; display: grid; align-items: start; padding: 18px 22px 20px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
 .nl-cuerpo::-webkit-scrollbar { display: none; }
-.nl-panel { grid-area: 1 / 1; min-width: 0; background: var(--card); }
+.nl-panel { grid-area: 1 / 1; min-width: 0; }
 /* Celular, A: pasar de la lista a un eje es un "push" de iOS. La pantalla nueva entra deslizándose desde la derecha,
    ya armada (sus textos no tienen entrada), y la anterior se corre un tercio a la izquierda y se apaga detrás.
    Volver es lo mismo al revés. */
 .nl-cuerpo { overflow-x: hidden; }
 .nl-quieta:not(.nl-sale) .nl-l__in { animation: none !important; transform: none; }
-.nl-desliza { transition: transform var(--nl-push) var(--nl-push-c), opacity var(--nl-push) ease; }
+/* El fondo solo mientras se desliza, para que la pantalla de arriba tape a la de abajo. Fuera del push no lleva:
+   un panel con fondo queda como un cuadrado blanco cuando la caja se achica al cerrar. */
+.nl-desliza { background: var(--card); transition: transform var(--nl-push) var(--nl-push-c), opacity var(--nl-push) ease; }
 .nl-arriba { z-index: 1; }
 .nl-panel.nl-fuera { position: absolute; left: 22px; right: 22px; top: 18px; pointer-events: none; }
 
@@ -290,14 +292,13 @@ html.nl-bloqueo { overflow: hidden; }
 @media (max-width: 980px) {
   .nl-ve .nl-v::after, .nl-abierto .nl-v::after { opacity: 1; transition: opacity 200ms ease 450ms; }
   .nl-cuerpo { padding-bottom: 30px !important; }
-  :root { --nl-arriba: 12px; --nl-grande: min(40px, 9.6vw); --nl-medio: 24px; }
+  /* Ejes y nombre del eje abierto, del mismo tamaño en las dos pantallas. */
+  :root { --nl-arriba: 12px; --nl-grande: min(34px, 8.4vw); --nl-medio: 24px; }
   .nl-cuerpo { padding: 16px 18px 18px; }
   .nl-panel.nl-fuera { left: 18px; right: 18px; top: 16px; }
   .nl-ejes > li { padding: 4px 0; }
   .nl-sel button span { display: none; }
-  .nl-b { --nl-grande: min(34px, 8.4vw); }
   /* El nombre del eje abierto, un paso más chico: así la flecha entra en la misma línea ("Empleo y Formación"). */
-  .nl-portada { font-size: min(34px, 8.4vw); }
   .nl-b .nl-cuerpo { padding-top: 62px; }
   .nl-b .nl-x { right: 18px; }
 }
