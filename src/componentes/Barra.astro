@@ -1,6 +1,7 @@
 ---
 // Barra del sitio: logo (lleva al inicio), menú, buscador en la lupa y cerrar. La pieza "barra" de componentes/base.css.
-// Los ítems del menú y sus links salen de profertil/componentes/menu-sitio.js.
+// Los ítems del menú y sus links salen de profertil/componentes/menu-sitio.js. El menú (la navegación liviana) lo arma
+// profertil/componentes/menu.js sobre esta misma barra: la cápsula abre la caja en escritorio y Menú en el celular.
 // El buscador con alcance (profertil/buscador/alcance.js) se engancha a sus ids: pf-busca, pf-q, pf-nav, pf-goSearch, pf-qClose.
 import { MENU } from "../lib/sistema.mjs";
 import { sitio } from "../lib/productos";
@@ -23,7 +24,7 @@ const pagina = Astro.url.pathname.replace(/\/?$/, "/");
         <svg viewBox="0 0 1458 1021" aria-hidden="true"><use href="#pf-logo-blanco"/></svg>
       </a>
       <div class="pf-barra__menu" set:html={MENU.barra(raiz, actual, pagina)} />
-      <span class="pf-barra__menu-mobile" aria-hidden="true"><i><b></b><b></b><b></b><b></b></i>Menú</span>
+      <button class="pf-barra__menu-mobile" type="button"><i><b></b><b></b><b></b><b></b></i>Menú</button>
       <div class="pf-barra__busca" id="pf-busca" role="search">
         <button class="pf-barra__lupa" id="pf-goSearch" type="button" aria-label={busca.etiqueta} aria-expanded="false" aria-controls="pf-q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg></button>
         {busca.simple
@@ -36,3 +37,5 @@ const pagina = Astro.url.pathname.replace(/\/?$/, "/");
   </div>
 {progreso && <div class="pf-progreso" aria-hidden="true"><i id="pf-progreso"></i></div>}
 </header>
+<script is:inline src={sitio("componentes/menu-sitio.js")}></script>
+<script is:inline src={sitio("componentes/menu.js")} defer></script>

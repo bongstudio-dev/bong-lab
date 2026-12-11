@@ -95,6 +95,11 @@
       vacio.appendChild(ampliarVacio);
     }
 
+    function soloSitio() {
+      SOLO_SITIO = true; SECCION = "";
+      sw.hidden = true; amplio = true; caja.classList.add("pf-alc--amplio"); input.placeholder = "Buscá en todo el sitio";
+    }
+
     /* --- Índice ------------------------------------------------------------------------------------------ */
     function cargar() {
       if (indice || cargando) return cargando;
@@ -109,6 +114,8 @@
           });
         });
         indice = d;
+        // La sección de la página no tiene lista en el índice (una portada, una página interna): todo el sitio.
+        if (SECCION && !d.grupos.some(function (g) { return g.id === SECCION; })) soloSitio();
         pintar(); vacioActual();
       }).catch(function () { fallo = true; cargando = null; pintar(); });
       return cargando;
@@ -300,9 +307,14 @@
       else if (amplio) restringir(false);
     }).observe(caja, { attributes: true, attributeFilter: ["class"] });
 
-    /* --- Modo previa: el componente abre y cierra el buscador de la barra --------------------------------- */
-    if (PREVIA && lupa) {
-      var abrirB = function (si) {
+    /* --- Abrir y cerrar el campo -------------------------------------------------------------------------
+       En la vista previa lo hace siempre el componente. En el resto, la página que tiene lista (Novedades, Biblioteca,
+       Productos, Sala de prensa) lo abre ella; en cualquier otra (portadas, páginas internas, Finanzas…) nadie lo
+       haría y la lupa quedaba muerta: ahí también lo abre el componente. Se decide en el primer toque: si después de
+       los manejadores de la lupa el campo sigue igual, nadie lo atendió. */
+    var abrirB = null, cerrarB = null;
+    if (lupa) {
+      abrirB = function (si) {
         caja.classList.toggle("pf-abierto", si);
         if (nav) nav.classList.toggle("pf-buscando", si);
         lupa.setAttribute("aria-expanded", String(si));
@@ -310,19 +322,38 @@
         cerrar.tabIndex = si ? 0 : -1;
         if (si) setTimeout(function () { input.focus(); }, 60);
       };
-      var cerrarB = function () { input.value = ""; mostrarPanel(false); panel.innerHTML = ""; abrirB(false); lupa.focus(); };
-      cerrar.addEventListener("click", cerrarB);
-      lupa.addEventListener("click", function () {
-        if (!caja.classList.contains("pf-abierto")) abrirB(true);
-        else if (!input.value) abrirB(false);
-        else input.focus();
+      cerrarB = function () { input.value = ""; mostrarPanel(false); panel.innerHTML = ""; abrirB(false); lupa.focus(); };
+    }
+    // propio: la página maneja el campo (true), lo maneja el componente (false) o todavía no se sabe (null).
+    var propio = PREVIA ? false : null, antes = false;
+    function tocarLupa() {
+      if (!caja.classList.contains("pf-abierto")) abrirB(true);
+      else if (!input.value) abrirB(false);
+      else input.focus();
+    }
+    if (lupa && !PREVIA) {
+      // Antes de todo: cómo estaba el campo. Después de los manejadores de la lupa (burbujea hasta su caja): si sigue
+      // igual, nadie lo atendió, y desde ahí el componente se encarga como en la vista previa.
+      document.addEventListener("click", function (e) { if (lupa.contains(e.target)) antes = caja.classList.contains("pf-abierto"); }, true);
+      lupa.parentNode.addEventListener("click", function (e) {
+        if (!lupa.contains(e.target) || propio) return;
+        if (propio === null && caja.classList.contains("pf-abierto") !== antes) { propio = true; return; }
+        if (propio === null) { propio = false; PREVIA = true; }
+        tocarLupa();
       });
-      input.addEventListener("keydown", function (e) { if (e.key === "Escape") { e.preventDefault(); cerrarB(); } });
+    }
+    if (lupa && PREVIA) lupa.addEventListener("click", tocarLupa);
+    if (lupa) {
+      var mio = function () { return propio === false; };
+      cerrar.addEventListener("click", function () { if (mio()) cerrarB(); });
+      input.addEventListener("keydown", function (e) { if (mio() && e.key === "Escape") { e.preventDefault(); cerrarB(); } });
       input.addEventListener("blur", function () {
+        if (!mio()) return;
         setTimeout(function () { var a = document.activeElement; if (!input.value && a !== input && !caja.contains(a) && !panel.contains(a)) abrirB(false); }, 180);
       });
       document.addEventListener("keydown", function (e) {
-        if (e.key === "/" && document.activeElement !== input && !/^(input|textarea)$/i.test(document.activeElement.tagName)) { e.preventDefault(); abrirB(true); }
+        if (!PREVIA || e.key !== "/" || document.activeElement === input || /^(input|textarea)$/i.test(document.activeElement.tagName)) return;
+        e.preventDefault(); propio = false; abrirB(true);
       });
     }
 
@@ -354,7 +385,7 @@
     if (caja.classList.contains("pf-abierto")) cargar();
     vacioActual();
     // Página sin sección: todo el sitio, sin interruptor (y al cerrar el buscador no vuelve a una sección que no hay).
-    if (SOLO_SITIO) { sw.hidden = true; amplio = true; caja.classList.add("pf-alc--amplio"); input.placeholder = "Buscá en todo el sitio"; return; }
+    if (SOLO_SITIO) { soloSitio(); return; }
     if (p.en === "sitio") {
       if (!caja.classList.contains("pf-abierto") && lupa) lupa.click();
       if (p.q) input.value = p.q;

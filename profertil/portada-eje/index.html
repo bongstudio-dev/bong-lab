@@ -58,6 +58,7 @@
 <link rel="stylesheet" href="../componentes/fuentes/familjen.css">
 <link rel="stylesheet" href="../componentes/tokens.css">
 <link rel="stylesheet" href="../componentes/base.css">
+<link rel="stylesheet" href="../buscador/alcance.css">
 <link rel="stylesheet" href="vendor/lenis-1.3.27.css">
 <script>
   // ?medir: muestra el alto de pantalla que reporta cada navegador (svh, lvh, dvh, innerHeight, visualViewport) y dónde
@@ -907,13 +908,15 @@ main + .pf-pie { position: relative; z-index: 3; margin-top: -26px; }
 
 <header class="pf-barra" id="pf-top">
   <div class="pf-barra__in">
-    <nav class="pf-barra__nav" aria-label="Sitio">
+    <nav class="pf-barra__nav" id="pf-nav" aria-label="Sitio">
       <a class="pf-barra__logo" href="../" aria-label="Profertil, ir al inicio" id="logo"></a>
       <div class="pf-barra__menu" id="menu"></div>
       <button class="pf-barra__menu-mobile" type="button"><i><b></b><b></b><b></b><b></b></i><span>Menú</span></button>
-      <div class="pf-barra__busca" role="search">
-        <button class="pf-barra__lupa" type="button" aria-label="Buscar en el sitio"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg></button>
+      <div class="pf-barra__busca" id="pf-busca" role="search">
+        <button class="pf-barra__lupa" id="pf-goSearch" type="button" aria-label="Buscar en el sitio" aria-expanded="false" aria-controls="pf-q"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg></button>
+        <input id="pf-q" name="q" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="Buscar en el sitio" aria-label="Buscar en el sitio" tabindex="-1">
       </div>
+      <button class="pf-barra__cerrar" id="pf-qClose" type="button" aria-label="Cerrar buscador" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </nav>
   </div>
 </header>
@@ -1064,6 +1067,10 @@ main + .pf-pie { position: relative; z-index: 3; margin-top: -26px; }
 <script src="../componentes/c/pie.js"></script>
 <script src="../componentes/pie-sitio.js"></script>
 <script src="../componentes/menu-sitio.js"></script>
+<script src="../componentes/menu.js" defer></script>
+<script>window.PF_ALCANCE = { seccion: "" };</script>
+<script src="../buscador/regla.js"></script>
+<script src="../buscador/alcance.js" data-modo="previa" defer></script>
 <script src="vendor/lenis-1.3.27.min.js"></script>
 <script>
 (function () {

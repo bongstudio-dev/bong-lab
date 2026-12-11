@@ -208,7 +208,7 @@ a.pf-etiqueta { text-decoration: none; }
 /* Buscador: la lupa es un círculo de vidrio que se estira en campo (.pf-abierto). */
 .pf-barra__busca { position: absolute; right: 0; top: 50%; transform: translateY(-50%); display: flex; align-items: center; width: var(--btn-l); height: var(--btn-l); border-radius: 999px;
   background: var(--foto-boton); border: 1px solid var(--foto-borde); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); overflow: hidden;
-  transition: width var(--t-buscador) var(--ease), right var(--t-buscador) var(--ease), background 220ms ease, border-color 220ms ease; }
+  transition: width var(--t-buscador) var(--ease), right var(--t-buscador) var(--ease), background 220ms ease, border-color 220ms ease, scale var(--pf-toque-t, 420ms) var(--pf-toque-c, cubic-bezier(.3, 1.5, .6, 1)); }
 .pf-barra__busca.pf-abierto { right: 56px; width: min(480px, calc(100% - 152px)); background: var(--tiza); border-color: var(--color-blanco); box-shadow: var(--sombra-tarjeta); }
 .pf-barra__lupa { width: 46px; height: 46px; flex: none; padding: 0; border: 0; border-radius: 999px; background: transparent; color: var(--tiza); cursor: pointer; display: grid; place-items: center; }
 .pf-barra__busca.pf-abierto .pf-barra__lupa { color: var(--azul); }
@@ -569,4 +569,213 @@ html:has(.pf-solapas) .pf-campo-seguir { display: none; } /* la pista de scroll 
   .pf-solapas { margin-top: calc(-8px - var(--sol-alto)); }
   .pf-solapas button { flex: 1 1 0; min-width: 0; justify-content: center; line-height: 1.1; text-align: center; white-space: normal; text-wrap: balance; }
   .pf-solapas__copia { justify-content: center; line-height: 1.1; text-align: center; white-space: normal; text-wrap: balance; }
+}
+
+/* @pieza menu
+   El menú del sitio (navegación liviana): la cápsula de la barra crece en una caja con los ejes en grande. Lo arma
+   componentes/menu.js, que lee menu-sitio.js. Va con la pieza barra y con el buscador de ../buscador/. */
+:root {
+  /* Los tiempos y la curva de la pastilla de filtros (Web/Movimiento/Filtros): arranca rápido y se asienta largo. */
+  /* Al abrir, la curva de las hojas de iOS (la del modo compacto del sistema): sale disparada y frena suave. */
+  --pf-nl-t: 500ms;                                  /* la caja al abrir y al cambiar de tamaño */
+  --pf-nl-c: var(--f-chica-curva);
+  --pf-nl-t-cierra: var(--f-cerrar);                 /* 460 ms */
+  --pf-nl-c-cierra: var(--f-curva);
+  --pf-nl-texto: 110ms;                              /* cuándo empieza a subir el texto */
+  --pf-nl-sube: 560ms;                               /* cada línea al entrar */
+  --pf-nl-sube-c: cubic-bezier(0.2, 0.75, 0.1, 1);
+  --pf-nl-paso: 34ms;                                /* entre una línea y la siguiente */
+  --pf-nl-push: 460ms;                               /* pasar de pantalla en el celular */
+  --pf-nl-push-c: var(--f-chica-curva);
+  --pf-nl-baja: 400ms;                               /* al irse: el mismo movimiento, más corto y más junto */
+  --pf-nl-paso-sale: 16ms;
+  --pf-nl-rueda: 460ms;                              /* la palabra que rueda */
+  --pf-nl-rueda-c: cubic-bezier(0.7, 0, 0.2, 1);
+  --pf-nl-alto: 56px;                                /* alto de la pastilla */
+  --pf-nl-arriba: 16px;
+  --pf-nl-r: var(--radio-tarjeta);
+  --pf-nl-grande: 46px;                              /* ejes y nombre del eje abierto */
+  --pf-nl-medio: 26px;                               /* páginas */
+}
+/* La barra: con el menú andando (html.pf-nl-listo), hasta 980 px la cápsula es Menú, porque el menú completo no entra. */
+.pf-nl a { text-decoration: none; color: inherit; }
+.pf-nl button { font: inherit; color: inherit; }
+button.pf-barra__menu-mobile { border: 0; font: inherit; cursor: pointer; }
+@media (max-width: 980px) {
+  .pf-nl-listo .pf-barra .pf-barra__menu { display: none; }
+  .pf-nl-listo .pf-barra .pf-barra__menu-mobile { display: inline-flex; border-radius: 999px; background: var(--foto-fondo); border: 1px solid var(--foto-borde); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+}
+html.pf-nl-bloqueo { overflow: hidden; }
+
+/* Al apretar, Menú y la lupa crecen un poco, como los botones de iOS: crecen rápido y vuelven con un rebote corto.
+   Solo en pantallas táctiles. menu.js marca .pf-toque mientras el dedo está apoyado (:active llega tarde o no llega
+   en el celular). scale no pisa el transform ni el translate de la barra. */
+@media (pointer: coarse) {
+  .pf-barra__menu-mobile, .pf-barra__lupa { -webkit-tap-highlight-color: transparent; }
+  .pf-barra__menu-mobile { transition: opacity 220ms ease, scale 420ms cubic-bezier(.3, 1.5, .6, 1); }
+  .pf-nl-listo .pf-barra .pf-barra__menu-mobile.pf-toque { scale: 1.08; transition: opacity 220ms ease, scale 110ms ease-out; }
+  .pf-barra__busca:not(.pf-abierto):has(.pf-barra__lupa.pf-toque) { scale: 1.12; --pf-toque-t: 110ms; --pf-toque-c: ease-out; }
+}
+
+/* ---------- Velo ---------- */
+.pf-nl-velo { position: fixed; inset: 0; z-index: 55; background: color-mix(in srgb, var(--ink) 34%, transparent); opacity: 0; visibility: hidden;
+  transition: opacity var(--pf-nl-t-cierra) var(--pf-nl-c-cierra), visibility 0s linear var(--pf-nl-t-cierra); }
+/* Con el menú abierto la lupa queda prendida: tocarla cierra el menú y abre el buscador. El menú no lleva cruz; se
+   cierra tocando afuera, tirando hacia arriba o con Escape.
+   Escritorio: la barra queda por encima del velo, la lupa en su lugar.
+   Celular: la caja tapa la barra, así que la lupa pasa por encima y se acomoda en la esquina de la caja, donde iba la
+   cruz (--lupa-dx y --lupa-dy los mide el script). Sobre la caja clara es el mismo vidrio en tinta. El logo se apaga. */
+@media (min-width: 981px) { .pf-nl-abierto .pf-barra { z-index: 57; } }
+@media (max-width: 980px) {
+  .pf-barra__busca { transition: width var(--t-buscador) var(--ease), right var(--t-buscador) var(--ease), translate var(--pf-nl-t-cierra) var(--pf-nl-sube-c), background 220ms ease, border-color 220ms ease, scale var(--pf-toque-t, 420ms) var(--pf-toque-c, cubic-bezier(.3, 1.5, .6, 1)); }
+  .pf-barra__lupa { transition: color 220ms ease; }
+  .pf-barra__logo { transition: opacity 220ms ease; }
+  /* La barra queda arriba para mostrar la lupa, pero deja pasar los toques: si no, tapa el Volver y la primera línea. */
+  .pf-nl-abierto .pf-barra, .pf-nl-hacia-busca .pf-barra { z-index: 61; }
+  .pf-nl-abierto .pf-barra { pointer-events: none; }
+  .pf-nl-abierto .pf-barra__busca { pointer-events: auto; }
+  .pf-nl-abierto .pf-barra__logo { opacity: 0; pointer-events: none; }
+  .pf-nl-abierto .pf-barra__busca { translate: var(--lupa-dx, 0) var(--lupa-dy, 0); background: color-mix(in srgb, var(--ink) 6%, transparent); border-color: color-mix(in srgb, var(--ink) 12%, transparent);
+    backdrop-filter: none; -webkit-backdrop-filter: none; transition: width var(--t-buscador) var(--ease), translate var(--pf-nl-t) var(--pf-nl-c), background 220ms ease 120ms, border-color 220ms ease 120ms, scale var(--pf-toque-t, 420ms) var(--pf-toque-c, cubic-bezier(.3, 1.5, .6, 1)); }
+  .pf-nl-abierto .pf-barra__lupa { color: var(--ink); transition: color 220ms ease 120ms; }
+}
+/* Celular: de la lupa del menú al buscador, la caja no vuelve a la cápsula de Menú: se cierra dentro del campo que se
+   estira, con su mismo color, y la barra queda por encima hasta el final. Más corto que el cierre común y sin esperar
+   a los textos: va al mismo tiempo que el teclado. */
+.pf-nl-hacia-busca { --pf-nl-t-cierra: 320ms; --pf-nl-baja: 260ms; }
+.pf-nl-hacia-busca .pf-nl { transition: left var(--pf-nl-t-cierra) var(--pf-nl-c-cierra), top var(--pf-nl-t-cierra) var(--pf-nl-c-cierra); }
+.pf-nl-hacia-busca:not(.pf-nl-abierto) .pf-nl-v { background-color: var(--tiza); border-color: var(--color-blanco); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.pf-nl-abierto .pf-nl-velo { opacity: 1; visibility: visible; transition: opacity var(--pf-nl-t) var(--pf-nl-c), visibility 0s; }
+
+/* ---------- La caja ---------- */
+.pf-nl { position: fixed; z-index: 60; left: var(--pf-nl-x, 50%); top: var(--pf-nl-y, 16px); transform: translateX(-50%); pointer-events: none; }
+.pf-nl-abierto .pf-nl-v { pointer-events: auto; }
+/* Cerrada, la caja es la cápsula: mismo tamaño, mismo vidrio. Abierta, pasa a papel. */
+.pf-nl-v { position: relative; overflow: hidden; box-sizing: border-box; width: var(--pf-nl-pw, 248px); height: var(--pf-nl-ph, 46px); border-radius: calc(var(--pf-nl-ph, 46px) / 2); visibility: hidden;
+  background-color: var(--foto-fondo); border: 1px solid var(--foto-borde); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  transition: width var(--pf-nl-t-cierra) var(--pf-nl-c-cierra), height var(--pf-nl-t-cierra) var(--pf-nl-c-cierra), border-radius var(--pf-nl-t-cierra) var(--pf-nl-c-cierra),
+    background-color var(--pf-nl-t-cierra) var(--pf-nl-c-cierra), border-color var(--pf-nl-t-cierra) var(--pf-nl-c-cierra), transform var(--pf-nl-t-cierra) var(--pf-nl-c-cierra), visibility 0s linear var(--pf-nl-t-cierra); }
+.pf-nl-abierto .pf-nl-v { visibility: visible; background-color: var(--card); border-color: transparent;
+  transition: width var(--pf-nl-t) var(--pf-nl-c), height var(--pf-nl-t) var(--pf-nl-c), border-radius var(--pf-nl-t) var(--pf-nl-c), background-color 300ms ease, border-color 300ms ease, transform 420ms var(--pf-nl-sube-c), visibility 0s; }
+/* La rayita de agarre, al pie de la caja: solo en el celular y con la caja abierta. */
+.pf-nl-v::after { content: ""; position: absolute; left: 50%; bottom: 9px; width: 40px; height: 5px; margin-left: -20px; border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 18%, transparent); opacity: 0; transition: opacity 150ms ease; pointer-events: none; }
+
+/* La cápsula se apaga apenas la caja la reemplaza, y vuelve cuando la caja ya es cápsula otra vez. */
+.pf-nl-cerrando .pf-barra .pf-barra__menu, .pf-nl-cerrando .pf-barra .pf-barra__menu-mobile { transition: opacity 100ms ease calc(var(--pf-nl-t-cierra) - 70ms); }
+.pf-nl-abierto .pf-barra .pf-barra__menu, .pf-nl-abierto .pf-barra .pf-barra__menu-mobile { opacity: 0; pointer-events: none; transition: opacity 35ms linear; }
+@media (hover: hover) and (pointer: fine) { .pf-barra__menu > :is(button, a):hover { background: rgba(255, 255, 255, .14); } }
+.pf-nl-quieto .pf-nl-v { transition: none !important; }
+
+/* El contenido: ancho propio, anclado arriba. La caja lo destapa mientras crece y nada se reacomoda. */
+.pf-nl-in { position: absolute; left: 0; top: 0; width: var(--pf-nl-w); max-height: var(--pf-nl-max, none); display: flex; flex-direction: column; }
+.pf-nl-in[hidden] { display: none; }
+.pf-nl-cuerpo { position: relative; display: grid; align-items: start; padding: 18px 22px 20px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.pf-nl-cuerpo::-webkit-scrollbar { display: none; }
+.pf-nl-panel { grid-area: 1 / 1; min-width: 0; }
+/* Celular, A: pasar de la lista a un eje es un "push" de iOS. La pantalla nueva entra deslizándose desde la derecha,
+   ya armada (sus textos no tienen entrada), y la anterior se corre un tercio a la izquierda y se apaga detrás.
+   Volver es lo mismo al revés. */
+.pf-nl-cuerpo { overflow-x: hidden; }
+.pf-nl-quieta:not(.pf-nl-sale) .pf-nl-l__in { animation: none !important; transform: none; }
+/* El fondo solo mientras se desliza, para que la pantalla de arriba tape a la de abajo. Fuera del push no lleva:
+   un panel con fondo queda como un cuadrado blanco cuando la caja se achica al cerrar. */
+.pf-nl-desliza { background: var(--card); transition: transform var(--pf-nl-push) var(--pf-nl-push-c), opacity var(--pf-nl-push) ease; }
+.pf-nl-arriba { z-index: 1; }
+.pf-nl-panel.pf-nl-fuera { position: absolute; left: 22px; right: 22px; top: 18px; pointer-events: none; }
+
+
+/* ---------- Línea: recorte que sube al entrar, y palabra que rueda ---------- */
+.pf-nl-l { display: block; overflow: hidden; padding-bottom: .12em; margin-bottom: -.12em; }
+.pf-nl-l__in { display: block; transform: translateY(110%); }
+.pf-nl-ve .pf-nl-l__in { transform: none; animation: pf-nl-sube var(--pf-nl-sube) var(--pf-nl-sube-c) both; animation-delay: calc(var(--pf-nl-d, var(--pf-nl-texto)) + var(--i, 0) * var(--pf-nl-paso)); }
+@keyframes pf-nl-sube { from { transform: translateY(110%); } to { transform: none; } }
+/* Al irse hacen el mismo camino al revés: bajan y se esconden en su recorte, de la última línea a la primera (--n
+   es cuántas hay), con la misma curva que al entrar pero más corta y más junta: se ve la cola del movimiento, no la
+   cascada entera. La caja se cierra detrás: su borde de abajo va alcanzando las líneas a medida que bajan. */
+.pf-nl-sale .pf-nl-l__in { animation: pf-nl-baja var(--pf-nl-baja) var(--pf-nl-sube-c) both; animation-delay: calc((var(--n, 1) - 1 - var(--i, 0)) * var(--pf-nl-paso-sale)); }
+@keyframes pf-nl-baja { from { transform: none; } to { transform: translateY(110%); } }
+/* El nivel que se va también se apaga, así nunca se cruza con el que entra en el mismo lugar. */
+.pf-nl-panel.pf-nl-sale.pf-nl-fuera { opacity: 0; transition: opacity 180ms ease; }
+
+/* Tirando hacia arriba, los textos van atados al dedo: --pf-nl-p (0 a 1) es cuánto se achicó la caja. Cada línea baja a su
+   recorte y se apaga a la vez, de la última a la primera. Cada una tarda un sexto del recorrido y, a la mitad, ya no
+   queda ninguna: así la caja chica nunca muestra palabras cortadas. */
+@property --pf-nl-p { syntax: "<number>"; inherits: true; initial-value: 0; }
+.pf-nl-cuerpo { transition: --pf-nl-p 300ms var(--pf-nl-sube-c); }
+.pf-nl-tirando .pf-nl-l__in { animation: none !important; transition: none;
+  --pf-nl-q: clamp(0, calc(var(--pf-nl-p) * 6 - (var(--n, 1) - 1 - var(--i, 0)) / max(1, var(--n, 1) - 1) * 2), 1);
+  transform: translateY(calc(var(--pf-nl-q) * 110%)); opacity: clamp(0, calc(1 - var(--pf-nl-q) * 1.4), 1); }
+
+.pf-nl-r { display: grid; overflow: hidden; padding-bottom: .12em; margin-bottom: -.12em; }
+.pf-nl-r > span { grid-area: 1 / 1; transition: transform var(--pf-nl-rueda) var(--pf-nl-rueda-c); }
+.pf-nl-r > span + span { transform: translateY(110%); }
+@media (hover: hover) and (pointer: fine) {
+  a:hover > .pf-nl-l .pf-nl-r > span:first-child, a:hover > .pf-nl-r > span:first-child, .pf-nl-eje:hover .pf-nl-r > span:first-child { transform: translateY(-110%); }
+  a:hover > .pf-nl-l .pf-nl-r > span + span, a:hover > .pf-nl-r > span + span, .pf-nl-eje:hover .pf-nl-r > span + span { transform: none; }
+}
+.pf-nl-rueda .pf-nl-r > span:first-child { transform: translateY(-110%); }
+.pf-nl-rueda .pf-nl-r > span + span { transform: none; }
+
+/* La flecha corta que acompaña a lo que lleva a otra página. */
+.pf-nl-fl { display: inline-block; width: .5em; height: .5em; margin-left: .18em; vertical-align: .08em; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- Primer nivel: los ejes ---------- */
+.pf-nl-ejes { list-style: none; margin: 0; padding: 0; }
+.pf-nl-ejes > li { padding: 3px 0; }
+.pf-nl-eje { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; text-align: left;
+  font: 600 var(--pf-nl-grande)/1 var(--f-display); letter-spacing: -.03em; color: var(--ink); transition: color 250ms ease; }
+.pf-nl-ejes > li:first-child .pf-nl-eje { width: calc(100% - 48px); }
+.pf-nl-eje:focus-visible, .pf-nl a:focus-visible, .pf-nl button:focus-visible { outline: 2px solid var(--azul); outline-offset: 2px; }
+/* A, con un eje abierto al costado: el resto baja de tono. */
+.pf-nl-con-eje .pf-nl-eje { color: var(--ink-3); }
+.pf-nl-con-eje .pf-nl-eje[aria-current="true"] { color: var(--azul); }
+@media (hover: hover) and (pointer: fine) { .pf-nl-con-eje .pf-nl-eje:hover { color: var(--ink); } .pf-nl-con-eje .pf-nl-eje[aria-current="true"]:hover { color: var(--azul); } }
+
+/* Accesos: chicos, al pie. */
+.pf-nl-util { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--line); }
+.pf-nl-util a { font: 500 var(--texto-chico)/1.6 var(--f-body); color: var(--ink-2); transition: color 200ms ease; }
+@media (hover: hover) and (pointer: fine) { .pf-nl-util a:hover { color: var(--azul); } }
+
+/* ---------- A: el nivel del eje ---------- */
+.pf-nl-volver { display: inline-flex; align-items: center; gap: 6px; height: 40px; margin: -10px 0 8px -4px; padding: 0 10px 0 4px; border: 0; border-radius: 999px; background: none; cursor: pointer;
+  font: 500 var(--texto-chico)/1 var(--f-body); color: var(--ink-2); }
+.pf-nl-volver__in { display: inline-flex; align-items: center; gap: 6px; }
+.pf-nl-volver svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pf-nl-portada { display: block; font: 600 var(--pf-nl-grande)/1 var(--f-display); letter-spacing: -.03em; color: var(--azul); }
+.pf-nl-portada:not([href]) { color: var(--ink); }
+.pf-nl-pags { list-style: none; margin: 18px 0 0; padding: 0; }
+.pf-nl-pags > li + li { margin-top: 12px; }
+.pf-nl-pag { display: block; font: 600 var(--pf-nl-medio)/1.05 var(--f-display); letter-spacing: -.02em; color: var(--ink); }
+.pf-nl-pag:not([href]) { color: var(--ink-3); }
+.pf-nl-hijos { display: flex; flex-wrap: wrap; gap: 0 14px; margin-top: 4px; }
+.pf-nl-hijos a { font: 400 var(--texto-chico)/1.5 var(--f-body); color: var(--ink-2); transition: color 200ms ease; }
+.pf-nl-hijos a:not([href]) { color: var(--ink-3); }
+@media (hover: hover) and (pointer: fine) { .pf-nl-hijos a[href]:hover { color: var(--azul); } }
+.pf-nl-fecha { display: block; margin-top: 3px; font: 400 var(--texto-mini)/1 var(--f-body); color: var(--ink-3); }
+.pf-nl-notas .pf-nl-pag { font-size: 20px; line-height: 1.1; }
+
+/* ---------- Escritorio ---------- */
+@media (min-width: 981px) {
+  .pf-nl-con-eje .pf-nl-cuerpo { grid-template-columns: var(--pf-nl-w1) var(--pf-nl-w2); column-gap: 40px; }
+  .pf-nl-p2 { grid-column: 2; }
+  .pf-nl-volver { display: none; }
+  .pf-nl-p2.pf-nl-fuera { left: calc(22px + var(--pf-nl-w1) + 40px); right: auto; width: var(--pf-nl-w2); }
+}
+
+/* ---------- Celular ---------- */
+@media (max-width: 980px) {
+  .pf-nl-ve .pf-nl-v::after, .pf-nl-abierto .pf-nl-v::after { opacity: 1; transition: opacity 200ms ease 450ms; }
+  .pf-nl-cuerpo { padding-bottom: 30px !important; }
+  /* Ejes y nombre del eje abierto, del mismo tamaño en las dos pantallas. */
+  :root { --pf-nl-arriba: 12px; --pf-nl-grande: min(34px, 8.4vw); --pf-nl-medio: 24px; }
+  .pf-nl-cuerpo { padding: 16px 18px 18px; }
+  .pf-nl-panel.pf-nl-fuera { left: 18px; right: 18px; top: 16px; }
+  .pf-nl-ejes > li { padding: 4px 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pf-nl-v, .pf-nl-velo, .pf-nl-r > span { transition-duration: 0s !important; transition-delay: 0s !important; }
+  .pf-nl-l__in { animation: none !important; transform: none !important; transition: none !important; }
+  .pf-nl-sale { opacity: 0; }
 }
