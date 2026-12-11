@@ -116,6 +116,15 @@
 /* Desde el primer toque (el JS del bloque) las filas, su filete y su texto quedan a la vista y quietos. */
 .pq-mapa__lista--usada :is(.pq-mapa__cabeza, .pq-mapa__datos, .pq-mapa__fin, .pq-rv__p) { animation: none; }
 
+/* Desktop: la lista un paso más chica en letra y en aire (a 1440: rótulo 12, nombre 16, dato 14), así los lugares
+   entran juntos con holgura y escalan con la pantalla. */
+@media (min-width: 1025px) {
+  .pq-mapa__lista { --pq-t-rotulo: calc(12 * var(--u)); --pq-t-titular: calc(16 * var(--u)); --pq-t-dato: calc(14 * var(--u)); --signo: calc(14 * var(--u)); }
+  .pq-mapa__boton { padding-block: calc(14 * var(--u)); row-gap: calc(4 * var(--u)); }
+  .pq-mapa__datos { row-gap: calc(4 * var(--u)); }
+  .pq-mapa__datos > :last-child { margin-bottom: calc(16 * var(--u)); }
+}
+
 /* Tablet: el mapa en la 1 y la 2, la lista en la 3 y la 4 (el titular va arriba, a todo el ancho). */
 @media (max-width: 1024px) {
   .pq-mapa { row-gap: 8px; --signo: 16px; }
