@@ -61,7 +61,11 @@ const LINEAS = leerJson("profertil", "productos", "fuente", "vistas.json").filte
 const CULTIVOS = leerJson("profertil", "productos", "fuente", "vistas.json").filter((v) => v.tipo === "cultivo").map((v) => v.ruta.split("/")[1]);
 // Los ejes con páginas internas (/profertil/<eje>/<pagina>/). Se leen del texto del contenido y no con import: contenido.mjs
 // importa datos.mjs, que importa este archivo, y el ciclo dejaría leerJson sin definir.
-const EJES = [...new Set([...leer("src", "lib", "paginas-eje", "contenido.mjs").matchAll(/\beje: "([a-z-]+)"/g)].map((m) => m[1]))];
+// Las páginas de algunos ejes viven en su propio archivo (contenido/<eje>.mjs): se leen también.
+const CONTENIDO_EJE = path.join(RAIZ, "src", "lib", "paginas-eje", "contenido");
+const TEXTO_EJES = [leer("src", "lib", "paginas-eje", "contenido.mjs"),
+  ...(fs.existsSync(CONTENIDO_EJE) ? fs.readdirSync(CONTENIDO_EJE).filter((f) => f.endsWith(".mjs")).map((f) => fs.readFileSync(path.join(CONTENIDO_EJE, f), "utf8")) : [])].join("\n");
+const EJES = [...new Set([...TEXTO_EJES.matchAll(/\beje: "([a-z-]+)"/g)].map((m) => m[1]))];
 const PAGINAS = (() => {
   const sin = ["componentes", "buscador"];
   const carpetas = fs.readdirSync(path.join(RAIZ, "src", "pages", "profertil"), { withFileTypes: true })

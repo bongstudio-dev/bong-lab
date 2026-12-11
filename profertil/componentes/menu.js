@@ -409,7 +409,8 @@
       if (conHover.matches || !a.getAttribute("href") || a.target === "_blank") return;
       e.preventDefault();
       a.classList.add("pf-nl-rueda");
-      setTimeout(function () { location.href = a.href; }, 300);
+      // Después de la rueda, con la persiana del sitio si la página la tiene (si no, el clic ya cancelado la saltea).
+      setTimeout(function () { if (window.PF_TR && PF_TR.ir) PF_TR.ir(a.href); else location.href = a.href; }, 300);
     }
 
     abrir.addEventListener("click", function () { if (abierto) cerrarMenu(); else abrirMenu(); });

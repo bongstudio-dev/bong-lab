@@ -2,7 +2,8 @@
    puestas y, si se llega desde otra página con la persiana, la deja tapando. */
 (function () {
   var d = document.documentElement, c = null, llega = null;
-  try { c = JSON.parse(localStorage.getItem("pf-transicion") || "null"); } catch (e) {}
+  // Sin leer lo que se eligió alguna vez en el panel de Novedades (hoy apagado): con eso guardado, unas páginas tapaban y
+  // otras no, porque Novedades ya no lo lee. Todas usan la misma.
   c = Object.assign({ v: "animada", color: "azul", dur: 700, la: 1100, curva: "fuerte" }, c || {});
   var CURVAS = { base: "cubic-bezier(.22, 1, .36, 1)", fuerte: "cubic-bezier(.67, 0, .24, .99)" };
   d.style.setProperty("--pf-tr-dur", c.dur + "ms");
