@@ -210,7 +210,6 @@ html.nl-bloqueo { overflow: hidden; }
 /* Accesos: chicos, al pie. */
 .nl-util { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--line); }
 .nl-util a { font: 500 var(--texto-chico)/1.6 var(--f-body); color: var(--ink-2); transition: color 200ms ease; }
-.nl-util a.nl-fuerte { color: var(--azul); }
 @media (hover: hover) and (pointer: fine) { .nl-util a:hover { color: var(--azul); } }
 
 /* ---------- A: el nivel del eje ---------- */
@@ -376,7 +375,7 @@ html.nl-bloqueo { overflow: hidden; }
   function util() {
     const lista = M.utilidad.filter((u) => !/contacto/i.test(u.n));
     const contacto = M.utilidad.find((u) => /contacto/i.test(u.n));
-    return linea(`<span class="nl-util">${lista.map((u) => `<a${L(u)}>${esc(u.n)}</a>`).join("")}${contacto ? `<a class="nl-fuerte"${L(contacto)}>${esc(contacto.n)}</a>` : ""}</span>`);
+    return linea(`<span class="nl-util">${lista.map((u) => `<a${L(u)}>${esc(u.n)}</a>`).join("")}${contacto ? `<a${L(contacto)}>${esc(contacto.n)}</a>` : ""}</span>`);
   }
 
   // Primer nivel.
