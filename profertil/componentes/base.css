@@ -600,9 +600,11 @@ html:has(.pf-solapas) .pf-campo-seguir { display: none; } /* la pista de scroll 
 /* La barra: con el menú andando (html.pf-nl-listo), hasta 980 px la cápsula es Menú, porque el menú completo no entra. */
 .pf-nl a { text-decoration: none; color: inherit; }
 .pf-nl button { font: inherit; color: inherit; }
-/* Todo lo que lleva a otra página va en azul: la portada del eje, sus páginas, los accesos del pie y los ejes que son
-   página directa. Los ejes que abren su nivel (role="button") siguen en tinta; lo que no tiene destino, gris. */
-.pf-nl a[href]:not([role="button"]) { color: var(--azul); }
+/* En azul de marca: la portada del eje (lo único de color en la segunda pantalla, para que se vea primero), los accesos
+   del pie y todos los ejes de la primera pantalla (.pf-nl-eje). Las páginas del eje van en tinta; lo que no tiene
+   destino, gris. */
+.pf-nl a[href]:not([role="button"], .pf-nl-pag, .pf-nl-hijos a) { color: var(--azul); }
+.pf-nl .pf-nl-eje { color: var(--azul); }   /* gana a ".pf-nl a"; con un eje abierto en escritorio mandan las reglas de abajo */
 button.pf-barra__menu-mobile { border: 0; font: inherit; cursor: pointer; }
 @media (max-width: 980px) {
   .pf-nl-listo .pf-barra .pf-barra__menu { display: none; }
@@ -731,7 +733,7 @@ html.pf-nl-bloqueo { overflow: hidden; }
 .pf-nl-ejes { list-style: none; margin: 0; padding: 0; }
 .pf-nl-ejes > li { padding: 3px 0; }
 .pf-nl-eje { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; text-align: left;
-  font: 600 var(--pf-nl-grande)/1 var(--f-display); letter-spacing: -.03em; color: var(--ink); transition: color 250ms ease; }
+  font: 600 var(--pf-nl-grande)/1 var(--f-display); letter-spacing: -.03em; color: var(--azul); transition: color 250ms ease; }
 .pf-nl-ejes > li:first-child .pf-nl-eje { width: calc(100% - 48px); }
 .pf-nl-eje:focus-visible, .pf-nl a:focus-visible, .pf-nl button:focus-visible { outline: 2px solid var(--azul); outline-offset: 2px; }
 /* A, con un eje abierto al costado: el resto baja de tono. */
