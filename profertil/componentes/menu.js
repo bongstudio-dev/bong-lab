@@ -4,10 +4,12 @@
    <script src="../componentes/menu-sitio.js"></script>
    <script src="../componentes/menu.js" defer></script>
 
-   Al abrir, la cápsula misma crece en una sola caja con los ejes en grande, solo el nombre de cada cosa. En el celular
-   se abre con Menú; en escritorio, con cualquier eje de la cápsula, y la caja abre con ese eje ya desplegado.
-   Tocar un eje abre su nivel: en el celular es un push de iOS (la pantalla nueva entra deslizándose, ya armada) y en
-   escritorio entra al costado; la primera línea de ese nivel es el nombre del eje con la flecha, y lleva a su portada.
+   Al abrir, la cápsula misma crece en una sola caja. En el celular se abre con Menú: los ejes en grande, solo el
+   nombre de cada cosa, y tocar un eje abre su nivel con un push de iOS (la pantalla nueva entra deslizándose, ya
+   armada); la primera línea de ese nivel es el nombre del eje con la flecha, y lleva a su portada.
+   En escritorio se abre con cualquier eje de la cápsula: arriba, los ejes en pastillas (el abierto, lleno); en el
+   medio, una tarjeta con foto por cada página del eje, solo con su nombre; al pie, el paso a la portada del eje y los
+   accesos. Pasar por otra pastilla cambia las tarjetas sin mover la caja.
    Novedades no tiene páginas adentro: es un link directo.
 
    Texto: cada línea vive en un recorte; al abrir sube desde abajo, una cada 34 ms, y al irse baja de la última a la
@@ -110,6 +112,37 @@
       var cab = '<a class="pf-nl-portada"' + portada(s) + ">" + linea(rueda(esc(s.nombre), portada(s) ? FL : "")) + "</a>";
       return '<div class="pf-nl-panel pf-nl-p2" data-eje="' + s.id + '">' + volver + cab + paginas(s) + "</div>";
     }
+    /* Escritorio: la fila de pastillas, las tarjetas del eje y el pie. Las pastillas y los accesos quedan quietos al
+       cambiar de eje; las tarjetas y el paso a la portada se reemplazan. */
+    function fila() {
+      return '<div class="pf-nl-fila">' + M.secciones.map(function (s) {
+        return hoja(s) ? '<a class="pf-nl-pild"' + portada(s) + ">" + esc(s.nombre) + "</a>"
+          : '<button type="button" class="pf-nl-pild" data-eje="' + s.id + '">' + esc(s.nombre) + "</button>";
+      }).join("") + "</div>";
+    }
+    function tarjetas(s) {
+      i = 0;
+      return '<div class="pf-nl-panel pf-nl-tjs" data-eje="' + s.id + '" style="--k:' + s.items.length + '">' + s.items.map(function (it, k) {
+        return '<a class="pf-nl-tj"' + L(it) + ' style="--j:' + k + '"><img src="' + R + it.f + '" alt="">' +
+          '<span class="pf-nl-tj__n">' + linea(rueda(esc(it.n), it.e ? EXT : "")) + "</span></a>";
+      }).join("") + "</div>";
+    }
+    function ir(s) {
+      return '<a class="pf-nl-ir"' + portada(s) + ">" + rueda("Ir a " + esc(s.nombre), FL) + "</a>";
+    }
+    function mega(s) {
+      var acc = M.utilidad.map(function (u) { return "<a" + L(u) + ">" + esc(u.n) + "</a>"; }).join("");
+      return fila() + '<div class="pf-nl-megas">' + tarjetas(s) + "</div>" +
+        '<div class="pf-nl-pie"><span class="pf-nl-ir-caja">' + ir(s) + '</span><span class="pf-nl-acc">' + acc + "</span></div>";
+    }
+    function marcarPild(id) {
+      cuerpo.querySelectorAll(".pf-nl-pild[data-eje]").forEach(function (b) {
+        if (b.dataset.eje === id) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
+      });
+    }
+    var seccion = function (id) { return M.secciones.filter(function (x) { return x.id === id; })[0]; };
+    var enMega = function () { return escritorio.matches && !!cuerpo.querySelector(".pf-nl-megas"); };
+
     // Marca lo que se va, con cuántas líneas tiene, para que bajen de la última a la primera.
     function salir(el) {
       el.style.setProperty("--n", el.querySelectorAll(".pf-nl-l").length);
@@ -127,6 +160,7 @@
     }
     function anchos() {
       if (!escritorio.matches) { var w = Math.min(innerWidth - 24, 560); return { w: w, w1: w, w2: 0 }; }
+      if (enMega()) { var wm = Math.min(1040, innerWidth - 48); return { w: wm, w1: wm, w2: 0 }; }
       var w1 = 420, w2 = 380;
       return eje ? { w: w1 + w2 + 40 + 44, w1: w1, w2: w2 } : { w: w1 + 44, w1: w1, w2: w2 };
     }
@@ -143,6 +177,7 @@
     }
     // El alto de lo que queda en pie: los paneles que se van (afuera del flujo) no cuentan.
     function altoNatural() {
+      if (enMega()) return cuerpo.scrollHeight;
       var cs = getComputedStyle(cuerpo);
       var h = Math.max.apply(null, [0].concat([].map.call(cuerpo.querySelectorAll(".pf-nl-panel:not(.pf-nl-fuera)"), function (p) { return p.offsetHeight; })));
       return h + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
@@ -162,15 +197,18 @@
       v.append(lupaCaja);
       lupaCaja.addEventListener("click", function () { lupa.click(); });
     }
-    function abrirMenu() {
+    function abrirMenu(id) {
       if (abierto) return;
       abierto = true;
       eje = null;
+      var sm = escritorio.matches && id ? seccion(id) : null;
       raiz.classList.remove("pf-nl-cerrando", "pf-nl-hacia-busca");
       raiz.classList.add("pf-nl-abierto", "pf-nl-bloqueo");
       nl.classList.remove("pf-nl-con-eje");
       abrir.setAttribute("aria-expanded", "true");
-      cuerpo.innerHTML = panelUno();
+      cuerpo.innerHTML = sm ? mega(sm) : panelUno();
+      nl.classList.toggle("pf-nl-mega", !!sm);
+      if (sm) { eje = sm.id; marcarPild(sm.id); }
       inn.hidden = false;
       inn.classList.remove("pf-nl-ve", "pf-nl-tirando");
       cuerpo.style.removeProperty("--pf-nl-p");
@@ -223,6 +261,7 @@
     function abrirEje(id) {
       var s = M.secciones.filter(function (x) { return x.id === id; })[0];
       if (!s || eje === id) return;
+      if (enMega()) return cambiarMega(s);
       eje = id;
       nl.classList.add("pf-nl-con-eje");
       cuerpo.querySelectorAll(".pf-nl-eje").forEach(function (b) { if (b.dataset.eje === id) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); });
@@ -238,6 +277,18 @@
       cuerpo.insertAdjacentHTML("beforeend", panelDos(s));
       cuerpo.lastElementChild.style.setProperty("--pf-nl-d", "200ms");
       ajustar();
+    }
+
+    // Escritorio: cambian las tarjetas y el paso a la portada; la caja no se mueve.
+    function cambiarMega(s) {
+      eje = s.id;
+      marcarPild(s.id);
+      var megas = cuerpo.querySelector(".pf-nl-megas");
+      megas.querySelectorAll(".pf-nl-tjs:not(.pf-nl-fuera)").forEach(function (p) { salir(p, "pf-nl-fuera"); setTimeout(function () { p.remove(); }, 420); });
+      megas.insertAdjacentHTML("beforeend", tarjetas(s));
+      megas.lastElementChild.style.setProperty("--pf-nl-d", "120ms");
+      var caja = cuerpo.querySelector(".pf-nl-ir-caja");
+      caja.innerHTML = ir(s);
     }
 
     // El push: la pantalla nueva entra desde un costado y la vieja se corre un tercio hacia el otro y se apaga.
@@ -365,8 +416,8 @@
     capsula.addEventListener("click", function (e) {
       var b = e.target.closest("[data-eje]");
       if (!b) return;
-      abrirMenu();
-      abrirEje(b.dataset.eje);
+      abrirMenu(b.dataset.eje);
+      if (!enMega()) abrirEje(b.dataset.eje);
     });
     velo.addEventListener("click", cerrarMenu);
 
@@ -418,6 +469,8 @@
 
     cuerpo.addEventListener("click", function (e) {
       if (e.target.closest("[data-volver]")) return volver();
+      var pild = e.target.closest(".pf-nl-pild[data-eje]");
+      if (pild) return abrirEje(pild.dataset.eje);
       var ej = e.target.closest(".pf-nl-eje");
       // Escritorio: el clic va a la portada. Celular: abre el nivel del eje.
       if (ej && !ej.classList.contains("pf-nl-hoja")) {
@@ -434,13 +487,21 @@
     var espera, quietoDesde = 0, ultimo = null;
     cuerpo.addEventListener("pointermove", function (e) {
       if (e.pointerType !== "mouse" || !escritorio.matches || performance.now() - quietoDesde < 500) return;
-      var b = e.target.closest(".pf-nl-p1 .pf-nl-eje:not(.pf-nl-hoja)");
+      var b = e.target.closest(".pf-nl-p1 .pf-nl-eje:not(.pf-nl-hoja), .pf-nl-pild[data-eje]");
       if (b === ultimo) return;
       clearTimeout(espera);
       ultimo = b;
       if (b) espera = setTimeout(function () { abrirEje(b.dataset.eje); }, eje ? 90 : 160);
     });
     cuerpo.addEventListener("pointerleave", function () { clearTimeout(espera); });
+
+    // Pasar de escritorio a celular (o al revés) con el menú abierto lo cierra: son dos cajas distintas.
+    escritorio.addEventListener("change", function () { if (abierto) cerrarMenu(); });
+
+    // Escritorio: las fotos de las tarjetas se piden de antemano, para que la caja no se abra con huecos.
+    if (escritorio.matches) (window.requestIdleCallback || setTimeout)(function () {
+      M.secciones.forEach(function (s) { (s.items || []).forEach(function (it) { new Image().src = R + it.f; }); });
+    });
 
     medirCapsula();
     (document.fonts ? document.fonts.ready : Promise.resolve()).then(medirCapsula);
