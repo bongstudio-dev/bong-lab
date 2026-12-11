@@ -86,14 +86,15 @@
    ========================================================================== */
 :root {
   /* Los tiempos y la curva de la pastilla de filtros (Web/Movimiento/Filtros): arranca rápido y se asienta largo. */
-  --nl-t: var(--f-abrir);                         /* la caja al abrir y al cambiar de tamaño, 600 ms */
-  --nl-c: var(--f-curva);
+  /* Al abrir, la curva de las hojas de iOS (la del modo compacto del sistema): sale disparada y frena suave. */
+  --nl-t: 500ms;                                  /* la caja al abrir y al cambiar de tamaño */
+  --nl-c: var(--f-chica-curva);
   --nl-t-cierra: var(--f-cerrar);                 /* 460 ms */
   --nl-c-cierra: var(--f-curva);
-  --nl-texto: var(--f-fundido-retraso);           /* cuándo empieza a subir el texto, 160 ms */
-  --nl-sube: 640ms;                               /* cada línea al entrar */
+  --nl-texto: 110ms;                              /* cuándo empieza a subir el texto */
+  --nl-sube: 560ms;                               /* cada línea al entrar */
   --nl-sube-c: cubic-bezier(0.2, 0.75, 0.1, 1);
-  --nl-paso: 40ms;                                /* entre una línea y la siguiente */
+  --nl-paso: 34ms;                                /* entre una línea y la siguiente */
   --nl-baja: var(--nl-sube);                      /* al irse, el mismo tiempo y el mismo paso que al entrar */
   --nl-paso-sale: var(--nl-paso);
   --nl-rueda: 460ms;                              /* la palabra que rueda */
