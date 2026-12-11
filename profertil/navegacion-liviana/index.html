@@ -128,8 +128,22 @@ html.nl-bloqueo { overflow: hidden; }
 /* ---------- Velo ---------- */
 .nl-velo { position: fixed; inset: 0; z-index: 55; background: color-mix(in srgb, var(--ink) 34%, transparent); opacity: 0; visibility: hidden;
   transition: opacity var(--nl-t-cierra) var(--nl-c-cierra), visibility 0s linear var(--nl-t-cierra); }
-/* En escritorio la barra queda por encima del velo con el menú abierto: la lupa sigue a mano y abrirla cierra el menú. */
+/* Con el menú abierto la lupa queda prendida: tocarla cierra el menú y abre el buscador. El menú no lleva cruz; se
+   cierra tocando afuera, tirando hacia arriba o con Escape.
+   Escritorio: la barra queda por encima del velo, la lupa en su lugar.
+   Celular: la caja tapa la barra, así que la lupa pasa por encima y se acomoda en la esquina de la caja, donde iba la
+   cruz (--lupa-dx y --lupa-dy los mide el script). Sobre la caja clara es el mismo vidrio en tinta. El logo se apaga. */
 @media (min-width: 981px) { .nl-abierto .pf-barra { z-index: 57; } }
+@media (max-width: 980px) {
+  .pf-barra__busca { transition: width var(--t-buscador) var(--ease), right var(--t-buscador) var(--ease), translate var(--nl-t-cierra) var(--nl-sube-c), background 220ms ease, border-color 220ms ease; }
+  .pf-barra__lupa { transition: color 220ms ease; }
+  .pf-barra__logo { transition: opacity 220ms ease; }
+  .nl-abierto .pf-barra { z-index: 61; }
+  .nl-abierto .pf-barra__logo { opacity: 0; pointer-events: none; }
+  .nl-abierto .pf-barra__busca { translate: var(--lupa-dx, 0) var(--lupa-dy, 0); background: color-mix(in srgb, var(--ink) 6%, transparent); border-color: color-mix(in srgb, var(--ink) 12%, transparent);
+    backdrop-filter: none; -webkit-backdrop-filter: none; transition: width var(--t-buscador) var(--ease), translate var(--nl-t) var(--nl-c), background 220ms ease 120ms, border-color 220ms ease 120ms; }
+  .nl-abierto .pf-barra__lupa { color: var(--ink); transition: color 220ms ease 120ms; }
+}
 .nl-abierto .nl-velo { opacity: 1; visibility: visible; transition: opacity var(--nl-t) var(--nl-c), visibility 0s; }
 
 /* ---------- La caja ---------- */
@@ -156,7 +170,7 @@ html.nl-bloqueo { overflow: hidden; }
 @media (max-width: 640px) { .pf-barra__logo img { width: 62px; } }
 .pf-barra__menu-mobile { border: 0; font: inherit; cursor: pointer; }
 /* La cápsula se apaga apenas la caja la reemplaza, y vuelve cuando la caja ya es cápsula otra vez. */
-.pf-barra .pf-barra__menu, .pf-barra .pf-barra__menu-mobile { transition: opacity 100ms ease calc(var(--nl-t-cierra) - 70ms); }
+.nl-cerrando .pf-barra .pf-barra__menu, .nl-cerrando .pf-barra .pf-barra__menu-mobile { transition: opacity 100ms ease calc(var(--nl-t-cierra) - 70ms); }
 .nl-abierto .pf-barra .pf-barra__menu, .nl-abierto .pf-barra .pf-barra__menu-mobile { opacity: 0; pointer-events: none; transition: opacity 35ms linear; }
 @media (hover: hover) and (pointer: fine) { .pf-barra__menu > :is(button, a):hover { background: rgba(255, 255, 255, .14); } }
 .nl-quieto .nl-v { transition: none !important; }
@@ -178,21 +192,6 @@ html.nl-bloqueo { overflow: hidden; }
 .nl-arriba { z-index: 1; }
 .nl-panel.nl-fuera { position: absolute; left: 22px; right: 22px; top: 18px; pointer-events: none; }
 
-/* La cruz entra y sale como la del buscador: crece desde el 60% y aparece, con el tiempo y la curva del buscador.
-   Entra cuando la caja ya casi llegó a su tamaño; al cerrar se va primero, junto con los textos. */
-/* Es la misma pieza que la cruz del buscador (pf-barra__cerrar): 48 px, borde de 1 px, ícono de 18 y trazo de 2.
-   Allá es vidrio claro sobre la foto; acá, sobre la caja clara, el mismo vidrio en tinta, con las mismas opacidades. */
-.nl-x { position: absolute; top: 12px; right: 12px; z-index: 2; display: grid; place-items: center; width: var(--btn-l); height: var(--btn-l); padding: 0; border-radius: 999px; cursor: pointer;
-  background: color-mix(in srgb, var(--ink) 6%, transparent); border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); color: var(--ink);
-  opacity: 0; transform: scale(.6);
-  transition: opacity 140ms ease, transform 220ms cubic-bezier(0.5, 0, 0.75, 0), background 200ms ease, color 200ms ease; }
-.nl-ve .nl-x { opacity: 1; transform: none;
-  transition: opacity 220ms ease 220ms, transform var(--t-buscador) var(--ease) 180ms, background 200ms ease, color 200ms ease; }
-.nl-tirando .nl-x { opacity: clamp(0, calc(1 - var(--p) * 4), 1); transform: scale(calc(1 - var(--p) * 1.6)); transition: none; }
-.nl-x svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-/* Al tocarla se llena, como la del buscador: allá de tiza con la cruz azul, acá de azul con la cruz tiza. */
-@media (hover: hover) and (pointer: fine) { .nl-x:hover { background: var(--azul); border-color: var(--azul); color: var(--tiza); } }
-.nl-x:active { background: var(--azul); border-color: var(--azul); color: var(--tiza); }
 
 /* ---------- Línea: recorte que sube al entrar, y palabra que rueda ---------- */
 .nl-l { display: block; overflow: hidden; padding-bottom: .12em; margin-bottom: -.12em; }
@@ -269,7 +268,6 @@ html.nl-bloqueo { overflow: hidden; }
 .nl-b .nl-cuerpo { padding-top: 72px; }
 .nl-b .nl-panel.nl-fuera { top: 64px; }
 .nl-b .nl-ejes > li:first-child .nl-fila { width: 100%; }
-.nl-b .nl-x { right: 22px; }
 .nl-fila { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .nl-fila .nl-eje { width: auto; }
 .nl-mas { position: relative; flex: none; display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--bg); color: var(--ink); cursor: pointer; transition: background 200ms ease, color 200ms ease; }
@@ -312,7 +310,6 @@ html.nl-bloqueo { overflow: hidden; }
   .nl-sel button span { display: none; }
   /* El nombre del eje abierto, un paso más chico: así la flecha entra en la misma línea ("Empleo y Formación"). */
   .nl-b .nl-cuerpo { padding-top: 70px; }
-  .nl-b .nl-x { right: 14px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -358,7 +355,6 @@ html.nl-bloqueo { overflow: hidden; }
 <nav class="nl nl-quieto" id="nl" aria-label="Menú principal">
   <div class="nl-v" id="v">
     <div class="nl-in" id="in" hidden>
-      <button class="nl-x" id="cerrar" type="button" aria-label="Cerrar menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       <div class="nl-cuerpo" id="cuerpo"></div>
     </div>
   </div>
@@ -483,10 +479,21 @@ html.nl-bloqueo { overflow: hidden; }
   }
 
   /* ---------- Abrir y cerrar ---------- */
+  // Celular: la lupa va a la esquina de arriba a la derecha de la caja abierta, a 12 px de cada borde.
+  function ubicarLupa() {
+    const b = document.getElementById("busca"), bar = document.getElementById("barra");
+    if (escritorio.matches) { bar.style.removeProperty("--lupa-dx"); bar.style.removeProperty("--lupa-dy"); return; }
+    const r = b.getBoundingClientRect(), c = abrir.getBoundingClientRect();
+    const W = Math.min(innerWidth - 24, 560);
+    const x = c.left + c.width / 2 + W / 2 - 12 - r.width / 2, y = c.top + 12 + r.height / 2;
+    bar.style.setProperty("--lupa-dx", px(x - (r.left + r.width / 2)));
+    bar.style.setProperty("--lupa-dy", px(y - (r.top + r.height / 2)));
+  }
   function abrirMenu() {
     if (abierto) return;
     abierto = true;
     eje = null;
+    raiz.classList.remove("nl-cerrando");
     raiz.classList.add("nl-abierto", "nl-bloqueo");
     nl.classList.remove("nl-con-eje");
     abrir.setAttribute("aria-expanded", "true");
@@ -497,6 +504,7 @@ html.nl-bloqueo { overflow: hidden; }
     inn.style.setProperty("--nl-d", "var(--nl-texto)");
     cuerpo.scrollTop = 0;
     medirCapsula();
+    ubicarLupa();
     quietoDesde = performance.now(); ultimo = null;
     nl.classList.add("nl-quieto");
     v.offsetWidth;
@@ -526,10 +534,11 @@ html.nl-bloqueo { overflow: hidden; }
       v.style.width = ""; v.style.height = ""; v.style.borderRadius = "";
       raiz.classList.remove("nl-abierto", "nl-bloqueo");
     };
+    raiz.classList.add("nl-cerrando");
     const espera = desdeTiro === true || matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : ESPERA;
     espera ? setTimeout(caja, espera) : caja();
     clearTimeout(cierre);
-    cierre = setTimeout(() => { if (!abierto) { inn.hidden = true; cuerpo.innerHTML = ""; inn.classList.remove("nl-tirando"); cuerpo.style.removeProperty("--p"); } }, T + espera);
+    cierre = setTimeout(() => { raiz.classList.remove("nl-cerrando"); if (!abierto) { inn.hidden = true; cuerpo.innerHTML = ""; inn.classList.remove("nl-tirando"); cuerpo.style.removeProperty("--p"); } }, T + espera);
     abrir.focus({ preventScroll: true });
   }
 
@@ -731,7 +740,6 @@ html.nl-bloqueo { overflow: hidden; }
   // La barra toma el azul al dejar atrás la foto, como en el sitio.
   const solida = () => barra.classList.toggle("pf-barra--solida", scrollY > innerHeight - 80);
   addEventListener("scroll", solida, { passive: true }); solida();
-  document.getElementById("cerrar").addEventListener("click", cerrarMenu);
   velo.addEventListener("click", cerrarMenu);
   /* ---------- Buscador: la lupa de la barra, como en el resto del sitio ----------
      La lupa se estira en campo, el menú se apaga y aparece su cruz. Menú y buscador no conviven: abrir uno cierra el otro. */
