@@ -79,9 +79,10 @@
    La caja hace un solo cambio (ancho, alto, radio y velo juntos), con los tiempos y la curva de la pastilla de
    filtros: arranca rápido y se asienta largo, sin rebote. El texto empieza a subir a los 160 ms.
 
-   Celular: la caja se cierra tirándola hacia arriba (la rayita al pie lo avisa). Sigue al dedo, hacia abajo apenas
-   cede; al soltar se cierra si subió un tercio de su alto o si el gesto iba rápido hacia arriba, y si no vuelve a su
-   lugar. Si la lista tiene scroll, primero se recorre hasta el final.
+   Celular: la caja se cierra tirándola hacia arriba (la rayita al pie lo avisa). El borde de abajo sigue al dedo y la
+   caja se va achicando hacia la cápsula de Menú: al subir todo el alto, ya tiene su tamaño. Hacia abajo apenas cede.
+   Al soltar se cierra si subió un tercio de su alto o si el gesto iba rápido hacia arriba, y termina de meterse en la
+   cápsula desde donde quedó; si no, vuelve a su tamaño. Si la lista tiene scroll, primero se recorre hasta el final.
    ========================================================================== */
 :root {
   /* Los tiempos y la curva de la pastilla de filtros (Web/Movimiento/Filtros): arranca rápido y se asienta largo. */
@@ -546,15 +547,22 @@ html.nl-bloqueo { overflow: hidden; }
 
   /* ---------- Celular: tirar la caja hacia arriba la cierra ---------- */
   let tiro = null;
+  // El tamaño va atado al dedo: el alto baja con el borde de abajo y el ancho y el radio acompañan, hasta la cápsula.
   function tiroPintar(dy) {
-    const d = dy > 0 ? dy * .2 : dy;
-    v.style.transform = `translateY(${d}px)`;
-    velo.style.opacity = String(Math.max(0, 1 + d / tiro.h));
+    const cs = getComputedStyle(nl), pw = parseFloat(cs.getPropertyValue("--nl-pw")), ph = parseFloat(cs.getPropertyValue("--nl-ph"));
+    if (dy > 0) { v.style.transform = `translateY(${dy * .2}px)`; return; }
+    v.style.transform = "";
+    const p = Math.min(1, -dy / (tiro.h - ph));
+    v.style.height = px(Math.max(ph, tiro.h + dy));
+    v.style.width = px(tiro.w + (pw - tiro.w) * p);
+    v.style.borderRadius = px(tiro.r + (ph / 2 - tiro.r) * p);
+    inn.style.opacity = String(1 - Math.min(1, p * 1.6));
+    velo.style.opacity = String(1 - p);
   }
   v.addEventListener("touchstart", (e) => {
     if (escritorio.matches || !abierto || e.touches.length > 1) { tiro = null; return; }
     const t = e.touches[0];
-    tiro = { x: t.clientX, y: t.clientY, dy: 0, m: [], activo: false, h: v.offsetHeight };
+    tiro = { x: t.clientX, y: t.clientY, dy: 0, m: [], activo: false, h: v.offsetHeight, w: v.offsetWidth, r: parseFloat(getComputedStyle(v).borderTopLeftRadius) };
   }, { passive: true });
   v.addEventListener("touchmove", (e) => {
     if (!tiro) return;
@@ -575,15 +583,16 @@ html.nl-bloqueo { overflow: hidden; }
   function tiroSoltar(e) {
     if (!tiro || !tiro.activo) { tiro = null; return; }
     if (e.cancelable) e.preventDefault();   // sin clic al soltar sobre un link
-    const { dy, m, h } = tiro; tiro = null;
+    const { dy, m, h } = tiro, tiro_w = tiro.w, tiro_h = tiro.h, tiro_r = tiro.r; tiro = null;
     const [t0, y0] = m[0] || [0, 0], ult = m[m.length - 1] || [0, 0];
     const vel = performance.now() - ult[0] > 100 ? 0 : (ult[1] - y0) / Math.max(1, ult[0] - t0);   // quieto antes de soltar = sin impulso
     const cierra = dy < -h / 3 || vel < -.45;
     v.style.transition = velo.style.transition = "";
     v.offsetWidth;
     v.style.transform = ""; velo.style.opacity = "";
-    // Al cerrar, la caja sigue subiendo mientras vuelve a ser cápsula; si no, baja a su lugar.
-    if (cierra) cerrarMenu();
+    // Al cerrar, termina de meterse en la cápsula desde donde quedó; si no, vuelve a su tamaño.
+    if (cierra) { cerrarMenu(); setTimeout(() => { inn.style.opacity = ""; }, T); }
+    else { inn.style.opacity = ""; v.style.width = px(tiro_w); v.style.height = px(tiro_h); v.style.borderRadius = px(tiro_r); }
   }
   v.addEventListener("touchend", tiroSoltar);
   v.addEventListener("touchcancel", tiroSoltar);
