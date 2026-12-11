@@ -180,14 +180,19 @@ html.nl-bloqueo { overflow: hidden; }
 
 /* La cruz entra y sale como la del buscador: crece desde el 60% y aparece, con el tiempo y la curva del buscador.
    Entra cuando la caja ya casi llegó a su tamaño; al cerrar se va primero, junto con los textos. */
-.nl-x { position: absolute; top: 12px; right: 12px; z-index: 2; display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--bg); color: var(--ink); cursor: pointer;
+/* Es la misma pieza que la cruz del buscador (pf-barra__cerrar): 48 px, borde de 1 px, ícono de 18 y trazo de 2.
+   Allá es vidrio claro sobre la foto; acá, sobre la caja clara, el mismo vidrio en tinta, con las mismas opacidades. */
+.nl-x { position: absolute; top: 12px; right: 12px; z-index: 2; display: grid; place-items: center; width: var(--btn-l); height: var(--btn-l); padding: 0; border-radius: 999px; cursor: pointer;
+  background: color-mix(in srgb, var(--ink) 6%, transparent); border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); color: var(--ink);
   opacity: 0; transform: scale(.6);
   transition: opacity 140ms ease, transform 220ms cubic-bezier(0.5, 0, 0.75, 0), background 200ms ease, color 200ms ease; }
 .nl-ve .nl-x { opacity: 1; transform: none;
   transition: opacity 220ms ease 220ms, transform var(--t-buscador) var(--ease) 180ms, background 200ms ease, color 200ms ease; }
 .nl-tirando .nl-x { opacity: clamp(0, calc(1 - var(--p) * 4), 1); transform: scale(calc(1 - var(--p) * 1.6)); transition: none; }
-.nl-x svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-@media (hover: hover) and (pointer: fine) { .nl-x:hover { background: var(--azul); color: var(--tiza); } }
+.nl-x svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+/* Al tocarla se llena, como la del buscador: allá de tiza con la cruz azul, acá de azul con la cruz tiza. */
+@media (hover: hover) and (pointer: fine) { .nl-x:hover { background: var(--azul); border-color: var(--azul); color: var(--tiza); } }
+.nl-x:active { background: var(--azul); border-color: var(--azul); color: var(--tiza); }
 
 /* ---------- Línea: recorte que sube al entrar, y palabra que rueda ---------- */
 .nl-l { display: block; overflow: hidden; padding-bottom: .12em; margin-bottom: -.12em; }
@@ -261,7 +266,7 @@ html.nl-bloqueo { overflow: hidden; }
 
 /* ---------- B: fila partida y acordeón ----------
    La lista arranca debajo de la cruz, así los + quedan en su misma columna. */
-.nl-b .nl-cuerpo { padding-top: 64px; }
+.nl-b .nl-cuerpo { padding-top: 72px; }
 .nl-b .nl-panel.nl-fuera { top: 64px; }
 .nl-b .nl-ejes > li:first-child .nl-fila { width: 100%; }
 .nl-b .nl-x { right: 22px; }
@@ -306,8 +311,8 @@ html.nl-bloqueo { overflow: hidden; }
   .nl-ejes > li { padding: 4px 0; }
   .nl-sel button span { display: none; }
   /* El nombre del eje abierto, un paso más chico: así la flecha entra en la misma línea ("Empleo y Formación"). */
-  .nl-b .nl-cuerpo { padding-top: 62px; }
-  .nl-b .nl-x { right: 18px; }
+  .nl-b .nl-cuerpo { padding-top: 70px; }
+  .nl-b .nl-x { right: 14px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
