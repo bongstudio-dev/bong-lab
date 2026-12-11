@@ -625,11 +625,12 @@ html.pf-nl-bloqueo { overflow: hidden; }
 /* ---------- Velo ---------- */
 .pf-nl-velo { position: fixed; inset: 0; z-index: 55; background: color-mix(in srgb, var(--ink) 34%, transparent); opacity: 0; visibility: hidden;
   transition: opacity var(--pf-nl-t-cierra) var(--pf-nl-c-cierra), visibility 0s linear var(--pf-nl-t-cierra); }
-/* Con el menú abierto, la barra queda donde está, debajo del velo y de la caja, con su fondo. La caja lleva su propia
-   lupa en la esquina (.pf-nl-lupa, donde iría la cruz): tocarla cierra el menú y abre el buscador de la barra. El menú
-   no lleva cruz; se cierra tocando afuera, tirando hacia arriba o con Escape.
-   Escritorio: la barra queda por encima del velo, con la lupa en su lugar, y la caja no lleva lupa. */
-@media (min-width: 981px) { .pf-nl-abierto .pf-barra { z-index: 57; } .pf-nl-lupa { display: none; } }
+/* Con el menú abierto, la barra queda entre el velo y la caja: con su color pleno, y la caja por encima. En el celular
+   la caja la tapa, así que lleva su propia lupa en la esquina (.pf-nl-lupa, donde iría la cruz): tocarla cierra el
+   menú y abre el buscador de la barra. El menú no lleva cruz; se cierra tocando afuera, tirando hacia arriba o con
+   Escape. En escritorio la lupa de la barra queda a la vista y la caja no lleva la suya. */
+.pf-nl-abierto .pf-barra { z-index: 57; }
+@media (min-width: 981px) { .pf-nl-lupa { display: none; } }
 /* Celular: de la lupa del menú al buscador, la caja no vuelve a la cápsula de Menú: se cierra dentro del campo que se
    estira, con su mismo color, y al llegar se apaga y deja ver el campo. Más corto que el cierre común y sin esperar
    a los textos: va al mismo tiempo que el teclado. */
