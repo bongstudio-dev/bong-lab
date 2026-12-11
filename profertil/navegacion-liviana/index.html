@@ -70,6 +70,7 @@
       va directo a la portada.
    B  Fila partida. El nombre del eje lleva a la portada; el + de la derecha despliega sus páginas debajo.
    Novedades no tiene páginas adentro: en las dos versiones es un link directo al portal.
+   El menú llega hasta las páginas de cada eje: lo que hay adentro de cada página se ve en la página.
 
    Texto. Cada línea vive en un recorte: al abrir, sube desde abajo, una cada 40 ms; al irse, sigue para arriba.
    Al pasar el cursor (o al tocar un link en el celular) la palabra rueda: se va hacia arriba y una copia entra
@@ -358,8 +359,7 @@ html.nl-bloqueo { overflow: hidden; }
         `<li><a class="nl-pag"${L(n)}>${linea(rueda(esc(n.t)))}</a>${linea(`<span class="nl-fecha">${n.fe}</span>`)}</li>`).join("")}</ul>`;
     }
     return `<ul class="nl-pags">${s.items.map((it) =>
-      `<li><a class="nl-pag"${L(it)}>${linea(rueda(esc(it.n), it.e ? EXT : ""))}</a>` +
-      (it.h ? linea(`<span class="nl-hijos">${it.h.map((h) => `<a${L(h)}>${esc(h.n)}</a>`).join("")}</span>`) : "") + `</li>`).join("")}</ul>`;
+      `<li><a class="nl-pag"${L(it)}>${linea(rueda(esc(it.n), it.e ? EXT : ""))}</a></li>`).join("")}</ul>`;
   }
 
   function util() {
