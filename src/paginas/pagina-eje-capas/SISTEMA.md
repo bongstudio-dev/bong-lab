@@ -42,12 +42,15 @@ archivo trae lo suyo para escritorio, tablet y celular, y sus variantes.
 
 ## Reglas que no se negocian
 
-1. Todo texto lleva el Revelado con scroll, variante Sube: se pone con `<Revela>`, nunca a mano.
+1. Todo texto lleva el Revelado con scroll, variante Sube: se pone con `<Revela>`, nunca a mano. La bajada de la
+   apertura sube por tiempo, con la entrada de la página (ver Primera pantalla).
 2. En cada bloque hay al menos dos planos a distinta velocidad (un titular fijo y el contenido que pasa, una foto que
    se desliza en su marco, tarjetas que suben escalonadas).
 3. Todo lo que se mueve con el scroll lo mueve el navegador, con `animation-timeline` (`scroll()` o `view-timeline`).
-   El JS solo mide los renglones del revelado y el alto de la barra, y otra vez solo si cambia el ancho. Nada de
-   alturas ni posiciones por JS: en Safari tironea.
+   El JS solo mide los renglones del revelado, el alto de la barra y el de la primera pantalla, y otra vez solo si
+   cambia el ancho. Nada de alturas ni posiciones por JS cuadro a cuadro: en Safari tironea.
+7. Primera pantalla: la hoja asoma el nombre y la bajada con el mismo aire arriba y abajo; la foto se queda con el
+   resto. Vale para toda página, tenga la bajada los renglones que tenga (ver Primera pantalla).
 4. Scroll suave con Lenis en escritorio; con el dedo y con movimiento reducido, el nativo.
 5. Sin soporte de `animation-timeline`, o con movimiento reducido, todo queda en su lugar y a la vista.
 6. Los componentes usan los tokens de `sistema/tokens.css`. Un valor del sistema (un tamaño de letra, un margen, un
@@ -117,6 +120,25 @@ escala.
 - `--pq-aire-apertura` y `--pq-aire-apertura-fin`: arriba y abajo de la apertura (44 y 172; 40 y 96 en celular).
 - `--pq-aire-hoja-fin`: al final de la hoja, antes del pie (160). Si la página termina con el cierre, no va.
 - `--pq-hoja-sube`: cuánto sube la hoja sobre el hero (80).
+- `--pq-primera`: el alto de la primera pantalla de la hoja (aire + nombre y bajada + el mismo aire). Lo mide
+  `Apertura.astro`; no se escribe a mano. `--pq-hero-min` (40 svh) es el piso de la foto.
+
+## Primera pantalla
+
+Al cargar, la hoja muestra solo el nombre de la página y la bajada, con el mismo aire arriba y abajo, y la foto se
+queda con el resto. Así no queda espacio muerto debajo de la bajada, sea de uno o de seis renglones, en escritorio o
+en celular.
+
+- Cómo: `Apertura.astro` mide desde el primer texto (el nombre, sin su relleno) hasta el último renglón de la bajada,
+  le suma dos veces el aire de arriba y lo deja en `--pq-primera` del hero, con la clase `pq-hero--mide`. El hero
+  mide `max(--pq-hero-min, 100svh - --pq-primera + --pq-hoja-sube)`. Se mide con `offsetTop` (no ve las animaciones)
+  y se vuelve a medir solo si la apertura cambia de alto (ancho, llegada de la fuente) y la hoja todavía está abajo.
+- La nota y los logos no cuentan: quedan debajo del borde y aparecen al bajar, con el revelado de siempre.
+- La bajada no se revela con el scroll sino con la entrada de la página (renglones escalonados, 90 ms entre uno y
+  otro): entera arriba del borde, atada al scroll quedaría a medio subir en reposo.
+- Sin JS, el hero queda con el alto de cabecera del sitio (`--pf-campo-alto` + lo que sube la hoja).
+- Con `100svh` la cuenta usa la pantalla con las barras del navegador a la vista: en el celular, al esconderse,
+  sobra un poco de aire abajo, nunca falta.
 - Las distancias internas de un componente se escriben en `--u` (`calc(12 * var(--u))`), así escalan con el resto.
 
 ## Tipografía
@@ -184,9 +206,9 @@ Tracking: `--pq-tracking-display` (-0,04 em) en tamaños grandes, `--pq-tracking
 | Pieza | Recibe | Qué hace |
 |---|---|---|
 | `Revela` | `as`, `texto`, `corte?`, `class?`, `id?`, `aria-hidden?` | Revelado Sube. Pone `pq-rv`. |
-| `Hero` | `titulo`, `foto`, `fotoChica?` | Foto lenta y nombre. |
+| `Hero` | `titulo`, `foto`, `fotoChica?` | Foto lenta y nombre. Su alto sale de la primera pantalla. |
 | `Hoja` | slot | La hoja marfil; contiene la página. |
-| `Apertura` | `titulo`, `frase`, `nota?` | Nombre en la columna 1, frase y nota en la 3 y la 4. |
+| `Apertura` | `titulo`, `frase`, `nota?` | Nombre en la columna 1, frase y nota en la 3 y la 4. Mide la primera pantalla. |
 | `Seccion` | `clase`, `titulo`, `id`, `grande?`, `style?`, slot | Grilla con el titular fijo; el contenido va en el slot. |
 | `Marco` | `src`, `class?`, `provisoria?` | Foto que se desliza en su marco. |
 

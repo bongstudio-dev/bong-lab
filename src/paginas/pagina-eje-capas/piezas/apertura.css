@@ -29,6 +29,14 @@
   .pq-logos { view-timeline: --pq-logos block; animation: pq-logos-entra var(--pq-curva-sube) both; animation-timeline: --pq-logos;
     animation-range: cover calc(var(--pq-nota-desde) + var(--pq-rv-segundo)) cover calc(var(--pq-nota-desde) + var(--pq-rv-segundo) + var(--pq-rv-largo)); }
 } }
+/* Con la primera pantalla medida (hero.css, .pq-hero--mide) el nombre y la bajada entran enteros arriba del borde: atada al scroll,
+   los últimos renglones quedarían a medio subir en reposo. Ahí se revela por tiempo, con la entrada de la página: los
+   renglones de la bajada, escalonados. La nota y los logos quedan debajo del borde y siguen atados al scroll. */
+@media (prefers-reduced-motion: no-preference) {
+  .pq-hero--mide ~ .pq-panel .pq-apertura { --pq-ap-t: calc(var(--en-espera, 0ms) + 420ms); }
+  .pq-hero--mide ~ .pq-panel .pq-apertura > .pq-frase .pq-rv__p { animation: pq-sube 800ms var(--pq-curva-sube) calc(var(--pq-ap-t) + var(--rv-n) * 90ms) both; animation-timeline: auto; animation-range: normal; }
+  .pf-entrada:not(.pf-entrada--va) .pq-hero--mide ~ .pq-panel .pq-apertura > .pq-frase .pq-rv__p { animation-play-state: paused; }
+}
 @media (max-width: 1024px) { .pq-frase, .pq-nota, .pq-logos { grid-column: var(--pq-col-contenido); } }
 /* Tablet (761 a 1024): los títulos de sección pasan arriba, a todo el ancho, pero el nombre de la página no: se queda en
    la columna 1, a la altura de la frase, como en escritorio. Si no, la frase quedaba descolgada debajo del nombre. */

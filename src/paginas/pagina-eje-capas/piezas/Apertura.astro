@@ -26,3 +26,31 @@ const { titulo, frase, nota, logos } = Astro.props;
     </ul>
   )}
 </section>
+<script is:inline>
+  // Mide la primera pantalla (ver hero.css, .pq-hero--mide): el aire de la hoja hasta el nombre, el nombre y la bajada,
+  // y el mismo aire otra vez abajo. La nota y los logos quedan fuera: siguen debajo del borde. El hero toma el resto de
+  // la pantalla. Se mide desde la caja de cada texto (sin su relleno) y con offsetTop, que no ve las animaciones de
+  // entrada. Vuelve a medir si la apertura cambia de alto (cambio de ancho, llegada de la fuente), salvo con el
+  // título ya pegado bajo la barra: ahí la foto está fuera de vista y la medida no vale.
+  (function () {
+    var ap = document.currentScript.previousElementSibling, hero = document.getElementById("pf-cab");
+    if (!ap || !hero) return;
+    function px(el, p) { return parseFloat(getComputedStyle(el)[p]) || 0; }
+    function medir() {
+      if (ap.getBoundingClientRect().top < innerHeight * 0.25) return;
+      var arriba = 1e9, abajo = -1e9;
+      [].forEach.call(ap.querySelectorAll(":scope > :is(.pq-apertura__t, .pq-frase)"), function (c) {
+        if (!c.offsetParent) return;
+        var base = c.offsetParent === ap ? 0 : ap.offsetTop;
+        arriba = Math.min(arriba, c.offsetTop - base + px(c, "paddingTop"));
+        abajo = Math.max(abajo, c.offsetTop - base + c.offsetHeight - px(c, "paddingBottom"));
+      });
+      if (abajo < 0) return;
+      hero.style.setProperty("--pq-primera", Math.round(abajo + arriba) + "px");
+      hero.classList.add("pq-hero--mide");
+    }
+    medir();
+    if (window.ResizeObserver) new ResizeObserver(medir).observe(ap);
+    if (document.fonts) document.fonts.ready.then(medir);
+  })();
+</script>

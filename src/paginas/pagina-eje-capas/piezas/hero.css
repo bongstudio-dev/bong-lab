@@ -2,6 +2,12 @@
    con la página. La foto entra alejándose (por tiempo, con la entrada de la página); al terminar queda solo su capa de
    scroll. Alto: el de cabecera de las otras secciones del sitio (--pf-campo-alto) más lo que la hoja sube encima. --- */
 .pq-hero { position: relative; z-index: 0; height: calc(var(--pf-campo-alto, 55svh) + var(--pq-hoja-sube)); overflow: clip; background: var(--pe-1); color: var(--tiza); }
+/* Primera pantalla: la hoja asoma el nombre y la bajada con el mismo aire arriba y abajo, y la foto se queda con el
+   resto. --pq-primera es ese alto (aire + nombre y bajada + aire); lo mide Apertura.astro, porque depende de cuántos
+   renglones tenga la bajada en ese ancho. La nota y los logos quedan debajo del borde. Sin medida (sin JS) queda el alto
+   de cabecera de siempre. --pq-hero-min es el piso de la foto, para una bajada tan larga que no entra con su aire. */
+.pq-hero { --pq-hero-min: 40svh; }
+.pq-hero--mide { height: max(var(--pq-hero-min), calc(100svh - var(--pq-primera) + var(--pq-hoja-sube))); }
 .pq-hero__fondo { position: absolute; inset: 0; will-change: translate; }
 .pq-hero__fondo picture, .pq-hero__img { display: block; width: 100%; height: 100%; }
 .pq-hero__img { object-fit: cover; }
