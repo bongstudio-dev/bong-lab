@@ -144,6 +144,11 @@ html.nl-bloqueo { overflow: hidden; }
     backdrop-filter: none; -webkit-backdrop-filter: none; transition: width var(--t-buscador) var(--ease), translate var(--nl-t) var(--nl-c), background 220ms ease 120ms, border-color 220ms ease 120ms; }
   .nl-abierto .pf-barra__lupa { color: var(--ink); transition: color 220ms ease 120ms; }
 }
+/* Celular: de la lupa del menú al buscador, la caja no vuelve a la cápsula de Menú: se cierra dentro del campo que se
+   estira, con su mismo color, y la barra queda por encima hasta el final. */
+.nl-hacia-busca .nl { transition: left var(--nl-t-cierra) var(--nl-c-cierra), top var(--nl-t-cierra) var(--nl-c-cierra); }
+.nl-hacia-busca:not(.nl-abierto) .nl-v { background-color: var(--tiza); border-color: var(--color-blanco); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.nl-hacia-busca .pf-barra { z-index: 61; }
 .nl-abierto .nl-velo { opacity: 1; visibility: visible; transition: opacity var(--nl-t) var(--nl-c), visibility 0s; }
 
 /* ---------- La caja ---------- */
@@ -493,7 +498,7 @@ html.nl-bloqueo { overflow: hidden; }
     if (abierto) return;
     abierto = true;
     eje = null;
-    raiz.classList.remove("nl-cerrando");
+    raiz.classList.remove("nl-cerrando", "nl-hacia-busca");
     raiz.classList.add("nl-abierto", "nl-bloqueo");
     nl.classList.remove("nl-con-eje");
     abrir.setAttribute("aria-expanded", "true");
@@ -748,11 +753,26 @@ html.nl-bloqueo { overflow: hidden; }
   let buscando = false;
   function abrirBusca() {
     if (buscando) { q.focus(); return; }
-    if (abierto) cerrarMenu();
+    if (abierto) { if (!escritorio.matches) haciaBusca(); cerrarMenu(); }
     buscando = true;
     busca.classList.add("pf-abierto"); barraNav.classList.add("pf-buscando");
     lupa.setAttribute("aria-expanded", "true"); q.tabIndex = 0; qCerrar.tabIndex = 0;
     q.focus({ preventScroll: true });
+  }
+  // La caja termina donde va a quedar el campo abierto: se mide con el campo ya estirado, sin transición, y se vuelve.
+  let haciaFin;
+  function haciaBusca() {
+    const t = busca.style.transition;
+    busca.style.transition = "none"; busca.style.translate = "none"; busca.classList.add("pf-abierto");
+    const r = busca.getBoundingClientRect();
+    busca.classList.remove("pf-abierto"); busca.style.translate = ""; busca.offsetWidth; busca.style.transition = t;
+    nl.style.setProperty("--nl-x", px(r.left + r.width / 2));
+    nl.style.setProperty("--nl-y", px(r.top));
+    nl.style.setProperty("--nl-pw", px(r.width));
+    nl.style.setProperty("--nl-ph", px(r.height));
+    raiz.classList.add("nl-hacia-busca");
+    clearTimeout(haciaFin);
+    haciaFin = setTimeout(() => raiz.classList.remove("nl-hacia-busca"), T + ESPERA + 40);
   }
   function cerrarBusca() {
     if (!buscando) return;
