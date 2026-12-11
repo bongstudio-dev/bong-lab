@@ -94,8 +94,8 @@
   --nl-sube: 640ms;                               /* cada línea al entrar */
   --nl-sube-c: cubic-bezier(0.2, 0.75, 0.1, 1);
   --nl-paso: 40ms;                                /* entre una línea y la siguiente */
-  --nl-baja: 320ms;                               /* cada línea al irse */
-  --nl-paso-sale: 14ms;
+  --nl-baja: var(--nl-sube);                      /* al irse, el mismo tiempo y el mismo paso que al entrar */
+  --nl-paso-sale: var(--nl-paso);
   --nl-rueda: 460ms;                              /* la palabra que rueda */
   --nl-rueda-c: cubic-bezier(0.7, 0, 0.2, 1);
   --nl-alto: 56px;                                /* alto de la pastilla */
@@ -176,7 +176,8 @@ html.nl-bloqueo { overflow: hidden; }
 .nl-ve .nl-l__in { transform: none; animation: nl-sube var(--nl-sube) var(--nl-sube-c) both; animation-delay: calc(var(--nl-d, var(--nl-texto)) + var(--i, 0) * var(--nl-paso)); }
 @keyframes nl-sube { from { transform: translateY(110%); } to { transform: none; } }
 /* Al irse hacen el mismo camino al revés: bajan y se esconden en su recorte, de la última línea a la primera (--n
-   es cuántas hay), con la misma curva y más cortas, antes de que la caja empiece a cerrarse. */
+   es cuántas hay), con la misma curva, el mismo tiempo y el mismo paso que al entrar. La caja se cierra detrás: su
+   borde de abajo va alcanzando las líneas a medida que bajan. */
 .nl-sale .nl-l__in { animation: nl-baja var(--nl-baja) var(--nl-sube-c) both; animation-delay: calc((var(--n, 1) - 1 - var(--i, 0)) * var(--nl-paso-sale)); }
 @keyframes nl-baja { from { transform: none; } to { transform: translateY(110%); } }
 /* El nivel que se va también se apaga, así nunca se cruza con el que entra en el mismo lugar. */
@@ -474,7 +475,7 @@ html.nl-bloqueo { overflow: hidden; }
   let cierre;
   // Primero bajan los textos; la caja arranca un instante después, cuando ya casi no se ven. Tirando hacia arriba
   // (desdeTiro) la caja ya viene achicándose: sigue sin esperar.
-  const ESPERA = 150;
+  const ESPERA = 200;
   function cerrarMenu(desdeTiro) {
     if (!abierto) return;
     abierto = false;
