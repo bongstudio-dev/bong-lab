@@ -95,6 +95,8 @@
   --nl-sube: 560ms;                               /* cada línea al entrar */
   --nl-sube-c: cubic-bezier(0.2, 0.75, 0.1, 1);
   --nl-paso: 34ms;                                /* entre una línea y la siguiente */
+  --nl-push: 460ms;                               /* pasar de pantalla en el celular */
+  --nl-push-c: var(--f-chica-curva);
   --nl-baja: 400ms;                               /* al irse: el mismo movimiento, más corto y más junto */
   --nl-paso-sale: 16ms;
   --nl-rueda: 460ms;                              /* la palabra que rueda */
@@ -162,7 +164,14 @@ html.nl-bloqueo { overflow: hidden; }
 .nl-in[hidden] { display: none; }
 .nl-cuerpo { position: relative; display: grid; align-items: start; padding: 18px 22px 20px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
 .nl-cuerpo::-webkit-scrollbar { display: none; }
-.nl-panel { grid-area: 1 / 1; min-width: 0; }
+.nl-panel { grid-area: 1 / 1; min-width: 0; background: var(--card); }
+/* Celular, A: pasar de la lista a un eje es un "push" de iOS. La pantalla nueva entra deslizándose desde la derecha,
+   ya armada (sus textos no tienen entrada), y la anterior se corre un tercio a la izquierda y se apaga detrás.
+   Volver es lo mismo al revés. */
+.nl-cuerpo { overflow-x: hidden; }
+.nl-quieta:not(.nl-sale) .nl-l__in { animation: none !important; transform: none; }
+.nl-desliza { transition: transform var(--nl-push) var(--nl-push-c), opacity var(--nl-push) ease; }
+.nl-arriba { z-index: 1; }
 .nl-panel.nl-fuera { position: absolute; left: 22px; right: 22px; top: 18px; pointer-events: none; }
 
 .nl-x { position: absolute; top: 12px; right: 12px; z-index: 2; display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--bg); color: var(--ink); cursor: pointer;
@@ -516,20 +525,62 @@ html.nl-bloqueo { overflow: hidden; }
     eje = id;
     nl.classList.add("nl-con-eje");
     cuerpo.querySelectorAll(".nl-eje").forEach((b) => (b.dataset.eje === id ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current")));
-    const viejos = cuerpo.querySelectorAll(escritorio.matches ? ".nl-p2" : ".nl-panel");
+    if (!escritorio.matches) {
+      const viejo = cuerpo.querySelector(".nl-p1");
+      cuerpo.insertAdjacentHTML("beforeend", panelDos(s));
+      const nuevo = cuerpo.lastElementChild;
+      nuevo.classList.add("nl-quieta", "nl-arriba");
+      pasar(nuevo, viejo, 1);
+      return;
+    }
+    const viejos = cuerpo.querySelectorAll(".nl-p2");
     viejos.forEach((p) => { salir(p, "nl-fuera"); setTimeout(() => p.remove(), 420); });
     cuerpo.insertAdjacentHTML("beforeend", panelDos(s));
     const p = cuerpo.lastElementChild;
-    if (!escritorio.matches) cuerpo.scrollTop = 0;
     p.style.setProperty("--nl-d", "200ms");
     ajustar();
-    requestAnimationFrame(() => requestAnimationFrame(() => p.classList.add("nl-entra")));
+  }
+
+  // El push: la pantalla nueva entra desde un costado y la vieja se corre un tercio hacia el otro y se apaga.
+  // dir 1 = hacia adentro (la nueva viene de la derecha), -1 = volver (la nueva viene de la izquierda, por debajo).
+  function pasar(nuevo, viejo, dir) {
+    const fuera = (el, x, op) => { el.style.transform = `translateX(${x})`; el.style.opacity = op; };
+    // La vieja queda suelta (no ocupa alto) pero exactamente donde estaba: se mide antes y después y se corrige.
+    if (viejo) {
+      const r0 = viejo.getBoundingClientRect();
+      viejo.classList.add("nl-fuera"); if (dir < 0) viejo.classList.add("nl-arriba");
+      cuerpo.scrollTop = 0;
+      const r1 = viejo.getBoundingClientRect(), cs = getComputedStyle(viejo);
+      viejo.style.left = px(parseFloat(cs.left) + r0.left - r1.left);
+      viejo.style.top = px(parseFloat(cs.top) + r0.top - r1.top);
+      viejo.style.right = "auto"; viejo.style.width = px(r0.width);
+    } else cuerpo.scrollTop = 0;
+    dir > 0 ? fuera(nuevo, "104%", "1") : fuera(nuevo, "-30%", "0");
+    ajustar();
+    nuevo.offsetWidth;
+    [nuevo, viejo].forEach((el) => el && el.classList.add("nl-desliza"));
+    fuera(nuevo, "0", "1");
+    if (viejo) dir > 0 ? fuera(viejo, "-30%", "0") : fuera(viejo, "104%", "1");
+    const ms = parseFloat(getComputedStyle(nl).getPropertyValue("--nl-push")) || 460;
+    setTimeout(() => {
+      if (viejo) viejo.remove();
+      nuevo.classList.remove("nl-desliza", "nl-arriba");
+      nuevo.style.transform = ""; nuevo.style.opacity = "";
+    }, ms + 30);
   }
 
   function volver() {
     if (!eje) return;
     eje = null;
     nl.classList.remove("nl-con-eje");
+    if (!escritorio.matches) {
+      const viejo = cuerpo.querySelector(".nl-p2");
+      cuerpo.insertAdjacentHTML("afterbegin", panelUno());
+      const nuevo = cuerpo.firstElementChild;
+      nuevo.classList.add("nl-quieta");
+      pasar(nuevo, viejo, -1);
+      return;
+    }
     cuerpo.querySelectorAll(".nl-p2").forEach((p) => { salir(p, "nl-fuera"); setTimeout(() => p.remove(), 420); });
     const p1 = cuerpo.querySelector(".nl-p1");
     if (p1 && p1.classList.contains("nl-sale")) p1.remove();
