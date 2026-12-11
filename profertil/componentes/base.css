@@ -631,6 +631,10 @@ html.pf-nl-bloqueo { overflow: hidden; }
    Escape. En escritorio la lupa de la barra queda a la vista y la caja no lleva la suya. */
 .pf-nl-abierto .pf-barra { z-index: 57; }
 @media (min-width: 981px) { .pf-nl-lupa { display: none; } }
+/* Celular: lo que la caja tapa de la barra (logo y lupa) se apaga, para que no asome por las esquinas redondeadas. */
+@media (max-width: 980px) {
+  .pf-nl-abierto .pf-barra__logo, .pf-nl-abierto .pf-barra__busca { opacity: 0; pointer-events: none; transition: opacity 120ms ease; }
+}
 /* Celular: de la lupa del menú al buscador, la caja no vuelve a la cápsula de Menú: se cierra dentro del campo que se
    estira, con su mismo color, y al llegar se apaga y deja ver el campo. Más corto que el cierre común y sin esperar
    a los textos: va al mismo tiempo que el teclado. */
