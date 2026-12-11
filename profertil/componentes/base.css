@@ -633,6 +633,10 @@ html.pf-nl-bloqueo { overflow: hidden; }
   /* La barra queda arriba para mostrar la lupa, pero deja pasar los toques: si no, tapa el Volver y la primera línea. */
   .pf-nl-abierto .pf-barra, .pf-nl-hacia-busca .pf-barra { z-index: 61; }
   .pf-nl-abierto .pf-barra { pointer-events: none; }
+  /* Arriba de la caja, la barra no puede llevar fondo: si ya está sólida (al bajar, o en las páginas de color) tapa
+     la primera línea del menú. Se apaga mientras el menú está abierto y vuelve al cerrarlo. */
+  .pf-barra::before { transition: transform var(--t-barra) var(--ease), box-shadow var(--t-barra) ease, opacity 220ms ease; }
+  .pf-nl-abierto .pf-barra::before { opacity: 0; box-shadow: none; }
   .pf-nl-abierto .pf-barra__busca { pointer-events: auto; }
   .pf-nl-abierto .pf-barra__logo { opacity: 0; pointer-events: none; }
   .pf-nl-abierto .pf-barra__busca { translate: var(--lupa-dx, 0) var(--lupa-dy, 0); background: color-mix(in srgb, var(--ink) 6%, transparent); border-color: color-mix(in srgb, var(--ink) 12%, transparent);
