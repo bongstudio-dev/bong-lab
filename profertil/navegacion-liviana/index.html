@@ -157,8 +157,8 @@ html.nl-bloqueo { overflow: hidden; }
 .nl-hacia-busca { --nl-t-cierra: 320ms; --nl-baja: 260ms; }
 .nl-hacia-busca .nl { transition: left var(--nl-t-cierra) var(--nl-c-cierra), top var(--nl-t-cierra) var(--nl-c-cierra); }
 .nl-hacia-busca:not(.nl-abierto) .nl-v { background-color: var(--tiza); border-color: var(--color-blanco); backdrop-filter: none; -webkit-backdrop-filter: none; }
-/* Al apretar, Menú y la lupa se achican un poco, como los botones de iOS (la pieza menu de base.css). */
-@media (pointer: coarse) { #abrir.pf-toque { scale: .9; transition: opacity 220ms ease, scale 110ms ease-out; } }
+/* Al apretar, Menú y la lupa crecen un poco, como los botones de iOS (la pieza menu de base.css). */
+@media (pointer: coarse) { #abrir.pf-toque { scale: 1.08; transition: opacity 220ms ease, scale 110ms ease-out; } }
 .nl-abierto .nl-velo { opacity: 1; visibility: visible; transition: opacity var(--nl-t) var(--nl-c), visibility 0s; }
 
 /* ---------- La caja ---------- */
@@ -767,7 +767,7 @@ html:has(.pf-barra__busca.pf-abierto) .nl-sel { opacity: 0; visibility: hidden; 
   const barraNav = document.getElementById("pf-nav");
   const buscando = () => busca.classList.contains("pf-abierto");
   // Antes que el componente: si el menú está abierto, se cierra.
-  // Al apretar, Menú y la lupa se achican: la marca dura lo que el dedo está apoyado.
+  // Al apretar, Menú y la lupa crecen: la marca dura lo que el dedo está apoyado.
   [abrir, lupa].forEach((el) => {
     const suelta = () => el.classList.remove("pf-toque");
     el.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse") el.classList.add("pf-toque"); });
