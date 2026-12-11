@@ -138,7 +138,10 @@ html.nl-bloqueo { overflow: hidden; }
   .pf-barra__busca { transition: width var(--t-buscador) var(--ease), right var(--t-buscador) var(--ease), translate var(--nl-t-cierra) var(--nl-sube-c), background 220ms ease, border-color 220ms ease; }
   .pf-barra__lupa { transition: color 220ms ease; }
   .pf-barra__logo { transition: opacity 220ms ease; }
-  .nl-abierto .pf-barra { z-index: 61; }
+  /* La barra queda arriba para mostrar la lupa, pero deja pasar los toques: si no, tapa el Volver y la primera línea. */
+  .nl-abierto .pf-barra, .nl-hacia-busca .pf-barra { z-index: 61; }
+  .nl-abierto .pf-barra { pointer-events: none; }
+  .nl-abierto .pf-barra__busca { pointer-events: auto; }
   .nl-abierto .pf-barra__logo { opacity: 0; pointer-events: none; }
   .nl-abierto .pf-barra__busca { translate: var(--lupa-dx, 0) var(--lupa-dy, 0); background: color-mix(in srgb, var(--ink) 6%, transparent); border-color: color-mix(in srgb, var(--ink) 12%, transparent);
     backdrop-filter: none; -webkit-backdrop-filter: none; transition: width var(--t-buscador) var(--ease), translate var(--nl-t) var(--nl-c), background 220ms ease 120ms, border-color 220ms ease 120ms; }
@@ -150,7 +153,6 @@ html.nl-bloqueo { overflow: hidden; }
 .nl-hacia-busca { --nl-t-cierra: 320ms; --nl-baja: 260ms; }
 .nl-hacia-busca .nl { transition: left var(--nl-t-cierra) var(--nl-c-cierra), top var(--nl-t-cierra) var(--nl-c-cierra); }
 .nl-hacia-busca:not(.nl-abierto) .nl-v { background-color: var(--tiza); border-color: var(--color-blanco); backdrop-filter: none; -webkit-backdrop-filter: none; }
-.nl-hacia-busca .pf-barra { z-index: 61; }
 .nl-abierto .nl-velo { opacity: 1; visibility: visible; transition: opacity var(--nl-t) var(--nl-c), visibility 0s; }
 
 /* ---------- La caja ---------- */
