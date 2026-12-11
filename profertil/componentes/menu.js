@@ -118,7 +118,7 @@
       return '<div class="pf-nl-fila">' + M.secciones.map(function (s) {
         return hoja(s) ? '<a class="pf-nl-pild"' + portada(s) + ">" + esc(s.nombre) + "</a>"
           : '<button type="button" class="pf-nl-pild" data-eje="' + s.id + '">' + esc(s.nombre) + "</button>";
-      }).join("") + "</div>";
+      }).join("") + '<span class="pf-nl-capa" aria-hidden="true">' + M.secciones.map(function (s) { return "<span>" + esc(s.nombre) + "</span>"; }).join("") + "</span></div>";
     }
     function tarjetas(s) {
       i = 0;
@@ -136,9 +136,21 @@
         '<div class="pf-nl-pie"><span class="pf-nl-ir-caja">' + ir(s) + '</span><span class="pf-nl-acc">' + acc + "</span></div>";
     }
     function marcarPild(id) {
+      var elegida = null;
       cuerpo.querySelectorAll(".pf-nl-pild[data-eje]").forEach(function (b) {
-        if (b.dataset.eje === id) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
+        if (b.dataset.eje === id) { b.setAttribute("aria-current", "true"); elegida = b; } else b.removeAttribute("aria-current");
       });
+      // La pastilla azul se recorta a la elegida. Si no estaba, aparece en su lugar sin deslizarse. Los bordes derecho e
+      // inferior van desde el 100%, así el recorte no depende del ancho de la fila mientras la caja crece.
+      var capa = cuerpo.querySelector(".pf-nl-capa");
+      if (!capa) return;
+      if (!elegida) { capa.style.opacity = "0"; return; }
+      var venia = capa.style.opacity === "1";
+      if (!venia) capa.classList.add("pf-quieto");
+      capa.style.clipPath = "inset(" + elegida.offsetTop + "px calc(100% - " + (elegida.offsetLeft + elegida.offsetWidth) + "px) calc(100% - " +
+        (elegida.offsetTop + elegida.offsetHeight) + "px) " + elegida.offsetLeft + "px round 999px)";
+      if (!venia) { capa.offsetWidth; capa.classList.remove("pf-quieto"); }
+      capa.style.opacity = "1";
     }
     var seccion = function (id) { return M.secciones.filter(function (x) { return x.id === id; })[0]; };
     var enMega = function () { return escritorio.matches && !!cuerpo.querySelector(".pf-nl-megas"); };
@@ -160,7 +172,7 @@
     }
     function anchos() {
       if (!escritorio.matches) { var w = Math.min(innerWidth - 24, 560); return { w: w, w1: w, w2: 0 }; }
-      if (enMega()) { var wm = Math.min(1040, innerWidth - 48); return { w: wm, w1: wm, w2: 0 }; }
+      if (enMega()) { var wm = Math.min(920, innerWidth - 48); return { w: wm, w1: wm, w2: 0 }; }
       var w1 = 420, w2 = 380;
       return eje ? { w: w1 + w2 + 40 + 44, w1: w1, w2: w2 } : { w: w1 + 44, w1: w1, w2: w2 };
     }
@@ -208,8 +220,9 @@
       abrir.setAttribute("aria-expanded", "true");
       cuerpo.innerHTML = sm ? mega(sm) : panelUno();
       nl.classList.toggle("pf-nl-mega", !!sm);
-      if (sm) { eje = sm.id; marcarPild(sm.id); }
+      if (sm) eje = sm.id;
       inn.hidden = false;
+      if (sm) marcarPild(sm.id);   // con la caja ya visible, para poder medir la pastilla
       inn.classList.remove("pf-nl-ve", "pf-nl-tirando");
       cuerpo.style.removeProperty("--pf-nl-p");
       inn.style.setProperty("--pf-nl-d", "var(--pf-nl-texto)");
@@ -404,14 +417,27 @@
     v.addEventListener("touchcancel", tiroSoltar);
 
     /* ---------- Eventos ---------- */
-    // En el celular, un link rueda antes de irse.
+    // En el celular, un link queda apretado (más oscuro y un poco hundido, base.css) y se va enseguida, con la persiana del
+    // sitio si la página la tiene: el clic ya cancelado la saltearía.
     function irConRueda(a, e) {
       if (conHover.matches || !a.getAttribute("href") || a.target === "_blank") return;
       e.preventDefault();
-      a.classList.add("pf-nl-rueda");
-      // Después de la rueda, con la persiana del sitio si la página la tiene (si no, el clic ya cancelado la saltea).
-      setTimeout(function () { if (window.PF_TR && PF_TR.ir) PF_TR.ir(a.href); else location.href = a.href; }, 300);
+      a.classList.add("pf-nl-apretado");
+      setTimeout(function () { if (window.PF_TR && PF_TR.ir) PF_TR.ir(a.href); else location.href = a.href; }, 140);
     }
+    // La marca de apretado aparece apenas se apoya el dedo; si el dedo se arrastra (scroll), se va.
+    cuerpo.addEventListener("pointerdown", function (e) {
+      if (e.pointerType === "mouse") return;
+      var a = e.target.closest("a[href]");
+      if (!a) return;
+      a.classList.add("pf-toque");
+      var suelta = function () { a.classList.remove("pf-toque"); ["pointerup", "pointercancel"].forEach(function (t) { a.removeEventListener(t, suelta); }); };
+      ["pointerup", "pointercancel"].forEach(function (t) { a.addEventListener(t, suelta); });
+    });
+    // Al volver con el botón del navegador, la página congelada no queda con un link apretado.
+    addEventListener("pageshow", function (e) {
+      if (e.persisted) cuerpo.querySelectorAll(".pf-nl-apretado, .pf-toque").forEach(function (a) { a.classList.remove("pf-nl-apretado", "pf-toque"); });
+    });
 
     abrir.addEventListener("click", function () { if (abierto) cerrarMenu(); else abrirMenu(); });
     capsula.addEventListener("click", function (e) {
