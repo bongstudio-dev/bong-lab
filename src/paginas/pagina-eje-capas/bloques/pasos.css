@@ -34,14 +34,14 @@
   .pq-paso__n { animation-name: pq-paso-prende; }
 } }
 
-/* --- El pictograma del paso (Pasos.astro, `anim`): en escritorio, debajo del número, en la columna 1; en el celular,
-   arriba del nombre. Grilla de 24 y trazo de 1,5 como los íconos de la marca. Espera apagado, como el número, y se pone
+/* --- El pictograma del paso (Pasos.astro, `anim`): arriba del nombre, en la columna del texto, que baja para darle
+   lugar; el número queda solo en la columna 1. Grilla de 24 y trazo de 1,5 como los íconos de la marca. Espera apagado, como el número, y se pone
    en marcha con la clase pq-paso--on, que el script pone cuando el paso llega a la mitad de la pantalla. Con movimiento
    reducido queda quieto y completo. Todo el movimiento es CSS sobre las piezas del SVG. --- */
-.pq-paso--anim { grid-template-rows: auto 1fr; }
-.pq-paso--anim .pq-paso__n { grid-row: 1; }
-.pq-paso--anim .pq-paso__txt { grid-row: 1 / 3; }
-.pq-paso__anim { grid-column: 1; grid-row: 2; width: calc(80 * var(--u)); height: auto; margin: calc(28 * var(--u)) 0 0 calc(48 * var(--u));
+.pq-paso--anim { grid-template-rows: auto auto; }
+.pq-paso--anim .pq-paso__n { grid-row: 1 / 3; }
+.pq-paso--anim .pq-paso__txt { grid-row: 2; padding-top: calc(24 * var(--u)); }
+.pq-paso__anim { grid-column: 2 / 4; grid-row: 1; width: calc(80 * var(--u)); height: auto; margin: 0;
   color: var(--pe-1); overflow: visible; transition: color .6s ease; }
 .pq-pa * { transform-box: fill-box; transform-origin: 50% 50%; }
 .pq-pa__vapor, .pq-pa__enlace { stroke-dasharray: 1; }
