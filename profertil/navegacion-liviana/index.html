@@ -128,6 +128,8 @@ html.nl-bloqueo { overflow: hidden; }
 /* ---------- Velo ---------- */
 .nl-velo { position: fixed; inset: 0; z-index: 55; background: color-mix(in srgb, var(--ink) 34%, transparent); opacity: 0; visibility: hidden;
   transition: opacity var(--nl-t-cierra) var(--nl-c-cierra), visibility 0s linear var(--nl-t-cierra); }
+/* En escritorio la barra queda por encima del velo con el menú abierto: la lupa sigue a mano y abrirla cierra el menú. */
+@media (min-width: 981px) { .nl-abierto .pf-barra { z-index: 57; } }
 .nl-abierto .nl-velo { opacity: 1; visibility: visible; transition: opacity var(--nl-t) var(--nl-c), visibility 0s; }
 
 /* ---------- La caja ---------- */
@@ -176,9 +178,14 @@ html.nl-bloqueo { overflow: hidden; }
 .nl-arriba { z-index: 1; }
 .nl-panel.nl-fuera { position: absolute; left: 22px; right: 22px; top: 18px; pointer-events: none; }
 
+/* La cruz entra y sale como la del buscador: crece desde el 60% y aparece, con el tiempo y la curva del buscador.
+   Entra cuando la caja ya casi llegó a su tamaño; al cerrar se va primero, junto con los textos. */
 .nl-x { position: absolute; top: 12px; right: 12px; z-index: 2; display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--bg); color: var(--ink); cursor: pointer;
-  opacity: 0; transition: opacity 150ms ease, background 200ms ease, color 200ms ease; }
-.nl-ve .nl-x { opacity: 1; transition: opacity 200ms ease 450ms, background 200ms ease, color 200ms ease; }
+  opacity: 0; transform: scale(.6);
+  transition: opacity 140ms ease, transform 220ms cubic-bezier(0.5, 0, 0.75, 0), background 200ms ease, color 200ms ease; }
+.nl-ve .nl-x { opacity: 1; transform: none;
+  transition: opacity 220ms ease 220ms, transform var(--t-buscador) var(--ease) 180ms, background 200ms ease, color 200ms ease; }
+.nl-tirando .nl-x { opacity: clamp(0, calc(1 - var(--p) * 4), 1); transform: scale(calc(1 - var(--p) * 1.6)); transition: none; }
 .nl-x svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 @media (hover: hover) and (pointer: fine) { .nl-x:hover { background: var(--azul); color: var(--tiza); } }
 
@@ -332,7 +339,11 @@ html.nl-bloqueo { overflow: hidden; }
       <a class="pf-barra__logo" href="../" aria-label="Profertil, ir al inicio"><img src="../sala-de-prensa/logos/Profertil_Logo_Monocromatico_Blanco.svg" alt=""></a>
       <div class="pf-barra__menu" id="capsula"></div>
       <button class="pf-barra__menu-mobile" id="abrir" type="button" aria-expanded="false" aria-controls="in"><i><b></b><b></b><b></b><b></b></i>Menú</button>
-      <div class="pf-barra__busca"><button class="pf-barra__lupa" type="button" aria-label="Buscar en el sitio"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg></button></div>
+      <div class="pf-barra__busca" id="busca" role="search">
+        <button class="pf-barra__lupa" id="lupa" type="button" aria-label="Buscar en el sitio" aria-expanded="false" aria-controls="q"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg></button>
+        <input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="Buscar en el sitio" aria-label="Buscar en el sitio" tabindex="-1">
+      </div>
+      <button class="pf-barra__cerrar" id="qCerrar" type="button" aria-label="Cerrar buscador" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
   </div>
 </header>
@@ -717,7 +728,36 @@ html.nl-bloqueo { overflow: hidden; }
   addEventListener("scroll", solida, { passive: true }); solida();
   document.getElementById("cerrar").addEventListener("click", cerrarMenu);
   velo.addEventListener("click", cerrarMenu);
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && abierto) (eje && !escritorio.matches ? volver() : cerrarMenu()); });
+  /* ---------- Buscador: la lupa de la barra, como en el resto del sitio ----------
+     La lupa se estira en campo, el menú se apaga y aparece su cruz. Menú y buscador no conviven: abrir uno cierra el otro. */
+  const busca = document.getElementById("busca"), lupa = document.getElementById("lupa"), q = document.getElementById("q"), qCerrar = document.getElementById("qCerrar");
+  const barraNav = busca.parentElement;
+  let buscando = false;
+  function abrirBusca() {
+    if (buscando) { q.focus(); return; }
+    if (abierto) cerrarMenu();
+    buscando = true;
+    busca.classList.add("pf-abierto"); barraNav.classList.add("pf-buscando");
+    lupa.setAttribute("aria-expanded", "true"); q.tabIndex = 0; qCerrar.tabIndex = 0;
+    q.focus({ preventScroll: true });
+  }
+  function cerrarBusca() {
+    if (!buscando) return;
+    buscando = false;
+    busca.classList.remove("pf-abierto"); barraNav.classList.remove("pf-buscando");
+    lupa.setAttribute("aria-expanded", "false"); q.tabIndex = -1; qCerrar.tabIndex = -1;
+    q.value = ""; q.blur();
+  }
+  lupa.addEventListener("click", abrirBusca);
+  qCerrar.addEventListener("click", cerrarBusca);
+  abrir.addEventListener("click", cerrarBusca, true);
+  capsula.addEventListener("click", cerrarBusca, true);
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    if (buscando) return cerrarBusca();
+    if (abierto) (eje && !escritorio.matches ? volver() : cerrarMenu());
+  });
 
   cuerpo.addEventListener("click", (e) => {
     if (e.target.closest("#volver")) return volver();
