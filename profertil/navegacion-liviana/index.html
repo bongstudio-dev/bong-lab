@@ -173,7 +173,9 @@ html.nl-bloqueo { overflow: hidden; }
 .nl-ve .nl-l__in { transform: none; animation: nl-sube var(--nl-sube) var(--nl-sube-c) both; animation-delay: calc(var(--nl-d, var(--nl-texto)) + var(--i, 0) * var(--nl-paso)); }
 @keyframes nl-sube { from { transform: translateY(110%); } to { transform: none; } }
 /* Al irse siguen para arriba, rápido y en el mismo orden. */
-.nl-sale .nl-l__in { animation: none; transform: translateY(-110%); transition: transform 260ms cubic-bezier(0.5, 0, 0.75, 0) calc(var(--i, 0) * 18ms); }
+.nl-sale .nl-l__in { animation: none; transform: translateY(-110%); transition: transform 220ms cubic-bezier(0.5, 0, 0.75, 0) calc(var(--i, 0) * 12ms); }
+/* El nivel que se va también se apaga, así nunca se cruza con el que entra en el mismo lugar. */
+.nl-panel.nl-sale { opacity: 0; transition: opacity 180ms ease; }
 
 .nl-r { display: grid; overflow: hidden; padding-bottom: .12em; margin-bottom: -.12em; }
 .nl-r > span { grid-area: 1 / 1; transition: transform var(--nl-rueda) var(--nl-rueda-c); }
@@ -209,6 +211,7 @@ html.nl-bloqueo { overflow: hidden; }
 /* ---------- A: el nivel del eje ---------- */
 .nl-volver { display: inline-flex; align-items: center; gap: 6px; height: 40px; margin: -10px 0 8px -4px; padding: 0 10px 0 4px; border: 0; border-radius: 999px; background: none; cursor: pointer;
   font: 500 var(--texto-chico)/1 var(--f-body); color: var(--ink-2); }
+.nl-volver__in { display: inline-flex; align-items: center; gap: 6px; }
 .nl-volver svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .nl-portada { display: block; font: 600 var(--nl-grande)/1 var(--f-display); letter-spacing: -.03em; color: var(--azul); }
 .nl-portada:not([href]) { color: var(--ink); }
@@ -390,7 +393,7 @@ html.nl-bloqueo { overflow: hidden; }
   // A: el nivel del eje.
   function panelDos(s) {
     i = 0;
-    const volver = `<button class="nl-volver" type="button" id="volver">${ATRAS}Volver</button>`;
+    const volver = `<button class="nl-volver" type="button" id="volver">${linea(`<span class="nl-volver__in">${ATRAS}Volver</span>`)}</button>`;
     const cab = `<a class="nl-portada"${portada(s)}>${linea(rueda(esc(s.nombre), portada(s) ? FL : ""))}</a>`;
     return `<div class="nl-panel nl-p2" data-eje="${s.id}">${volver}${cab}${paginas(s)}</div>`;
   }
@@ -485,7 +488,7 @@ html.nl-bloqueo { overflow: hidden; }
     cuerpo.insertAdjacentHTML("beforeend", panelDos(s));
     const p = cuerpo.lastElementChild;
     if (!escritorio.matches) cuerpo.scrollTop = 0;
-    p.style.setProperty("--nl-d", "120ms");
+    p.style.setProperty("--nl-d", "200ms");
     ajustar();
     requestAnimationFrame(() => requestAnimationFrame(() => p.classList.add("nl-entra")));
   }
@@ -500,7 +503,7 @@ html.nl-bloqueo { overflow: hidden; }
     if (!cuerpo.querySelector(".nl-p1")) {
       cuerpo.insertAdjacentHTML("afterbegin", panelUno());
       const n = cuerpo.firstElementChild;
-      n.style.setProperty("--nl-d", "120ms");
+      n.style.setProperty("--nl-d", "200ms");
       requestAnimationFrame(() => requestAnimationFrame(() => n.classList.add("nl-entra")));
     }
     cuerpo.querySelectorAll(".nl-eje").forEach((b) => b.removeAttribute("aria-current"));
