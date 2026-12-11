@@ -657,7 +657,7 @@ html.pf-nl-bloqueo { overflow: hidden; }
 .pf-nl-lupa { position: absolute; top: 12px; right: 12px; z-index: 2; width: 46px; height: 46px; padding: 0; display: grid; place-items: center; cursor: pointer;
   border-radius: 999px; border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--ink);
   opacity: 0; transition: opacity 150ms ease, scale 420ms cubic-bezier(.3, 1.5, .6, 1); -webkit-tap-highlight-color: transparent; }
-.pf-nl-lupa svg { width: 20px; height: 20px; }
+.pf-nl-lupa svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .pf-nl-abierto .pf-nl-lupa { opacity: 1; transition: opacity 220ms ease 120ms, scale 420ms cubic-bezier(.3, 1.5, .6, 1); }
 .pf-nl-lupa.pf-toque { scale: 1.12; transition: scale 110ms ease-out; }
 /* La rayita de agarre, al pie de la caja: solo en el celular y con la caja abierta. */
