@@ -183,6 +183,14 @@ html.nl-bloqueo { overflow: hidden; }
 /* El nivel que se va también se apaga, así nunca se cruza con el que entra en el mismo lugar. */
 .nl-panel.nl-sale.nl-fuera { opacity: 0; transition: opacity 180ms ease; }
 
+/* Tirando hacia arriba, los textos van atados al dedo: --p (0 a 1) es cuánto se achicó la caja. Cada línea baja a su
+   recorte y se apaga a la vez, de la última a la primera, con el mismo escalonado que la cascada. */
+@property --p { syntax: "<number>"; inherits: true; initial-value: 0; }
+.nl-cuerpo { transition: --p 300ms var(--nl-sube-c); }
+.nl-tirando .nl-l__in { animation: none !important; transition: none;
+  --q: clamp(0, calc(var(--p) * 2.2 - (var(--n, 1) - 1 - var(--i, 0)) * .12), 1);
+  transform: translateY(calc(var(--q) * 110%)); opacity: calc(1 - var(--q)); }
+
 .nl-r { display: grid; overflow: hidden; padding-bottom: .12em; margin-bottom: -.12em; }
 .nl-r > span { grid-area: 1 / 1; transition: transform var(--nl-rueda) var(--nl-rueda-c); }
 .nl-r > span + span { transform: translateY(110%); }
@@ -456,7 +464,8 @@ html.nl-bloqueo { overflow: hidden; }
     abrir.setAttribute("aria-expanded", "true");
     cuerpo.innerHTML = panelUno();
     inn.hidden = false;
-    inn.classList.remove("nl-ve");
+    inn.classList.remove("nl-ve", "nl-tirando");
+    cuerpo.style.removeProperty("--p");
     inn.style.setProperty("--nl-d", "var(--nl-texto)");
     cuerpo.scrollTop = 0;
     medirCapsula();
@@ -480,7 +489,7 @@ html.nl-bloqueo { overflow: hidden; }
     if (!abierto) return;
     abierto = false;
     eje = null;
-    cuerpo.querySelectorAll(".nl-panel").forEach((p) => salir(p));
+    if (desdeTiro !== true) cuerpo.querySelectorAll(".nl-panel").forEach((p) => salir(p));
     inn.classList.remove("nl-ve");
     abrir.setAttribute("aria-expanded", "false");
     const caja = () => {
@@ -492,7 +501,7 @@ html.nl-bloqueo { overflow: hidden; }
     const espera = desdeTiro === true || matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : ESPERA;
     espera ? setTimeout(caja, espera) : caja();
     clearTimeout(cierre);
-    cierre = setTimeout(() => { if (!abierto) { inn.hidden = true; cuerpo.innerHTML = ""; } }, T + espera);
+    cierre = setTimeout(() => { if (!abierto) { inn.hidden = true; cuerpo.innerHTML = ""; inn.classList.remove("nl-tirando"); cuerpo.style.removeProperty("--p"); } }, T + espera);
     abrir.focus({ preventScroll: true });
   }
 
@@ -569,13 +578,14 @@ html.nl-bloqueo { overflow: hidden; }
   // El tamaño va atado al dedo: el alto baja con el borde de abajo y el ancho y el radio acompañan, hasta la cápsula.
   function tiroPintar(dy) {
     const cs = getComputedStyle(nl), pw = parseFloat(cs.getPropertyValue("--nl-pw")), ph = parseFloat(cs.getPropertyValue("--nl-ph"));
-    if (dy > 0) { v.style.transform = `translateY(${dy * .2}px)`; return; }
+    if (dy > 0) { v.style.transform = `translateY(${dy * .2}px)`; cuerpo.style.setProperty("--p", 0); return; }
     v.style.transform = "";
     const p = Math.min(1, -dy / (tiro.h - ph));
     v.style.height = px(Math.max(ph, tiro.h + dy));
     v.style.width = px(tiro.w + (pw - tiro.w) * p);
     v.style.borderRadius = px(tiro.r + (ph / 2 - tiro.r) * p);
     velo.style.opacity = String(1 - p);
+    cuerpo.style.setProperty("--p", p.toFixed(3));
   }
   v.addEventListener("touchstart", (e) => {
     if (escritorio.matches || !abierto || e.touches.length > 1) { tiro = null; return; }
@@ -591,8 +601,9 @@ html.nl-bloqueo { overflow: hidden; }
       if (Math.abs(dy) <= Math.abs(dx) || dy > 0 || !alFinal) { tiro = null; return; }
       tiro.activo = true; tiro.y = t.clientY;
       v.style.transition = velo.style.transition = "none";
-      // Apenas empieza el tiro, los textos se van como siempre: bajan a su recorte, de la última línea a la primera.
-      cuerpo.querySelectorAll(".nl-panel").forEach((p) => salir(p));
+      cuerpo.querySelectorAll(".nl-panel").forEach((p) => p.style.setProperty("--n", p.querySelectorAll(".nl-l").length));
+      cuerpo.style.transition = "none";
+      inn.classList.add("nl-tirando");
     }
     e.preventDefault();
     const ahora = performance.now(), y = t.clientY - tiro.y;
@@ -611,12 +622,19 @@ html.nl-bloqueo { overflow: hidden; }
     v.offsetWidth;
     v.style.transform = ""; velo.style.opacity = "";
     // Al cerrar, termina de meterse en la cápsula desde donde quedó; si no, vuelve a su tamaño.
-    if (cierra) cerrarMenu(true);
-    else {
-      // Vuelve: los textos entran de nuevo, como al abrir.
-      cuerpo.querySelectorAll(".nl-panel").forEach((p) => p.classList.remove("nl-sale"));
-      inn.style.setProperty("--nl-d", "120ms");
-      inn.classList.remove("nl-ve"); inn.offsetWidth; inn.classList.add("nl-ve");
+    cuerpo.style.transition = "";
+    if (cierra) {
+      // Los textos terminan de irse desde donde quedaron, y la caja se mete en la cápsula.
+      cuerpo.style.setProperty("--p", 1);
+      cerrarMenu(true);
+    } else {
+      // Vuelven a su lugar desde donde quedaron. Al soltar el control, la entrada queda dada por terminada.
+      cuerpo.style.setProperty("--p", 0);
+      setTimeout(() => {
+        if (tiro || !abierto) return;
+        inn.style.setProperty("--nl-d", "-10s");
+        inn.classList.remove("nl-tirando");
+      }, 320);
       v.style.width = px(tiro_w); v.style.height = px(tiro_h); v.style.borderRadius = px(tiro_r); }
   }
   v.addEventListener("touchend", tiroSoltar);
