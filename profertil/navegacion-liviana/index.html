@@ -55,6 +55,10 @@
 <link rel="stylesheet" href="../componentes/fuentes/familjen.css">
 <link rel="stylesheet" href="../componentes/tokens.css">
 <link rel="stylesheet" href="../componentes/base.css">
+<link rel="stylesheet" href="../buscador/alcance.css">
+<script>window.PF_ALCANCE = { seccion: "" };</script>
+<script src="../buscador/regla.js"></script>
+<script src="../buscador/alcance.js" data-modo="previa" defer></script>
 <script src="../componentes/menu-sitio.js"></script>
 <style>
 /* ==========================================================================
@@ -294,6 +298,9 @@ html.nl-bloqueo { overflow: hidden; }
 
 /* ---------- Selector de versión ---------- */
 .nl-sel { position: fixed; z-index: 70; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); display: flex; gap: 2px; padding: 4px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); }
+.nl-sel { transition: opacity 200ms ease, visibility 0s linear 200ms; }
+/* Con el buscador abierto el selector se aparta: el panel de resultados llega hasta abajo. */
+html:has(.pf-barra__busca.pf-abierto) .nl-sel { opacity: 0; visibility: hidden; }
 .nl-sel button { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: none; cursor: pointer; white-space: nowrap;
   font: 500 var(--texto-chico)/1 var(--f-body); color: var(--ink-2); transition: background 250ms ease, color 250ms ease; }
 .nl-sel button b { font-weight: 600; }
@@ -346,15 +353,15 @@ html.nl-bloqueo { overflow: hidden; }
 
 <header class="pf-barra" id="barra">
   <div class="pf-barra__in">
-    <div class="pf-barra__nav">
+    <div class="pf-barra__nav" id="pf-nav">
       <a class="pf-barra__logo" href="../" aria-label="Profertil, ir al inicio"><img src="../sala-de-prensa/logos/Profertil_Logo_Monocromatico_Blanco.svg" alt=""></a>
       <div class="pf-barra__menu" id="capsula"></div>
       <button class="pf-barra__menu-mobile" id="abrir" type="button" aria-expanded="false" aria-controls="in"><i><b></b><b></b><b></b><b></b></i>Menú</button>
-      <div class="pf-barra__busca" id="busca" role="search">
-        <button class="pf-barra__lupa" id="lupa" type="button" aria-label="Buscar en el sitio" aria-expanded="false" aria-controls="q"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg></button>
-        <input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="Buscar en el sitio" aria-label="Buscar en el sitio" tabindex="-1">
+      <div class="pf-barra__busca" id="pf-busca" role="search">
+        <button class="pf-barra__lupa" id="pf-goSearch" type="button" aria-label="Buscar en el sitio" aria-expanded="false" aria-controls="pf-q"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg></button>
+        <input id="pf-q" name="q" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="Buscar en el sitio" aria-label="Buscar en el sitio" tabindex="-1">
       </div>
-      <button class="pf-barra__cerrar" id="qCerrar" type="button" aria-label="Cerrar buscador" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <button class="pf-barra__cerrar" id="pf-qClose" type="button" aria-label="Cerrar buscador" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
   </div>
 </header>
@@ -490,7 +497,7 @@ html.nl-bloqueo { overflow: hidden; }
   /* ---------- Abrir y cerrar ---------- */
   // Celular: la lupa va a la esquina de arriba a la derecha de la caja abierta, a 12 px de cada borde.
   function ubicarLupa() {
-    const b = document.getElementById("busca"), bar = document.getElementById("barra");
+    const b = document.getElementById("pf-busca"), bar = document.getElementById("barra");
     if (escritorio.matches) { bar.style.removeProperty("--lupa-dx"); bar.style.removeProperty("--lupa-dy"); return; }
     const r = b.getBoundingClientRect(), c = abrir.getBoundingClientRect();
     const W = Math.min(innerWidth - 24, 560);
@@ -750,19 +757,21 @@ html.nl-bloqueo { overflow: hidden; }
   const solida = () => barra.classList.toggle("pf-barra--solida", scrollY > innerHeight - 80);
   addEventListener("scroll", solida, { passive: true }); solida();
   velo.addEventListener("click", cerrarMenu);
-  /* ---------- Buscador: la lupa de la barra, como en el resto del sitio ----------
-     La lupa se estira en campo, el menú se apaga y aparece su cruz. Menú y buscador no conviven: abrir uno cierra el otro. */
-  const busca = document.getElementById("busca"), lupa = document.getElementById("lupa"), q = document.getElementById("q"), qCerrar = document.getElementById("qCerrar");
-  const barraNav = busca.parentElement;
-  let buscando = false;
-  function abrirBusca() {
-    if (buscando) { q.focus(); return; }
-    if (abierto) { if (!escritorio.matches) haciaBusca(); cerrarMenu(); }
-    buscando = true;
-    busca.classList.add("pf-abierto"); barraNav.classList.add("pf-buscando");
-    lupa.setAttribute("aria-expanded", "true"); q.tabIndex = 0; qCerrar.tabIndex = 0;
-    q.focus({ preventScroll: true });
-  }
+  /* ---------- Buscador: el del sitio (../buscador/alcance.js, modo previa, sin sección) ----------
+     El componente abre y cierra el campo, busca en el índice del sitio, muestra la vista previa y lleva a la lista con
+     Enter. Acá solo se lo hace convivir con el menú: tocar la lupa con el menú abierto lo cierra (en el celular, la
+     caja se mete en el campo) y abrir el menú cierra el buscador. */
+  const busca = document.getElementById("pf-busca"), lupa = document.getElementById("pf-goSearch"), q = document.getElementById("pf-q"), qCerrar = document.getElementById("pf-qClose");
+  const barraNav = document.getElementById("pf-nav");
+  const buscando = () => busca.classList.contains("pf-abierto");
+  // Antes que el componente: si el menú está abierto, se cierra.
+  lupa.addEventListener("click", () => {
+    if (!abierto) return;
+    if (!escritorio.matches) haciaBusca();
+    cerrarMenu();
+  }, true);
+  // Después del componente (burbujea hasta la barra): el foco en el mismo toque, para que el iPhone saque el teclado.
+  barraNav.addEventListener("click", (e) => { if (e.target.closest("#pf-goSearch") && buscando()) q.focus({ preventScroll: true }); });
   // La caja termina donde va a quedar el campo abierto: se mide con el campo ya estirado, sin transición, y se vuelve.
   let haciaFin;
   function haciaBusca() {
@@ -778,21 +787,13 @@ html.nl-bloqueo { overflow: hidden; }
     clearTimeout(haciaFin);
     haciaFin = setTimeout(() => raiz.classList.remove("nl-hacia-busca"), T + ESPERA + 40);
   }
-  function cerrarBusca() {
-    if (!buscando) return;
-    buscando = false;
-    busca.classList.remove("pf-abierto"); barraNav.classList.remove("pf-buscando");
-    lupa.setAttribute("aria-expanded", "false"); q.tabIndex = -1; qCerrar.tabIndex = -1;
-    q.value = ""; q.blur();
-  }
-  lupa.addEventListener("click", abrirBusca);
-  qCerrar.addEventListener("click", cerrarBusca);
+  const cerrarBusca = () => { if (buscando()) qCerrar.click(); };
   abrir.addEventListener("click", cerrarBusca, true);
   capsula.addEventListener("click", cerrarBusca, true);
 
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
-    if (buscando) return cerrarBusca();
+    if (buscando()) return;   // el buscador atiende su Escape
     if (abierto) (eje && !escritorio.matches ? volver() : cerrarMenu());
   });
 
