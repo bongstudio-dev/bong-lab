@@ -145,7 +145,9 @@ html.nl-bloqueo { overflow: hidden; }
   .nl-abierto .pf-barra__lupa { color: var(--ink); transition: color 220ms ease 120ms; }
 }
 /* Celular: de la lupa del menú al buscador, la caja no vuelve a la cápsula de Menú: se cierra dentro del campo que se
-   estira, con su mismo color, y la barra queda por encima hasta el final. */
+   estira, con su mismo color, y la barra queda por encima hasta el final. Más corto que el cierre común y sin esperar
+   a los textos: va al mismo tiempo que el teclado. */
+.nl-hacia-busca { --nl-t-cierra: 320ms; --nl-baja: 260ms; }
 .nl-hacia-busca .nl { transition: left var(--nl-t-cierra) var(--nl-c-cierra), top var(--nl-t-cierra) var(--nl-c-cierra); }
 .nl-hacia-busca:not(.nl-abierto) .nl-v { background-color: var(--tiza); border-color: var(--color-blanco); backdrop-filter: none; -webkit-backdrop-filter: none; }
 .nl-hacia-busca .pf-barra { z-index: 61; }
@@ -540,7 +542,7 @@ html.nl-bloqueo { overflow: hidden; }
       raiz.classList.remove("nl-abierto", "nl-bloqueo");
     };
     raiz.classList.add("nl-cerrando");
-    const espera = desdeTiro === true || matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : ESPERA;
+    const espera = desdeTiro === true || raiz.classList.contains("nl-hacia-busca") || matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : ESPERA;
     espera ? setTimeout(caja, espera) : caja();
     clearTimeout(cierre);
     cierre = setTimeout(() => { raiz.classList.remove("nl-cerrando"); if (!abierto) { inn.hidden = true; cuerpo.innerHTML = ""; inn.classList.remove("nl-tirando"); cuerpo.style.removeProperty("--p"); } }, T + espera);
