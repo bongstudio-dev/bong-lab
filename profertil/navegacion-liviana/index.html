@@ -575,7 +575,6 @@ html.nl-bloqueo { overflow: hidden; }
     v.style.height = px(Math.max(ph, tiro.h + dy));
     v.style.width = px(tiro.w + (pw - tiro.w) * p);
     v.style.borderRadius = px(tiro.r + (ph / 2 - tiro.r) * p);
-    inn.style.opacity = String(1 - Math.min(1, p * 1.6));
     velo.style.opacity = String(1 - p);
   }
   v.addEventListener("touchstart", (e) => {
@@ -592,6 +591,8 @@ html.nl-bloqueo { overflow: hidden; }
       if (Math.abs(dy) <= Math.abs(dx) || dy > 0 || !alFinal) { tiro = null; return; }
       tiro.activo = true; tiro.y = t.clientY;
       v.style.transition = velo.style.transition = "none";
+      // Apenas empieza el tiro, los textos se van como siempre: bajan a su recorte, de la última línea a la primera.
+      cuerpo.querySelectorAll(".nl-panel").forEach((p) => salir(p));
     }
     e.preventDefault();
     const ahora = performance.now(), y = t.clientY - tiro.y;
@@ -610,8 +611,13 @@ html.nl-bloqueo { overflow: hidden; }
     v.offsetWidth;
     v.style.transform = ""; velo.style.opacity = "";
     // Al cerrar, termina de meterse en la cápsula desde donde quedó; si no, vuelve a su tamaño.
-    if (cierra) { cerrarMenu(true); setTimeout(() => { inn.style.opacity = ""; }, T); }
-    else { inn.style.opacity = ""; v.style.width = px(tiro_w); v.style.height = px(tiro_h); v.style.borderRadius = px(tiro_r); }
+    if (cierra) cerrarMenu(true);
+    else {
+      // Vuelve: los textos entran de nuevo, como al abrir.
+      cuerpo.querySelectorAll(".nl-panel").forEach((p) => p.classList.remove("nl-sale"));
+      inn.style.setProperty("--nl-d", "120ms");
+      inn.classList.remove("nl-ve"); inn.offsetWidth; inn.classList.add("nl-ve");
+      v.style.width = px(tiro_w); v.style.height = px(tiro_h); v.style.borderRadius = px(tiro_r); }
   }
   v.addEventListener("touchend", tiroSoltar);
   v.addEventListener("touchcancel", tiroSoltar);
