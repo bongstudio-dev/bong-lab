@@ -625,31 +625,13 @@ html.pf-nl-bloqueo { overflow: hidden; }
 /* ---------- Velo ---------- */
 .pf-nl-velo { position: fixed; inset: 0; z-index: 55; background: color-mix(in srgb, var(--ink) 34%, transparent); opacity: 0; visibility: hidden;
   transition: opacity var(--pf-nl-t-cierra) var(--pf-nl-c-cierra), visibility 0s linear var(--pf-nl-t-cierra); }
-/* Con el menú abierto la lupa queda prendida: tocarla cierra el menú y abre el buscador. El menú no lleva cruz; se
-   cierra tocando afuera, tirando hacia arriba o con Escape.
-   Escritorio: la barra queda por encima del velo, la lupa en su lugar.
-   Celular: la caja tapa la barra, así que la lupa pasa por encima y se acomoda en la esquina de la caja, donde iba la
-   cruz (--lupa-dx y --lupa-dy los mide el script). Sobre la caja clara es el mismo vidrio en tinta. El logo se apaga. */
-@media (min-width: 981px) { .pf-nl-abierto .pf-barra { z-index: 57; } }
-@media (max-width: 980px) {
-  .pf-barra__busca { transition: width var(--t-buscador) var(--ease), right var(--t-buscador) var(--ease), translate var(--pf-nl-t-cierra) var(--pf-nl-sube-c), background 220ms ease, border-color 220ms ease, scale var(--pf-toque-t, 420ms) var(--pf-toque-c, cubic-bezier(.3, 1.5, .6, 1)); }
-  .pf-barra__lupa { transition: color 220ms ease; }
-  .pf-barra__logo { transition: opacity 220ms ease; }
-  /* La barra queda arriba para mostrar la lupa, pero deja pasar los toques: si no, tapa el Volver y la primera línea. */
-  .pf-nl-abierto .pf-barra, .pf-nl-hacia-busca .pf-barra { z-index: 61; }
-  .pf-nl-abierto .pf-barra { pointer-events: none; }
-  /* Arriba de la caja, la barra no puede llevar fondo: si ya está sólida (al bajar, o en las páginas de color) tapa
-     la primera línea del menú. Se apaga mientras el menú está abierto y vuelve al cerrarlo. */
-  .pf-barra::before { transition: transform var(--t-barra) var(--ease), box-shadow var(--t-barra) ease, opacity 220ms ease; }
-  .pf-nl-abierto .pf-barra::before { opacity: 0; box-shadow: none; }
-  .pf-nl-abierto .pf-barra__busca { pointer-events: auto; }
-  .pf-nl-abierto .pf-barra__logo { opacity: 0; pointer-events: none; }
-  .pf-nl-abierto .pf-barra__busca { translate: var(--lupa-dx, 0) var(--lupa-dy, 0); background: color-mix(in srgb, var(--ink) 6%, transparent); border-color: color-mix(in srgb, var(--ink) 12%, transparent);
-    backdrop-filter: none; -webkit-backdrop-filter: none; transition: width var(--t-buscador) var(--ease), translate var(--pf-nl-t) var(--pf-nl-c), background 220ms ease 120ms, border-color 220ms ease 120ms, scale var(--pf-toque-t, 420ms) var(--pf-toque-c, cubic-bezier(.3, 1.5, .6, 1)); }
-  .pf-nl-abierto .pf-barra__lupa { color: var(--ink); transition: color 220ms ease 120ms; }
-}
+/* Con el menú abierto, la barra queda donde está, debajo del velo y de la caja, con su fondo. La caja lleva su propia
+   lupa en la esquina (.pf-nl-lupa, donde iría la cruz): tocarla cierra el menú y abre el buscador de la barra. El menú
+   no lleva cruz; se cierra tocando afuera, tirando hacia arriba o con Escape.
+   Escritorio: la barra queda por encima del velo, con la lupa en su lugar, y la caja no lleva lupa. */
+@media (min-width: 981px) { .pf-nl-abierto .pf-barra { z-index: 57; } .pf-nl-lupa { display: none; } }
 /* Celular: de la lupa del menú al buscador, la caja no vuelve a la cápsula de Menú: se cierra dentro del campo que se
-   estira, con su mismo color, y la barra queda por encima hasta el final. Más corto que el cierre común y sin esperar
+   estira, con su mismo color, y al llegar se apaga y deja ver el campo. Más corto que el cierre común y sin esperar
    a los textos: va al mismo tiempo que el teclado. */
 .pf-nl-hacia-busca { --pf-nl-t-cierra: 320ms; --pf-nl-baja: 260ms; }
 .pf-nl-hacia-busca .pf-nl { transition: left var(--pf-nl-t-cierra) var(--pf-nl-c-cierra), top var(--pf-nl-t-cierra) var(--pf-nl-c-cierra); }
@@ -666,6 +648,13 @@ html.pf-nl-bloqueo { overflow: hidden; }
     background-color var(--pf-nl-t-cierra) var(--pf-nl-c-cierra), border-color var(--pf-nl-t-cierra) var(--pf-nl-c-cierra), transform var(--pf-nl-t-cierra) var(--pf-nl-c-cierra), visibility 0s linear var(--pf-nl-t-cierra); }
 .pf-nl-abierto .pf-nl-v { visibility: visible; background-color: var(--card); border-color: transparent;
   transition: width var(--pf-nl-t) var(--pf-nl-c), height var(--pf-nl-t) var(--pf-nl-c), border-radius var(--pf-nl-t) var(--pf-nl-c), background-color 300ms ease, border-color 300ms ease, transform 420ms var(--pf-nl-sube-c), visibility 0s; }
+/* La lupa de la caja: el mismo botón redondo de la barra, en tinta sobre el papel. Entra con la caja. */
+.pf-nl-lupa { position: absolute; top: 12px; right: 12px; z-index: 2; width: 46px; height: 46px; padding: 0; display: grid; place-items: center; cursor: pointer;
+  border-radius: 999px; border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--ink);
+  opacity: 0; transition: opacity 150ms ease, scale 420ms cubic-bezier(.3, 1.5, .6, 1); -webkit-tap-highlight-color: transparent; }
+.pf-nl-lupa svg { width: 20px; height: 20px; }
+.pf-nl-abierto .pf-nl-lupa { opacity: 1; transition: opacity 220ms ease 120ms, scale 420ms cubic-bezier(.3, 1.5, .6, 1); }
+.pf-nl-lupa.pf-toque { scale: 1.12; transition: scale 110ms ease-out; }
 /* La rayita de agarre, al pie de la caja: solo en el celular y con la caja abierta. */
 .pf-nl-v::after { content: ""; position: absolute; left: 50%; bottom: 9px; width: 40px; height: 5px; margin-left: -20px; border-radius: 999px;
   background: color-mix(in srgb, var(--ink) 18%, transparent); opacity: 0; transition: opacity 150ms ease; pointer-events: none; }

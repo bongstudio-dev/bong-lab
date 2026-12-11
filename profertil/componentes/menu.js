@@ -151,15 +151,16 @@
     /* ---------- Abrir y cerrar ---------- */
     var busca = nav.querySelector(".pf-barra__busca"), lupa = nav.querySelector(".pf-barra__lupa");
     var q = busca && busca.querySelector("input"), qCerrar = nav.querySelector(".pf-barra__cerrar");
-    // Celular: la lupa va a la esquina de arriba a la derecha de la caja abierta, a 12 px de cada borde.
-    function ubicarLupa() {
-      if (!busca) return;
-      if (escritorio.matches) { barra.style.removeProperty("--lupa-dx"); barra.style.removeProperty("--lupa-dy"); return; }
-      var r = busca.getBoundingClientRect(), c = abrir.getBoundingClientRect();
-      var W = Math.min(innerWidth - 24, 560);
-      var x = c.left + c.width / 2 + W / 2 - 12 - r.width / 2, y = c.top + 12 + r.height / 2;
-      barra.style.setProperty("--lupa-dx", px(x - (r.left + r.width / 2)));
-      barra.style.setProperty("--lupa-dy", px(y - (r.top + r.height / 2)));
+    // La lupa de la caja (celular): la barra queda debajo, así que la caja trae la suya, con el mismo ícono. Tocarla es
+    // tocar la de la barra, en el mismo gesto (así el iPhone saca el teclado).
+    var lupaCaja = null;
+    if (lupa) {
+      lupaCaja = document.createElement("button");
+      lupaCaja.type = "button"; lupaCaja.className = "pf-nl-lupa";
+      lupaCaja.setAttribute("aria-label", lupa.getAttribute("aria-label") || "Buscar");
+      lupaCaja.innerHTML = lupa.innerHTML;
+      v.append(lupaCaja);
+      lupaCaja.addEventListener("click", function () { lupa.click(); });
     }
     function abrirMenu() {
       if (abierto) return;
@@ -176,7 +177,6 @@
       inn.style.setProperty("--pf-nl-d", "var(--pf-nl-texto)");
       cuerpo.scrollTop = 0;
       medirCapsula();
-      ubicarLupa();
       quietoDesde = performance.now(); ultimo = null;
       nl.classList.add("pf-nl-quieto");
       v.offsetWidth;
@@ -401,7 +401,7 @@
       nav.addEventListener("click", function (e) { if (q && lupa.contains(e.target) && buscando()) q.focus({ preventScroll: true }); });
     }
     // Al apretar, Menú y la lupa crecen (pieza menu de base.css): la marca dura lo que el dedo está apoyado.
-    [abrir, lupa].forEach(function (el) {
+    [abrir, lupa, lupaCaja].forEach(function (el) {
       if (!el) return;
       var suelta = function () { el.classList.remove("pf-toque"); };
       el.addEventListener("pointerdown", function (e) { if (e.pointerType !== "mouse") el.classList.add("pf-toque"); });
