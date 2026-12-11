@@ -97,7 +97,7 @@
     .pq-fila { view-timeline: --pq-fila-m block; }
     .pq-fila__foto { animation: pq-foto-entra-m var(--pq-curva-entra) both; animation-timeline: --pq-fila-m; animation-range: entry 0% entry 55svh; }
   } }
-  .pq-fila__foto img { --sobra: 10%; --viaje: 8.33%; }
+  .pq-fila__foto img { --sobra: 14%; --viaje: 10.94%; }   /* paralaje exagerado en celular: viaje = sobra / (1 + 2 x sobra) */
   .pq-fila__txt { position: static !important; padding: 0; }
   /* La sección que sube con Se apila recorta lo que tenga adentro (el fondo de su título fijo no tapa sus esquinas). */
   :root[data-salida="apila"] .pq-bloque--filas + .pq-bloque { overflow: clip; }

@@ -385,7 +385,7 @@ h1, h2, h3, p, figure { margin: 0; }
    con menos sobrante para el paralaje, así se ve más de la foto y no se cortan las cabezas. --llega: la foto
    termina su recorrido cuando la card se pega, con la parte de arriba a la vista, porque el menú la tapa en parte. */
 @media (max-width: 760px) {
-  .pe-filas .pe-fila__foto picture img { --sobra: 10%; --corre: 0%; --viaje: 8.33%; --llega: 100svh; object-position: 50% 50%; }
+  .pe-filas .pe-fila__foto picture img { --sobra: 14%; --corre: 0%; --viaje: 10.94%; --llega: 100svh; object-position: 50% 50%; }
 }
 @keyframes pe-foto-fila { from { translate: 0 calc(var(--viaje, 11.54%) * -1); } to { translate: 0 var(--viaje, 11.54%); } }
 @media (prefers-reduced-motion: no-preference) {
@@ -1295,8 +1295,10 @@ main + .pf-pie { position: relative; z-index: 3; margin-top: -26px; }
     alargados.forEach(alargar);
     // En columna (celular y tablet vertical) las tarjetas van más juntas: sus velocidades se acercan a 1 para no encimarse.
     var columna = matchMedia("(max-width: 900px)").matches;
+    // En el celular el paralaje va exagerado: cada capa recorre una vez y media lo que recorre en escritorio.
+    var k = matchMedia("(max-width: 760px)").matches ? 1.5 : 1;
     capas.forEach(function (c) {
-      var v = +c.dataset.vel;
+      var v = 1 - (1 - +c.dataset.vel) * k;
       // Arranca en -d (asoma por abajo) y termina en +d (sale por arriba): una capa lenta (v < 1) baja respecto de la página.
       var d = c.hasAttribute("data-arriba") ? (1 - v) * 2000 : (1 - v) * (H + c.offsetHeight) / 2;
       c.style.setProperty("--d", d.toFixed(1) + "px");
