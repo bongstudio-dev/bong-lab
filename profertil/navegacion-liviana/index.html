@@ -94,6 +94,8 @@
   --nl-sube: 640ms;                               /* cada línea al entrar */
   --nl-sube-c: cubic-bezier(0.2, 0.75, 0.1, 1);
   --nl-paso: 40ms;                                /* entre una línea y la siguiente */
+  --nl-baja: 320ms;                               /* cada línea al irse */
+  --nl-paso-sale: 14ms;
   --nl-rueda: 460ms;                              /* la palabra que rueda */
   --nl-rueda-c: cubic-bezier(0.7, 0, 0.2, 1);
   --nl-alto: 56px;                                /* alto de la pastilla */
@@ -173,10 +175,12 @@ html.nl-bloqueo { overflow: hidden; }
 .nl-l__in { display: block; transform: translateY(110%); }
 .nl-ve .nl-l__in { transform: none; animation: nl-sube var(--nl-sube) var(--nl-sube-c) both; animation-delay: calc(var(--nl-d, var(--nl-texto)) + var(--i, 0) * var(--nl-paso)); }
 @keyframes nl-sube { from { transform: translateY(110%); } to { transform: none; } }
-/* Al irse siguen para arriba, rápido y en el mismo orden. */
-.nl-sale .nl-l__in { animation: none; transform: translateY(-110%); transition: transform 220ms cubic-bezier(0.5, 0, 0.75, 0) calc(var(--i, 0) * 12ms); }
+/* Al irse hacen el mismo camino al revés: bajan y se esconden en su recorte, de la última línea a la primera (--n
+   es cuántas hay), con la misma curva y más cortas, antes de que la caja empiece a cerrarse. */
+.nl-sale .nl-l__in { animation: nl-baja var(--nl-baja) var(--nl-sube-c) both; animation-delay: calc((var(--n, 1) - 1 - var(--i, 0)) * var(--nl-paso-sale)); }
+@keyframes nl-baja { from { transform: none; } to { transform: translateY(110%); } }
 /* El nivel que se va también se apaga, así nunca se cruza con el que entra en el mismo lugar. */
-.nl-panel.nl-sale { opacity: 0; transition: opacity 180ms ease; }
+.nl-panel.nl-sale.nl-fuera { opacity: 0; transition: opacity 180ms ease; }
 
 .nl-r { display: grid; overflow: hidden; padding-bottom: .12em; margin-bottom: -.12em; }
 .nl-r > span { grid-area: 1 / 1; transition: transform var(--nl-rueda) var(--nl-rueda-c); }
@@ -282,6 +286,7 @@ html.nl-bloqueo { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .nl-v, .nl-velo, .nl-pas, .nl-acord, .nl-r > span { transition-duration: 0s !important; transition-delay: 0s !important; }
   .nl-l__in { animation: none !important; transform: none !important; transition: none !important; }
+  .nl-sale { opacity: 0; }
 }
 </style>
 </head>
@@ -401,6 +406,12 @@ html.nl-bloqueo { overflow: hidden; }
     return `<div class="nl-panel nl-p2" data-eje="${s.id}">${volver}${cab}${paginas(s)}</div>`;
   }
 
+  // Marca lo que se va, con cuántas líneas tiene, para que bajen de la última a la primera.
+  function salir(el, ...mas) {
+    el.style.setProperty("--n", el.querySelectorAll(".nl-l").length);
+    el.classList.add("nl-sale", ...mas);
+  }
+
   /* ---------- Medidas ---------- */
   // La caja arranca y termina en la cápsula que se ve: Menú hasta 980 px, el menú completo arriba de eso.
   function medirCapsula() {
@@ -462,18 +473,26 @@ html.nl-bloqueo { overflow: hidden; }
   }
 
   let cierre;
-  function cerrarMenu() {
+  // Primero bajan los textos; la caja arranca un instante después, cuando ya casi no se ven. Tirando hacia arriba
+  // (desdeTiro) la caja ya viene achicándose: sigue sin esperar.
+  const ESPERA = 150;
+  function cerrarMenu(desdeTiro) {
     if (!abierto) return;
     abierto = false;
     eje = null;
-    cuerpo.querySelectorAll(".nl-panel").forEach((p) => p.classList.add("nl-sale"));
+    cuerpo.querySelectorAll(".nl-panel").forEach((p) => salir(p));
     inn.classList.remove("nl-ve");
-    nl.classList.remove("nl-con-eje");
-    v.style.width = ""; v.style.height = ""; v.style.borderRadius = "";
-    raiz.classList.remove("nl-abierto", "nl-bloqueo");
     abrir.setAttribute("aria-expanded", "false");
+    const caja = () => {
+      if (abierto) return;
+      nl.classList.remove("nl-con-eje");
+      v.style.width = ""; v.style.height = ""; v.style.borderRadius = "";
+      raiz.classList.remove("nl-abierto", "nl-bloqueo");
+    };
+    const espera = desdeTiro === true || matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : ESPERA;
+    espera ? setTimeout(caja, espera) : caja();
     clearTimeout(cierre);
-    cierre = setTimeout(() => { if (!abierto) { inn.hidden = true; cuerpo.innerHTML = ""; } }, T);
+    cierre = setTimeout(() => { if (!abierto) { inn.hidden = true; cuerpo.innerHTML = ""; } }, T + espera);
     abrir.focus({ preventScroll: true });
   }
 
@@ -487,7 +506,7 @@ html.nl-bloqueo { overflow: hidden; }
     nl.classList.add("nl-con-eje");
     cuerpo.querySelectorAll(".nl-eje").forEach((b) => (b.dataset.eje === id ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current")));
     const viejos = cuerpo.querySelectorAll(escritorio.matches ? ".nl-p2" : ".nl-panel");
-    viejos.forEach((p) => { p.classList.add("nl-sale", "nl-fuera"); setTimeout(() => p.remove(), 420); });
+    viejos.forEach((p) => { salir(p, "nl-fuera"); setTimeout(() => p.remove(), 420); });
     cuerpo.insertAdjacentHTML("beforeend", panelDos(s));
     const p = cuerpo.lastElementChild;
     if (!escritorio.matches) cuerpo.scrollTop = 0;
@@ -500,7 +519,7 @@ html.nl-bloqueo { overflow: hidden; }
     if (!eje) return;
     eje = null;
     nl.classList.remove("nl-con-eje");
-    cuerpo.querySelectorAll(".nl-p2").forEach((p) => { p.classList.add("nl-sale", "nl-fuera"); setTimeout(() => p.remove(), 420); });
+    cuerpo.querySelectorAll(".nl-p2").forEach((p) => { salir(p, "nl-fuera"); setTimeout(() => p.remove(), 420); });
     const p1 = cuerpo.querySelector(".nl-p1");
     if (p1 && p1.classList.contains("nl-sale")) p1.remove();
     if (!cuerpo.querySelector(".nl-p1")) {
@@ -523,7 +542,7 @@ html.nl-bloqueo { overflow: hidden; }
     // Uno abierto a la vez.
     cuerpo.querySelectorAll(".nl-acord.nl-abre").forEach((o) => {
       o.classList.remove("nl-abre");
-      o.firstElementChild.classList.add("nl-sale");
+      salir(o.firstElementChild);
       cuerpo.querySelector(`.nl-mas[data-abre="${o.dataset.eje}"]`).setAttribute("aria-expanded", "false");
     });
     if (!abre) { setTimeout(ajustarB, 20); return; }
@@ -591,7 +610,7 @@ html.nl-bloqueo { overflow: hidden; }
     v.offsetWidth;
     v.style.transform = ""; velo.style.opacity = "";
     // Al cerrar, termina de meterse en la cápsula desde donde quedó; si no, vuelve a su tamaño.
-    if (cierra) { cerrarMenu(); setTimeout(() => { inn.style.opacity = ""; }, T); }
+    if (cierra) { cerrarMenu(true); setTimeout(() => { inn.style.opacity = ""; }, T); }
     else { inn.style.opacity = ""; v.style.width = px(tiro_w); v.style.height = px(tiro_h); v.style.borderRadius = px(tiro_r); }
   }
   v.addEventListener("touchend", tiroSoltar);
@@ -672,7 +691,7 @@ html.nl-bloqueo { overflow: hidden; }
       // Se rearma en el lugar: el nivel que estaba se va y entra el primer nivel de la otra versión.
       eje = null;
       nl.classList.remove("nl-con-eje");
-      cuerpo.querySelectorAll(".nl-panel").forEach((p) => { p.classList.add("nl-sale", "nl-fuera"); setTimeout(() => p.remove(), 420); });
+      cuerpo.querySelectorAll(".nl-panel").forEach((p) => { salir(p, "nl-fuera"); setTimeout(() => p.remove(), 420); });
       cuerpo.insertAdjacentHTML("beforeend", panelUno());
       const n = cuerpo.lastElementChild;
       n.style.setProperty("--nl-d", "160ms");
