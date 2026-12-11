@@ -185,12 +185,13 @@ html.nl-bloqueo { overflow: hidden; }
 .nl-panel.nl-sale.nl-fuera { opacity: 0; transition: opacity 180ms ease; }
 
 /* Tirando hacia arriba, los textos van atados al dedo: --p (0 a 1) es cuánto se achicó la caja. Cada línea baja a su
-   recorte y se apaga a la vez, de la última a la primera, con el mismo escalonado que la cascada. */
+   recorte y se apaga a la vez, de la última a la primera. Cada una tarda un sexto del recorrido y, a la mitad, ya no
+   queda ninguna: así la caja chica nunca muestra palabras cortadas. */
 @property --p { syntax: "<number>"; inherits: true; initial-value: 0; }
 .nl-cuerpo { transition: --p 300ms var(--nl-sube-c); }
 .nl-tirando .nl-l__in { animation: none !important; transition: none;
-  --q: clamp(0, calc(var(--p) * 2.2 - (var(--n, 1) - 1 - var(--i, 0)) * .12), 1);
-  transform: translateY(calc(var(--q) * 110%)); opacity: calc(1 - var(--q)); }
+  --q: clamp(0, calc(var(--p) * 6 - (var(--n, 1) - 1 - var(--i, 0)) / max(1, var(--n, 1) - 1) * 2), 1);
+  transform: translateY(calc(var(--q) * 110%)); opacity: clamp(0, calc(1 - var(--q) * 1.4), 1); }
 
 .nl-r { display: grid; overflow: hidden; padding-bottom: .12em; margin-bottom: -.12em; }
 .nl-r > span { grid-area: 1 / 1; transition: transform var(--nl-rueda) var(--nl-rueda-c); }
