@@ -93,12 +93,19 @@
 /* Con el scroll: el contorno se dibuja, después aparecen los puntos (de a uno) y las filas suben escalonadas. */
 @keyframes pq-mapa-traza { from { stroke-dashoffset: 1; } }
 @keyframes pq-mapa-punto { from { opacity: 0; scale: .2; } }
+@keyframes pq-mapa-paso { from { opacity: 0; transform: scale(.4); } }
 @keyframes pq-mapa-sube { from { translate: 0 var(--sube); } }
 @media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
   .pq-mapa__mapa { view-timeline: --pq-mapa block; }
   .pq-mapa__prov { stroke-dasharray: 1; animation: pq-mapa-traza linear both; animation-timeline: --pq-mapa; animation-range: entry 10% cover 42%; }
   .pq-mapa__punto { transform-box: fill-box; transform-origin: center; animation: pq-mapa-punto var(--pq-curva-entra) both; animation-timeline: --pq-mapa;
     animation-range: cover calc(30% + var(--n) * 2.5%) cover calc(40% + var(--n) * 2.5%); }
+  /* Las flechas aparecen apenas entran enteras en la pantalla (cada una con su propia línea de tiempo, así anda igual
+     abajo del mapa y a los costados): primero la anterior y enseguida la siguiente. Con transform, así no pisan el
+     scale del toque ni el translate que las centra en celular. */
+  .pq-mapa__paso { animation: pq-mapa-paso var(--pq-curva-entra) both; animation-timeline: view();
+    animation-range: entry 100% entry calc(100% + 14svh); }
+  .pq-mapa__paso--sig { animation-range: entry calc(100% + 4svh) entry calc(100% + 18svh); }
   .pq-mapa__lista { --sube: calc(56 * var(--u)); }
   .pq-mapa__lugar, .pq-mapa__fin { view-timeline: --pq-mapa-fila block; }
   .pq-mapa__fin { --n: 6; }
