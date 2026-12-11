@@ -59,7 +59,9 @@
 <style>
 /* ==========================================================================
    Navegación liviana.
-   Arriba al centro, la pastilla (logo, Menú, Contacto). Al abrir crece en una sola caja con los ejes en grande.
+   Arriba, la barra del sitio tal como es: logo, menú en cápsula de vidrio y lupa. Al abrir, la cápsula misma crece
+   en una sola caja con los ejes en grande. En el celular se abre con Menú; en escritorio, con cualquier eje de la
+   cápsula, y la caja abre con ese eje ya desplegado.
    Nada de fotos ni bajadas: solo el nombre de cada cosa.
 
    Dos versiones, con el selector de abajo:
@@ -67,6 +69,7 @@
       eje con la flecha, y lleva a la portada. En escritorio, pasar por el eje abre su nivel al costado y el clic
       va directo a la portada.
    B  Fila partida. El nombre del eje lleva a la portada; el + de la derecha despliega sus páginas debajo.
+   Novedades no tiene páginas adentro: en las dos versiones es un link directo al portal.
 
    Texto. Cada línea vive en un recorte: al abrir, sube desde abajo, una cada 40 ms; al irse, sigue para arriba.
    Al pasar el cursor (o al tocar un link en el celular) la palabra rueda: se va hacia arriba y una copia entra
@@ -110,32 +113,35 @@ html.nl-bloqueo { overflow: hidden; }
 .nl-relleno article p { margin: 0; color: var(--ink-2); }
 
 /* ---------- Velo ---------- */
-.nl-velo { position: fixed; inset: 0; z-index: 40; background: color-mix(in srgb, var(--ink) 34%, transparent); opacity: 0; visibility: hidden;
+.nl-velo { position: fixed; inset: 0; z-index: 55; background: color-mix(in srgb, var(--ink) 34%, transparent); opacity: 0; visibility: hidden;
   transition: opacity var(--nl-t-cierra) var(--nl-c-cierra), visibility 0s linear var(--nl-t-cierra); }
 .nl-abierto .nl-velo { opacity: 1; visibility: visible; transition: opacity var(--nl-t) var(--nl-c), visibility 0s; }
 
 /* ---------- La caja ---------- */
-.nl { position: fixed; z-index: 50; left: 50%; top: calc(var(--nl-arriba) + env(safe-area-inset-top, 0px)); transform: translateX(-50%); }
-.nl-v { position: relative; overflow: hidden; background: var(--card); width: var(--nl-pw, 248px); height: var(--nl-alto); border-radius: calc(var(--nl-alto) / 2);
-  transition: width var(--nl-t-cierra) var(--nl-c-cierra), height var(--nl-t-cierra) var(--nl-c-cierra), border-radius var(--nl-t-cierra) var(--nl-c-cierra); }
-.nl-abierto .nl-v { transition: width var(--nl-t) var(--nl-c), height var(--nl-t) var(--nl-c), border-radius var(--nl-t) var(--nl-c); }
-.nl-quieto .nl-v { transition: none !important; }
+.nl { position: fixed; z-index: 60; left: var(--nl-x, 50%); top: var(--nl-y, 16px); transform: translateX(-50%); pointer-events: none; }
+.nl-abierto .nl-v { pointer-events: auto; }
+/* Cerrada, la caja es la cápsula: mismo tamaño, mismo vidrio. Abierta, pasa a papel. */
+.nl-v { position: relative; overflow: hidden; box-sizing: border-box; width: var(--nl-pw, 248px); height: var(--nl-ph, 46px); border-radius: calc(var(--nl-ph, 46px) / 2); visibility: hidden;
+  background-color: var(--foto-fondo); border: 1px solid var(--foto-borde); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  transition: width var(--nl-t-cierra) var(--nl-c-cierra), height var(--nl-t-cierra) var(--nl-c-cierra), border-radius var(--nl-t-cierra) var(--nl-c-cierra),
+    background-color var(--nl-t-cierra) var(--nl-c-cierra), border-color var(--nl-t-cierra) var(--nl-c-cierra), visibility 0s linear var(--nl-t-cierra); }
+.nl-abierto .nl-v { visibility: visible; background-color: var(--card); border-color: transparent;
+  transition: width var(--nl-t) var(--nl-c), height var(--nl-t) var(--nl-c), border-radius var(--nl-t) var(--nl-c), background-color 300ms ease, border-color 300ms ease, visibility 0s; }
 
-/* La pastilla. */
-.nl-pas { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 6px; height: var(--nl-alto); padding: 0 8px 0 18px; white-space: nowrap;
-  transition: opacity 100ms ease calc(var(--nl-t-cierra) - 70ms); }
-.nl-abierto .nl-pas { opacity: 0; pointer-events: none; transition: opacity 35ms linear; }
-.nl-logo { display: block; width: 52px; height: 36px; flex: none; background: url(../sala-de-prensa/logos/Profertil_Logo_Principal_Color.svg) center / contain no-repeat; }
-.nl-pas__menu { position: relative; display: inline-flex; align-items: center; gap: 8px; height: 40px; margin-left: 6px; padding: 0 14px; border: 0; border-radius: 999px; background: none; cursor: pointer;
-  font: 500 var(--texto-chico)/1 var(--f-body); color: var(--ink); transition: background 200ms ease; }
-.nl-pas__menu i { display: grid; grid-template-columns: 5px 5px; gap: 3px; }
-.nl-pas__menu i b { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
-.nl-pas__menu::before { content: ""; position: absolute; inset: 0 -200px; }
-.nl-pas__cta { position: relative; z-index: 1; display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: 999px; background: var(--azul); color: var(--tiza); font: 500 var(--texto-chico)/1 var(--f-body); transition: background 200ms ease; }
-@media (hover: hover) and (pointer: fine) {
-  .nl-pas__menu:hover { background: var(--bg); }
-  .nl-pas__cta:hover { background: color-mix(in srgb, var(--azul) 86%, #000); }
+/* ---------- La barra del sitio, como es hoy (pieza barra de base.css) ---------- */
+.pf-barra__logo img { display: block; width: 74px; height: auto; }
+/* Hasta 980 px la cápsula es Menú: el menú completo no entra. */
+@media (max-width: 980px) {
+  .pf-barra .pf-barra__menu { display: none; }
+  .pf-barra .pf-barra__menu-mobile { display: inline-flex; border-radius: 999px; background: var(--foto-fondo); border: 1px solid var(--foto-borde); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
 }
+@media (max-width: 640px) { .pf-barra__logo img { width: 62px; } }
+.pf-barra__menu-mobile { border: 0; font: inherit; cursor: pointer; }
+/* La cápsula se apaga apenas la caja la reemplaza, y vuelve cuando la caja ya es cápsula otra vez. */
+.pf-barra .pf-barra__menu, .pf-barra .pf-barra__menu-mobile { transition: opacity 100ms ease calc(var(--nl-t-cierra) - 70ms); }
+.nl-abierto .pf-barra .pf-barra__menu, .nl-abierto .pf-barra .pf-barra__menu-mobile { opacity: 0; pointer-events: none; transition: opacity 35ms linear; }
+@media (hover: hover) and (pointer: fine) { .pf-barra__menu > :is(button, a):hover { background: rgba(255, 255, 255, .14); } }
+.nl-quieto .nl-v { transition: none !important; }
 
 /* El contenido: ancho propio, anclado arriba. La caja lo destapa mientras crece y nada se reacomoda. */
 .nl-in { position: absolute; left: 0; top: 0; width: var(--nl-w); max-height: var(--nl-max, none); display: flex; flex-direction: column; }
@@ -236,7 +242,7 @@ html.nl-bloqueo { overflow: hidden; }
 .nl-sel button[aria-pressed="true"] { background: var(--azul); color: var(--tiza); }
 
 /* ---------- Escritorio ---------- */
-@media (min-width: 721px) {
+@media (min-width: 981px) {
   .nl-a .nl-con-eje .nl-cuerpo, .nl-a.nl-con-eje .nl-cuerpo { grid-template-columns: var(--nl-w1) var(--nl-w2); column-gap: 40px; }
   .nl-a .nl-p2 { grid-column: 2; }
   .nl-a .nl-volver { display: none; }
@@ -244,7 +250,7 @@ html.nl-bloqueo { overflow: hidden; }
 }
 
 /* ---------- Celular ---------- */
-@media (max-width: 720px) {
+@media (max-width: 980px) {
   :root { --nl-arriba: 12px; --nl-grande: min(40px, 9.6vw); --nl-medio: 24px; }
   .nl-cuerpo { padding: 16px 18px 18px; }
   .nl-panel.nl-fuera { left: 18px; right: 18px; top: 16px; }
@@ -277,15 +283,21 @@ html.nl-bloqueo { overflow: hidden; }
   <article><b>Texto que se mueve</b><p>Las líneas suben al abrir y cada palabra rueda al pasar por encima.</p></article>
 </main>
 
+<header class="pf-barra" id="barra">
+  <div class="pf-barra__in">
+    <div class="pf-barra__nav">
+      <a class="pf-barra__logo" href="../" aria-label="Profertil, ir al inicio"><img src="../sala-de-prensa/logos/Profertil_Logo_Monocromatico_Blanco.svg" alt=""></a>
+      <div class="pf-barra__menu" id="capsula"></div>
+      <button class="pf-barra__menu-mobile" id="abrir" type="button" aria-expanded="false" aria-controls="in"><i><b></b><b></b><b></b><b></b></i>Menú</button>
+      <div class="pf-barra__busca"><button class="pf-barra__lupa" type="button" aria-label="Buscar en el sitio"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg></button></div>
+    </div>
+  </div>
+</header>
+
 <div class="nl-velo" id="velo"></div>
 
 <nav class="nl nl-quieto" id="nl" aria-label="Menú principal">
   <div class="nl-v" id="v">
-    <div class="nl-pas" id="pas">
-      <span class="nl-logo" role="img" aria-label="Profertil"></span>
-      <button class="nl-pas__menu" id="abrir" type="button" aria-expanded="false" aria-controls="in"><i><b></b><b></b><b></b><b></b></i>Menú</button>
-      <a class="nl-pas__cta" href="../contacto/contacto-directo/">Contacto</a>
-    </div>
     <div class="nl-in" id="in" hidden>
       <button class="nl-x" id="cerrar" type="button" aria-label="Cerrar menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       <div class="nl-cuerpo" id="cuerpo"></div>
@@ -311,13 +323,14 @@ html.nl-bloqueo { overflow: hidden; }
   // La portada de cada eje.
   const PORTADA = { empresa: "portada-eje/empresa/", comercial: "portada-eje/comercial/", sostenibilidad: "portada-eje/",
     empleo: "portada-eje/empleo-y-formacion/", finanzas: "portada-eje/finanzas/", proveedores: "portada-eje/proveedores/", novedades: "novedades/" };
+  const hoja = (s) => !s.items;
   const portada = (s) => (PORTADA[s.id] ? ' href="' + R + PORTADA[s.id] + '"' : "");
 
   const raiz = document.documentElement, nl = document.getElementById("nl"), v = document.getElementById("v"), inn = document.getElementById("in");
-  const pas = document.getElementById("pas"), abrir = document.getElementById("abrir"), velo = document.getElementById("velo"), cuerpo = document.getElementById("cuerpo");
+  const capsula = document.getElementById("capsula"), barra = document.getElementById("barra"), abrir = document.getElementById("abrir"), velo = document.getElementById("velo"), cuerpo = document.getElementById("cuerpo");
   const T = 750;
   const conHover = matchMedia("(hover: hover) and (pointer: fine)");
-  const escritorio = matchMedia("(min-width: 721px)");
+  const escritorio = matchMedia("(min-width: 981px)");
 
   let modo = new URLSearchParams(location.search).get("v") === "b" ? "b" : (localStorage.getItem("nl-modo") || "a");
   let abierto = false, eje = null;
@@ -339,7 +352,7 @@ html.nl-bloqueo { overflow: hidden; }
   }
 
   function util() {
-    const lista = M.utilidad.filter((u) => !/contacto/i.test(u.n)).concat([{ n: "Portal de empleo", e: "https://profertil.hiringroom.com/jobs" }, { n: "Portal de clientes", e: "https://profertilprd.cpp.cfapps.eu10.hana.ondemand.com/site/PortalClientes" }]);
+    const lista = M.utilidad.filter((u) => !/contacto/i.test(u.n));
     const contacto = M.utilidad.find((u) => /contacto/i.test(u.n));
     return linea(`<span class="nl-util">${lista.map((u) => `<a${L(u)}>${esc(u.n)}</a>`).join("")}${contacto ? `<a class="nl-fuerte"${L(contacto)}>${esc(contacto.n)}</a>` : ""}</span>`);
   }
@@ -349,9 +362,12 @@ html.nl-bloqueo { overflow: hidden; }
     i = 0;
     let filas;
     if (modo === "a") {
-      filas = M.secciones.map((s) => `<li><a class="nl-eje" data-eje="${s.id}"${portada(s)} role="button">${linea(rueda(esc(s.nombre)))}</a></li>`).join("");
+      filas = M.secciones.map((s) => hoja(s)
+        ? `<li><a class="nl-eje nl-hoja"${portada(s)}>${linea(rueda(esc(s.nombre)))}</a></li>`
+        : `<li><a class="nl-eje" data-eje="${s.id}"${portada(s)} role="button">${linea(rueda(esc(s.nombre)))}</a></li>`).join("");
     } else {
       filas = M.secciones.map((s) => {
+        if (hoja(s)) return `<li><div class="nl-fila"><a class="nl-eje nl-hoja"${portada(s)}>${linea(rueda(esc(s.nombre)))}</a></div></li>`;
         const nombre = portada(s) ? `<a class="nl-eje"${portada(s)}>${linea(rueda(esc(s.nombre)))}</a>` : `<button class="nl-eje" type="button" data-abre="${s.id}">${linea(rueda(esc(s.nombre)))}</button>`;
         return `<li><div class="nl-fila">${nombre}<button class="nl-mas" type="button" data-abre="${s.id}" aria-expanded="false" aria-label="Ver las páginas de ${esc(s.nombre)}"></button></div>` +
           `<div class="nl-acord" data-eje="${s.id}"><div></div></div></li>`;
@@ -369,9 +385,17 @@ html.nl-bloqueo { overflow: hidden; }
   }
 
   /* ---------- Medidas ---------- */
-  function medirPastilla() { nl.style.setProperty("--nl-pw", px(pas.scrollWidth)); }
+  // La caja arranca y termina en la cápsula que se ve: Menú hasta 980 px, el menú completo arriba de eso.
+  function medirCapsula() {
+    const c = escritorio.matches ? capsula : abrir;
+    const r = c.getBoundingClientRect();
+    nl.style.setProperty("--nl-x", px(r.left + r.width / 2));
+    nl.style.setProperty("--nl-y", px(r.top));
+    nl.style.setProperty("--nl-pw", px(r.width));
+    nl.style.setProperty("--nl-ph", px(r.height));
+  }
   function anchos() {
-    if (!escritorio.matches) { const w = innerWidth - 24; return { w, w1: w, w2: 0 }; }
+    if (!escritorio.matches) { const w = Math.min(innerWidth - 24, 560); return { w, w1: w, w2: 0 }; }
     if (modo === "b") return { w: 560, w1: 516, w2: 0 };
     const w1 = 420, w2 = 380;
     return eje ? { w: w1 + w2 + 40 + 44, w1, w2 } : { w: w1 + 44, w1, w2 };
@@ -407,8 +431,14 @@ html.nl-bloqueo { overflow: hidden; }
     inn.classList.remove("nl-ve");
     inn.style.setProperty("--nl-d", "270ms");
     cuerpo.scrollTop = 0;
+    medirCapsula();
+    quietoDesde = performance.now(); ultimo = null;
+    nl.classList.add("nl-quieto");
+    v.offsetWidth;
+    nl.classList.remove("nl-quieto");
     v.style.width = px(v.offsetWidth); v.style.height = px(v.offsetHeight);
     v.offsetWidth;
+    // Ahora sí, con la caja en la cápsula, se suelta la transición hacia el tamaño de la lista.
     ajustar();
     v.style.borderRadius = getComputedStyle(raiz).getPropertyValue("--radio-tarjeta");
     requestAnimationFrame(() => inn.classList.add("nl-ve"));
@@ -508,6 +538,17 @@ html.nl-bloqueo { overflow: hidden; }
   }
 
   abrir.addEventListener("click", () => (abierto ? cerrarMenu() : abrirMenu()));
+  // Escritorio: cada eje de la cápsula abre la caja con ese eje ya desplegado.
+  capsula.innerHTML = M.secciones.map((s) => (hoja(s) ? `<a${portada(s)}>${esc(s.nombre)}</a>` : `<button type="button" data-eje="${s.id}">${esc(s.nombre)}</button>`)).join("");
+  capsula.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-eje]");
+    if (!b) return;
+    abrirMenu();
+    if (modo === "a") abrirEje(b.dataset.eje); else setTimeout(() => desplegar(b.dataset.eje), 60);
+  });
+  // La barra toma el azul al dejar atrás la foto, como en el sitio.
+  const solida = () => barra.classList.toggle("pf-barra--solida", scrollY > innerHeight - 80);
+  addEventListener("scroll", solida, { passive: true }); solida();
   document.getElementById("cerrar").addEventListener("click", cerrarMenu);
   velo.addEventListener("click", cerrarMenu);
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && abierto) (eje && !escritorio.matches ? volver() : cerrarMenu()); });
@@ -517,7 +558,7 @@ html.nl-bloqueo { overflow: hidden; }
     if (modo === "a") {
       const ej = e.target.closest(".nl-eje");
       // Escritorio: el clic va a la portada. Celular: abre el nivel del eje.
-      if (ej) {
+      if (ej && !ej.classList.contains("nl-hoja")) {
         if (escritorio.matches && conHover.matches && ej.getAttribute("href")) return;
         e.preventDefault();
         return abrirEje(ej.dataset.eje);
@@ -531,13 +572,17 @@ html.nl-bloqueo { overflow: hidden; }
   });
 
   // A en escritorio: pasar por un eje ya lo abre, con una pausa corta para que cruzar la lista no lo dispare.
-  let espera;
-  cuerpo.addEventListener("pointerover", (e) => {
-    if (modo !== "a" || e.pointerType !== "mouse" || !escritorio.matches) return;
-    const b = e.target.closest(".nl-p1 .nl-eje");
+  // Recién abierta, la lista aparece debajo del cursor: hasta que el cursor se mueva, no cuenta.
+  let espera, quietoDesde = 0;
+  cuerpo.addEventListener("pointermove", (e) => {
+    if (modo !== "a" || e.pointerType !== "mouse" || !escritorio.matches || performance.now() - quietoDesde < 500) return;
+    if (e.target.closest(".nl-p1 .nl-eje:not(.nl-hoja)") === ultimo) return;
+    const b = e.target.closest(".nl-p1 .nl-eje:not(.nl-hoja)");
     clearTimeout(espera);
+    ultimo = b;
     if (b) espera = setTimeout(() => abrirEje(b.dataset.eje), eje ? 90 : 160);
   });
+  let ultimo = null;
   cuerpo.addEventListener("pointerleave", () => clearTimeout(espera));
 
   // Selector de versión.
@@ -569,12 +614,12 @@ html.nl-bloqueo { overflow: hidden; }
   });
 
   marcarModo();
-  medirPastilla();
-  (document.fonts ? document.fonts.ready : Promise.resolve()).then(medirPastilla);
+  medirCapsula();
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(medirCapsula);
   requestAnimationFrame(() => nl.classList.remove("nl-quieto"));
 
   let tr;
-  addEventListener("resize", () => { clearTimeout(tr); tr = setTimeout(() => { if (abierto) { nl.classList.add("nl-quieto"); ajustar(); requestAnimationFrame(() => nl.classList.remove("nl-quieto")); } }, 120); });
+  addEventListener("resize", () => { clearTimeout(tr); tr = setTimeout(() => { medirCapsula(); if (abierto) { nl.classList.add("nl-quieto"); ajustar(); requestAnimationFrame(() => nl.classList.remove("nl-quieto")); } }, 120); });
 })();
 </script>
 </body>
