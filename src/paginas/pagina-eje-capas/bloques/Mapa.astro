@@ -154,7 +154,7 @@ const pct = (v, total) => ((v / total) * 100).toFixed(2) + "%";
     };
     const acomodar = () => rotulos.forEach((r) => {
       r.classList.remove("pq-mapa__rotulo--abajo", "pq-mapa__rotulo--arriba");
-      if (!celular.matches || !choca(r)) return;
+      if (!choca(r)) return;
       r.classList.add("pq-mapa__rotulo--abajo");
       if (choca(r)) r.classList.replace("pq-mapa__rotulo--abajo", "pq-mapa__rotulo--arriba");
     });

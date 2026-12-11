@@ -34,13 +34,18 @@
   opacity: 0; transition: opacity var(--pq-dur-pega) var(--pq-curva-pega); }
 .pq-mapa__rotulo--izq { translate: calc(-100% - 18 * var(--u)) -50%; }
 .pq-mapa__rotulo:is(.pq-mapa--activo, .pq-mapa--encima) { opacity: 1; }
+/* Si al costado del punto el nombre choca con una flecha, va centrado abajo (o arriba) del punto (lo decide el script). */
+.pq-mapa__rotulo.pq-mapa__rotulo--abajo { translate: -50% calc(16 * var(--u)); }
+.pq-mapa__rotulo.pq-mapa__rotulo--arriba { translate: -50% calc(-100% - 16 * var(--u)); }
 
-/* Las flechas para pasar de lugar: solo en celular (ver abajo). */
+/* Las flechas para pasar de lugar: redondas, del color del eje, a los costados del mapa. Solo con JS (sin él no hay a qué pasar). */
 .pq-mapa__paso { display: none; position: absolute; z-index: 2; top: 50%; translate: 0 -50%; place-items: center; width: 44px; height: 44px;
   padding: 0; border: 0; border-radius: 50%; background: var(--pe-1); color: var(--tiza); cursor: pointer; -webkit-tap-highlight-color: transparent;
   transition: scale var(--pq-dur-pega) var(--pq-curva-pega); }
+.pq-mapa[data-js] .pq-mapa__paso { display: grid; }
 .pq-mapa__paso--ant { left: 0; }
 .pq-mapa__paso--sig { right: 0; }
+@media (hover: hover) { .pq-mapa__paso:hover { background: color-mix(in srgb, var(--pe-1) 82%, var(--ink)); } }
 .pq-mapa__paso:active { scale: .92; }
 .pq-mapa__paso svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .pq-mapa__paso:focus-visible { outline: 2px solid var(--pe-1); outline-offset: 3px; }
@@ -122,12 +127,9 @@
   .pq-mapa__lista--vuelta .pq-mapa__cuerpo { transition: none; }
   /* El titular fijo ya lleva su filete: la primera fila no repite el suyo. */
   .pq-mapa:not([data-js]) .pq-mapa__lugar:first-child .pq-mapa__cabeza, .pq-mapa__lugar[data-orden="0"] .pq-mapa__cabeza { border-top: 0; }
-  /* Las flechas: redondas, del color del eje, a los costados del mapa. Solo con JS (sin él no hay a qué pasar). */
-  .pq-mapa[data-js] .pq-mapa__paso { display: grid; }
   .pq-mapa__boton { padding-block: 14px; row-gap: 4px; }
   .pq-mapa__rotulo { translate: 14px -50%; }
   .pq-mapa__rotulo--izq { translate: calc(-100% - 14px) -50%; }
-  /* Si al costado del punto el nombre choca con una flecha, va centrado abajo (o arriba) del punto (lo decide el script). */
   .pq-mapa__rotulo.pq-mapa__rotulo--abajo { translate: -50% 16px; }
   .pq-mapa__rotulo.pq-mapa__rotulo--arriba { translate: -50% calc(-100% - 16px); }
 }
