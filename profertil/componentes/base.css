@@ -861,7 +861,14 @@ html.pf-nl-bloqueo { overflow: hidden; }
   .pf-nl-alc { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--pf-nl-push) var(--pf-nl-push-c); }
   .pf-nl-alc__in { min-height: 0; overflow: hidden; }
   .pf-nl-alc { margin-top: 0; }
-  .pf-nl-alc__fila { display: flex; gap: 2px; padding: 0 0 10px 6px; }
+  .pf-nl-alc__fila { display: flex; gap: 2px; padding: 0 0 4px 6px; }
+  /* Buscando, la caja cierra más cerca de lo último que muestra (el campo o los chips): el pie deja justo el lugar de
+     la rayita. Los resultados, cuando hay, toman su aire arriba. */
+  .pf-nl-buscando .pf-nl-cuerpo { padding-bottom: 22px !important; }
+  .pf-nl-res:not(:empty) { padding-top: 10px; }
+  /* Sin interruptor, buscando, el campo no necesita el aire que lo separa de los ejes: la caja queda pareja arriba y abajo. */
+  .pf-nl-p1 > .pf-nl-l:first-child { transition: margin-bottom var(--pf-nl-push) var(--pf-nl-push-c); }
+  .pf-nl-buscando .pf-nl-p1 > .pf-nl-l:first-child:not(:has(+ .pf-nl-alc)) { margin-bottom: 0; }
   .pf-nl-alc button { position: relative; height: 26px; padding: 0 10px; border: 0; border-radius: 999px; background: transparent; cursor: pointer;
     font: 500 var(--texto-mini)/1 var(--f-body); color: var(--ink-3); white-space: nowrap; -webkit-tap-highlight-color: transparent;
     transform: translateY(110%); opacity: 0; transition: transform 300ms var(--pf-nl-sube-c), opacity 160ms ease, background-color 160ms ease, color 160ms ease; }
@@ -897,7 +904,7 @@ html.pf-nl-bloqueo { overflow: hidden; }
   .pf-nl-menu[hidden], .pf-nl-res[hidden] { display: none; }
 
   /* Los resultados: por tipo, con su cantidad, los primeros de cada uno y el paso a la lista completa. */
-  .pf-nl-res { padding-top: 4px; }
+  .pf-nl-res { padding-top: 0; }
   .pf-nl-rg + .pf-nl-rg { margin-top: 20px; }
   .pf-nl-rg ul { list-style: none; margin: 0; padding: 0; }
   .pf-nl-rg li + li { margin-top: 12px; }

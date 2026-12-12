@@ -698,8 +698,8 @@
       i = 0;
       if (!q) {
         tipo = "nada";
-        // Con interruptor no hace falta aviso: el campo y el interruptor ya dicen dónde se busca.
-        h = LUGAR ? "" : linea('<span class="pf-nl-aviso">Productos, documentos, notas y páginas de todo el sitio.</span>');
+        // Sin aviso: el campo (y el interruptor, si lo hay) ya dicen dónde se busca.
+        h = "";
       } else if (!idx) {
         tipo = "cargando";
         h = linea('<span class="pf-nl-aviso">Buscando…</span>');
