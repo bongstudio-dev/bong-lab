@@ -51,8 +51,8 @@ PANTALLA = ("empresa", "comercial", "empleo-y-formacion")   # las que llevan las
 # caras cortadas en los bordes. En las de pantalla completa el texto tapa el medio: el motivo conviene arriba o abajo.
 CELULAR = {
   "empresa": dict(hero=(.47, .5, 1), produccion=(.46, .5, 1), distribucion=(.47, .5, 1), equipo=(.64, .5, 1), integridad=(.69, .5, 1)),
-  "comercial": dict(hero=(.5, .5, 1), productos=(.46, .5, 1), dosis=(.55, .5, 1), ensayos=(.65, .5, 1), zona=(.53, .5, 1)),
-  "empleo-y-formacion": dict(hero=(.515, .5, 1), becas=(.49, .42, 1.45), pasantias=(.47, .5, 1), movilidad=(.735, .5, 1), clima=(.19, .5, 1)),
+  "comercial": dict(hero=(.5, .5, 1), productos=(.46, .5, 1), dosis=(.55, .5, 1), ensayos=(.65, .5, 1), zona=(.46, .5, 1)),
+  "empleo-y-formacion": dict(hero=(.515, .5, 1), becas=(.49, .42, 1.45), pasantias=(.41, .5, 1), movilidad=(.735, .5, 1), clima=(.19, .5, 1)),
   "finanzas": dict(hero=(.64, .5, 1), balances=(.75, .5, 1), gobierno=(.40, .5, 1), deuda=(.68, .5, 1)),
   "proveedores": dict(hero=(.49, .5, 1), alta=(.58, .5, 1), condiciones=(.64, .5, 1), ariba=(.35, .5, 1), ingreso=(.52, .5, 1)),
   # Sostenibilidad: sobre las fotos grandes de media/.
