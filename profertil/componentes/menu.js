@@ -110,12 +110,17 @@
     // Celular: el buscador nace visible arriba de los ejes, como la primera línea de la caja (sube con las demás).
     // Al tocarlo, los ejes bajan y se van como al cerrar, y la misma caja pasa a mostrar los resultados.
     var LUPA = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>';
-    // El lugar donde se está: la sección del buscador de la barra (alcance.js de la página, o window.PF_ALCANCE). Sin
-    // sección, el campo busca en todo el sitio y no lleva interruptor.
+    // El lugar donde se está: la sección del buscador de la barra (alcance.js de la página, o window.PF_ALCANCE).
+    // El interruptor va solo en las listas con filtros, donde buscar en el lugar filtra lo que se está viendo. Son las
+    // de LISTAS (el grupo del índice y su dirección desde /profertil/, las mismas de buscador/indice.json). En las
+    // páginas de eje, las notas, el visor y el resto, el campo busca directo en todo el sitio.
+    var LISTAS = { documentos: "biblioteca/", productos: "productos/", hojas: "hojas-de-seguridad/", inversores: "inversores/",
+      legajo: "legajo-impositivo/", proveedores: "proveedores/", prensa: "sala-de-prensa/", notas: "novedades/" };
     function lugar() {
       var sc = document.querySelector('script[src*="buscador/alcance.js"]'), d = sc ? sc.dataset : {}, pa = window.PF_ALCANCE || {};
       var id = "seccion" in pa ? pa.seccion || "" : d.seccion || "", nombre = pa.nombre || d.nombre || "";
-      return id ? { id: id, nombre: nombre, en: pa.en || d.en || nombre } : null;
+      var aca = location.pathname.replace(/\/?$/, "/") === new URL(LISTAS[id] || "-", R).pathname;
+      return id && aca && d.modo !== "previa" ? { id: id, nombre: nombre, en: pa.en || d.en || nombre } : null;
     }
     function textoCampo() { return amplio || !LUGAR ? "Buscá en todo el sitio" : "Buscá en " + LUGAR.en; }
     function campo() {
