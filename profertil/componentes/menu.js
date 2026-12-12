@@ -103,7 +103,17 @@
           ? '<li><a class="pf-nl-eje pf-nl-hoja"' + portada(s) + ">" + linea(rueda(esc(s.nombre))) + "</a></li>"
           : '<li><a class="pf-nl-eje" data-eje="' + s.id + '"' + portada(s) + ' role="button">' + linea(rueda(esc(s.nombre))) + "</a></li>";
       }).join("");
-      return '<div class="pf-nl-panel pf-nl-p1"><ul class="pf-nl-ejes">' + filas + "</ul>" + util() + "</div>";
+      var arriba = escritorio.matches ? "" : campo();
+      return '<div class="pf-nl-panel pf-nl-p1">' + arriba + '<div class="pf-nl-menu"><ul class="pf-nl-ejes">' + filas + "</ul>" + util() + "</div>" +
+        (arriba ? '<div class="pf-nl-res" hidden></div>' : "") + "</div>";
+    }
+    // Celular: el buscador nace visible arriba de los ejes, como la primera línea de la caja (sube con las demás).
+    // Al tocarlo, los ejes bajan y se van como al cerrar, y la misma caja pasa a mostrar los resultados.
+    var LUPA = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>';
+    function campo() {
+      return linea('<span class="pf-nl-bq"><label class="pf-nl-bq__campo">' + LUPA +
+        '<input class="pf-nl-bq__q" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="Buscá en todo el sitio" aria-label="Buscar en todo el sitio"></label>' +
+        '<button class="pf-nl-bq__x" type="button" tabindex="-1">Cancelar</button></span>');
     }
     // El nivel del eje.
     function panelDos(s) {
@@ -176,7 +186,11 @@
       var w1 = 420, w2 = 380;
       return eje ? { w: w1 + w2 + 40 + 44, w1: w1, w2: w2 } : { w: w1 + 44, w1: w1, w2: w2 };
     }
-    function tope() { return innerHeight - nl.getBoundingClientRect().top - 12 - 72; }
+    // Con el teclado abierto (buscando), lo que queda a la vista es el alto del visualViewport, no el de la ventana.
+    function tope() {
+      var alto = window.visualViewport ? Math.min(innerHeight, visualViewport.height + visualViewport.offsetTop) : innerHeight;
+      return alto - nl.getBoundingClientRect().top - 12 - (buscandoMenu ? 12 : 72);
+    }
     // Lleva la caja al tamaño de lo que tiene adentro.
     function ajustar() {
       var a = anchos();
@@ -218,7 +232,9 @@
       raiz.classList.add("pf-nl-abierto", "pf-nl-bloqueo");
       nl.classList.remove("pf-nl-con-eje");
       abrir.setAttribute("aria-expanded", "true");
+      buscandoMenu = false; nl.classList.remove("pf-nl-buscando"); clearTimeout(tBusca);
       cuerpo.innerHTML = sm ? mega(sm) : panelUno();
+      if (!escritorio.matches) setTimeout(cargarIdx, 700);   // el índice, de antemano: al escribir ya está
       nl.classList.toggle("pf-nl-mega", !!sm);
       if (sm) eje = sm.id;
       inn.hidden = false;
@@ -248,6 +264,8 @@
       if (!abierto) return;
       abierto = false;
       eje = null;
+      clearTimeout(tBusca);
+      var qm = cuerpo.querySelector(".pf-nl-bq__q"); if (qm) qm.blur();
       if (desdeTiro !== true) cuerpo.querySelectorAll(".pf-nl-panel").forEach(function (p) { salir(p); });
       inn.classList.remove("pf-nl-ve");
       abrir.setAttribute("aria-expanded", "false");
@@ -489,12 +507,139 @@
     abrir.addEventListener("click", cerrarBusca, true);
     capsula.addEventListener("click", cerrarBusca, true);
 
+    /* ---------- Celular: el buscador dentro de la caja ---------- */
+    var buscandoMenu = false, tBusca, tPinta, idx = null, cargandoIdx = null, tipoRes = "";
+    var ORDEN = ["paginas", "productos", "notas", "documentos", "hojas", "inversores", "legajo", "proveedores", "prensa"];
+    function plano(t) { return String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
+    function coincide(texto, q) { return window.PF_BUSCA ? PF_BUSCA.coincide(texto, q) : plano(q).split(/\s+/).filter(Boolean).every(function (t) { return texto.indexOf(t) !== -1; }); }
+    function marcar(texto, q) { return window.PF_BUSCA ? PF_BUSCA.resaltar(texto, q) : esc(texto); }
+    // El índice de todo el sitio (el mismo del buscador de la barra) y la regla de búsqueda, si la página no la trae.
+    function cargarIdx() {
+      if (idx || cargandoIdx) return cargandoIdx;
+      if (!window.PF_BUSCA && !document.querySelector('script[src*="buscador/regla.js"]')) {
+        var sc = document.createElement("script"); sc.src = R + "buscador/regla.js"; document.head.append(sc);
+      }
+      cargandoIdx = fetch(R + "buscador/indice.json").then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) {
+        d.grupos.forEach(function (g) {
+          g.items = g.items.map(function (it) { var tt = plano(it[0]); return { t: it[0], u: new URL(it[1], R).href, r: it[2] || "", nt: tt, nh: tt + " " + plano(it[2] || "") }; });
+        });
+        d.grupos.sort(function (a, b) { return ORDEN.indexOf(a.id) - ORDEN.indexOf(b.id); });
+        idx = d;
+        if (buscandoMenu) pintarRes();
+      }).catch(function () { cargandoIdx = null; });
+      return cargandoIdx;
+    }
+    function partes() {
+      var p1 = cuerpo.querySelector(".pf-nl-p1:not(.pf-nl-fuera)");
+      return p1 && p1.querySelector(".pf-nl-res") ? { p1: p1, menu: p1.querySelector(".pf-nl-menu"), res: p1.querySelector(".pf-nl-res"), q: p1.querySelector(".pf-nl-bq__q") } : null;
+    }
+    function entrarBusqueda() {
+      var P = partes();
+      if (buscandoMenu || !P) return;
+      buscandoMenu = true;
+      nl.classList.add("pf-nl-buscando");
+      cargarIdx();
+      // Los ejes y los accesos bajan a su recorte, de la última línea a la primera, como al cerrar.
+      var n = P.menu.querySelectorAll(".pf-nl-l").length;
+      P.menu.style.setProperty("--n", n + 1);
+      P.menu.classList.add("pf-nl-sale");
+      var baja = parseFloat(getComputedStyle(nl).getPropertyValue("--pf-nl-baja")) || 400;
+      clearTimeout(tBusca);
+      tBusca = setTimeout(function () {
+        if (!buscandoMenu) return;
+        P.menu.hidden = true; P.res.hidden = false; tipoRes = "";
+        pintarRes();
+      }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : baja + 60);
+    }
+    function salirBusqueda() {
+      var P = partes();
+      if (!buscandoMenu || !P) return;
+      buscandoMenu = false;
+      clearTimeout(tBusca); clearTimeout(tPinta);
+      nl.classList.remove("pf-nl-buscando");
+      P.q.value = ""; P.q.blur();
+      var vuelve = function () {
+        if (buscandoMenu) return;
+        P.res.hidden = true; P.res.innerHTML = ""; P.res.classList.remove("pf-nl-sale");
+        // Los ejes vuelven a subir, uno cada 34 ms, como al abrir.
+        P.menu.hidden = false; P.menu.style.setProperty("--pf-nl-d", "0ms"); P.menu.classList.remove("pf-nl-sale");
+        ajustar();
+      };
+      if (P.res.hidden) return vuelve();
+      P.res.style.setProperty("--n", P.res.querySelectorAll(".pf-nl-l").length);
+      P.res.classList.remove("pf-nl-quieta"); P.res.classList.add("pf-nl-sale");
+      tBusca = setTimeout(vuelve, 260);
+    }
+    function pintarRes() {
+      var P = partes();
+      if (!P || !buscandoMenu || P.res.hidden) return;
+      var q = P.q.value.trim(), h = "", tipo;
+      i = 0;
+      if (!q) {
+        tipo = "nada";
+        h = linea('<span class="pf-nl-aviso">Productos, documentos, notas y páginas de todo el sitio.</span>');
+      } else if (!idx) {
+        tipo = "cargando";
+        h = linea('<span class="pf-nl-aviso">Buscando…</span>');
+        cargarIdx();
+      } else {
+        var b = plano(q), total = 0;
+        idx.grupos.forEach(function (g) {
+          var hall = [];
+          g.items.forEach(function (it, k) {
+            if (!coincide(it.nh, q)) return;
+            var p = it.nt.indexOf(b) === 0 ? 0 : it.nt.indexOf(b) !== -1 ? 1 : coincide(it.nt, q) ? 2 : 3;
+            hall.push({ it: it, p: p, k: k });
+          });
+          if (!hall.length) return;
+          hall.sort(function (x, y) { return x.p - y.p || x.k - y.k; });
+          total += hall.length;
+          var cuantos = g.lista ? 3 : 5;
+          h += '<section class="pf-nl-rg">' + linea('<span class="pf-nl-rg__t">' + esc(g.nombre) + '<span class="pf-nl-rg__n">' + hall.length + "</span></span>") + "<ul>" +
+            hall.slice(0, cuantos).map(function (x) {
+              var ext = x.it.u.indexOf(R) !== 0;
+              return '<li><a class="pf-nl-ri" href="' + esc(x.it.u) + '"' + (ext ? ' target="_blank" rel="noopener"' : "") + ">" +
+                linea('<span class="pf-nl-ri__t">' + marcar(x.it.t, q) + (ext ? EXT : "") + "</span>") +
+                (x.it.r ? linea('<span class="pf-nl-ri__r">' + esc(x.it.r) + "</span>") : "") + "</a></li>";
+            }).join("") + "</ul>" +
+            (g.lista && hall.length > cuantos ? '<a class="pf-nl-rver" href="' + esc(new URL(g.lista + encodeURIComponent(q), R).href) + '">' + linea("Ver " + g.art + " " + hall.length + " " + esc(g.varios) + FL) + "</a>" : "") +
+            "</section>";
+        });
+        tipo = total ? "hay" : "vacio";
+        if (!total) h = linea('<span class="pf-nl-aviso">No encontramos nada con «' + esc(q) + '». Probá con otra palabra.</span>');
+      }
+      // Cuando cambia lo que se muestra (aviso, resultados, sin resultados), las líneas suben en cascada; mientras se
+      // escribe y solo cambian los resultados, se reemplazan quietas.
+      P.res.classList.toggle("pf-nl-quieta", tipo === tipoRes);
+      P.res.style.setProperty("--pf-nl-d", "0ms");
+      tipoRes = tipo;
+      P.res.innerHTML = h;
+      cuerpo.scrollTop = 0;
+      ajustar();
+    }
+    cuerpo.addEventListener("focusin", function (e) { if (e.target.classList.contains("pf-nl-bq__q")) entrarBusqueda(); });
+    cuerpo.addEventListener("input", function (e) {
+      if (!e.target.classList.contains("pf-nl-bq__q")) return;
+      if (!buscandoMenu) entrarBusqueda();
+      clearTimeout(tPinta); tPinta = setTimeout(pintarRes, 60);
+    });
+    cuerpo.addEventListener("keydown", function (e) {
+      if (!e.target.classList.contains("pf-nl-bq__q") || e.key !== "Enter") return;
+      e.preventDefault();
+      var a = cuerpo.querySelector(".pf-nl-res a[href]");
+      if (a) { if (a.target === "_blank") window.open(a.href, "_blank", "noopener"); else { a.classList.add("pf-nl-apretado"); if (window.PF_TR && PF_TR.ir) PF_TR.ir(a.href); else location.href = a.href; } }
+    });
+    // Con el teclado, la caja se acomoda al alto que queda a la vista.
+    if (window.visualViewport) visualViewport.addEventListener("resize", function () { if (abierto && !escritorio.matches) ajustar(); });
+
     document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && abierto && buscandoMenu) return salirBusqueda();
       if (e.key !== "Escape" || buscando() || !abierto) return;
       if (eje && !escritorio.matches) volver(); else cerrarMenu();
     });
 
     cuerpo.addEventListener("click", function (e) {
+      if (e.target.closest(".pf-nl-bq__x")) return salirBusqueda();
       if (e.target.closest("[data-volver]")) return volver();
       var pild = e.target.closest(".pf-nl-pild[data-eje]");
       if (pild) return abrirEje(pild.dataset.eje);
