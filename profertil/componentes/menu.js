@@ -128,7 +128,7 @@
         '<button type="button" data-alc="sitio" aria-pressed="false" tabindex="-1">Todo el sitio</button></div></div></div>' : "";
       return linea('<span class="pf-nl-bq"><label class="pf-nl-bq__campo">' + LUPA +
         '<input class="pf-nl-bq__q" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="' + esc(t) + '" aria-label="' + esc(t) + '"></label>' +
-        '<button class="pf-nl-bq__x" type="button" tabindex="-1">Cancelar</button></span>') + sw;
+        '<button class="pf-nl-bq__x" type="button" tabindex="-1" aria-label="Cerrar la búsqueda"><span class="pf-nl-bq__xc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></span></button></span>') + sw;
     }
     // El nivel del eje.
     function panelDos(s) {
@@ -202,9 +202,11 @@
       return eje ? { w: w1 + w2 + 40 + 44, w1: w1, w2: w2 } : { w: w1 + 44, w1: w1, w2: w2 };
     }
     // Con el teclado abierto (buscando), lo que queda a la vista es el alto del visualViewport, no el de la ventana.
+    // Estirada (buscando, tirando hacia abajo), la caja llega hasta abajo con el mismo margen que a los costados.
+    var estirada = false;
     function tope() {
       var alto = window.visualViewport ? Math.min(innerHeight, visualViewport.height + visualViewport.offsetTop) : innerHeight;
-      return alto - nl.getBoundingClientRect().top - 12 - (buscandoMenu ? 12 : 72);
+      return alto - nl.getBoundingClientRect().top - 12 - (buscandoMenu ? 0 : 72);
     }
     // Lleva la caja al tamaño de lo que tiene adentro.
     function ajustar() {
@@ -214,7 +216,8 @@
       nl.style.setProperty("--pf-nl-w2", px(a.w2));
       inn.style.setProperty("--pf-nl-max", px(tope()));
       v.style.width = px(a.w);
-      v.style.height = px(Math.min(altoNatural(), tope()));
+      v.style.height = px(estirada ? tope() : Math.min(altoNatural(), tope()));
+      nl.classList.toggle("pf-nl-estirada", estirada);
     }
     // El alto de lo que queda en pie: los paneles que se van (afuera del flujo) no cuentan.
     function altoNatural() {
@@ -247,7 +250,7 @@
       raiz.classList.add("pf-nl-abierto", "pf-nl-bloqueo");
       nl.classList.remove("pf-nl-con-eje");
       abrir.setAttribute("aria-expanded", "true");
-      buscandoMenu = false; nl.classList.remove("pf-nl-buscando"); clearTimeout(tBusca);
+      buscandoMenu = false; estirada = false; nl.classList.remove("pf-nl-buscando", "pf-nl-estirada"); clearTimeout(tBusca);
       cuerpo.innerHTML = sm ? mega(sm) : panelUno();
       if (!escritorio.matches) setTimeout(cargarIdx, 700);   // el índice, de antemano: al escribir ya está
       nl.classList.toggle("pf-nl-mega", !!sm);
@@ -279,7 +282,7 @@
       if (!abierto) return;
       abierto = false;
       eje = null;
-      clearTimeout(tBusca);
+      clearTimeout(tBusca); estirada = false; nl.classList.remove("pf-nl-estirada");
       var qm = cuerpo.querySelector(".pf-nl-bq__q"); if (qm) qm.blur();
       if (desdeTiro !== true) cuerpo.querySelectorAll(".pf-nl-panel").forEach(function (p) { salir(p); });
       inn.classList.remove("pf-nl-ve");
@@ -407,14 +410,31 @@
       if (!tiro.activo) {
         if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
         var alFinal = cuerpo.scrollTop + cuerpo.clientHeight >= cuerpo.scrollHeight - 1;
-        if (Math.abs(dy) <= Math.abs(dx) || dy > 0 || !alFinal) { tiro = null; return; }
-        tiro.activo = true; tiro.y = t.clientY;
-        v.style.transition = velo.style.transition = "none";
-        cuerpo.querySelectorAll(".pf-nl-panel").forEach(function (p) { p.style.setProperty("--n", p.querySelectorAll(".pf-nl-l").length); });
-        cuerpo.style.transition = "none";
-        inn.classList.add("pf-nl-tirando");
+        // Buscando, tirar hacia abajo (con la lista arriba de todo) estira la caja hasta el pie de la pantalla.
+        if (dy > 0 && Math.abs(dy) > Math.abs(dx) && buscandoMenu && !estirada && cuerpo.scrollTop <= 0) {
+          tiro.activo = tiro.estira = true; tiro.y = t.clientY;
+          v.style.transition = "none";
+        }
+        else if (Math.abs(dy) <= Math.abs(dx) || dy > 0 || !alFinal) { tiro = null; return; }
+        else {
+          tiro.activo = true; tiro.y = t.clientY;
+          v.style.transition = velo.style.transition = "none";
+          cuerpo.querySelectorAll(".pf-nl-panel").forEach(function (p) { p.style.setProperty("--n", p.querySelectorAll(".pf-nl-l").length); });
+          cuerpo.style.transition = "none";
+          inn.classList.add("pf-nl-tirando");
+        }
       }
       e.preventDefault();
+      if (tiro.estira) {
+        // El borde de abajo sigue al dedo; pasado el pie de la pantalla, cada vez cuesta más (como el rebote de iOS).
+        var yy = t.clientY - tiro.y, tot = tope(), hh = tiro.h + yy;
+        if (hh > tot) hh = tot + (hh - tot) * .25;
+        tiro.dy = yy; tiro.m.push([performance.now(), yy]);
+        while (tiro.m.length > 2 && performance.now() - tiro.m[0][0] > 80) tiro.m.shift();
+        inn.style.setProperty("--pf-nl-max", px(Math.max(tiro.h, hh)));
+        v.style.height = px(Math.max(tiro.h, hh));
+        return;
+      }
       var ahora = performance.now(), y = t.clientY - tiro.y;
       tiro.dy = y; tiro.m.push([ahora, y]);
       while (tiro.m.length > 2 && ahora - tiro.m[0][0] > 80) tiro.m.shift();   // la velocidad, de los últimos ~80 ms
@@ -423,6 +443,16 @@
     function tiroSoltar(e) {
       if (!tiro || !tiro.activo) { tiro = null; return; }
       if (e.cancelable) e.preventDefault();   // sin clic al soltar sobre un link
+      if (tiro.estira) {
+        var mm = tiro.m, a0 = mm[0] || [0, 0], a1 = mm[mm.length - 1] || [0, 0];
+        var ve = performance.now() - a1[0] > 100 ? 0 : (a1[1] - a0[1]) / Math.max(1, a1[0] - a0[0]);
+        // Un tercio del camino que falta, o un tirón rápido, alcanza: la caja termina de llegar sola. Si no, vuelve.
+        estirada = tiro.dy > (tope() - tiro.h) / 3 || ve > .45;
+        tiro = null;
+        v.style.transition = "";
+        ajustar();
+        return;
+      }
       var dy = tiro.dy, m = tiro.m, h = tiro.h, w0 = tiro.w, h0 = tiro.h, r0 = tiro.r; tiro = null;
       var p0 = m[0] || [0, 0], ult = m[m.length - 1] || [0, 0];
       var vel = performance.now() - ult[0] > 100 ? 0 : (ult[1] - p0[1]) / Math.max(1, ult[0] - p0[0]);   // quieto antes de soltar = sin impulso
@@ -588,7 +618,7 @@
     function salirBusqueda() {
       var P = partes();
       if (!buscandoMenu || !P) return;
-      buscandoMenu = false;
+      buscandoMenu = false; estirada = false;
       clearTimeout(tBusca); clearTimeout(tPinta);
       nl.classList.remove("pf-nl-buscando");
       P.q.value = ""; P.q.blur();
@@ -612,7 +642,8 @@
       i = 0;
       if (!q) {
         tipo = "nada";
-        h = linea('<span class="pf-nl-aviso">' + (amplio ? "Productos, documentos, notas y páginas de todo el sitio." : "Lo que escribas se busca en " + esc(LUGAR.en) + ".") + "</span>");
+        // Con interruptor no hace falta aviso: el campo y el interruptor ya dicen dónde se busca.
+        h = LUGAR ? "" : linea('<span class="pf-nl-aviso">Productos, documentos, notas y páginas de todo el sitio.</span>');
       } else if (!idx) {
         tipo = "cargando";
         h = linea('<span class="pf-nl-aviso">Buscando…</span>');

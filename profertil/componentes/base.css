@@ -852,13 +852,15 @@ html.pf-nl-bloqueo { overflow: hidden; }
      apoyar el dedo en él, y las dos opciones suben desde su recorte, una detrás de la otra. */
   .pf-nl-alc { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--pf-nl-push) var(--pf-nl-push-c); }
   .pf-nl-alc__in { min-height: 0; overflow: hidden; }
-  .pf-nl-alc__fila { display: flex; gap: 6px; padding-bottom: 14px; }
-  .pf-nl-alc button { position: relative; height: 32px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; cursor: pointer;
-    font: 500 var(--texto-chico)/1 var(--f-body); color: var(--ink-3); white-space: nowrap; -webkit-tap-highlight-color: transparent;
+  .pf-nl-alc { margin-top: 0; }
+  .pf-nl-alc__fila { display: flex; gap: 2px; padding: 0 0 10px 6px; }
+  .pf-nl-alc button { position: relative; height: 26px; padding: 0 10px; border: 0; border-radius: 999px; background: transparent; cursor: pointer;
+    font: 500 var(--texto-mini)/1 var(--f-body); color: var(--ink-3); white-space: nowrap; -webkit-tap-highlight-color: transparent;
     transform: translateY(110%); opacity: 0; transition: transform 300ms var(--pf-nl-sube-c), opacity 160ms ease, background-color 160ms ease, color 160ms ease; }
-  .pf-nl-alc button::after { content: ""; position: absolute; inset: -6px -2px; }
+  .pf-nl-alc button::after { content: ""; position: absolute; inset: -9px -1px; }   /* el toque sigue siendo de 44 px */
   .pf-nl-alc button[aria-pressed="true"] { background: var(--chip-fondo); color: var(--chip-texto); }
-  .pf-nl-buscando .pf-nl-alc { grid-template-rows: 1fr; }
+  .pf-nl-buscando .pf-nl-alc { grid-template-rows: 1fr; margin-top: -6px; }
+  .pf-nl-alc { transition: grid-template-rows var(--pf-nl-push) var(--pf-nl-push-c), margin-top var(--pf-nl-push) var(--pf-nl-push-c); }
   .pf-nl-buscando .pf-nl-alc button { transform: none; opacity: 1; transition: transform var(--pf-nl-sube) var(--pf-nl-sube-c) 80ms, opacity 240ms ease 80ms, background-color 160ms ease, color 160ms ease; }
   .pf-nl-buscando .pf-nl-alc button + button { transition-delay: 114ms, 114ms, 0s, 0s; }
   .pf-nl .pf-nl-ampliar { display: inline-flex; align-items: center; margin-top: 12px; padding: 0; border: 0; background: none; cursor: pointer;
@@ -873,10 +875,17 @@ html.pf-nl-bloqueo { overflow: hidden; }
     font: 400 16px/1 var(--f-body); color: var(--ink); }
   .pf-nl-bq__q::placeholder { color: var(--ink-3); }
   .pf-nl-bq__q::-webkit-search-cancel-button { -webkit-appearance: none; }
-  .pf-nl-bq__x { flex: none; max-width: 0; padding: 0; overflow: hidden; border: 0; background: none; white-space: nowrap; cursor: pointer; opacity: 0;
-    font: 500 var(--texto-chico)/46px var(--f-body); color: var(--azul); -webkit-tap-highlight-color: transparent;
+  /* Cerrar la búsqueda: el mismo botón redondo de la lupa, con la cruz. Entra corriendo el campo y creciendo desde chico. */
+  .pf-nl-bq__x { flex: none; display: flex; max-width: 0; height: 46px; padding: 0; overflow: hidden; border: 0; background: none; cursor: pointer; opacity: 0;
+    color: var(--ink); -webkit-tap-highlight-color: transparent;
     transition: max-width var(--pf-nl-push) var(--pf-nl-push-c), padding var(--pf-nl-push) var(--pf-nl-push-c), opacity 200ms ease; }
-  .pf-nl-buscando .pf-nl-bq__x { max-width: 96px; padding-left: 14px; opacity: 1; transition: max-width var(--pf-nl-push) var(--pf-nl-push-c), padding var(--pf-nl-push) var(--pf-nl-push-c), opacity 260ms ease 120ms; }
+  .pf-nl-bq__xc { flex: none; width: 46px; height: 46px; box-sizing: border-box; display: grid; place-items: center; border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); background: color-mix(in srgb, var(--ink) 6%, transparent);
+    scale: .6; transition: scale 300ms var(--pf-nl-sube-c); }
+  .pf-nl-bq__xc svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  .pf-nl-buscando .pf-nl-bq__x { max-width: 56px; padding-left: 10px; opacity: 1; transition: max-width var(--pf-nl-push) var(--pf-nl-push-c), padding var(--pf-nl-push) var(--pf-nl-push-c), opacity 260ms ease 80ms; }
+  .pf-nl-buscando .pf-nl-bq__xc { scale: 1; transition: scale 420ms cubic-bezier(.3, 1.5, .6, 1) 80ms; }
+  .pf-nl-bq__x:active .pf-nl-bq__xc { scale: .92; transition: scale 110ms ease-out; }
   .pf-nl-menu[hidden], .pf-nl-res[hidden] { display: none; }
 
   /* Los resultados: por tipo, con su cantidad, los primeros de cada uno y el paso a la lista completa. */
