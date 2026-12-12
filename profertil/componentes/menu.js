@@ -259,8 +259,17 @@
       raiz.classList.add("pf-nl-abierto", "pf-nl-bloqueo");
       nl.classList.remove("pf-nl-con-eje");
       abrir.setAttribute("aria-expanded", "true");
-      buscandoMenu = false; estirada = false; nl.classList.remove("pf-nl-buscando", "pf-nl-estirada"); clearTimeout(tBusca);
+      buscandoMenu = false; estirada = false; nl.classList.remove("pf-nl-buscando", "pf-nl-estirada", "pf-nl-alc-ya"); clearTimeout(tBusca);
       cuerpo.innerHTML = sm ? mega(sm) : panelUno();
+      // Desde la lupa, la caja se arma ya buscando antes de medirla: así crece una sola vez, directo a su tamaño final,
+      // con el interruptor ya desplegado (sin transición propia: lo destapa la caja al crecer).
+      var P0 = desde ? partes() : null;
+      if (P0) {
+        buscandoMenu = true;
+        nl.classList.add("pf-nl-buscando", "pf-nl-alc-ya");
+        P0.menu.hidden = true; P0.res.hidden = false; tipoRes = "";
+        pintarRes(true);
+      }
       if (!escritorio.matches) setTimeout(cargarIdx, 700);   // el índice, de antemano: al escribir ya está
       nl.classList.toggle("pf-nl-mega", !!sm);
       if (sm) eje = sm.id;
@@ -404,7 +413,7 @@
     // El tamaño va atado al dedo: el alto baja con el borde de abajo y el ancho y el radio acompañan, hasta la cápsula.
     function tiroPintar(dy) {
       var cs = getComputedStyle(nl), pw = parseFloat(cs.getPropertyValue("--pf-nl-pw")), ph = parseFloat(cs.getPropertyValue("--pf-nl-ph"));
-      if (dy > 0) { v.style.transform = "translateY(" + dy * .2 + "px)"; cuerpo.style.setProperty("--pf-nl-p", 0); return; }
+      if (dy > 0) { v.style.transform = "translateY(" + dy * .2 + "px)"; cuerpo.style.setProperty("--pf-nl-p", 0); velo.style.opacity = "1"; return; }
       v.style.transform = "";
       var p = Math.min(1, -dy / (tiro.h - ph));
       v.style.height = px(Math.max(ph, tiro.h + dy));
@@ -413,12 +422,18 @@
       velo.style.opacity = String(1 - p);
       cuerpo.style.setProperty("--pf-nl-p", p.toFixed(3));
     }
-    v.addEventListener("touchstart", function (e) {
+    /* El gesto vale también desde el velo (lo oscuro debajo de la caja): el dedo maneja el borde de abajo aunque no
+       esté sobre la caja. Hacia arriba la achica y la cierra; hacia abajo la estira un poco, cada vez más duro, y al
+       soltar vuelve con un rebote. Buscando, hacia abajo la estira hasta el pie de la pantalla. Un toque en el velo,
+       sin arrastrar, la sigue cerrando. */
+    function tiroEmpieza(e) {
       if (escritorio.matches || !abierto || e.touches.length > 1) { tiro = null; return; }
       var t = e.touches[0];
-      tiro = { x: t.clientX, y: t.clientY, dy: 0, m: [], activo: false, h: v.offsetHeight, w: v.offsetWidth, r: parseFloat(getComputedStyle(v).borderTopLeftRadius) };
-    }, { passive: true });
-    v.addEventListener("touchmove", function (e) {
+      tiro = { x: t.clientX, y: t.clientY, dy: 0, m: [], activo: false, velo: e.currentTarget === velo, h: v.offsetHeight, w: v.offsetWidth, r: parseFloat(getComputedStyle(v).borderTopLeftRadius) };
+    }
+    v.addEventListener("touchstart", tiroEmpieza, { passive: true });
+    velo.addEventListener("touchstart", tiroEmpieza, { passive: true });
+    function tiroMueve(e) {
       if (!tiro) return;
       var t = e.touches[0], dx = t.clientX - tiro.x, dy = t.clientY - tiro.y;
       if (!tiro.activo) {
@@ -429,7 +444,11 @@
           tiro.activo = tiro.estira = true; tiro.y = t.clientY;
           v.style.transition = "none";
         }
-        else if (Math.abs(dy) <= Math.abs(dx) || dy > 0 || !alFinal) { tiro = null; return; }
+        else if (dy > 0 && Math.abs(dy) > Math.abs(dx) && !buscandoMenu && (tiro.velo || cuerpo.scrollTop <= 0)) {
+          tiro.activo = tiro.goma = true; tiro.y = t.clientY;
+          v.style.transition = "none";
+        }
+        else if (Math.abs(dy) <= Math.abs(dx) || dy > 0 || (!alFinal && !tiro.velo)) { tiro = null; return; }
         else {
           tiro.activo = true; tiro.y = t.clientY;
           v.style.transition = velo.style.transition = "none";
@@ -439,6 +458,13 @@
         }
       }
       e.preventDefault();
+      if (tiro.goma) {
+        // Hacia abajo, con resistencia: cuanto más se tira, menos cede (hasta unos 80 px).
+        var dg = Math.max(0, t.clientY - tiro.y);
+        tiro.dy = dg;
+        v.style.height = px(tiro.h + 80 * (1 - Math.exp(-dg / 200)));
+        return;
+      }
       if (tiro.estira) {
         // El borde de abajo sigue al dedo; pasado el pie de la pantalla, cada vez cuesta más (como el rebote de iOS).
         var yy = t.clientY - tiro.y, tot = tope(), hh = tiro.h + yy;
@@ -453,10 +479,23 @@
       tiro.dy = y; tiro.m.push([ahora, y]);
       while (tiro.m.length > 2 && ahora - tiro.m[0][0] > 80) tiro.m.shift();   // la velocidad, de los últimos ~80 ms
       tiroPintar(y);
-    }, { passive: false });
+    }
+    v.addEventListener("touchmove", tiroMueve, { passive: false });
+    velo.addEventListener("touchmove", tiroMueve, { passive: false });
+    var tGoma;
     function tiroSoltar(e) {
       if (!tiro || !tiro.activo) { tiro = null; return; }
-      if (e.cancelable) e.preventDefault();   // sin clic al soltar sobre un link
+      if (e.cancelable) e.preventDefault();   // sin clic al soltar sobre un link (ni sobre el velo, que cerraría)
+      if (tiro.goma) {
+        // El rebote: vuelve a su alto pasándose un poco y se asienta.
+        var hg = tiro.h; tiro = null;
+        v.style.transition = "height 620ms cubic-bezier(.3, 1.55, .5, 1)";
+        v.offsetWidth;
+        v.style.height = px(hg);
+        clearTimeout(tGoma);
+        tGoma = setTimeout(function () { v.style.transition = ""; }, 640);
+        return;
+      }
       if (tiro.estira) {
         var mm = tiro.m, a0 = mm[0] || [0, 0], a1 = mm[mm.length - 1] || [0, 0];
         var ve = performance.now() - a1[0] > 100 ? 0 : (a1[1] - a0[1]) / Math.max(1, a1[0] - a0[0]);
@@ -490,8 +529,7 @@
         v.style.width = px(w0); v.style.height = px(h0); v.style.borderRadius = px(r0);
       }
     }
-    v.addEventListener("touchend", tiroSoltar);
-    v.addEventListener("touchcancel", tiroSoltar);
+    [v, velo].forEach(function (el) { el.addEventListener("touchend", tiroSoltar); el.addEventListener("touchcancel", tiroSoltar); });
 
     /* ---------- Eventos ---------- */
     // En el celular, un link queda apretado (más oscuro y un poco hundido, base.css) y se va enseguida, con la persiana del
@@ -574,11 +612,7 @@
       abrirMenu(null, lupa);
       var P = partes();
       if (!P) return;
-      buscandoMenu = true;
-      nl.classList.add("pf-nl-buscando");
-      P.menu.hidden = true; P.res.hidden = false; tipoRes = "";
       cargarIdx();
-      pintarRes();
       P.q.focus({ preventScroll: true });
     }
     if (lupa) nav.addEventListener("click", function (e) {
@@ -670,7 +704,8 @@
       P.res.classList.remove("pf-nl-quieta"); P.res.classList.add("pf-nl-sale");
       tBusca = setTimeout(vuelve, 260);
     }
-    function pintarRes() {
+    // quieto: solo arma el contenido, sin acomodar la caja (al abrir, la mide abrirMenu).
+    function pintarRes(quieto) {
       var P = partes();
       if (!P || !buscandoMenu || P.res.hidden) return;
       var q = P.q.value.trim(), h = "", tipo;
@@ -720,7 +755,7 @@
       tipoRes = tipo;
       P.res.innerHTML = h;
       cuerpo.scrollTop = 0;
-      ajustar();
+      if (quieto !== true) ajustar();
     }
     cuerpo.addEventListener("focusin", function (e) { if (e.target.classList.contains("pf-nl-bq__q")) entrarBusqueda(); });
     // El interruptor aparece al apoyar el dedo en el campo, sin esperar a que el toque termine.

@@ -639,7 +639,12 @@ html.pf-nl-bloqueo { overflow: hidden; }
    estira, con su mismo color, y al llegar se apaga y deja ver el campo. Más corto que el cierre común y sin esperar
    a los textos: va al mismo tiempo que el teclado. */
 .pf-nl-hacia-busca { --pf-nl-t-cierra: 320ms; --pf-nl-baja: 260ms; }
-/* Celular, desde la lupa de la barra: la caja sale de la lupa y se corre al centro mientras crece; al cerrar, vuelve. */
+/* Celular, desde la lupa de la barra: la caja sale de la lupa y se corre al centro mientras crece; al cerrar, vuelve.
+   Un poco más larga que la apertura desde Menú, porque además de crecer viaja; el campo sube apenas después, cuando la
+   caja ya tiene lugar para mostrarlo. */
+.pf-nl-desde-lupa { --pf-nl-t: 580ms; }
+.pf-nl-desde-lupa .pf-nl-ve .pf-nl-p1:not(.pf-nl-sale) > .pf-nl-l:first-child .pf-nl-l__in { animation-delay: 90ms; }
+.pf-nl-alc-ya .pf-nl-alc { transition: none; }
 .pf-nl-desde-lupa .pf-nl { transition: left var(--pf-nl-t) var(--pf-nl-c); }
 .pf-nl-desde-lupa.pf-nl-cerrando .pf-nl { transition: left var(--pf-nl-t-cierra) var(--pf-nl-c-cierra); }
 .pf-nl-hacia-busca .pf-nl { transition: left var(--pf-nl-t-cierra) var(--pf-nl-c-cierra), top var(--pf-nl-t-cierra) var(--pf-nl-c-cierra); }
