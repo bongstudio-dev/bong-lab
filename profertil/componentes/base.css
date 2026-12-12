@@ -845,6 +845,24 @@ html.pf-nl-bloqueo { overflow: hidden; }
   .pf-nl-lupa { display: none; }
   .pf-nl-ejes > li:first-child .pf-nl-eje { width: 100%; }
   .pf-nl-p1 > .pf-nl-l:first-child { margin-bottom: 14px; padding-bottom: 2px; }
+  /* El campo es lo primero que se ve: entra con la caja, sin esperar a los ejes (que arrancan a los 110 ms). */
+  .pf-nl-ve .pf-nl-p1:not(.pf-nl-sale) > .pf-nl-l:first-child .pf-nl-l__in { animation-delay: 0ms; animation-duration: 480ms; }
+
+  /* Dónde buscar: el lugar donde se está (por defecto) o todo el sitio. Plegado debajo del campo; se despliega al
+     apoyar el dedo en él, y las dos opciones suben desde su recorte, una detrás de la otra. */
+  .pf-nl-alc { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--pf-nl-push) var(--pf-nl-push-c); }
+  .pf-nl-alc__in { min-height: 0; overflow: hidden; }
+  .pf-nl-alc__fila { display: flex; gap: 6px; padding-bottom: 14px; }
+  .pf-nl-alc button { position: relative; height: 32px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; cursor: pointer;
+    font: 500 var(--texto-chico)/1 var(--f-body); color: var(--ink-3); white-space: nowrap; -webkit-tap-highlight-color: transparent;
+    transform: translateY(110%); opacity: 0; transition: transform 300ms var(--pf-nl-sube-c), opacity 160ms ease, background-color 160ms ease, color 160ms ease; }
+  .pf-nl-alc button::after { content: ""; position: absolute; inset: -6px -2px; }
+  .pf-nl-alc button[aria-pressed="true"] { background: var(--chip-fondo); color: var(--chip-texto); }
+  .pf-nl-buscando .pf-nl-alc { grid-template-rows: 1fr; }
+  .pf-nl-buscando .pf-nl-alc button { transform: none; opacity: 1; transition: transform var(--pf-nl-sube) var(--pf-nl-sube-c) 80ms, opacity 240ms ease 80ms, background-color 160ms ease, color 160ms ease; }
+  .pf-nl-buscando .pf-nl-alc button + button { transition-delay: 114ms, 114ms, 0s, 0s; }
+  .pf-nl .pf-nl-ampliar { display: inline-flex; align-items: center; margin-top: 12px; padding: 0; border: 0; background: none; cursor: pointer;
+    font: 500 var(--texto-chico)/1.4 var(--f-body); color: var(--azul); }
   .pf-nl-bq { display: flex; align-items: center; }
   .pf-nl-bq__campo { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 16px; box-sizing: border-box;
     border-radius: 999px; border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); background: color-mix(in srgb, var(--ink) 5%, transparent);

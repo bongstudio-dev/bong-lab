@@ -110,10 +110,25 @@
     // Celular: el buscador nace visible arriba de los ejes, como la primera línea de la caja (sube con las demás).
     // Al tocarlo, los ejes bajan y se van como al cerrar, y la misma caja pasa a mostrar los resultados.
     var LUPA = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>';
+    // El lugar donde se está: la sección del buscador de la barra (alcance.js de la página, o window.PF_ALCANCE). Sin
+    // sección, el campo busca en todo el sitio y no lleva interruptor.
+    function lugar() {
+      var sc = document.querySelector('script[src*="buscador/alcance.js"]'), d = sc ? sc.dataset : {}, pa = window.PF_ALCANCE || {};
+      var id = "seccion" in pa ? pa.seccion || "" : d.seccion || "", nombre = pa.nombre || d.nombre || "";
+      return id ? { id: id, nombre: nombre, en: pa.en || d.en || nombre } : null;
+    }
+    function textoCampo() { return amplio || !LUGAR ? "Buscá en todo el sitio" : "Buscá en " + LUGAR.en; }
     function campo() {
+      LUGAR = lugar(); amplio = !LUGAR;
+      if (LUGAR && idx && !idx.grupos.some(function (g) { return g.id === LUGAR.id; })) { LUGAR = null; amplio = true; }
+      var t = textoCampo();
+      // El interruptor va debajo del campo, plegado: se despliega recién al apoyar el dedo en el campo.
+      var sw = LUGAR ? '<div class="pf-nl-alc" role="group" aria-label="Dónde buscar"><div class="pf-nl-alc__in"><div class="pf-nl-alc__fila">' +
+        '<button type="button" data-alc="lugar" aria-pressed="true" tabindex="-1">' + esc(LUGAR.nombre) + "</button>" +
+        '<button type="button" data-alc="sitio" aria-pressed="false" tabindex="-1">Todo el sitio</button></div></div></div>' : "";
       return linea('<span class="pf-nl-bq"><label class="pf-nl-bq__campo">' + LUPA +
-        '<input class="pf-nl-bq__q" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="Buscá en todo el sitio" aria-label="Buscar en todo el sitio"></label>' +
-        '<button class="pf-nl-bq__x" type="button" tabindex="-1">Cancelar</button></span>');
+        '<input class="pf-nl-bq__q" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="' + esc(t) + '" aria-label="' + esc(t) + '"></label>' +
+        '<button class="pf-nl-bq__x" type="button" tabindex="-1">Cancelar</button></span>') + sw;
     }
     // El nivel del eje.
     function panelDos(s) {
@@ -508,7 +523,7 @@
     capsula.addEventListener("click", cerrarBusca, true);
 
     /* ---------- Celular: el buscador dentro de la caja ---------- */
-    var buscandoMenu = false, tBusca, tPinta, idx = null, cargandoIdx = null, tipoRes = "";
+    var buscandoMenu = false, tBusca, tPinta, idx = null, cargandoIdx = null, tipoRes = "", LUGAR = null, amplio = true;
     var ORDEN = ["paginas", "productos", "notas", "documentos", "hojas", "inversores", "legajo", "proveedores", "prensa"];
     function plano(t) { return String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
     function coincide(texto, q) { return window.PF_BUSCA ? PF_BUSCA.coincide(texto, q) : plano(q).split(/\s+/).filter(Boolean).every(function (t) { return texto.indexOf(t) !== -1; }); }
@@ -525,6 +540,12 @@
         });
         d.grupos.sort(function (a, b) { return ORDEN.indexOf(a.id) - ORDEN.indexOf(b.id); });
         idx = d;
+        if (LUGAR && !d.grupos.some(function (g) { return g.id === LUGAR.id; })) {
+          LUGAR = null; amplio = true;
+          var P0 = partes(), sw0 = P0 && P0.p1.querySelector(".pf-nl-alc");
+          if (sw0) sw0.remove();
+          if (P0) P0.q.placeholder = textoCampo();
+        }
         if (buscandoMenu) pintarRes();
       }).catch(function () { cargandoIdx = null; });
       return cargandoIdx;
@@ -532,6 +553,19 @@
     function partes() {
       var p1 = cuerpo.querySelector(".pf-nl-p1:not(.pf-nl-fuera)");
       return p1 && p1.querySelector(".pf-nl-res") ? { p1: p1, menu: p1.querySelector(".pf-nl-menu"), res: p1.querySelector(".pf-nl-res"), q: p1.querySelector(".pf-nl-bq__q") } : null;
+    }
+    function elegirAlcanceQuieto(P) {
+      amplio = false;
+      P.p1.querySelectorAll("[data-alc]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.alc === "lugar")); });
+      P.q.placeholder = textoCampo(); P.q.setAttribute("aria-label", textoCampo());
+    }
+    function elegirAlcance(sitio) {
+      var P = partes();
+      if (!P || !LUGAR || amplio === sitio) return;
+      amplio = sitio;
+      P.p1.querySelectorAll("[data-alc]").forEach(function (b) { b.setAttribute("aria-pressed", String((b.dataset.alc === "sitio") === amplio)); });
+      P.q.placeholder = textoCampo(); P.q.setAttribute("aria-label", textoCampo());
+      tipoRes = ""; pintarRes();
     }
     function entrarBusqueda() {
       var P = partes();
@@ -558,6 +592,7 @@
       clearTimeout(tBusca); clearTimeout(tPinta);
       nl.classList.remove("pf-nl-buscando");
       P.q.value = ""; P.q.blur();
+      if (LUGAR) elegirAlcanceQuieto(P);
       var vuelve = function () {
         if (buscandoMenu) return;
         P.res.hidden = true; P.res.innerHTML = ""; P.res.classList.remove("pf-nl-sale");
@@ -577,14 +612,17 @@
       i = 0;
       if (!q) {
         tipo = "nada";
-        h = linea('<span class="pf-nl-aviso">Productos, documentos, notas y páginas de todo el sitio.</span>');
+        h = linea('<span class="pf-nl-aviso">' + (amplio ? "Productos, documentos, notas y páginas de todo el sitio." : "Lo que escribas se busca en " + esc(LUGAR.en) + ".") + "</span>");
       } else if (!idx) {
         tipo = "cargando";
         h = linea('<span class="pf-nl-aviso">Buscando…</span>');
         cargarIdx();
       } else {
-        var b = plano(q), total = 0;
-        idx.grupos.forEach(function (g) {
+        var b = plano(q), total = 0, enSitio = 0;
+        var grupos = amplio ? idx.grupos : idx.grupos.filter(function (g) { return g.id === LUGAR.id; });
+        // En el lugar, cuántos hay en todo el sitio: si en el lugar no hay nada, el aviso ofrece ampliar.
+        if (!amplio) idx.grupos.forEach(function (g) { g.items.forEach(function (it) { if (coincide(it.nh, q)) enSitio++; }); });
+        grupos.forEach(function (g) {
           var hall = [];
           g.items.forEach(function (it, k) {
             if (!coincide(it.nh, q)) return;
@@ -594,7 +632,7 @@
           if (!hall.length) return;
           hall.sort(function (x, y) { return x.p - y.p || x.k - y.k; });
           total += hall.length;
-          var cuantos = g.lista ? 3 : 5;
+          var cuantos = !amplio ? 6 : g.lista ? 3 : 5;
           h += '<section class="pf-nl-rg">' + linea('<span class="pf-nl-rg__t">' + esc(g.nombre) + '<span class="pf-nl-rg__n">' + hall.length + "</span></span>") + "<ul>" +
             hall.slice(0, cuantos).map(function (x) {
               var ext = x.it.u.indexOf(R) !== 0;
@@ -606,7 +644,8 @@
             "</section>";
         });
         tipo = total ? "hay" : "vacio";
-        if (!total) h = linea('<span class="pf-nl-aviso">No encontramos nada con «' + esc(q) + '». Probá con otra palabra.</span>');
+        if (!total) h = linea('<span class="pf-nl-aviso">No encontramos nada con «' + esc(q) + "»" + (amplio ? "" : " en " + esc(LUGAR.en)) + (enSitio ? "." : ". Probá con otra palabra.") + "</span>") +
+          (!amplio && enSitio ? linea('<button class="pf-nl-ampliar" type="button" data-alc="sitio">Buscar en todo el sitio (' + enSitio + ")" + FL + "</button>") : "");
       }
       // Cuando cambia lo que se muestra (aviso, resultados, sin resultados), las líneas suben en cascada; mientras se
       // escribe y solo cambian los resultados, se reemplazan quietas.
@@ -618,6 +657,12 @@
       ajustar();
     }
     cuerpo.addEventListener("focusin", function (e) { if (e.target.classList.contains("pf-nl-bq__q")) entrarBusqueda(); });
+    // El interruptor aparece al apoyar el dedo en el campo, sin esperar a que el toque termine.
+    cuerpo.addEventListener("pointerdown", function (e) {
+      if (e.target.closest(".pf-nl-bq__campo")) return entrarBusqueda();
+      // Tocar el interruptor no le saca el foco al campo: el teclado queda.
+      if (e.target.closest("[data-alc]")) e.preventDefault();
+    });
     cuerpo.addEventListener("input", function (e) {
       if (!e.target.classList.contains("pf-nl-bq__q")) return;
       if (!buscandoMenu) entrarBusqueda();
@@ -640,6 +685,8 @@
 
     cuerpo.addEventListener("click", function (e) {
       if (e.target.closest(".pf-nl-bq__x")) return salirBusqueda();
+      var alc = e.target.closest("[data-alc]");
+      if (alc) return elegirAlcance(alc.dataset.alc === "sitio");
       if (e.target.closest("[data-volver]")) return volver();
       var pild = e.target.closest(".pf-nl-pild[data-eje]");
       if (pild) return abrirEje(pild.dataset.eje);
