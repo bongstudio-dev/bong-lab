@@ -217,7 +217,19 @@
       return alto - nl.getBoundingClientRect().top - 12 - (buscandoMenu ? 0 : 72);
     }
     // Lleva la caja al tamaño de lo que tiene adentro.
+    // La caja de búsqueda vacía (solo el campo, y el interruptor si lo hay): sin resultados que mostrar.
+    function vacia() {
+      var p1 = buscandoMenu && cuerpo.querySelector(".pf-nl-p1:not(.pf-nl-fuera)"), res = p1 && p1.querySelector(".pf-nl-res");
+      return !!res && !res.hidden && !res.innerHTML;
+    }
+    // El radio de la caja. Vacía, concéntrico con el campo: el radio del campo (23) más lo que lo separa del borde (17),
+    // así el aire alrededor del campo se ve parejo. Si no, el de las tarjetas.
+    function radio() {
+      return vacia() && !escritorio.matches ? 40 : parseFloat(getComputedStyle(raiz).getPropertyValue("--radio-tarjeta")) || 26;
+    }
     function ajustar() {
+      // Vacía no queda estirada: si se borra lo escrito, la caja vuelve a su alto.
+      if (estirada && vacia()) estirada = false;
       var a = anchos();
       inn.style.setProperty("--pf-nl-w", px(a.w));
       nl.style.setProperty("--pf-nl-w1", px(a.w1));
@@ -225,6 +237,7 @@
       inn.style.setProperty("--pf-nl-max", px(tope()));
       v.style.width = px(a.w);
       v.style.height = px(estirada ? tope() : Math.min(altoNatural(), tope()));
+      if (abierto && !(tiro && tiro.activo)) v.style.borderRadius = px(radio());
       nl.classList.toggle("pf-nl-estirada", estirada);
     }
     // El alto de lo que queda en pie: los paneles que se van (afuera del flujo) no cuentan.
@@ -291,7 +304,7 @@
       if (origen) { nl.offsetWidth; centrar(); }
       // Ahora sí, con la caja en la cápsula, se suelta la transición hacia el tamaño de la lista.
       ajustar();
-      v.style.borderRadius = getComputedStyle(raiz).getPropertyValue("--radio-tarjeta");
+      v.style.borderRadius = px(radio());
       requestAnimationFrame(function () { inn.classList.add("pf-nl-ve"); });
     }
 
@@ -418,7 +431,8 @@
     var GOMA = 80;                                                          // cuánto cede, como mucho, hacia abajo
     function goma(d) { return GOMA * (1 - Math.exp(-d / 200)); }
     function gomaInv(x) { return x <= 0 ? 0 : x >= GOMA - .5 ? 1200 : -200 * Math.log(1 - x / GOMA); }
-    function estirable() { return buscandoMenu && !estirada; }
+    // Vacía (buscando, sin nada escrito): no se estira hasta abajo, solo cede con resistencia y vuelve.
+    function estirable() { return buscandoMenu && !estirada && !vacia(); }
     function tiroPintar(d) {
       var cs = getComputedStyle(nl), pw = parseFloat(cs.getPropertyValue("--pf-nl-pw")), ph = parseFloat(cs.getPropertyValue("--pf-nl-ph"));
       var H = tiro.H;
@@ -447,7 +461,7 @@
       // H: el alto de reposo (el destino de la caja, aunque todavía esté rebotando). c: el que tiene ahora.
       var H = parseFloat(v.style.height) || v.offsetHeight, c = v.getBoundingClientRect().height;
       tiro = { x: t.clientX, y: t.clientY, d0: c >= H ? (estirable() ? c - H : gomaInv(c - H)) : c - H, d: 0, m: [], activo: false,
-        velo: e.currentTarget === velo, H: H, w: parseFloat(v.style.width) || v.offsetWidth, r: parseFloat(getComputedStyle(raiz).getPropertyValue("--radio-tarjeta")) || 24 };
+        velo: e.currentTarget === velo, H: H, w: parseFloat(v.style.width) || v.offsetWidth, r: radio() };
     }
     function tiroMueve(e) {
       if (!tiro) return;
