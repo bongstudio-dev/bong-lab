@@ -866,6 +866,10 @@ html.pf-nl-bloqueo { overflow: hidden; }
      la rayita. Los resultados, cuando hay, toman su aire arriba. */
   .pf-nl-buscando .pf-nl-cuerpo { padding-bottom: 22px !important; }
   .pf-nl-res:not(:empty) { padding-top: 10px; }
+  /* Buscando, el radio cambia entre la caja vacía (40, concéntrico con el campo) y la que tiene resultados (26): más
+     lento que el alto y con entrada y salida suaves, para que se note como un asentarse y no como un salto. */
+  .pf-nl-abierto .pf-nl.pf-nl-buscando .pf-nl-v { transition: width var(--pf-nl-t) var(--pf-nl-c), height var(--pf-nl-t) var(--pf-nl-c),
+    border-radius 760ms cubic-bezier(.45, 0, .2, 1), background-color 300ms ease, border-color 300ms ease, transform 420ms var(--pf-nl-sube-c), visibility 0s; }
   /* Sin interruptor, buscando, el campo no necesita el aire que lo separa de los ejes: la caja queda pareja arriba y abajo. */
   .pf-nl-p1 > .pf-nl-l:first-child { transition: margin-bottom var(--pf-nl-push) var(--pf-nl-push-c); }
   .pf-nl-buscando .pf-nl-p1 > .pf-nl-l:first-child:not(:has(+ .pf-nl-alc)) { margin-bottom: 0; }
