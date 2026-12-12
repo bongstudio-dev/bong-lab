@@ -410,124 +410,110 @@
 
     /* ---------- Celular: tirar la caja hacia arriba la cierra ---------- */
     var tiro = null;
-    // El tamaño va atado al dedo: el alto baja con el borde de abajo y el ancho y el radio acompañan, hasta la cápsula.
-    function tiroPintar(dy) {
+    /* Un solo gesto, que puede cambiar de sentido sin soltar. d es cuánto se movió el borde de abajo desde el alto de
+       reposo de la caja (H): positivo estira, negativo achica. Hacia arriba la caja va atada al dedo hasta la cápsula
+       (el ancho y el radio acompañan, y los textos bajan a su recorte); hacia abajo se estira con resistencia (buscando,
+       sin resistencia hasta el pie de la pantalla). El dedo puede ir y volver: es siempre la misma cuenta.
+       Vale también desde el velo (lo oscuro debajo de la caja). Un toque en el velo, sin arrastrar, la cierra. */
+    var GOMA = 80;                                                          // cuánto cede, como mucho, hacia abajo
+    function goma(d) { return GOMA * (1 - Math.exp(-d / 200)); }
+    function gomaInv(x) { return x <= 0 ? 0 : x >= GOMA - .5 ? 1200 : -200 * Math.log(1 - x / GOMA); }
+    function estirable() { return buscandoMenu && !estirada; }
+    function tiroPintar(d) {
       var cs = getComputedStyle(nl), pw = parseFloat(cs.getPropertyValue("--pf-nl-pw")), ph = parseFloat(cs.getPropertyValue("--pf-nl-ph"));
-      if (dy > 0) { v.style.transform = "translateY(" + dy * .2 + "px)"; cuerpo.style.setProperty("--pf-nl-p", 0); velo.style.opacity = "1"; return; }
-      v.style.transform = "";
-      var p = Math.min(1, -dy / (tiro.h - ph));
-      v.style.height = px(Math.max(ph, tiro.h + dy));
+      var H = tiro.H;
+      if (d >= 0) {
+        var hh;
+        if (estirable()) { var tot = tope(); hh = H + d; if (hh > tot) hh = tot + (hh - tot) * .25; }
+        else hh = H + goma(d);
+        inn.style.setProperty("--pf-nl-max", px(Math.max(H, hh)));
+        v.style.height = px(hh);
+        v.style.width = px(tiro.w); v.style.borderRadius = px(tiro.r);
+        velo.style.opacity = "";
+        cuerpo.style.setProperty("--pf-nl-p", 0);
+        return;
+      }
+      var p = Math.min(1, -d / (H - ph));
+      v.style.height = px(Math.max(ph, H + d));
       v.style.width = px(tiro.w + (pw - tiro.w) * p);
       v.style.borderRadius = px(tiro.r + (ph / 2 - tiro.r) * p);
       velo.style.opacity = String(1 - p);
       cuerpo.style.setProperty("--pf-nl-p", p.toFixed(3));
     }
-    /* El gesto vale también desde el velo (lo oscuro debajo de la caja): el dedo maneja el borde de abajo aunque no
-       esté sobre la caja. Hacia arriba la achica y la cierra; hacia abajo la estira un poco, cada vez más duro, y al
-       soltar vuelve con un rebote. Buscando, hacia abajo la estira hasta el pie de la pantalla. Un toque en el velo,
-       sin arrastrar, la sigue cerrando. */
+    var tVuelta;
     function tiroEmpieza(e) {
       if (escritorio.matches || !abierto || e.touches.length > 1) { tiro = null; return; }
       var t = e.touches[0];
-      tiro = { x: t.clientX, y: t.clientY, dy: 0, m: [], activo: false, velo: e.currentTarget === velo, h: v.offsetHeight, w: v.offsetWidth, r: parseFloat(getComputedStyle(v).borderTopLeftRadius) };
+      // H: el alto de reposo (el destino de la caja, aunque todavía esté rebotando). c: el que tiene ahora.
+      var H = parseFloat(v.style.height) || v.offsetHeight, c = v.getBoundingClientRect().height;
+      tiro = { x: t.clientX, y: t.clientY, d0: c >= H ? (estirable() ? c - H : gomaInv(c - H)) : c - H, d: 0, m: [], activo: false,
+        velo: e.currentTarget === velo, H: H, w: parseFloat(v.style.width) || v.offsetWidth, r: parseFloat(getComputedStyle(raiz).getPropertyValue("--radio-tarjeta")) || 24 };
     }
-    v.addEventListener("touchstart", tiroEmpieza, { passive: true });
-    velo.addEventListener("touchstart", tiroEmpieza, { passive: true });
     function tiroMueve(e) {
       if (!tiro) return;
       var t = e.touches[0], dx = t.clientX - tiro.x, dy = t.clientY - tiro.y;
       if (!tiro.activo) {
         if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
-        var alFinal = cuerpo.scrollTop + cuerpo.clientHeight >= cuerpo.scrollHeight - 1;
-        // Buscando, tirar hacia abajo (con la lista arriba de todo) estira la caja hasta el pie de la pantalla.
-        if (dy > 0 && Math.abs(dy) > Math.abs(dx) && buscandoMenu && !estirada && cuerpo.scrollTop <= 0) {
-          tiro.activo = tiro.estira = true; tiro.y = t.clientY;
-          v.style.transition = "none";
-        }
-        else if (dy > 0 && Math.abs(dy) > Math.abs(dx) && !buscandoMenu && (tiro.velo || cuerpo.scrollTop <= 0)) {
-          tiro.activo = tiro.goma = true; tiro.y = t.clientY;
-          v.style.transition = "none";
-        }
-        else if (Math.abs(dy) <= Math.abs(dx) || dy > 0 || (!alFinal && !tiro.velo)) { tiro = null; return; }
-        else {
-          tiro.activo = true; tiro.y = t.clientY;
-          v.style.transition = velo.style.transition = "none";
-          cuerpo.querySelectorAll(".pf-nl-panel").forEach(function (p) { p.style.setProperty("--n", p.querySelectorAll(".pf-nl-l").length); });
-          cuerpo.style.transition = "none";
-          inn.classList.add("pf-nl-tirando");
-        }
+        var alFinal = cuerpo.scrollTop + cuerpo.clientHeight >= cuerpo.scrollHeight - 1, arriba = cuerpo.scrollTop <= 0;
+        // Sobre la caja manda el scroll de la lista: el gesto toma la caja solo si la lista ya no tiene para dónde ir.
+        var puede = Math.abs(dy) > Math.abs(dx) && (tiro.velo || (dy > 0 ? arriba : alFinal));
+        if (!puede) { tiro = null; return; }
+        tiro.activo = true; tiro.y = t.clientY;
+        // Si la caja estaba rebotando, el dedo la toma donde está, sin salto y sin que la transición siga corriendo.
+        clearTimeout(tVuelta);
+        v.style.transition = velo.style.transition = "none";
+        cuerpo.querySelectorAll(".pf-nl-panel").forEach(function (p) { p.style.setProperty("--n", p.querySelectorAll(".pf-nl-l").length); });
+        cuerpo.style.transition = "none";
+        inn.classList.add("pf-nl-tirando");
       }
       e.preventDefault();
-      if (tiro.goma) {
-        // Hacia abajo, con resistencia: cuanto más se tira, menos cede (hasta unos 80 px).
-        var dg = Math.max(0, t.clientY - tiro.y);
-        tiro.dy = dg;
-        v.style.height = px(tiro.h + 80 * (1 - Math.exp(-dg / 200)));
-        return;
-      }
-      if (tiro.estira) {
-        // El borde de abajo sigue al dedo; pasado el pie de la pantalla, cada vez cuesta más (como el rebote de iOS).
-        var yy = t.clientY - tiro.y, tot = tope(), hh = tiro.h + yy;
-        if (hh > tot) hh = tot + (hh - tot) * .25;
-        tiro.dy = yy; tiro.m.push([performance.now(), yy]);
-        while (tiro.m.length > 2 && performance.now() - tiro.m[0][0] > 80) tiro.m.shift();
-        inn.style.setProperty("--pf-nl-max", px(Math.max(tiro.h, hh)));
-        v.style.height = px(Math.max(tiro.h, hh));
-        return;
-      }
-      var ahora = performance.now(), y = t.clientY - tiro.y;
-      tiro.dy = y; tiro.m.push([ahora, y]);
+      var ahora = performance.now(), d = tiro.d0 + t.clientY - tiro.y;
+      tiro.d = d; tiro.m.push([ahora, d]);
       while (tiro.m.length > 2 && ahora - tiro.m[0][0] > 80) tiro.m.shift();   // la velocidad, de los últimos ~80 ms
-      tiroPintar(y);
+      tiroPintar(d);
     }
+    v.addEventListener("touchstart", tiroEmpieza, { passive: true });
+    velo.addEventListener("touchstart", tiroEmpieza, { passive: true });
     v.addEventListener("touchmove", tiroMueve, { passive: false });
     velo.addEventListener("touchmove", tiroMueve, { passive: false });
-    var tGoma;
     function tiroSoltar(e) {
       if (!tiro || !tiro.activo) { tiro = null; return; }
       if (e.cancelable) e.preventDefault();   // sin clic al soltar sobre un link (ni sobre el velo, que cerraría)
-      if (tiro.goma) {
-        // El rebote: vuelve a su alto pasándose un poco y se asienta.
-        var hg = tiro.h; tiro = null;
-        v.style.transition = "height 620ms cubic-bezier(.3, 1.55, .5, 1)";
-        v.offsetWidth;
-        v.style.height = px(hg);
-        clearTimeout(tGoma);
-        tGoma = setTimeout(function () { v.style.transition = ""; }, 640);
+      var d = tiro.d, H = tiro.H, w0 = tiro.w, r0 = tiro.r, m = tiro.m, estiraba = estirable(); tiro = null;
+      var p0 = m[0] || [0, 0], ult = m[m.length - 1] || [0, 0];
+      var vel = performance.now() - ult[0] > 100 ? 0 : (ult[1] - p0[1]) / Math.max(1, ult[0] - p0[0]);   // quieto antes de soltar = sin impulso
+      cuerpo.style.transition = velo.style.transition = "";
+      velo.style.opacity = "";
+      // Cerrar: lo que decide es dónde y cómo se suelta, no hacia dónde arrancó.
+      if (d < 0 && (d < -H / 3 || vel < -.45)) {
+        v.style.transition = "";
+        cuerpo.style.setProperty("--pf-nl-p", 1);
+        cerrarMenu(true);
         return;
       }
-      if (tiro.estira) {
-        var mm = tiro.m, a0 = mm[0] || [0, 0], a1 = mm[mm.length - 1] || [0, 0];
-        var ve = performance.now() - a1[0] > 100 ? 0 : (a1[1] - a0[1]) / Math.max(1, a1[0] - a0[0]);
-        // Un tercio del camino que falta, o un tirón rápido, alcanza: la caja termina de llegar sola. Si no, vuelve.
-        estirada = tiro.dy > (tope() - tiro.h) / 3 || ve > .45;
-        tiro = null;
+      // Buscando, estirar hasta abajo: un tercio del camino que falta, o un tirón rápido hacia abajo.
+      if (estiraba && d > 0 && (d > (tope() - H) / 3 || vel > .45)) {
+        estirada = true;
         v.style.transition = "";
+        inn.classList.remove("pf-nl-tirando"); cuerpo.style.setProperty("--pf-nl-p", 0);
         ajustar();
         return;
       }
-      var dy = tiro.dy, m = tiro.m, h = tiro.h, w0 = tiro.w, h0 = tiro.h, r0 = tiro.r; tiro = null;
-      var p0 = m[0] || [0, 0], ult = m[m.length - 1] || [0, 0];
-      var vel = performance.now() - ult[0] > 100 ? 0 : (ult[1] - p0[1]) / Math.max(1, ult[0] - p0[0]);   // quieto antes de soltar = sin impulso
-      var cierra = dy < -h / 3 || vel < -.45;
-      v.style.transition = velo.style.transition = "";
+      // Si no, vuelve a su alto con un rebote corto, venga de arriba o de abajo. Los textos vuelven a su lugar y la
+      // entrada queda dada por terminada.
+      cuerpo.style.setProperty("--pf-nl-p", 0);
+      v.style.transition = "height 620ms cubic-bezier(.3, 1.45, .5, 1), width 520ms var(--pf-nl-c), border-radius 520ms var(--pf-nl-c)";
       v.offsetWidth;
-      v.style.transform = ""; velo.style.opacity = "";
-      cuerpo.style.transition = "";
-      if (cierra) {
-        // Los textos terminan de irse desde donde quedaron, y la caja se mete en la cápsula.
-        cuerpo.style.setProperty("--pf-nl-p", 1);
-        cerrarMenu(true);
-      } else {
-        // Vuelven a su lugar desde donde quedaron. Al soltar el control, la entrada queda dada por terminada.
-        cuerpo.style.setProperty("--pf-nl-p", 0);
-        setTimeout(function () {
-          if (tiro || !abierto) return;
-          inn.style.setProperty("--pf-nl-d", "-10s");
-          inn.classList.remove("pf-nl-tirando");
-        }, 320);
-        v.style.width = px(w0); v.style.height = px(h0); v.style.borderRadius = px(r0);
-      }
+      v.style.width = px(w0); v.style.height = px(H); v.style.borderRadius = px(r0);
+      inn.style.setProperty("--pf-nl-max", px(tope()));
+      clearTimeout(tVuelta);
+      tVuelta = setTimeout(function () {
+        if (tiro && tiro.activo) return;
+        v.style.transition = "";
+        if (!abierto) return;
+        inn.style.setProperty("--pf-nl-d", "-10s");
+        inn.classList.remove("pf-nl-tirando");
+      }, 640);
     }
     [v, velo].forEach(function (el) { el.addEventListener("touchend", tiroSoltar); el.addEventListener("touchcancel", tiroSoltar); });
 
