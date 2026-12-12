@@ -193,8 +193,11 @@
 
     /* ---------- Medidas ---------- */
     // La caja arranca y termina en la cápsula que se ve: Menú hasta 980 px, el menú completo arriba de eso.
+    // origen: desde dónde se abrió, si no fue la cápsula (en el celular, la lupa de la barra). La caja sale de ahí y vuelve ahí.
+    var origen = null;
+    function centrar() { nl.style.setProperty("--pf-nl-x", px(innerWidth / 2)); }
     function medirCapsula() {
-      var r = (escritorio.matches ? capsula : abrir).getBoundingClientRect();
+      var r = (origen || (escritorio.matches ? capsula : abrir)).getBoundingClientRect();
       nl.style.setProperty("--pf-nl-x", px(r.left + r.width / 2));
       nl.style.setProperty("--pf-nl-y", px(r.top));
       nl.style.setProperty("--pf-nl-pw", px(r.width));
@@ -246,9 +249,10 @@
       v.append(lupaCaja);
       lupaCaja.addEventListener("click", function () { lupa.click(); });
     }
-    function abrirMenu(id) {
+    function abrirMenu(id, desde) {
       if (abierto) return;
       abierto = true;
+      origen = desde || null;
       eje = null;
       var sm = escritorio.matches && id ? seccion(id) : null;
       raiz.classList.remove("pf-nl-cerrando", "pf-nl-hacia-busca");
@@ -273,6 +277,9 @@
       nl.classList.remove("pf-nl-quieto");
       v.style.width = px(v.offsetWidth); v.style.height = px(v.offsetHeight);
       v.offsetWidth;
+      // Desde la lupa (celular): la caja nace en la lupa y viaja al centro mientras crece.
+      raiz.classList.toggle("pf-nl-desde-lupa", !!origen);
+      if (origen) { nl.offsetWidth; centrar(); }
       // Ahora sí, con la caja en la cápsula, se suelta la transición hacia el tamaño de la lista.
       ajustar();
       v.style.borderRadius = getComputedStyle(raiz).getPropertyValue("--radio-tarjeta");
@@ -294,6 +301,7 @@
       abrir.setAttribute("aria-expanded", "false");
       var caja = function () {
         if (abierto) return;
+        if (origen) medirCapsula();   // vuelve a la lupa
         nl.classList.remove("pf-nl-con-eje");
         v.style.width = ""; v.style.height = ""; v.style.borderRadius = "";
         raiz.classList.remove("pf-nl-abierto", "pf-nl-bloqueo");
@@ -304,6 +312,7 @@
       clearTimeout(cierre);
       cierre = setTimeout(function () {
         raiz.classList.remove("pf-nl-cerrando");
+        if (!abierto) raiz.classList.remove("pf-nl-desde-lupa");
         if (!abierto) { inn.hidden = true; cuerpo.innerHTML = ""; inn.classList.remove("pf-nl-tirando"); cuerpo.style.removeProperty("--pf-nl-p"); }
       }, T + espera);
       if (!raiz.classList.contains("pf-nl-hacia-busca")) abrir.focus({ preventScroll: true });
@@ -557,6 +566,27 @@
     abrir.addEventListener("click", cerrarBusca, true);
     capsula.addEventListener("click", cerrarBusca, true);
 
+    /* ---------- Celular: la lupa de la barra abre este mismo buscador ----------
+       Así hay un solo buscador en el celular. La caja sale de la lupa ya buscando: sin los ejes, con el campo y el
+       interruptor, y el foco en el campo en el mismo toque (así el iPhone saca el teclado). Va antes que el buscador
+       de la barra (captura en la barra), que en el celular no se abre. */
+    function abrirBuscando() {
+      abrirMenu(null, lupa);
+      var P = partes();
+      if (!P) return;
+      buscandoMenu = true;
+      nl.classList.add("pf-nl-buscando");
+      P.menu.hidden = true; P.res.hidden = false; tipoRes = "";
+      cargarIdx();
+      pintarRes();
+      P.q.focus({ preventScroll: true });
+    }
+    if (lupa) nav.addEventListener("click", function (e) {
+      if (escritorio.matches || !lupa.contains(e.target)) return;
+      e.preventDefault(); e.stopPropagation();
+      if (!abierto) abrirBuscando();
+    }, true);
+
     /* ---------- Celular: el buscador dentro de la caja ---------- */
     var buscandoMenu = false, tBusca, tPinta, idx = null, cargandoIdx = null, tipoRes = "", LUGAR = null, amplio = true;
     var ORDEN = ["paginas", "productos", "notas", "documentos", "hojas", "inversores", "legajo", "proveedores", "prensa"];
@@ -714,13 +744,14 @@
     if (window.visualViewport) visualViewport.addEventListener("resize", function () { if (abierto && !escritorio.matches) ajustar(); });
 
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && abierto && buscandoMenu) return salirBusqueda();
+      if (e.key === "Escape" && abierto && buscandoMenu) return origen ? cerrarMenu() : salirBusqueda();
       if (e.key !== "Escape" || buscando() || !abierto) return;
       if (eje && !escritorio.matches) volver(); else cerrarMenu();
     });
 
     cuerpo.addEventListener("click", function (e) {
-      if (e.target.closest(".pf-nl-bq__x")) return salirBusqueda();
+      // Abierta desde la lupa, la cruz cierra todo: se vino a buscar, no al menú.
+      if (e.target.closest(".pf-nl-bq__x")) return origen ? cerrarMenu() : salirBusqueda();
       var alc = e.target.closest("[data-alc]");
       if (alc) return elegirAlcance(alc.dataset.alc === "sitio");
       if (e.target.closest("[data-volver]")) return volver();
@@ -767,6 +798,7 @@
       clearTimeout(tr);
       tr = setTimeout(function () {
         medirCapsula();
+        if (abierto && origen) centrar();
         if (abierto) { nl.classList.add("pf-nl-quieto"); ajustar(); requestAnimationFrame(function () { nl.classList.remove("pf-nl-quieto"); }); }
       }, 120);
     });
