@@ -269,6 +269,8 @@
       eje = null;
       var sm = escritorio.matches && id ? seccion(id) : null;
       raiz.classList.remove("pf-nl-cerrando", "pf-nl-hacia-busca");
+      // Desde la lupa, Menú sube y se va en vez de apagarse (pieza menu): la marca va junto con la apertura.
+      raiz.classList.toggle("pf-nl-menu-sube", !!desde);
       raiz.classList.add("pf-nl-abierto", "pf-nl-bloqueo");
       nl.classList.remove("pf-nl-con-eje");
       abrir.setAttribute("aria-expanded", "true");
@@ -334,7 +336,7 @@
       clearTimeout(cierre);
       cierre = setTimeout(function () {
         raiz.classList.remove("pf-nl-cerrando");
-        if (!abierto) raiz.classList.remove("pf-nl-desde-lupa");
+        if (!abierto) raiz.classList.remove("pf-nl-desde-lupa", "pf-nl-menu-sube");
         if (!abierto) { inn.hidden = true; cuerpo.innerHTML = ""; inn.classList.remove("pf-nl-tirando"); cuerpo.style.removeProperty("--pf-nl-p"); }
       }, T + espera);
       if (!raiz.classList.contains("pf-nl-hacia-busca")) abrir.focus({ preventScroll: true });

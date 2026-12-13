@@ -675,6 +675,14 @@ html.pf-nl-bloqueo { overflow: hidden; }
 /* La cápsula se apaga apenas la caja la reemplaza, y vuelve cuando la caja ya es cápsula otra vez. */
 .pf-nl-cerrando .pf-barra .pf-barra__menu, .pf-nl-cerrando .pf-barra .pf-barra__menu-mobile { transition: opacity 100ms ease calc(var(--pf-nl-t-cierra) - 70ms); }
 .pf-nl-abierto .pf-barra .pf-barra__menu, .pf-nl-abierto .pf-barra .pf-barra__menu-mobile { opacity: 0; pointer-events: none; transition: opacity 35ms linear; }
+/* Celular, desde la lupa: la caja no nace en Menú, así que Menú no se apaga de golpe. Sube y se va mientras la caja
+   crece desde la lupa; al cerrar vuelve bajando desde arriba, cuando la caja ya se está yendo hacia la lupa. */
+@media (max-width: 980px) {
+  .pf-nl-menu-sube.pf-nl-abierto .pf-barra .pf-barra__menu-mobile { translate: 0 -24px; opacity: 0;
+    transition: translate 320ms cubic-bezier(.5, 0, .75, 0), opacity 240ms ease; }
+  .pf-nl-menu-sube.pf-nl-cerrando:not(.pf-nl-abierto) .pf-barra .pf-barra__menu-mobile {
+    transition: translate 520ms var(--pf-nl-sube-c) 120ms, opacity 300ms ease 120ms; }
+}
 @media (hover: hover) and (pointer: fine) { .pf-barra__menu > :is(button, a):hover { background: rgba(255, 255, 255, .14); } }
 .pf-nl-quieto .pf-nl-v { transition: none !important; }
 
