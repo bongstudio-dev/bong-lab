@@ -8,6 +8,8 @@ const F = "sala-de-prensa/fotos/";
 // reales: se reemplazan por los retratos del equipo cuando lleguen (mismo encuadre y mismo fondo). Los usa la plantilla E.
 const RE = "pagina-eje-capas/media/retrato-";
 const PL = F + "planta-ingeniero-white/", UR = F + "urea/", CA = F + "profertil-en-el-campo/", BA = F + "oficinas-de-buenos-aires/", VI = F + "vida-para-tierra/", TN = F + "terminales-norte/";
+// El Equipo de Dirección se ordena solo por apellido, sin contar el título (criterio en src/lib/orden-apellido.mjs).
+import { ordenarPorApellido } from "../orden-apellido.mjs";
 
 // Color de cada eje: la primera tiñe el encabezado, los títulos y los botones; la segunda, los acentos.
 export const COLORES = {
@@ -135,15 +137,15 @@ export const PAGINAS_EJE = [
         { n: "2026", tipo: "Aniversario", icono: "estrella-premio", p: "Cumplimos 25 años y renovamos nuestra identidad." }] },
       { tipo: "valores", id: "valores", titulo: "Nuestros valores", linea: "Estos valores guían nuestras acciones y definen quiénes somos como empresa.",
         items: ["Compromiso", "Profesionalismo", "Transparencia", "Seguridad", "Cercanía", "Sostenibilidad", "Innovación"] },
-      { tipo: "fichas", id: "direccion", titulo: "Equipo de Dirección", variante: "personas", items: [
-        { t: "Nombre Apellido", s: "CEO", f: RE + "placeholder.svg", provisoria: true },
+      { tipo: "fichas", id: "direccion", titulo: "Equipo de Dirección", variante: "personas", items: ordenarPorApellido([
+        { t: "Nombre Apellido", s: "CEO", f: RE + "placeholder.svg", provisoria: true, fijo: true },
         { t: "Cr. Federico Maquez", s: "Administración y Finanzas", f: RE + "maquez.webp" },
         { t: "Dr. Ariel Diego Blázquez", s: "Asuntos Corporativos", f: RE + "blazquez.webp" },
         { t: "Lic. Félix Alejandro Piñeyro", s: "Comercial", f: RE + "pineyro.webp" },
         { t: "Bqco. Raúl Meder", s: "Medio Ambiente, Salud y Seguridad", f: RE + "meder.webp" },
         { t: "Ing. Claudio Pajean", s: "Operaciones Industriales", f: RE + "pajean.webp" },
         { t: "Cr. Martin Tomas", s: "Personas, Cultura y Tecnología", f: RE + "tomas.webp" },
-        { t: "Cr. Martín León", s: "Supply Chain", f: RE + "leon.webp" }] },
+        { t: "Cr. Martín León", s: "Supply Chain", f: RE + "leon.webp" }]) },
     ],
     cierre: null,
   },
