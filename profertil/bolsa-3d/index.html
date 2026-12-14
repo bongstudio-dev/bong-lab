@@ -189,6 +189,8 @@ const etiqueta = new THREE.MeshPhysicalMaterial({
 // El dorso lleva su propia imagen, del ancho de la cara (dorsos/<id>.webp, 1536 x 3840): su UV va de 0 a 1536/2288 del
 // lienzo de la etiqueta, por eso se estira a lo ancho. Si un producto no tiene dorso, repite el frente.
 const baseDorso = Object.assign(document.createElement("canvas"), { width: FRENTE, height: ALTO });
+baseDorso.getContext("2d").fillStyle = "#f6f6f4";
+baseDorso.getContext("2d").fillRect(0, 0, FRENTE, ALTO);
 const texDorso = new THREE.CanvasTexture(baseDorso);
 texDorso.colorSpace = THREE.SRGBColorSpace;
 texDorso.flipY = false;
