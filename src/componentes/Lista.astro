@@ -24,7 +24,8 @@ interface Props {
   docs: unknown[]; grupos: unknown[]; pag?: Record<string, unknown>; css?: string;
   // Botones debajo de la bajada (el zip del Legajo, el contacto de Finanzas). verde: el botón principal del sistema.
   // fuera: abre en otra pestaña (formularios y portales de terceros). "ir" va después del texto, los demás antes.
-  // Vistas que ofrece el selector (por defecto las tres). Finanzas deja afuera las miniaturas: sus documentos van solo en lista.
+  // Vistas que ofrece el selector (por defecto las tres). Con una sola vista el selector no se muestra (queda en la página, oculto,
+  // para que lista.js siga igual): así van las listas sin miniaturas, donde compacta y lista se parecen demasiado.
   vistas?: ("compacta" | "lista" | "mini")[];
   acciones?: { href: string; texto: string; verde?: boolean; descarga?: boolean; fuera?: boolean; icono?: "bajar" | "mail" | "ir" }[];
 }
@@ -89,7 +90,7 @@ const script = armar(JS, {
         <button type="button" id="pf-sortAz" aria-pressed="true">A a Z</button>
         <button type="button" id="pf-sortAnio" aria-pressed="false">Por año</button>
       </div>
-      <div class="pf-selector pf-selector--iconos pf-vista" role="group" aria-label="Cómo se ven los documentos">
+      <div class="pf-selector pf-selector--iconos pf-vista" role="group" aria-label="Cómo se ven los documentos" hidden={VISTAS.length < 2}>
         <span class="pf-selector__ind" aria-hidden="true"></span>
         {VISTAS.includes("compacta") && <button type="button" data-vista="compacta" aria-pressed="false" aria-label="Lista compacta" title="Compacta"><svg viewBox="0 0 15 15" aria-hidden="true"><rect x="0" y="0.5" width="15" height="2" rx="1"/><rect x="0" y="4.5" width="15" height="2" rx="1"/><rect x="0" y="8.5" width="15" height="2" rx="1"/><rect x="0" y="12.5" width="15" height="2" rx="1"/></svg></button>}
         {VISTAS.includes("lista") && <button type="button" data-vista="lista" aria-pressed="true" aria-label="Lista" title="Lista"><svg viewBox="0 0 15 15" aria-hidden="true"><rect x="0" y="0" width="4" height="4" rx="1.3"/><rect x="6" y="1" width="9" height="2" rx="1"/><rect x="0" y="5.5" width="4" height="4" rx="1.3"/><rect x="6" y="6.5" width="9" height="2" rx="1"/><rect x="0" y="11" width="4" height="4" rx="1.3"/><rect x="6" y="12" width="9" height="2" rx="1"/></svg></button>}

@@ -10,6 +10,7 @@ html { scrollbar-gutter: stable; scroll-padding-block: 96px 96px; } /* el lugar 
 /* --- Resultado ------------------------------------------------------------ */
 .pf-herramientas { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .pf-herramientas .pf-vista { margin-left: auto; } /* la vista siempre contra el borde derecho */
+.pf-vista[hidden] { display: none; } /* una sola vista: sin selector */
 /* Selectores fijos al bajar (la lógica de la Sala de prensa): cuando la fila de selectores llega a la barra azul pasa a position: fixed,
    no sticky (en el celular lo sticky tiembla un píxel contra la barra cuando la del navegador se achica o se agranda). En su lugar
    queda un hueco del mismo tamaño (.pf-herr-lugar, lo arma el JS). Al bajar se va por detrás de la barra; al subir vuelve. La fila deja
