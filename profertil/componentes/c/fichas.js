@@ -3,13 +3,13 @@
 (function () {
   var PERSONAS = [
     { t: "Ing. Marcos Sabelli", s: "Gerencia General" },
-    { t: "Cr. Federico Maquez", s: "Administración y Finanzas" },
     { t: "Dr. Ariel Diego Blázquez", s: "Asuntos Corporativos" },
-    { t: "Lic. Félix Alejandro Piñeyro", s: "Comercial" },
+    { t: "Cr. Martín León", s: "Supply Chain" },
+    { t: "Cr. Federico Maquez", s: "Administración y Finanzas" },
     { t: "Bqco. Raúl Meder", s: "Medio Ambiente, Salud y Seguridad" },
     { t: "Ing. Claudio Pajean", s: "Operaciones Industriales" },
-    { t: "Cr. Martin Tomas", s: "Personas, Cultura y Tecnología" },
-    { t: "Cr. Martín León", s: "Supply Chain" }
+    { t: "Lic. Félix Alejandro Piñeyro", s: "Comercial" },
+    { t: "Cr. Martin Tomas", s: "Personas, Cultura y Tecnología" }
   ];
   var CONTACTOS = [
     { s: "Teléfono", t: "0-800-999-4636", href: "tel:08009994636", mas: { t: "0-800-122-7374", href: "tel:08001227374" } },
@@ -73,6 +73,7 @@
       "Todas las fichas de una lista llevan los mismos datos y en el mismo orden. Si a una le falta un dato, la fila no aparece; no se completa con guiones.",
       "Contactos: los datos van completos y como link (tel:, mailto:, web). Un canal con dos números lleva el segundo en otra fila, sin repetir el nombre del canal.",
       "Personas: nombre con su título (Ing., Cr.) y cargo, sin foto. Si un día hay fotos, tienen que estar todas.",
+      "Personas: la máxima autoridad va primero y el resto, en orden alfabético por apellido. El título se muestra pero no cuenta para el orden, y las partículas (de, del, de la) tampoco: de la Fuente va en la F.",
       "Lugares: el nombre del lugar es el título; qué se hace ahí va debajo y después los datos."
     ],
     accesibilidad: "Es una lista. En Contactos cada dato es un link real y el que abre otra pestaña lo avisa a los lectores de pantalla. Los datos de los lugares van en una lista de definiciones (<dl>), así se leen como pares nombre y valor.",
