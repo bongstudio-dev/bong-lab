@@ -1,18 +1,22 @@
 // Bolsa 3D en la ficha de producto.
 // Se dibuja encima de la foto de la bolsa con la misma cámara que la foto (ángulo, lente y encuadre),
 // así que cuando el primer cuadro está listo la foto se cambia por la bolsa sin que nada se mueva.
-// Mientras tanto se ve la foto. Se puede girar arrastrando unos grados a cada lado; al soltar vuelve
-// adentro del límite si se pasó. Quieta, se mece despacio unos grados (solo mientras se ve en pantalla y
-// sin movimiento reducido). Al bajar por la página gira hacia el frente, siguiendo el scroll con un poco de
+// Mientras tanto se ve la foto. Se gira entera arrastrando de costado (al soltar sigue girando con el envión y se
+// frena sola); un ícono abajo a la izquierda avisa que se puede girar. Después de REPOSO segundos sin tocarla vuelve
+// sola de frente, por el camino más corto. Quieta de frente, se mece despacio unos grados (solo mientras se ve en
+// pantalla y sin movimiento reducido). Al bajar por la página gira hacia el frente, siguiendo el scroll con un poco de
 // inercia (en el iPhone el scroll llega a saltos mientras cambia la barra del navegador y así no se notan).
 // Fuera de eso, solo se dibuja cuando algo cambia.
 // Terminación: sombra horneada en pliegues, fuelle y base, relieve del film y reflejos de un estudio de fotografía.
 // Son iguales para todos los productos (se bajan una vez por visita). Si llegan después que la malla y la piel, la bolsa
 // aparece igual con un entorno genérico y se suman cuando están.
 //
-// Uso: import { montar } from ".../bolsa-3d/ficha.js"; montar(figura, { glb, piel, sombra, relieve, estudio });
+// Uso: import { montar } from ".../bolsa-3d/ficha.js"; montar(figura, { glb, piel, dorso, sombra, relieve, estudio });
 //   figura: el <figure> que contiene la <img> de la bolsa.
 //   glb: bolsa-horneada.glb (con el UV de la sombra); piel: etiqueta liviana (web/<id>.webp, 1144 x 1920, proporción 2288:3840).
+//   dorso: arte de la cara de atrás (web/dorso-<id>.webp, 768 x 1920, proporción 1536:3840: solo la cara, los fuelles
+//   salen de la piel). Se baja después del primer cuadro, porque la bolsa entra de frente; hasta que llega, el dorso
+//   repite el frente.
 //   sombra: sombra.webp; relieve: relieve.webp; estudio: estudio.hdr (ver fuente/sombra.py, relieve.py y estudio.py).
 
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/+esm";
@@ -26,10 +30,15 @@ export const DRACO = "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/li
 // Cámara calcada de la foto de producto (600 x 457 px): giro 31.96°, cámara a 0.523 m de alto y 1.406 m
 // del eje, distancia focal de 554 px, mira 2.33° hacia abajo, centro óptico corrido (-7.4, -1.2) px.
 const FOTO = { w: 600, h: 457, giro: 31.959, alto: 0.5233, dist: 1.4057, focal: 554.0951, baja: 2.3331, ox: -7.3875, oy: -1.2485 };
-// Cuánto se puede girar a cada lado (grados) y cuánto se estira al pasarse.
-const LIMITE = 30, ELASTICO = 10;
-// Vaivén en reposo: amplitud (grados), un ida y vuelta cada PERIODO segundos, arranca a los ESPERA segundos de soltar.
+// Giro a mano: grados por cada ancho de figura arrastrado; envión al soltar (se frena con esa constante de tiempo, en
+// segundos) y tope de velocidad (grados por segundo).
+const ARRASTRE = 180, ENVION = { frena: 0.45, tope: 720 };
+// Vuelta al reposo: a los REPOSO segundos sin tocarla vuelve de frente; VUELTA es la constante de tiempo del regreso.
+const REPOSO = 4, VUELTA = 0.42;
+// Vaivén en reposo: amplitud (grados), un ida y vuelta cada PERIODO segundos, arranca ESPERA segundos después de volver.
 const VAIVEN = 7, PERIODO = 7, ESPERA = 2.5;
+// Proporción del arte del dorso: el lienzo de la etiqueta mide 2288 de ancho y la cara 1536 (ver etiqueta.js).
+const DORSO_U = 2288 / 1536;
 // Entrada: la bolsa llega más grande y girada, y se asienta en su lugar (escala y giro con la misma curva).
 const ENTRADA = { segundos: 1.6, escala: 1.22, giro: 45 };
 const CENTRO_Y = 0.47; // mitad del alto de la bolsa: la escala de la entrada se hace alrededor de ese punto
@@ -42,7 +51,7 @@ const SCROLL = { recorrido: 400, giro: -25, inercia: 0.14 };
 const TERMINACION = { relieve: 0.15, repetir: [4, 6], sombra: 1.2, estudio: 1.1 };
 const ESPERA_TERMINACION = 150;
 
-export async function montar(figura, { glb, piel, sombra, relieve, estudio }) {
+export async function montar(figura, { glb, piel, dorso, sombra, relieve, estudio }) {
   const foto = figura.querySelector("img");
   if (!foto) return;
 
@@ -91,9 +100,26 @@ export async function montar(figura, { glb, piel, sombra, relieve, estudio }) {
   textura.needsUpdate = true;
   // Material sin barniz: con la terminación se ve como el film de la foto y le cuesta menos al teléfono.
   const etiqueta = new THREE.MeshStandardMaterial({ map: textura, roughness: 0.36 });
+  // El dorso arranca con el arte del frente y lo cambia cuando llega el suyo (ver ponerDorso).
+  const atras = new THREE.MeshStandardMaterial({ map: textura, roughness: 0.36 });
   const tapa = new THREE.MeshStandardMaterial({ color: 0xeceeef, roughness: 0.5 });
   const bolsa = gltf.scene;
-  bolsa.traverse(o => { if (o.isMesh) o.material = o.material.name === "etiqueta" ? etiqueta : tapa; });
+  const MATERIALES = { etiqueta, dorso: atras };
+  bolsa.traverse(o => { if (o.isMesh) o.material = MATERIALES[o.material.name] || tapa; });
+  let texDorso = null, mapaDorso = null;
+  function ponerDorso(bm) {
+    mapaDorso = bm;
+    texDorso = new THREE.Texture(bm);
+    texDorso.colorSpace = THREE.SRGBColorSpace;
+    texDorso.flipY = false;
+    texDorso.anisotropy = textura.anisotropy;
+    // El UV del dorso va de 0 a 1536/2288: se estira para que la imagen de la cara lo llene.
+    texDorso.repeat.set(DORSO_U, 1);
+    texDorso.needsUpdate = true;
+    atras.map = texDorso;
+    atras.needsUpdate = true;
+    pedir();
+  }
   escena.add(bolsa);
 
   // Terminación: sombra en el segundo UV, relieve repetido sobre el de la etiqueta y el estudio como entorno.
@@ -107,7 +133,7 @@ export async function montar(figura, { glb, piel, sombra, relieve, estudio }) {
     const normal = new THREE.Texture(rel);
     normal.flipY = false; normal.wrapS = normal.wrapT = THREE.RepeatWrapping;
     normal.repeat.set(...TERMINACION.repetir); normal.needsUpdate = true;
-    for (const m of [etiqueta, tapa]) {
+    for (const m of [etiqueta, atras, tapa]) {
       m.aoMap = ao; m.aoMapIntensity = TERMINACION.sombra;
       m.normalMap = normal; m.normalScale.setScalar(TERMINACION.relieve);
       m.needsUpdate = true;
@@ -139,8 +165,9 @@ export async function montar(figura, { glb, piel, sombra, relieve, estudio }) {
   }
 
   // ---------- giro ----------
-  let giro = 0, objetivo = 0, arrastre = null, cuadro = 0;
-  // Vaivén: amplitud actual (sube de a poco), fase y desde cuándo está quieta.
+  // giro: lo que giró a mano (radianes, sin límite); vel: envión al soltar (rad/s).
+  let giro = 0, vel = 0, arrastre = null, cuadro = 0;
+  // Vaivén: amplitud actual (sube de a poco), fase y desde cuándo está quieta (de frente o no).
   const quieto = matchMedia("(prefers-reduced-motion: reduce)");
   let amp = 0, fase = 0, antes = 0, quietaDesde = Infinity, enPantalla = true;
   // Entrada: 0 al empezar, 1 al terminar (sin movimiento reducido arranca terminada).
@@ -157,12 +184,9 @@ export async function montar(figura, { glb, piel, sombra, relieve, estudio }) {
     return THREE.MathUtils.degToRad(ENTRADA.giro) * (1 - e);
   }
   const meciendo = () => !quieto.matches && enPantalla && !document.hidden && !arrastre;
-  const lim = THREE.MathUtils.degToRad(LIMITE), ela = THREE.MathUtils.degToRad(ELASTICO);
-  // Pasado el límite el giro se frena: cuanto más se pasa, menos avanza (nunca más de ELASTICO grados).
-  const frenar = (a) => {
-    const fuera = Math.abs(a) - lim;
-    return fuera <= 0 ? a : Math.sign(a) * (lim + ela * (1 - Math.exp(-fuera / ela)));
-  };
+  // Lleva un ángulo a (-π, π]: así la vuelta al reposo toma el camino más corto.
+  const vuelta = (a) => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
+  const tope = THREE.MathUtils.degToRad(ENVION.tope);
   function dibujar(ahora) {
     cuadro = 0;
     const dt = Math.min(0.05, antes ? (ahora - antes) / 1000 : 0);
@@ -179,45 +203,69 @@ export async function montar(figura, { glb, piel, sombra, relieve, estudio }) {
       if (entrada < 1) pedir(); else quietaDesde = ahora;
     }
     if (!arrastre) {
-      const meta = THREE.MathUtils.clamp(objetivo, -lim, lim);
-      objetivo = meta;
-      giro += (meta - giro) * 0.18;
-      if (Math.abs(meta - giro) > 1e-4) pedir(); else giro = meta;
-      // Mientras gira por el scroll el vaivén se apaga de a poco y vuelve a esperar.
+      if (vel) {
+        // Envión: sigue girando y se frena solo; cuando se para empieza a contar el reposo.
+        giro += vel * dt;
+        vel *= Math.exp(-dt / ENVION.frena);
+        if (Math.abs(vel) < 0.05) { vel = 0; quietaDesde = ahora; }
+        pedir();
+      } else if (giro) {
+        // Pasado REPOSO sin tocarla, vuelve de frente.
+        if (ahora - quietaDesde > REPOSO * 1000) {
+          giro = vuelta(giro);
+          giro *= Math.exp(-dt / VUELTA);
+          if (Math.abs(giro) < 1e-3) { giro = 0; quietaDesde = ahora; }
+        }
+        pedir();
+      }
+      // El vaivén es el reposo: solo de frente, quieta y sin girar por el scroll (si gira, se apaga y vuelve a esperar).
       if (girando) quietaDesde = ahora;
-      const mecer = meciendo() && ahora - quietaDesde > ESPERA * 1000;
+      const mecer = meciendo() && !giro && !vel && ahora - quietaDesde > ESPERA * 1000;
       amp = THREE.MathUtils.clamp(amp + (mecer ? dt / 1.5 : -dt / 0.4), 0, 1);
       if (amp > 0) {
         fase += dt * 2 * Math.PI / PERIODO;
-        // El vaivén va de ida y vuelta alrededor de donde quedó, sin pasarse del límite.
         vaiven = amp * THREE.MathUtils.degToRad(VAIVEN) * Math.sin(fase);
-        vaiven = THREE.MathUtils.clamp(giro + vaiven, -lim, lim) - giro;
         pedir();
       } else if (meciendo()) pedir();
     }
-    bolsa.rotation.y = (arrastre ? frenar(objetivo) : giro + vaiven + llegada) + desp;
+    bolsa.rotation.y = giro + vaiven + llegada + desp;
     renderer.render(escena, camara);
   }
   function pedir() { if (!cuadro) cuadro = requestAnimationFrame(dibujar); }
 
+  // Señal de que se puede girar: un ícono chico abajo a la izquierda (el pie de foto va a la derecha).
+  // Se apaga la primera vez que se gira.
+  const senal = document.createElement("span");
+  senal.className = "pr-bolsa3d-giro";
+  senal.setAttribute("aria-hidden", "true");
+  senal.innerHTML = '<svg viewBox="0 0 24 24"><path d="M21 12c0 2.2-4 4-9 4s-9-1.8-9-4 4-4 9-4c1.6 0 3.1.2 4.4.5"/><path d="m14.5 6 2.6 2.4-2.6 2.6"/><path d="M12 16v-9"/></svg>';
+
   lienzo.addEventListener("pointerdown", (e) => {
     if (e.button !== 0 || entrada < 1) return;
-    // Lo que se había mecido pasa a ser el giro, así no salta al agarrarla.
-    objetivo = giro = bolsa.rotation.y - desp; amp = 0; fase = 0;
-    arrastre = { x: e.clientX, desde: objetivo, id: e.pointerId };
-    lienzo.setPointerCapture(e.pointerId);
+    // Lo que se había mecido o girado pasa a ser el giro, así no salta al agarrarla.
+    giro = bolsa.rotation.y - desp; vel = 0; amp = 0; fase = 0;
+    arrastre = { x: e.clientX, desde: giro, id: e.pointerId, t: e.timeStamp, ultimo: giro };
     lienzo.classList.add("pr-bolsa3d--mano");
+    figura.classList.add("pr-ficha-cab__arte--girada");
+    try { lienzo.setPointerCapture(e.pointerId); } catch {}
   });
   lienzo.addEventListener("pointermove", (e) => {
     if (!arrastre || e.pointerId !== arrastre.id) return;
-    // Un ancho de figura de arrastre son unos 90 grados.
-    objetivo = arrastre.desde + (e.clientX - arrastre.x) / figura.clientWidth * Math.PI / 2;
-    giro = frenar(objetivo);
+    giro = arrastre.desde + (e.clientX - arrastre.x) / figura.clientWidth * THREE.MathUtils.degToRad(ARRASTRE);
+    // Velocidad de los últimos movimientos, para el envión al soltar.
+    const dt = (e.timeStamp - arrastre.t) / 1000;
+    if (dt > 0.008) {
+      const v = (giro - arrastre.ultimo) / dt;
+      arrastre.vel = arrastre.vel === undefined ? v : arrastre.vel * 0.4 + v * 0.6;
+      arrastre.t = e.timeStamp; arrastre.ultimo = giro;
+    }
     pedir();
   });
   const soltar = (e) => {
     if (!arrastre || e.pointerId !== arrastre.id) return;
-    objetivo = giro = frenar(objetivo);
+    // Si se quedó quieto antes de soltar, no hay envión.
+    const v = e.timeStamp - arrastre.t > 90 ? 0 : arrastre.vel || 0;
+    vel = quieto.matches ? 0 : THREE.MathUtils.clamp(v, -tope, tope);
     arrastre = null;
     quietaDesde = performance.now();
     lienzo.classList.remove("pr-bolsa3d--mano");
@@ -232,6 +280,7 @@ export async function montar(figura, { glb, piel, sombra, relieve, estudio }) {
 
   // Primer cuadro: se sube todo a la GPU y se dibuja con el lienzo todavía oculto; recién entonces se cambia la foto.
   figura.appendChild(lienzo);
+  figura.appendChild(senal);
   medir();
   renderer.compile(escena, camara);
   cancelAnimationFrame(cuadro); cuadro = 0;
@@ -245,6 +294,8 @@ export async function montar(figura, { glb, piel, sombra, relieve, estudio }) {
   figura.classList.add("pr-ficha-cab__arte--3d");
   performance.mark("bolsa3d-lista");
   pedir();
+  // El dorso se baja ahora: no demora la aparición, y la bolsa entra de frente.
+  if (dorso) imagen(dorso).then(ponerDorso).catch(() => {});
 
   new ResizeObserver(medir).observe(figura);
   addEventListener("scroll", pedir, { passive: true });
@@ -256,6 +307,7 @@ export async function montar(figura, { glb, piel, sombra, relieve, estudio }) {
   addEventListener("pagehide", (e) => {
     if (e.persisted) return;
     renderer.dispose(); textura.dispose(); mapa.close?.();
+    texDorso?.dispose(); mapaDorso?.close?.();
     renderer.forceContextLoss();
   });
 }

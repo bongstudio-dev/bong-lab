@@ -6,7 +6,8 @@ Se corre sin interfaz:
 Arma la malla por código (frente, fuelles, dorso y sellos), con un UV pensado
 para que la etiqueta sea una sola imagen intercambiable (lienzo de
 2288 x 3840 px, ver etiqueta.js):
-    u 0-1536 px     frente (el dorso repite el frente)
+    u 0-1536 px     frente; el dorso usa el mismo tramo del UV pero con su
+                    propio material ("dorso"), así lleva otra imagen sin tocar el frente
     u 1536-2288 px  fuelle (los dos fuelles repiten la misma franja)
 El arte se reparte por largo de superficie, como un film impreso: a lo ancho
 según el largo de arco de cada fila y a lo alto según el largo de las
@@ -180,6 +181,7 @@ def material(nombre, color, rugosidad):
 
 m_etq = material("etiqueta", (1, 1, 1, 1), 0.42)
 m_sello = material("sello", (0.92, 0.93, 0.94, 1), 0.5)
+m_dorso = material("dorso", (1, 1, 1, 1), 0.42)
 
 # ---------- cuerpo ----------
 bm = bmesh.new()
@@ -253,6 +255,8 @@ for j in range(NR - 1):
                     uv_de(j + 1, i1, k, m + 1), uv_de(j + 1, i, k, m))
         for lp, q in zip(cara.loops, esquinas):
             lp[uv].uv = q
+        if k == 2:
+            cara.material_index = 2
 if MEDIR:
     # Proporción de la superficie de cada tramo y lienzo que le corresponde.
     LARGO = [mediana([desde_arriba[0][TRAMOS[k][0] + m] for m in range(TRAMOS[k][1])]) for k in range(4)]
@@ -297,6 +301,7 @@ cuerpo = bpy.data.meshes.new("cuerpo")
 bm.to_mesh(cuerpo); bm.free()
 cuerpo.materials.append(m_etq)
 cuerpo.materials.append(m_sello)
+cuerpo.materials.append(m_dorso)
 for p in cuerpo.polygons:
     p.use_smooth = True
 ob = bpy.data.objects.new("bolsa", cuerpo)
@@ -323,6 +328,7 @@ def sello(z0, z1, a):
             for lado in (0, 1):
                 q = (vs[j][i][lado], vs[j][i + 1][lado], vs[j + 1][i + 1][lado], vs[j + 1][i][lado])
                 f = bm.faces.new(q if lado else q[::-1])
+                f.material_index = lado  # la cara de atrás del sello sigue el dorso
                 # el film impreso sigue dentro del sello: toma la primera fila del arte
                 for lp in f.loops:
                     s = (lp.vert.co.x + a) / (2 * a)
@@ -331,6 +337,7 @@ def sello(z0, z1, a):
     me = bpy.data.meshes.new("sello")
     bm.to_mesh(me); bm.free()
     me.materials.append(m_etq)
+    me.materials.append(m_dorso)
     for p in me.polygons:
         p.use_smooth = True
     return me
