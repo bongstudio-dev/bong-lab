@@ -198,7 +198,10 @@ const pct = (v, total) => ((v / total) * 100).toFixed(2) + "%";
       const n = cercano(e as PointerEvent);
       if (n === null) return;
       abrir(n);
-      // En celular la lista queda abajo del mapa: se lleva el lugar a la vista si no se lo ve.
+      // En celular la página no se mueve: el nombre del lugar aparece en el mapa, las flechas pasan al siguiente y la
+      // lista ya lo pone primero; si la página bajara sola al tocar, el mapa se iría de la pantalla en pleno uso.
+      if (celular.matches) return;
+      // En pantalla grande la lista va al costado: si el lugar abierto quedó fuera de la vista, se lo trae.
       const li = lugares[n], r = li.getBoundingClientRect();
       if (r.top > innerHeight - 80 || r.bottom < 0) li.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
     });
