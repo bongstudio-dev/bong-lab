@@ -109,19 +109,29 @@ const alto = (v) => `calc((100% - var(--pie)) * ${(v / ALTO).toFixed(4)})`;
       const otros = rotulos.filter((o) => o !== r && visible(o)).map((o) => o.getBoundingClientRect());
       const ajenos = centros.filter((c, i) => String(i) !== r.dataset.n).map((c) => c.getBoundingClientRect());
       const botones = flechas.map((f) => f.getBoundingClientRect());
+      // Arriba, abajo o en diagonal, el nombre se puede correr de costado para no salirse del mapa (al costado del
+      // punto no: lo taparía).
+      const probar = (lado: string) => {
+        poner(r, lado); r.style.removeProperty("margin-left");
+        let a = r.getBoundingClientRect();
+        if (lado !== "der" && lado !== "izq") {
+          const dx = a.left < m.left ? m.left - a.left : a.right > m.right ? Math.max(m.left - a.left, m.right - a.right) : 0;
+          if (dx) { r.style.marginLeft = dx + "px"; a = r.getBoundingClientRect(); }
+        }
+        return a;
+      };
       let mejor = orden[0], menos = Infinity;
       for (const lado of orden) {
-        poner(r, lado);
-        const a = r.getBoundingClientRect();
-        // Pisar el otro nombre es lo peor; después, tapar una flecha o un punto ajeno, o quedar pegado a él (se leería
-        // como su nombre); después, salirse del mapa.
-        const n = otros.filter((o) => choca(a, o, 4)).length * 100 + botones.filter((o) => choca(a, o, 2)).length * 10
-          + ajenos.reduce((t, o) => t + Math.max(0, 12 - distancia(a, o)) * 10 / 12, 0)
-          + (a.left < m.left || a.right > m.right ? 1 : 0);
+        const a = probar(lado);
+        // Salirse del mapa es lo peor (se corta o pasa por debajo de las flechas); después, pisar el otro nombre;
+        // después, tapar una flecha; después, tapar un punto ajeno o quedar pegado a él (se leería como su nombre).
+        const n = (a.left < m.left - 1 || a.right > m.right + 1 ? 1000 : 0) + otros.filter((o) => choca(a, o, 4)).length * 100
+          + botones.filter((o) => choca(a, o, 2)).length * 50
+          + ajenos.reduce((t, o) => t + Math.max(0, 12 - distancia(a, o)) * 10 / 12, 0);
         if (n < menos) { menos = n; mejor = lado; }
         if (!n) break;
       }
-      poner(r, mejor);
+      probar(mejor);
     };
     // Primero el del lugar abierto (no se corre por un hover) y después el señalado.
     const acomodar = () => rotulos.filter(visible).sort((a, b) => +b.classList.contains("pq-mapa--activo") - +a.classList.contains("pq-mapa--activo")).forEach(ubicar);
