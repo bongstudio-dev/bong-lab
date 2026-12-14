@@ -13,7 +13,7 @@ import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 
 const RAIZ = path.resolve(fileURLToPath(new URL("../../", import.meta.url)));
-const ENTRADAS = ["index.html", "favicon.svg", "profertil"];
+const ENTRADAS = ["index.html", "favicon.svg", "profertil", "bong"];
 // Fuentes (plantillas de datos, scripts de preparación) y archivos de trabajo: no se publican.
 const FUERA = (nombre) => nombre === "fuente" || nombre === ".DS_Store" || nombre.endsWith(".py") || nombre === "node_modules";
 
