@@ -155,7 +155,9 @@
   var vista = "lista";
   try { vista = localStorage.getItem("documentos-vista") || "lista"; } catch (e) {}
   vista = new URLSearchParams(location.search).get("vista") || vista;   // ?vista=mini abre en esa vista (comparaciones)
-  if (["compacta", "lista", "mini"].indexOf(vista) === -1) vista = "lista";
+  // Solo las vistas que la página ofrece (Finanzas no tiene miniaturas): una vista guardada en otra lista que acá no está vuelve a la lista.
+  var VISTAS = [].map.call(document.querySelectorAll(".pf-selector.pf-vista [data-vista]"), function (b) { return b.dataset.vista; });
+  if (VISTAS.indexOf(vista) === -1) vista = "lista";
   var sinEntrada = false;
   /* Al cambiar de sección la lista es otra: las filas de la primera tanda entran una detrás de otra (pf-entra-sec, con su orden en
      --i). Al filtrar o al bajar se mantiene el fundido quieto de siempre. */
