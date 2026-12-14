@@ -20,6 +20,8 @@ const conLugar = new Set(lugares.map((x) => x.prov));
 // El nombre va a la derecha del punto, salvo cerca del borde derecho o si a la derecha hay otro punto pegado (lo taparía).
 const izq = (x) => x.x > ANCHO * .62 || lugares.some((o) => o !== x && o.x > x.x && o.x - x.x < 80 && Math.abs(o.y - x.y) < 30);
 const pct = (v, total) => ((v / total) * 100).toFixed(2) + "%";
+// El alto va como fracción del dibujo, no de la caja: la caja suma abajo el lugar de las flechas (ver mapa.css, --pie).
+const alto = (v) => `calc((100% - var(--pie)) * ${(v / ALTO).toFixed(4)})`;
 ---
 <Seccion clase="pq-mapa" titulo={b.titulo} id={b.id}>
   <div class="pq-mapa__mapa" data-ancho={ANCHO} data-alto={ALTO}>
@@ -40,7 +42,7 @@ const pct = (v, total) => ((v / total) * 100).toFixed(2) + "%";
     </svg>
     {/* El nombre del lugar marcado, al lado de su punto. En HTML y no en el SVG: así usa la letra y el tamaño del sistema. */}
     {lugares.map((x) => (
-      <span class={"pq-mapa__rotulo" + (izq(x) ? " pq-mapa__rotulo--izq" : "")} data-n={x.n} style={`left: ${pct(x.x, ANCHO)}; top: ${pct(x.y, ALTO)}`} aria-hidden="true">{x.t}</span>
+      <span class={"pq-mapa__rotulo" + (izq(x) ? " pq-mapa__rotulo--izq" : "")} data-n={x.n} style={`left: ${pct(x.x, ANCHO)}; top: ${alto(x.y)}`} aria-hidden="true">{x.t}</span>
     ))}
     {/* Celular: pasar de un lugar al otro sin bajar a la lista. El lugar marcado queda primero en la lista y los demás
         siguen debajo en el mismo orden, como una vuelta (ver el script). */}
@@ -89,8 +91,55 @@ const pct = (v, total) => ((v / total) * 100).toFixed(2) + "%";
     const svg = sec.querySelector<SVGSVGElement>(".pq-mapa__svg")!;
     const prov = (n: number) => sec.querySelector<HTMLElement>(`.pq-mapa__lugar[data-n="${n}"]`)?.dataset.prov;
 
+    // Dónde va cada nombre: a su costado de siempre, al otro, abajo, arriba o en diagonal; el primero donde no pisa otro
+    // punto, una flecha, el otro nombre a la vista ni se sale del mapa. Se decide al aparecer y no se mueve mientras se
+    // ve: con mouse, el nombre del lugar que se señala esquiva al del lugar abierto.
+    const flechas = [...sec.querySelectorAll<HTMLElement>(".pq-mapa__paso")];
+    const centros = puntos.map((p) => p.querySelector<SVGCircleElement>(".pq-mapa__centro")!);
+    const choca = (a: DOMRect, c: DOMRect, m = 0) => a.right + m > c.left && a.left - m < c.right && a.bottom + m > c.top && a.top - m < c.bottom;
+    // Cuánto aire hay entre dos cajas (0 si se tocan).
+    const distancia = (a: DOMRect, c: DOMRect) => Math.hypot(Math.max(0, c.left - a.right, a.left - c.right), Math.max(0, c.top - a.bottom, a.top - c.bottom));
+    const visible = (r: HTMLElement) => r.classList.contains("pq-mapa--activo") || r.classList.contains("pq-mapa--encima");
+    const LADOS = ["der", "izq", "abajo", "arriba", "der-arriba", "der-abajo", "izq-arriba", "izq-abajo"];
+    const poner = (r: HTMLElement, lado: string) => LADOS.forEach((l) => l !== "der" && r.classList.toggle("pq-mapa__rotulo--" + l, l === lado));
+    const ubicar = (r: HTMLElement) => {
+      const propio = r.dataset.lado ??= r.classList.contains("pq-mapa__rotulo--izq") ? "izq" : "der";
+      const orden = [propio, ...LADOS.filter((l) => l !== propio)];
+      const m = mapa.getBoundingClientRect();
+      const otros = rotulos.filter((o) => o !== r && visible(o)).map((o) => o.getBoundingClientRect());
+      const ajenos = centros.filter((c, i) => String(i) !== r.dataset.n).map((c) => c.getBoundingClientRect());
+      const botones = flechas.map((f) => f.getBoundingClientRect());
+      // Arriba, abajo o en diagonal, el nombre se puede correr de costado para no salirse del mapa (al costado del
+      // punto no: lo taparía).
+      const probar = (lado: string) => {
+        poner(r, lado); r.style.removeProperty("margin-left");
+        let a = r.getBoundingClientRect();
+        if (lado !== "der" && lado !== "izq") {
+          const dx = a.left < m.left ? m.left - a.left : a.right > m.right ? Math.max(m.left - a.left, m.right - a.right) : 0;
+          if (dx) { r.style.marginLeft = dx + "px"; a = r.getBoundingClientRect(); }
+        }
+        return a;
+      };
+      let mejor = orden[0], menos = Infinity;
+      for (const lado of orden) {
+        const a = probar(lado);
+        // Salirse del mapa es lo peor (se corta o pasa por debajo de las flechas); después, pisar el otro nombre;
+        // después, tapar una flecha; después, tapar un punto ajeno o quedar pegado a él (se leería como su nombre).
+        const n = (a.left < m.left - 1 || a.right > m.right + 1 ? 1000 : 0) + otros.filter((o) => choca(a, o, 4)).length * 100
+          + botones.filter((o) => choca(a, o, 2)).length * 50
+          + ajenos.reduce((t, o) => t + Math.max(0, 12 - distancia(a, o)) * 10 / 12, 0);
+        if (n < menos) { menos = n; mejor = lado; }
+        if (!n) break;
+      }
+      probar(mejor);
+    };
+    // Primero el del lugar abierto (no se corre por un hover) y después el señalado.
+    const acomodar = () => rotulos.filter(visible).sort((a, b) => +b.classList.contains("pq-mapa--activo") - +a.classList.contains("pq-mapa--activo")).forEach(ubicar);
+
     const marcar = (clase: string, n: number | null) => {
+      const antes = rotulos.map(visible);
       [...puntos, ...rotulos].forEach((el) => el.classList.toggle(clase, el.dataset.n === String(n)));
+      rotulos.forEach((r, i) => { if (!antes[i] && visible(r)) ubicar(r); });
       const p = n === null ? null : prov(n);
       provs.forEach((el) => el.classList.toggle(clase, el.dataset.prov === p));
     };
@@ -146,19 +195,7 @@ const pct = (v, total) => ((v / total) * 100).toFixed(2) + "%";
     abrir(primero, false);
     celular.addEventListener("change", () => (celular.matches ? ordenar(primero) : desordenar()));
 
-    // Que ningún nombre quede debajo de una flecha: si al costado del punto choca, se prueba abajo y después arriba.
-    const flechas = [...sec.querySelectorAll<HTMLElement>(".pq-mapa__paso")];
-    const choca = (el: HTMLElement) => {
-      const a = el.getBoundingClientRect();
-      return flechas.some((f) => { const c = f.getBoundingClientRect(); return a.right > c.left && a.left < c.right && a.bottom > c.top && a.top < c.bottom; });
-    };
-    const acomodar = () => rotulos.forEach((r) => {
-      r.classList.remove("pq-mapa__rotulo--abajo", "pq-mapa__rotulo--arriba");
-      if (!choca(r)) return;
-      r.classList.add("pq-mapa__rotulo--abajo");
-      if (choca(r)) r.classList.replace("pq-mapa__rotulo--abajo", "pq-mapa__rotulo--arriba");
-    });
-    acomodar();
+    // Al cambiar el tamaño, los nombres a la vista se vuelven a ubicar.
     new ResizeObserver(acomodar).observe(mapa);
 
     // Las flechas a los costados del mapa: el lugar anterior o el siguiente en la vuelta.
@@ -198,7 +235,10 @@ const pct = (v, total) => ((v / total) * 100).toFixed(2) + "%";
       const n = cercano(e as PointerEvent);
       if (n === null) return;
       abrir(n);
-      // En celular la lista queda abajo del mapa: se lleva el lugar a la vista si no se lo ve.
+      // En celular la página no se mueve: el nombre del lugar aparece en el mapa, las flechas pasan al siguiente y la
+      // lista ya lo pone primero; si la página bajara sola al tocar, el mapa se iría de la pantalla en pleno uso.
+      if (celular.matches) return;
+      // En pantalla grande la lista va al costado: si el lugar abierto quedó fuera de la vista, se lo trae.
       const li = lugares[n], r = li.getBoundingClientRect();
       if (r.top > innerHeight - 80 || r.bottom < 0) li.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
     });
