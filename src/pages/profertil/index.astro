@@ -1,13 +1,15 @@
 ---
 // Inicio provisorio de /profertil/: el cartel de "Work in progress" y abajo, en una fila, los enlaces a
-// las portadas y a las páginas que ya tienen prototipo. Sin barra ni pie. La fila se arma sola: las secciones y sus páginas salen de componentes/menu-sitio.js (las que tienen r) y las
+// las portadas y a las páginas que ya tienen prototipo. Con la barra del sitio arriba y sin pie. La fila se arma sola: las secciones y sus páginas salen de componentes/menu-sitio.js (las que tienen r) y las
 // portadas, de lib/portadas-eje. Lo que no está en el menú (fichas y notas de ejemplo, herramientas) se suma acá.
 import Pagina from "../../componentes/Pagina.astro";
 import Cabeza from "../../componentes/Cabeza.astro";
 import Simbolos from "../../componentes/Simbolos.astro";
+import Barra from "../../componentes/Barra.astro";
 import { MENU } from "../../lib/sistema.mjs";
 import { PORTADAS } from "../../lib/portadas-eje/contenido.mjs";
 import { leerAvance, leerProyecto } from "../../lib/avance.mjs";
+import { leerSinPublicar } from "../../lib/sin-publicar.mjs";
 import { sitio } from "../../lib/productos";
 import CSS from "../../paginas/inicio/inicio.css?raw";
 import JS from "../../paginas/inicio/avance.js?raw";
@@ -48,17 +50,33 @@ const FONDO = { modo: "patron", color: "amarillo", forma: "trigo", disposicion: 
   cursor: false, clic: false };
 // La barra de progreso: un bloque por etapa, con los datos del mapa de arquitectura.
 const av = await leerAvance();
+// Las páginas del sistema base que están en este armado y el Lab publicado todavía no tiene salen de su etapa del mapa (casi
+// siempre "Sin empezar") y van a la suya, "En diseño, sin publicar". Una que el mapa no tiene se suma a la cuenta.
+const sinPublicar = await leerSinPublicar();
+if (av && sinPublicar?.length) {
+  const sin = (n: string) => n.replace(/ \(.+\)$/, ""), rutas = new Map(sinPublicar.map((p) => [p.n, p.ruta]));
+  av.sinpub = [];
+  for (const id of ["listo", "ajuste", "diseno", "sin"]) av[id] = av[id].filter((x: any) => {
+    const ruta = rutas.get(sin(x.n));
+    if (!ruta) return true;
+    av.sinpub.push({ ...x, ruta }); rutas.delete(sin(x.n));
+    return false;
+  });
+  for (const [n, ruta] of rutas) { av.sinpub.push({ n, urls: [], ruta }); av.total++; }
+}
 const proyecto = await leerProyecto(), pctProyecto = Math.round(proyecto.hechos / proyecto.total * 100);
 const ETAPAS = av ? [
   { id: "listo", nombre: "Prototipo listo", n: av.listo }, { id: "ajuste", nombre: "Ajuste fino", n: av.ajuste },
-  { id: "diseno", nombre: "En diseño", n: av.diseno }, { id: "sin", nombre: "Sin empezar", n: av.sin },
+  { id: "diseno", nombre: "En diseño", n: av.diseno }, { id: "sinpub", nombre: "En diseño, sin publicar", n: av.sinpub ?? [] },
+  { id: "sin", nombre: "Sin empezar", n: av.sin },
 ].filter((e) => e.n.length) : [];
 // A dónde lleva cada nombre: su prototipo (por el menú o por la dirección anotada en el mapa) o, si todavía no empezó, la página del
 // sitio actual, en otra pestaña. Sin ninguna de las dos queda como texto.
 const LAB = "https://bongstudio-dev.github.io/bong-lab/profertil/";
 const DESTINOS: Record<string, string> = { "Galería con filtros": sitio("sala-de-prensa/#fotos") };
 for (const x of hojas(arbol)) if (x.url) DESTINOS[x.n] ??= x.url;
-const destino = (x: { n: string; urls: string[] }, sin: boolean) => {
+const destino = (x: { n: string; urls: string[]; ruta?: string }, sin: boolean) => {
+  if (x.ruta) return sitio(x.ruta);   // sin publicar: la página de este armado
   if (sin) return x.urls.find((u) => u.startsWith("https://www.profertil.com.ar/"));
   const lab = x.urls.find((u) => u.startsWith(LAB)), ruta = lab?.slice(LAB.length);
   if (ruta && FUERA.has(ruta.split("#")[0])) return undefined;
@@ -67,14 +85,18 @@ const destino = (x: { n: string; urls: string[] }, sin: boolean) => {
 // Los rellenos se apilan desde el mismo borde: el más largo atrás, lo terminado adelante.
 let suma = 0;
 const RELLENOS = ETAPAS.filter((e) => e.id !== "sin").map((e) => ({ id: e.id, hasta: ((suma += e.n.length) / av.total * 100).toFixed(2) })).reverse();
-const html = arbol.map((s) => "<li>" + (s.url ? link(s, "in-fila__eje") : `<p class="in-fila__eje">${esc(s.n)}</p>`)
-  + (s.h.length ? "<ul>" + hojas(s.h).map((x) => `<li>${link(x)}</li>`).join("") + "</ul>" : "") + "</li>").join("\n");
+// En la fila, las páginas sin publicar llevan su marca: un punto rayado como su tramo de la barra, con el nombre del estado.
+const SINPUB = new Set((sinPublicar ?? []).map((p) => sitio(p.ruta)));
+const marca = (x: Nodo) => SINPUB.has(x.url) ? `<span class="in-fila__sinpub" title="En diseño, sin publicar"><span>En diseño, sin publicar</span></span>` : "";
+const html = arbol.map((s) => "<li>" + (s.url ? link(s, "in-fila__eje") + marca(s) : `<p class="in-fila__eje">${esc(s.n)}</p>`)
+  + (s.h.length ? "<ul>" + hojas(s.h).map((x) => `<li>${link(x)}${marca(x)}</li>`).join("") + "</ul>" : "") + "</li>").join("\n");
 ---
 <Pagina firma={{ nombre: "PROFERTIL · INICIO", que: "Inicio provisorio: los enlaces a las páginas que ya tienen prototipo.", contexto: "Prototipo de la web de Profertil." }} transicion="biblioteca" css={CSS} pie={false}>
   <Cabeza slot="head" titulo="Work in progress · Profertil" descripcion="Las portadas y las páginas de la web de Profertil que ya tienen prototipo." raiz="./" temaColor="#EABA2C" alcance={{ seccion: "", nombre: "Inicio", previa: true }}>
     <meta name="robots" content="noindex" />
   </Cabeza>
   <Simbolos />
+  <Barra busca={{ etiqueta: "Buscar en el sitio", placeholder: "Buscá: urea, becas, balances…" }} />
   <main class="in">
     <div class="in__arriba">
     <canvas class="in__fondo" aria-hidden="true"></canvas>
@@ -98,13 +120,13 @@ const html = arbol.map((s) => "<li>" + (s.url ? link(s, "in-fila__eje") : `<p cl
               })}</ul>
               <div class="in-av__acciones">
                 <span class="in-av__ayuda">Hacé clic para dejarla abierta</span>
-                <span class="in-av__nota">{e.id === "sin" ? "Abren la página del sitio actual" : "Elegí una página"}</span>
+                <span class="in-av__nota">{e.id === "sin" ? "Abren la página del sitio actual" : e.id === "sinpub" ? "Abren la versión local" : "Elegí una página"}</span>
                 <button class="in-av__cerrar" type="button">Cerrar<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
               </div>
             </div>
           </div>)}
         </div>
-        <p class="in-av__pie"><span>{av.listo.length} de {av.total} prototipos listos</span><span>{av.ajuste.length + av.diseno.length} en camino</span></p>
+        <p class="in-av__pie"><span>{av.listo.length} de {av.total} prototipos listos</span><span>{av.ajuste.length + av.diseno.length + (av.sinpub?.length ?? 0)} en camino</span></p>
         <div class="in-av__proyecto">
           <span>Avance del proyecto</span>
           <i aria-hidden="true"><i style={`width:${pctProyecto}%`}></i></i>

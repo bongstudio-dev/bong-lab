@@ -1,10 +1,10 @@
 /* Inicio provisorio: arriba, el cartel centrado sobre el patrón de trigos, naranja sobre amarillo; el 30% de abajo, en azul, con los enlaces en una fila. */
 body { background: var(--amarillo); }
-.in { --monta: 88px; min-height: 100svh; display: grid; grid-template-rows: 1fr minmax(30svh, auto); }
-.in__arriba { position: relative; display: grid; }
+.in { --monta: 88px; --alto-barra: calc(76px + env(safe-area-inset-top, 0px)); min-height: 100svh; display: grid; grid-template-rows: 1fr minmax(30svh, auto); }
+.in__arriba { position: relative; display: grid; padding-top: var(--alto-barra); }   /* el cartel arranca debajo de la barra del sitio */
 .in__fondo { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 .in__cartel { position: relative; display: grid; place-items: center; margin: 0; padding: 28px 16px calc(var(--monta) + 28px); }
-.in__cartel img { display: block; width: clamp(260px, (100svh - max(30svh, 308px) - var(--monta) - 56px) * 1.319, 520px); height: auto; border-radius: 16px; }
+.in__cartel img { display: block; width: clamp(260px, (100svh - max(30svh, 308px) - var(--alto-barra) - var(--monta) - 56px) * 1.319, 520px); height: auto; border-radius: 16px; }
 .in__abajo { box-sizing: border-box; display: grid; align-content: space-between; gap: 30px; padding: 0 32px max(32px, env(safe-area-inset-bottom)); background: var(--azul); }
 
 /* Avance: una tarjeta montada entre el amarillo y el azul, con una sola barra que se llena. Lo terminado va en azul pleno
@@ -32,13 +32,16 @@ body { background: var(--amarillo); }
 .in-av__lleno--listo { --c: var(--azul); }
 .in-av__lleno--ajuste { --c: color-mix(in srgb, var(--azul) 45%, var(--tiza)); }
 .in-av__lleno--diseno { --c: color-mix(in srgb, var(--azul) 20%, var(--tiza)); }
+/* En diseño, sin publicar: el azul de "En diseño", rayado, porque está hecho pero todavía no salió. */
+.in-av__lleno--sinpub { --c: color-mix(in srgb, var(--azul) 20%, var(--tiza)); background: repeating-linear-gradient(-45deg, var(--c) 0 5px, color-mix(in srgb, var(--azul) 7%, var(--tiza)) 5px 10px); }
 @keyframes in-av-llena { from { clip-path: inset(0 100% 0 0 round 99px); } to { clip-path: inset(0 0 0 0 round 99px); } }
 .in-av__etapa { position: relative; flex: var(--n) 1 0; }
 .in-av__tramo { position: absolute; inset: -10px 0; width: 100%; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
 .in-av__tramo:focus-visible { border-radius: 99px; outline: 2px solid var(--azul); outline-offset: -2px; }
 .in-av__barra:has(.in-av--listo.es-abierta) .in-av__lleno--listo,
 .in-av__barra:has(.in-av--ajuste.es-abierta) .in-av__lleno--ajuste,
-.in-av__barra:has(.in-av--diseno.es-abierta) .in-av__lleno--diseno { background: var(--amarillo); }
+.in-av__barra:has(.in-av--diseno.es-abierta) .in-av__lleno--diseno,
+.in-av__barra:has(.in-av--sinpub.es-abierta) .in-av__lleno--sinpub { background: var(--amarillo); }
 .in-av__barra:has(.in-av--sin.es-abierta)::before { background: color-mix(in srgb, var(--ink) 18%, var(--tiza)); }
 
 .in-av__panel { position: absolute; left: 0; bottom: calc(100% + 88px); z-index: 1; box-sizing: border-box; width: max-content; min-width: 190px; max-width: min(460px, 100vw - 64px); padding: 16px 18px; border-radius: 18px;
@@ -73,13 +76,21 @@ body { background: var(--amarillo); }
 .in-fila a { color: color-mix(in srgb, var(--tiza) 78%, var(--azul)); font-size: 13px; line-height: 1.2; }
 .in-fila .in-fila__eje { color: var(--tiza); font: 600 15px/1.2 var(--f-display); letter-spacing: -0.01em; }
 .in-fila a:focus-visible { outline-color: var(--tiza); }
+/* Páginas en diseño que el Lab todavía no publicó: un punto rayado como su tramo de la barra, pegado al nombre. El nombre del
+   estado queda para los lectores de pantalla y como tooltip. */
+.in-fila li:has(> .in-fila__sinpub) { display: flex; align-items: center; column-gap: 6px; }
+.in-fila li:has(> .in-fila__sinpub):has(> ul) { flex-wrap: wrap; }
+.in-fila > li:has(> .in-fila__sinpub) { align-self: flex-start; }
+.in-fila li:has(> .in-fila__sinpub) > ul { flex-basis: 100%; }
+.in-fila__sinpub { flex: none; width: 8px; height: 8px; border-radius: 50%; background: repeating-linear-gradient(-45deg, var(--tiza) 0 1.5px, color-mix(in srgb, var(--tiza) 30%, var(--azul)) 1.5px 3px); }
+.in-fila__sinpub span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (hover: hover) and (pointer: fine) { .in-fila a:hover { color: var(--tiza); text-decoration: underline; text-underline-offset: 3px; } }
 
 /* Sin lugar para una sola fila, los enlaces van en columnas y la franja azul crece lo que haga falta. */
 @media (max-width: 1159px) { .in-fila { display: grid; grid-template-columns: repeat(5, auto); } }
 @media (max-width: 760px) { .in-fila { grid-template-columns: repeat(3, auto); } }
 @media (max-width: 620px) {
-  .in { --monta: 48px; }
+  .in { --monta: 48px; --alto-barra: calc(66px + env(safe-area-inset-top, 0px)); }
   .in__abajo { padding-inline: 16px; }
   .in-av { padding: 20px; }
   .in-av__cifra { font-size: 44px; }
