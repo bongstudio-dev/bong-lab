@@ -18,7 +18,7 @@ const esFoto = imagen?.endsWith(".jpg");
 const bolsa = bolsa3d(producto);
 const THREE_CDN = "https://cdn.jsdelivr.net/npm/three@0.170.0/";
 const bolsa3dArchivos = bolsa && {
-  modulo: sitio("bolsa-3d/ficha.js"), glb: sitio("bolsa-3d/bolsa-horneada.glb"), piel: sitio("bolsa-3d/web/" + bolsa + ".webp"),
+  modulo: sitio("bolsa-3d/ficha.js"), glb: sitio("bolsa-3d/bolsa-horneada.glb"), piel: sitio("bolsa-3d/web/" + bolsa + ".webp"), dorso: sitio("bolsa-3d/web/dorso-" + bolsa + ".webp"),
   sombra: sitio("bolsa-3d/sombra.webp"), relieve: sitio("bolsa-3d/relieve.webp"), estudio: sitio("bolsa-3d/estudio.hdr"),
 };
 const biblioteca = [...MSDS, ...BIB];

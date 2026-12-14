@@ -186,6 +186,16 @@ textura.anisotropy = renderer.capabilities.getMaxAnisotropy();
 const etiqueta = new THREE.MeshPhysicalMaterial({
   map: textura, roughness: 0.42, clearcoat: 0.45, clearcoatRoughness: 0.28,
 });
+// El dorso lleva su propia imagen, del ancho de la cara (dorsos/<id>.webp, 1536 x 3840): su UV va de 0 a 1536/2288 del
+// lienzo de la etiqueta, por eso se estira a lo ancho. Si un producto no tiene dorso, repite el frente.
+const baseDorso = Object.assign(document.createElement("canvas"), { width: FRENTE, height: ALTO });
+const texDorso = new THREE.CanvasTexture(baseDorso);
+texDorso.colorSpace = THREE.SRGBColorSpace;
+texDorso.flipY = false;
+texDorso.anisotropy = textura.anisotropy;
+texDorso.repeat.set(ANCHO / FRENTE, 1);
+const dorso = etiqueta.clone();
+dorso.map = texDorso;
 const sello = new THREE.MeshPhysicalMaterial({ color: 0xeceeef, roughness: 0.5, clearcoat: 0.3, clearcoatRoughness: 0.35 });
 
 const draco = new DRACOLoader().setDecoderPath("https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/");
@@ -193,7 +203,7 @@ new GLTFLoader().setDRACOLoader(draco).load("bolsa.glb", (gltf) => {
   gltf.scene.traverse((o) => {
     if (!o.isMesh) return;
     o.castShadow = true;
-    o.material = o.material.name === "etiqueta" ? etiqueta : sello;
+    o.material = { etiqueta, dorso }[o.material.name] || sello;
   });
   escena.add(gltf.scene);
   elegir(PRODUCTOS.find(p => p.id === url.get("p")) || PRODUCTOS[0]);
@@ -218,6 +228,14 @@ async function elegir(p) {
     if (n !== pedido) return;
     c.getContext("2d").drawImage(img, 0, 0, ANCHO, ALTO);
   }
+  const atras = new Image();
+  atras.src = `dorsos/${p.id}.webp`;
+  const hayDorso = p.id !== "grilla" && await atras.decode().then(() => true, () => false);
+  if (n !== pedido) return;
+  const cd = baseDorso.getContext("2d");
+  if (hayDorso) cd.drawImage(atras, 0, 0, FRENTE, ALTO);
+  else cd.drawImage(c, 0, 0, FRENTE, ALTO, 0, 0, FRENTE, ALTO);
+  texDorso.needsUpdate = true;
   fondo.drawImage(c, 0, 0);
   textura.needsUpdate = true;
   lienzo.width = c.width; lienzo.height = c.height;

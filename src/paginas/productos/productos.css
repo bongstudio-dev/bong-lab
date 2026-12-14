@@ -150,6 +150,16 @@ html { scrollbar-gutter: stable; scroll-padding-block: 96px 96px; }
 .pr-ficha-cab__arte--3d .pr-bolsa3d { animation: pr-bolsa-entra .35s ease-out both; }
 @keyframes pr-bolsa-entra { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .pr-ficha-cab__arte--3d .pr-bolsa3d { animation: none; } }
+/* Señal de que la bolsa gira: un ícono chico abajo a la izquierda, frente al pie de foto. Aparece cuando la bolsa
+   terminó de entrar, se aviva con el cursor encima y se va la primera vez que se gira. No frena el arrastre. */
+.pr-bolsa3d-giro { position: absolute; z-index: 1; left: 16px; bottom: 12px; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; color: var(--ink-2); background: color-mix(in srgb, var(--card) 70%, transparent); pointer-events: none; opacity: 0; transition: opacity .4s ease, transform .4s cubic-bezier(.2, .8, .2, 1); }
+.pr-bolsa3d-giro svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.pr-ficha-cab__arte--3d .pr-bolsa3d-giro { opacity: .7; transition-delay: 1.4s; }
+@media (hover: hover) and (pointer: fine) {
+  .pr-ficha-cab__arte--3d:hover .pr-bolsa3d-giro { opacity: 1; transform: rotate(-12deg); transition-delay: 0s; }
+}
+.pr-ficha-cab__arte--girada .pr-bolsa3d-giro, .pr-ficha-cab__arte--girada:hover .pr-bolsa3d-giro { opacity: 0; transform: none; transition-delay: 0s; }
+@media (max-width: 640px) { .pr-bolsa3d-giro { left: 12px; bottom: 8px; } }
 @media (min-width: 860px) {
   .pr-ficha-cab { grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 40px; align-items: center; }
   .pf-bh:has(.pr-ficha-cab) { padding: 12px 12px 12px 40px; }
