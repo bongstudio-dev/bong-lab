@@ -2,7 +2,7 @@
 // Proveedores: Quiero ser proveedor, Licitaciones Ariba y Legajo impositivo en una sola página con la plantilla de la Biblioteca.
 // Las tres secciones son solapas (la pieza "solapas" de base.css, la de Finanzas y Sala de prensa) y cambian el contenido sin
 // cambiar de página. Las dos primeras son de tarjetas (PAG.secciones[].tarjetas): el alta, los PDF y los portales como accesos.
-// El Legajo es una lista de documentos con sus filtros, como su página. Los PDF abren en la página del documento de la Biblioteca.
+// El Legajo es una lista de documentos con sus filtros (vistas compacta y lista, sin miniaturas), y es la única página del legajo. Los PDF abren en la página del documento de la Biblioteca.
 import Lista from "../../../componentes/Lista.astro";
 import { PROVEEDORES, LEGAJO, LEGAJO_GRUPOS, LEGAJO_ZIP } from "../../../lib/datos.mjs";
 // Íconos de la librería Profertil (Hugeicons) que dicen qué hace cada tarjeta; las variantes de tarjeta con ícono los usan.
@@ -72,5 +72,6 @@ const CSS = `
   pag={{ base: "../biblioteca/", titulo: "Proveedores Profertil", secciones: SECCIONES,
     campo: { color: "amarillo", forma: "industria", tema: ["industria", "capas"] } }}
   acciones={[{ href: "mailto:compras@profertil.com.ar", texto: "compras@profertil.com.ar", icono: "mail" }]}
+  vistas={["compacta", "lista"]}
   css={CSS}
 />

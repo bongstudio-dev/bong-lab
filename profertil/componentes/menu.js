@@ -115,7 +115,7 @@
     // de LISTAS (el grupo del índice y su dirección desde /profertil/, las mismas de buscador/indice.json). En las
     // páginas de eje, las notas, el visor y el resto, el campo busca directo en todo el sitio.
     var LISTAS = { documentos: "biblioteca/", productos: "productos/", hojas: "hojas-de-seguridad/", inversores: "inversores/",
-      legajo: "legajo-impositivo/", proveedores: "proveedores/", prensa: "sala-de-prensa/", notas: "novedades/" };
+      legajo: "proveedores/", proveedores: "proveedores/", prensa: "sala-de-prensa/", notas: "novedades/" };
     function lugar() {
       var sc = document.querySelector('script[src*="buscador/alcance.js"]'), d = sc ? sc.dataset : {}, pa = window.PF_ALCANCE || {};
       var id = "seccion" in pa ? pa.seccion || "" : d.seccion || "", nombre = pa.nombre || d.nombre || "";

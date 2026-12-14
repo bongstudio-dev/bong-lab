@@ -54,7 +54,7 @@ npm run build
     del archivo a veces dice otra cosa.
   - Los que el sitio también publica como página propia conservan el id de `docs-inversores.json` (el visor usa esta
     versión). Arriba, el contacto de Finanzas.
-- **Legajo impositivo** (`../../legajo-impositivo/`): el legajo completo y las constancias nacionales y provinciales
+- **Legajo impositivo** (solapa de `../../proveedores/#legajo-impositivo`): el legajo completo y las constancias nacionales y provinciales
   (`docs-legajo.json`, 33). Filtros Alcance y Provincia (sin "Sin clasificar": `sin: false` en el grupo, porque
   Provincia no aplica a las nacionales); orden como el legajo: el completo, las nacionales como en el sitio y las
   provinciales por provincia, el vencimiento más lejano primero. La fila muestra el vencimiento (`y` = "Vence

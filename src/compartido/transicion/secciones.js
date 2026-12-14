@@ -11,7 +11,7 @@
   var EJES = /^(?:__EJES__)$/;
   var CULTIVOS = /^(?:__CULTIVOS__)$/;
   // Las listas que abren sus documentos en la página de documento de la Biblioteca: ir y volver también es adentro.
-  var CON_DOCUMENTOS = /^(?:hojas-de-seguridad|inversores|legajo-impositivo|proveedores|sala-de-prensa|productos)$/;
+  var CON_DOCUMENTOS = /^(?:hojas-de-seguridad|inversores|proveedores|sala-de-prensa|productos)$/;
   function lugar(url) {
     var u; try { u = new URL(url, location.href); } catch (e) { return null; }
     var m = u.origin === location.origin && /\/profertil\/(.+)$/.exec(u.pathname);

@@ -57,7 +57,7 @@
       { id: "proveedores", nombre: "Proveedores", bajada: "Cómo registrarte, la documentación y los accesos para trabajar con nosotros.", breve: "Registro, documentación y accesos.", foto: TN + "02.webp", r: "proveedores/",
         items: [
           { n: "Quiero ser proveedor", d: "El alta y las condiciones para trabajar con nosotros.", f: PL + "01.webp", r: "proveedores/#quiero-ser-proveedor" },
-          { n: "Legajo impositivo", d: "Las constancias nacionales y provinciales al día.", f: PL + "06.webp", r: "legajo-impositivo/" },
+          { n: "Legajo impositivo", d: "Las constancias nacionales y provinciales al día.", f: PL + "06.webp", r: "proveedores/#legajo-impositivo" },
           { n: "Certronic", d: "Documentación de tu personal y tu empresa.", f: PL + "13.webp", e: "https://certronic.io/portal/pages/login.php" },
           { n: "Checkpagos", d: "El estado de tus facturas y pagos.", f: BA + "02.webp", e: "https://checkpagos.com/" }
         ] },

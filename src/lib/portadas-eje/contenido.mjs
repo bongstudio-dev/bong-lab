@@ -153,7 +153,7 @@ export const PORTADAS = [
     cierre: { frase: "El primer paso es corto. Registrate como proveedor, entrá a las licitaciones y descargá nuestras constancias impositivas.", columnas: [
       { forma: "casco", foto: "alta", t: "Quiero ser proveedor", r: "proveedores/#quiero-ser-proveedor" },
       { forma: "lupa", foto: "ariba", t: "Licitaciones Ariba", r: "proveedores/#licitaciones-ariba" },
-      { forma: "capas", foto: "legajo", t: "Legajo impositivo", r: "legajo-impositivo/" },
+      { forma: "capas", foto: "legajo", t: "Legajo impositivo", r: "proveedores/#legajo-impositivo" },
     ] },
   },
 ];

@@ -47,8 +47,8 @@
       alcance: { seccion: "inversores", nombre: "Finanzas", en: "Finanzas" } },
     deuda: { href: "../../inversores/#titulos-de-deuda", nombre: "Títulos de deuda", titulo: "Títulos de deuda Profertil", todos: "Ver todos los títulos de deuda", mas: "Más de Títulos de deuda",
       alcance: { seccion: "inversores", nombre: "Finanzas", en: "Finanzas" } },
-    legajo: { href: "../../legajo-impositivo/", nombre: "Legajo impositivo", titulo: "Legajo impositivo Profertil", todos: "Ver todo el legajo", mas: "Más del legajo",
-      alcance: { seccion: "legajo", nombre: "Legajo", en: "el legajo impositivo" } },
+    legajo: { href: "../../proveedores/#legajo-impositivo", nombre: "Legajo impositivo", titulo: "Legajo impositivo Profertil", todos: "Ver todo el legajo", mas: "Más del legajo",
+      alcance: { seccion: "proveedores", nombre: "Proveedores", en: "la documentación para proveedores" } },
     proveedores: { href: "../../proveedores/", nombre: "Proveedores", titulo: "Proveedores Profertil", todos: "Ver toda la documentación", mas: "Más para proveedores",
       alcance: { seccion: "proveedores", nombre: "Proveedores", en: "la documentación para proveedores" } }
   };

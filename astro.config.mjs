@@ -13,5 +13,7 @@ export default defineConfig({
   // El HTML sale con sus espacios tal cual: el espacio entre etiquetas cuenta en piezas en línea.
   compressHTML: false,
   devToolbar: { enabled: false },
+  // El Legajo impositivo vive como solapa de Proveedores; la dirección vieja lleva ahí.
+  redirects: { "/profertil/legajo-impositivo/": "/bong-lab/profertil/proveedores/#legajo-impositivo" },
   integrations: [estaticos()],
 });
