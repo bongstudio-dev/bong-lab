@@ -50,19 +50,20 @@ const FONDO = { modo: "patron", color: "amarillo", forma: "trigo", disposicion: 
   cursor: false, clic: false };
 // La barra de progreso: un bloque por etapa, con los datos del mapa de arquitectura.
 const av = await leerAvance();
-// Las páginas del sistema base que están en este armado y el Lab publicado todavía no tiene salen de su etapa del mapa (casi
-// siempre "Sin empezar") y van a la suya, "En diseño, sin publicar". Una que el mapa no tiene se suma a la cuenta.
+// Las páginas del sistema base en diseño que el Lab publicado todavía no tiene (lib/sin-publicar.mjs) salen de su etapa del
+// mapa (casi siempre "Sin empezar") y van a la suya, "En diseño, sin publicar". Una que el mapa no tiene se suma a la cuenta.
+// Llevan enlace solo las que este armado trae (en local); las demás quedan como texto.
 const sinPublicar = await leerSinPublicar();
 if (av && sinPublicar?.length) {
-  const sin = (n: string) => n.replace(/ \(.+\)$/, ""), rutas = new Map(sinPublicar.map((p) => [p.n, p.ruta]));
+  const sin = (n: string) => n.replace(/ \(.+\)$/, ""), rutas = new Map(sinPublicar.map((p) => [p.n, p.enlace ? p.ruta : ""]));
   av.sinpub = [];
   for (const id of ["listo", "ajuste", "diseno", "sin"]) av[id] = av[id].filter((x: any) => {
     const ruta = rutas.get(sin(x.n));
-    if (!ruta) return true;
-    av.sinpub.push({ ...x, ruta }); rutas.delete(sin(x.n));
+    if (ruta === undefined) return true;
+    av.sinpub.push({ ...x, sinpub: true, ruta }); rutas.delete(sin(x.n));
     return false;
   });
-  for (const [n, ruta] of rutas) { av.sinpub.push({ n, urls: [], ruta }); av.total++; }
+  for (const [n, ruta] of rutas) { av.sinpub.push({ n, urls: [], sinpub: true, ruta }); av.total++; }
 }
 const proyecto = await leerProyecto(), pctProyecto = Math.round(proyecto.hechos / proyecto.total * 100);
 const ETAPAS = av ? [
@@ -75,8 +76,8 @@ const ETAPAS = av ? [
 const LAB = "https://bongstudio-dev.github.io/bong-lab/profertil/";
 const DESTINOS: Record<string, string> = { "Galería con filtros": sitio("sala-de-prensa/#fotos") };
 for (const x of hojas(arbol)) if (x.url) DESTINOS[x.n] ??= x.url;
-const destino = (x: { n: string; urls: string[]; ruta?: string }, sin: boolean) => {
-  if (x.ruta) return sitio(x.ruta);   // sin publicar: la página de este armado
+const destino = (x: { n: string; urls: string[]; sinpub?: boolean; ruta?: string }, sin: boolean) => {
+  if (x.sinpub) return x.ruta ? sitio(x.ruta) : undefined;   // sin publicar: la página de este armado, si la trae
   if (sin) return x.urls.find((u) => u.startsWith("https://www.profertil.com.ar/"));
   const lab = x.urls.find((u) => u.startsWith(LAB)), ruta = lab?.slice(LAB.length);
   if (ruta && FUERA.has(ruta.split("#")[0])) return undefined;
@@ -86,7 +87,7 @@ const destino = (x: { n: string; urls: string[]; ruta?: string }, sin: boolean) 
 let suma = 0;
 const RELLENOS = ETAPAS.filter((e) => e.id !== "sin").map((e) => ({ id: e.id, hasta: ((suma += e.n.length) / av.total * 100).toFixed(2) })).reverse();
 // En la fila, las páginas sin publicar llevan su marca: un punto rayado como su tramo de la barra, con el nombre del estado.
-const SINPUB = new Set((sinPublicar ?? []).map((p) => sitio(p.ruta)));
+const SINPUB = new Set(sinPublicar.filter((p) => p.enlace).map((p) => sitio(p.ruta)));
 const marca = (x: Nodo) => SINPUB.has(x.url) ? `<span class="in-fila__sinpub" title="En diseño, sin publicar"><span>En diseño, sin publicar</span></span>` : "";
 const html = arbol.map((s) => "<li>" + (s.url ? link(s, "in-fila__eje") + marca(s) : `<p class="in-fila__eje">${esc(s.n)}</p>`)
   + (s.h.length ? "<ul>" + hojas(s.h).map((x) => `<li>${link(x)}${marca(x)}</li>`).join("") + "</ul>" : "") + "</li>").join("\n");
@@ -120,7 +121,7 @@ const html = arbol.map((s) => "<li>" + (s.url ? link(s, "in-fila__eje") + marca(
               })}</ul>
               <div class="in-av__acciones">
                 <span class="in-av__ayuda">Hacé clic para dejarla abierta</span>
-                <span class="in-av__nota">{e.id === "sin" ? "Abren la página del sitio actual" : e.id === "sinpub" ? "Abren la versión local" : "Elegí una página"}</span>
+                <span class="in-av__nota">{e.id === "sin" ? "Abren la página del sitio actual" : e.id === "sinpub" ? (e.n.some((x: any) => x.ruta) ? "Abren la versión local" : "Todavía no están publicadas") : "Elegí una página"}</span>
                 <button class="in-av__cerrar" type="button">Cerrar<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
               </div>
             </div>
