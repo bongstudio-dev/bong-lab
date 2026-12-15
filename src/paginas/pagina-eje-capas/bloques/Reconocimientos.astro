@@ -11,7 +11,8 @@ const { b, e } = Astro.props;
     <li class="pq-fila pq-grilla">
       <Marco class="pq-fila__foto" src={e.fotos?.[x.t] || x.f} />
       <div class="pq-fila__txt">
-        <img class="pq-reconocimiento__logo" src={sitio(x.logo.src)} alt={x.logo.alt} loading="lazy" />
+        <img class="pq-reconocimiento__logo" data-fondo={x.logo.fondo}
+          src={sitio(x.logo.src)} alt={x.logo.alt} width={x.logo.ancho} height={x.logo.alto} loading="lazy" />
         <Revela as="h3" class="pq-fila__t" texto={x.t} />
         <Revela class="pq-fila__p" texto={x.p} />
       </div>
