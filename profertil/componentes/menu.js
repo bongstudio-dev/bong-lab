@@ -92,6 +92,8 @@
     var abierto = false, eje = null, conDedo = false;
 
     // Escritorio: cada eje de la cápsula abre la caja con ese eje ya desplegado. La sección donde se está sigue marcada.
+    var internaEmpresa = location.pathname.startsWith(new URL("empresa/", R).pathname);
+    if (!internaEmpresa) capsula.classList.add("pf-nl-foco-teclado");
     var marcado = capsula.querySelector("[aria-current]");
     var actual = marcado ? marcado.textContent.trim() : "";
     var marca = marcado ? marcado.getAttribute("aria-current") : "";
@@ -374,7 +376,11 @@
     function cerrarMenu(desdeTiro) {
       if (!abierto) return;
       abierto = false;
-      // En escritorio el foco vuelve al eje de la cápsula que estaba abierto (Menú no se ve ahí).
+      // Pasar el mouse por un eje no mueve el foco. Al cerrar, solo devolverlo si
+      // se navegó dentro de la caja con teclado. El botón que la abrió con Enter
+      // ya conserva el foco si no se llegó a entrar en la caja.
+      var devolverFoco = internaEmpresa || !escritorio.matches ||
+        (nl.contains(document.activeElement) && document.activeElement.matches(":focus-visible"));
       var foco = escritorio.matches && eje ? capsula.querySelector('[data-eje="' + eje + '"]') : null;
       eje = null;
       expCapsula(null);
@@ -400,7 +406,7 @@
         if (!abierto) raiz.classList.remove("pf-nl-desde-lupa", "pf-nl-menu-sube");
         if (!abierto) { inn.hidden = true; cuerpo.innerHTML = ""; inn.classList.remove("pf-nl-tirando"); cuerpo.style.removeProperty("--pf-nl-p"); }
       }, T + espera);
-      if (!raiz.classList.contains("pf-nl-hacia-busca")) (foco || abrir).focus({ preventScroll: true });
+      if (devolverFoco && !raiz.classList.contains("pf-nl-hacia-busca")) (foco || abrir).focus({ preventScroll: true });
     }
 
     /* ---------- Abrir un eje ----------

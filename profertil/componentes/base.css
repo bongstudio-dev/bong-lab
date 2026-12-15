@@ -692,6 +692,10 @@ button.pf-barra__menu-mobile { border: 0; font: inherit; cursor: pointer; }
    recorte, uno detrás de otro, como Menú en el celular. La transición vive en el estado de reposo para que siga
    corriendo cuando se va la marca de cierre. */
 @media (min-width: 981px) {
+  /* La pastilla señala la sección actual. El subrayado señala el foco de teclado. */
+  .pf-barra__menu.pf-nl-foco-teclado > :is(a, button):focus-visible {
+    outline-color: transparent; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .24em;
+  }
   .pf-nl-listo .pf-barra .pf-barra__menu > * { transition: background 200ms ease, color 200ms ease,
     translate 520ms var(--pf-nl-sube-c) var(--pf-nl-eje-d, 0ms), opacity 280ms ease var(--pf-nl-eje-d, 0ms); }
   .pf-nl-abierto .pf-barra .pf-barra__menu, .pf-nl-cerrando .pf-barra .pf-barra__menu { overflow: clip; }
