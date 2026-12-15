@@ -259,14 +259,53 @@ const url = new URL(Astro.url.pathname, Astro.site);
       };
       // A mano para los bloques con su propio script que cambian de alto (el acordeón del mapa): pqFijarEntradas(el).
       window.pqFijarEntradas = fijarEntradas;
+      // Becas: en WebKit, al cerrar, el alto puede cambiar de golpe incluso con
+      // interpolate-size. Mover el alto real mantiene juntos el acordeón y la segunda
+      // tarjeta. La imagen parte de su encuadre visible y vuelve al paralaje del scroll.
+      var encuadre;
+      var moverDetalle = function (d, lista) {
+        var abre = !d.open || d.hasAttribute("data-cierra");
+        var estilo = getComputedStyle(d);
+        var duracion = parseFloat(estilo.getPropertyValue("--pq-dur-pega")) * 1000;
+        var curva = estilo.getPropertyValue("--pq-curva-pega").trim();
+        var siguiente = lista.closest(".pq-bloque").nextElementSibling;
+        var foto = siguiente && siguiente.querySelector(".pq-fila__foto img");
+        if (foto && CSS.supports("animation-timeline: view()")) {
+          var inicio = getComputedStyle(foto).translate;
+          if (encuadre) encuadre.cancel();
+          encuadre = foto.animate([{ translate: inicio }, {}], { duration: duracion * 1.5, easing: "ease-in-out" });
+        }
+        var desde = d.getBoundingClientRect().height;
+        if (d.movimiento) d.movimiento.cancel();
+        d.setAttribute("data-altura", "");
+        d.toggleAttribute("data-cierra", !abre);
+        d.open = true;
+        var hasta = d.getBoundingClientRect().height;
+        if (!abre) hasta -= d.querySelector(".pq-desplegable__cuerpo").getBoundingClientRect().height;
+        var movimiento = d.animate([{ height: desde + "px" }, { height: hasta + "px" }],
+          { duration: duracion, easing: curva, fill: "both" });
+        d.movimiento = movimiento;
+        movimiento.onfinish = function () {
+          if (d.movimiento !== movimiento) return;
+          d.open = abre;
+          movimiento.cancel();
+          d.removeAttribute("data-cierra");
+          d.removeAttribute("data-altura");
+          d.movimiento = null;
+        };
+      };
       document.querySelectorAll(".pq-desplegable__s").forEach(function (s) {
-        s.addEventListener("click", function () {
+        s.addEventListener("click", function (ev) {
           var lista = s.closest(".pq-desplegables__lista");
           lista.classList.add("pq-desplegables__lista--usada");
           fijarEntradas(lista);
+          if (dosFilas && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            ev.preventDefault();
+            moverDetalle(s.closest("details"), lista);
+          }
         });
       });
-      if (!CSS.supports("interpolate-size", "allow-keywords") && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if (!dosFilas && !CSS.supports("interpolate-size", "allow-keywords") && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
         document.querySelectorAll(".pq-desplegable__d").forEach(function (d) {
           var cuerpo = d.querySelector(".pq-desplegable__cuerpo"), anims = [];
           var lista = d.closest(".pq-desplegables__lista"), li = d.closest("li");

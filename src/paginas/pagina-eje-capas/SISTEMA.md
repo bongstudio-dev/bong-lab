@@ -213,8 +213,15 @@ Tracking: `--pq-tracking-display` (-0,04 em) en tamaños grandes, `--pq-tracking
     Si se cancela su entrada de golpe, el marco salta hacia arriba al mismo tiempo que el bloque baja.
     En páginas con `filas-segunda`, las entradas parciales de esa foto, de los textos y del cierre
     terminan desde su posición visible con la curva y el tiempo del acordeón. Cada superposición
-    conserva su propia línea de tiempo (`--pq-tapa` y `--pq-tapa-2`). Para probar, abrir y cerrar
-    con la foto apenas visible y volver a recorrer las dos secciones en ambos sentidos.
+    conserva su propia línea de tiempo (`--pq-tapa` y `--pq-tapa-2`).
+  - En esa misma página se anima el alto del `details` durante 400 ms. Se desactiva la transición
+    de `::details-content` para evitar un segundo cierre. La imagen dentro del marco vuelve de su
+    encuadre visible al paralaje de scroll en 600 ms. Sin movimiento, el acordeón sigue siendo nativo.
+    El fondo marfil se extiende un radio detrás de las esquinas de la segunda tarjeta para que
+    el naranja de la primera no las rellene cuando el acordeón es corto.
+    Para probar a 390 × 844, dejar el primer acordeón a 90 px del borde superior y abrir y cerrar
+    la primera respuesta. Revisar en cada cuadro la posición de la imagen respecto del marco,
+    las dos esquinas y el título fijo. Volver a recorrer las dos secciones en ambos sentidos.
 - **Límites de los fondos.** En las páginas de Comercial, Sostenibilidad, Empleo y Contacto,
   `sistema/solapes.css` deja el espacio de la apertura móvil en la bajada. Un margen inferior
   en el título fijo deja ver esa cantidad de texto cuando se suelta. El fondo que rellena el

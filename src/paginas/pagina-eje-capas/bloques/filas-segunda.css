@@ -4,6 +4,9 @@
    La alternancia sigue la de la página: esta card va con la foto a la derecha. ---
    Las keyframes pq-quieto, pq-se-va y pq-se-apila son las de filas.css. */
 .pq-bloque--filas-segunda { --pq-azul-r: var(--pq-radio); padding-block: var(--pq-m); border-radius: var(--pq-azul-r); background: var(--pe-1); color: var(--tiza); }
+/* El alto lo anima el propio details en lugar de su contenido. */
+.pq-desplegable__d[data-altura] { box-sizing: border-box; overflow: clip; }
+.pq-panel:has(.pq-bloque--filas-segunda) .pq-desplegable__d::details-content { transition: none; }
 @media (min-width: 761px) {
   .pq-bloque--filas-segunda { --pq-m: var(--pq-azul-r); }
   .pq-bloque--filas-segunda .pq-fila:nth-child(odd) .pq-fila__foto { grid-column: 3 / 5; grid-row: 1; }
@@ -17,6 +20,9 @@
   :root[data-salida="apila"] .pq-panel .pq-bloque--filas + .pq-bloque ~ .pq-bloque--filas-segunda { background: var(--pe-1); }
   :root[data-salida="apila"] .pq-panel:has(.pq-bloque--filas-segunda) { timeline-scope: --pq-tapa, --pq-tapa-2; }
   :root[data-salida="apila"] .pq-bloque--filas-segunda {
+    /* Con el acordeón corto, el primer bloque queda detrás de estas dos esquinas.
+       Prolongar el marfil un radio por detrás de la curva sin alterar el alto ni el scroll. */
+    box-shadow: 0 calc(-1 * var(--pq-azul-r)) 0 var(--bg);
     animation: pq-quieto linear both, pq-se-va linear both; animation-timeline: --pq-tapa-2, --pq-tapa-2; animation-range: cover 0% cover 100svh; }
   :root[data-salida="apila"] .pq-bloque--filas-segunda .pq-filas { transform-origin: 50% calc(100% + var(--pq-m) - 50svh);
     animation: pq-se-apila linear both; animation-timeline: --pq-tapa-2; animation-range: cover 0% cover 100svh; }
