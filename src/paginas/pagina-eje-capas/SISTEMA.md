@@ -298,3 +298,68 @@ Lo que tiene que cumplir:
     filete y no la pieza (`animation-range: contain 0% contain 40%`): si no, llega a la pantalla ya dibujado.
   En escritorio el titular va en la columna 1 sin filete, y los filetes quedan arriba de cada pieza. Todo bloque nuevo
   con filetes tiene que resolver esto en celular.
+
+# Ficha Técnica: Carruseles Sticky con Scroll Transforms (Framer Motion)
+
+> **En esta plantilla.** La ficha está escrita en términos de Framer Motion (`useScroll`, `useTransform`, `useSpring`),
+> pero la plantilla E no carga React ni librerías en el navegador, y la regla 3 pide que lo que se mueve con el scroll
+> lo mueva el navegador. Acá cada variante se arma con CSS: `useScroll` sobre la pista es `view-timeline` (o
+> `scroll()`) en el contenedor exterior, `useTransform` es un `@keyframes` con `animation-timeline` y
+> `animation-range`, y el suavizado de `useSpring` ya lo da Lenis en escritorio. El JS solo mide (por ejemplo, el
+> ancho del track para el recorrido de `horizontal-rail`) y solo si cambia el ancho. Las invariantes 1 a 4 valen tal
+> cual; la 2 coincide con "la hoja no recorta" de Piezas compartidas entre bloques.
+
+## 1. Propósito del Módulo
+Definir patrones de carruseles y secuencias de cards impulsadas por scroll vertical (`useScroll` + `useTransform`) sobre contenedores fijados (`position: sticky`), asegurando comportamiento predecible, rendimiento en GPU y compatibilidad con sistemas de plantillas web.
+
+---
+
+## 2. Variantes Soportadas (Taxonomía Modular)
+
+| Variante | Comportamiento de cards | Uso recomendado | Parámetros clave |
+| :--- | :--- | :--- | :--- |
+| **`horizontal-rail`** | Track horizontal se desplaza (`x`) mientras la sección está fijada (`sticky top-0 h-screen`). | Galerías, portafolios, tiras de casos o colecciones con lectura lateral. | Altura de pista (`h-[...vh]`), rango de `x` (`0%` a `-N%` o píxeles calculados). |
+| **`stacked-deck`** | Cards superpuestas (`sticky` con offset `top` o capas absolutas) que escalan (`scale`), rotan o salen por tramos. | *Features*, pasos narrativos, historias o comparativas secuenciales. | Rangos `[start, mid, end]` por índice, `scale`, `rotate`, `opacity`. |
+| **`split-sticky`** | Columna lateral fija (título, índice, copy o indicador) mientras la columna o track opuesto avanza con el scroll. | Secciones editoriales, metodologías, *showcases* con contexto persistente. | Columna `sticky` + contenedor de cards con `useScroll` sobre el padre. |
+| **`viewport-scrub`** | Transformaciones continuas (`rotate`, `scale`, `x`, `y`) según la posición de cada card dentro del *viewport*. | Micro-dinámica en cards individuales sin bloquear todo el bloque en `sticky`. | `target` en la card/sección + `offset: ["start end", "end start"]`. |
+
+---
+
+## 3. Reglas Arquitectónicas (Invariantes Obligatorias)
+
+1. **Separar pista y *viewport* fijo:**
+   * Contenedor exterior (`trackRef`): define la duración del scroll (`h-[250vh]`–`h-[500vh]`, `position: relative`).
+   * Contenedor interior (`sticky top-0 h-screen`): ancla la escena visible durante el recorrido.
+2. **Prohibido `overflow: hidden` en ancestros de `sticky`:**
+   * Ningún padre externo al elemento `sticky` debe tener `overflow: hidden` o `overflow-x: hidden` (rompe el *stickiness*).
+   * Colocar `overflow-hidden` o `overflow-x-clip` **solo** en el wrapper `sticky` o en un contenedor interno.
+3. **Propiedades animables prioritarias:**
+   * Priorizar `x`, `y`, `scale`, `rotate` y `opacity` (`will-change-transform` cuando aplique).
+   * Evitar animar `width`, `height`, `top`/`left` en cada *frame* de scroll.
+4. **Cálculo de recorrido sin huecos finales:**
+   * En `horizontal-rail`, calibrar la distancia de `x` según el ancho total de las cards, gaps y ancho visible del contenedor, ajustando la altura (`vh`) para que la velocidad de avance se sienta natural y no acelerada.
+5. **Suavizado opcional:**
+   * Si se busca amortiguar micro-saltos en trackpads, encadenar `useSpring(scrollYProgress, ...)` antes de `useTransform`.
+
+---
+
+## 4. Contrato de Props para Plantillas Web
+
+Cada componente de carrusel *sticky* en el sistema de plantillas debería aceptar una interfaz limpia y desacoplada del contenido:
+
+```ts
+export interface StickyCarouselItem {
+  id: string;
+  title: string;
+  description?: string;
+  mediaSrc?: string;
+  meta?: string;
+}
+
+export interface StickyCarouselConfig {
+  variant: "horizontal-rail" | "stacked-deck" | "split-sticky";
+  items: StickyCarouselItem[];
+  scrollHeightVh?: number; // Ej: 280, 360
+  smoothScroll?: boolean;   // Aplica useSpring sobre scrollYProgress
+}
+```
