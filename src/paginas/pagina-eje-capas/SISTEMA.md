@@ -209,19 +209,7 @@ Tracking: `--pq-tracking-display` (-0,04 em) en tamaños grandes, `--pq-tracking
   con `window.pqFijarEntradas(el)`, donde `el` es lo que crece (así lo hace el acordeón del mapa). En Chrome el
   problema casi no se ve porque el navegador compensa el scroll (scroll anchoring); Safari no lo hace: probar ahí, o en
   Chrome con `overflow-anchor: none` en `html` y `body`.
-  - En Becas, el primer acordeón puede abrirse mientras está entrando la foto de Experiencia UP.
-    Si se cancela su entrada de golpe, el marco salta hacia arriba al mismo tiempo que el bloque baja.
-    En páginas con `filas-segunda`, las entradas parciales de esa foto, de los textos y del cierre
-    terminan desde su posición visible con la curva y el tiempo del acordeón. Cada superposición
-    conserva su propia línea de tiempo (`--pq-tapa` y `--pq-tapa-2`).
-  - En esa misma página se anima el alto del `details` durante 400 ms. Se desactiva la transición
-    de `::details-content` para evitar un segundo cierre. La imagen dentro del marco vuelve de su
-    encuadre visible al paralaje de scroll en 600 ms. Sin movimiento, el acordeón sigue siendo nativo.
-    El fondo marfil se extiende un radio detrás de las esquinas de la segunda tarjeta para que
-    el naranja de la primera no las rellene cuando el acordeón es corto.
-    Para probar a 390 × 844, dejar el primer acordeón a 90 px del borde superior y abrir y cerrar
-    la primera respuesta. Revisar en cada cuadro la posición de la imagen respecto del marco,
-    las dos esquinas y el título fijo. Volver a recorrer las dos secciones en ambos sentidos.
+  - Si hay una segunda tarjeta de color, ver [Acordeones y paralaje en Becas](#acordeones-y-paralaje-en-becas).
 - **Límites de los fondos.** En las páginas de Comercial, Sostenibilidad, Empleo y Contacto,
   `sistema/solapes.css` deja el espacio de la apertura móvil en la bajada. Un margen inferior
   en el título fijo deja ver esa cantidad de texto cuando se suelta. El fondo que rellena el
@@ -246,6 +234,35 @@ Tracking: `--pq-tracking-display` (-0,04 em) en tamaños grandes, `--pq-tracking
     del bloque (así lo hace la pila con `.pq-con-pila`).
   - El parpadeo solo se ve en el teléfono: probar en el iPhone, con un número nuevo en la dirección (`?v=N`) en cada
     prueba, porque Safari guarda la página anterior.
+
+### Acordeones y paralaje en Becas
+
+Al abrir o cerrar el primer acordeón cambia la posición de Experiencia UP. Aunque el marco acompañe
+a la tarjeta, el navegador recalcula el paralaje y la imagen puede saltar dentro del marco. En WebKit
+se vio al cerrar la primera respuesta, incluso con soporte para `interpolate-size`.
+
+En páginas con `filas-segunda`, `Plantilla.astro` coordina tres movimientos.
+
+- **Entrada del marco.** Si el toque interrumpe la entrada de la foto, los textos o el cierre,
+  `fijarEntradas` termina el recorrido desde la posición visible con la curva y el tiempo del acordeón.
+  Cada superposición conserva su propia línea de tiempo (`--pq-tapa` y `--pq-tapa-2`).
+- **Alto del acordeón.** `moverDetalle` anima el alto real del `<details>` durante `--pq-dur-pega`
+  (400 ms). `bloques/filas-segunda.css` desactiva la transición de `::details-content` para evitar
+  un segundo cierre. Con movimiento reducido se conserva el comportamiento nativo.
+- **Encuadre de la foto.** Antes de cambiar el alto, `moverDetalle` lee el `translate` visible de la
+  imagen del bloque siguiente. Desde ahí vuelve al paralaje en 600 ms (1,5 veces la duración del
+  acordeón, con `ease-in-out`). El último fotograma vacío deja que el scroll determine el encuadre
+  final. Si hay otro toque durante la transición, se retoma desde el encuadre de ese instante.
+
+Con el acordeón cerrado, el naranja del primer bloque puede rellenar las esquinas de la segunda
+tarjeta aunque el radio sea correcto. `filas-segunda.css` prolonga el fondo marfil un radio detrás
+de la curva con una sombra sin desenfoque.
+
+**Cómo comprobarlo.** A 390 × 844, dejar el borde superior de `#datos-beca` a 90 px del borde de
+la pantalla. Abrir y cerrar la primera respuesta. En cada cuadro, restar la posición vertical del
+marco a la de la imagen. Esa diferencia debe cambiar suavemente. En la prueba de WebKit, el mayor
+cambio al cerrar pasó de 10,16 a 0,57 px por cuadro. Comprobar las dos esquinas a simple vista,
+el título fijo, dos toques rápidos y que el paralaje siga al scroll en ambos sentidos.
 
 ## Fotos
 
@@ -337,7 +354,7 @@ Lo que tiene que cumplir:
 | `fichas/contactos` | `linea?`, `items: [{ s, t, href, externo?, mas? }]` | la línea en las cols 3 y 4, datos y línea en tamaño de texto de lectura; una fila por canal: rótulo en la col 2, dato grande con enlace en la 3 y la 4 | titular fijo, filas que suben escalonadas |
 | `fichas/lugares` | `items: [{ t, s, c?, d?, tel?, href? }]` | pila de fichas: cabecera (qué es y nombre) y cuerpo (dirección, teléfono, capacidad). Variante `?lugares=mapa`: mapa al lado y todas las fichas a la vista, en letra chica y sin pila | pila con cabeceras como índice, la que llega se enciende |
 | `fichas/mapa` | `items: [{ t, s, geo: [lat, lon], prov, c?, d?, tel?, href?, ajuste? }]` | mapa en las cols 2 y 3 (provincias del centro y el norte, `src/lib/mapa-argentina`, de Natural Earth, dominio público, sin atribución) y los lugares en la 4 como acordeón de un solo abierto: cerrado, qué es y nombre; abierto, capacidad, dirección y teléfono en `--pq-t-dato`. Tocar el mapa abre el lugar más cercano; abrir un lugar tiñe su provincia y marca su punto. Abrir es `grid-template-rows` 0fr a 1fr (anda en Safari, sin medir). Sin JS, todos abiertos. Flechas para pasar al lugar anterior o siguiente (solo con JS): en desktop y tablet juntas debajo del mapa, que se achica para dejarles lugar (`--pasos`); en celular a los costados; aparecen con el scroll al entrar en pantalla. En desktop la lista va un paso más chica en letra y aire, medida aprobada (a 1440: rótulo 12, nombre 16, dato 14, filas con 14 arriba y abajo, 4 entre líneas, 16 debajo de los datos; todo en `--u`). En celular, mapa arriba y lista debajo | titular fijo, lista fija al lado del mapa, contorno que se dibuja, puntos que aparecen de a uno, filas que suben |
-| `desplegables` | `items: [{ t, p, i? }]` | `<details>` nativo: ícono (`i`, de `src/lib/iconos-eje/`) o número, tema y signo más; con ícono, el tema y el texto van pegados al ícono; sin ícono, el texto en las cols 3 y 4. El filete de abajo es una fila aparte | titular fijo, filas que suben; abrir es una transición de alto a auto sin medir. En Safari (sin `interpolate-size`) lo anima el JS de la plantilla: transform y recorte, nunca el alto, y la lista deja de atarse al scroll al primer toque. En todos los navegadores, al tocar, las entradas de lo que sigue que ya empezaron quedan fijas (`fijarEntradas`) |
+| `desplegables` | `items: [{ t, p, i? }]` | `<details>` nativo: ícono (`i`, de `src/lib/iconos-eje/`) o número, tema y signo más; con ícono, el tema y el texto van pegados al ícono; sin ícono, el texto en las cols 3 y 4. El filete de abajo es una fila aparte | Titular fijo y filas que suben. Al primer toque se libera la lista del scroll y se fijan las entradas que ya empezaron. El alto pasa a `auto` con CSS. Sin `interpolate-size`, el JS usa desplazamiento y recorte. En [Becas](#acordeones-y-paralaje-en-becas) se animan el alto real y el encuadre de la foto. |
 | `docs` | `items: [{ t, u? }]` | una hoja por documento, de a tres; sin `u` no es enlace y queda punteada (`data-sin-archivo`) | titular fijo, hojas que suben de izquierda a derecha |
 | `lista` | `items: [{ t, p, i?, r?, e? }]` | una pieza por columna sobre un filete del color del eje: ícono, nombre, línea y flecha si es enlace; en celular el filete va abajo | titular fijo, piezas que suben de izquierda a derecha, filete que se dibuja |
 | `formulario` | `variante` (`turno`, `inscripcion`, `contacto`, `interferencias`), `linea?`, `gracias`, `boton?`, `campos?` | una fila por campo sobre un filete, como contactos: etiqueta (rótulo) en la col 2 y control en la 3 y la 4; el botón debajo, alineado con los controles. Los campos de cada variante están en el componente (`CAMPOS`); `campos` con objetos los pisa, una lista de nombres no. Controles del sistema: campo tiza con `--radio-control` y borde de 1, foco con borde de 2 en el color del eje (sin aro ni sombra), opciones de 2 o 3 valores con el Selector (radios reales, siempre una elegida, el indicador se ubica por CSS), aceptar términos con el Interruptor (casilla real), botón UI/Botón L en el color del eje. Validación nativa con mensajes propios junto a cada campo (`aria-describedby`, `aria-invalid`), solo al enviar y después al salir de cada campo; el foco va al primero con error. Sin envío real: al enviar bien, el mensaje de `gracias` (anunciado con `role=status`, recibe el foco) reemplaza al formulario. Errores y gracias cambian el alto: desde el primer intento las filas dejan de atarse al scroll (`pq-fo--usado`) y llama a `pqFijarEntradas`. En celular, etiqueta arriba y control y botón a todo el ancho; la primera fila sin filete arriba | titular fijo, filas y botón que suben escalonados |
