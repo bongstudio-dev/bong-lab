@@ -1,0 +1,82 @@
+---
+// Bloque "pila": pocas piezas del mismo peso (los servicios), una tarjeta a pantalla completa por pieza. Cada tarjeta
+// es una foto a sangre con las esquinas redondeadas y un velo (--pq-velo), el título y el texto en blanco abajo a la derecha.
+// Se pegan debajo de la barra y se apilan: la que llega tapa a la anterior, que se achica y
+// se oscurece atrás. Arriba, fijo mientras dura la pila, el indicador: una barra por pieza, con su ícono y su nombre
+// adentro, que se llena mientras su tarjeta está arriba; tocar una barra lleva a su tarjeta.
+//   b.items   [{ t: título, p: texto, f: foto, i?: ícono de src/lib/iconos-eje }]. e.fotos pisa la foto, por título.
+//   e.pila     ajustes por tarjeta, por título (ver aj abajo).
+//   ?velo=degradado prueba el velo degradado (--pq-velo-degradado) en lugar del parejo.
+// Todo el movimiento es del CSS (pila.css): cada tarjeta tiene una marca quieta en su lugar sin pegar, y de su línea de
+// tiempo salen el revelado de su texto, su tramo del indicador y cómo se va la de abajo. El JS solo lleva el scroll
+// al tocar un tramo.
+import Revela from "../piezas/Revela.astro";
+import Marco from "../piezas/Marco.astro";
+import PilaCards from "./PilaCards.astro"; // PRUEBA ?cards=rail|wiper|pliegue|indice
+import Slider from "./Slider.astro"; // e.cards = "slider": el slider en lugar de la pila (Slider.astro)
+import fs from "node:fs";
+import path from "node:path";
+const { b, e } = Astro.props;
+// Ajustes de la página por tarjeta (paginas.mjs, e.pila por título): texto "izquierda", textoCelular "arriba", foto y
+// fotoCelular (encuadre). Para cuando lo importante de la foto cae donde va el texto.
+const aj = (x) => (e.pila && e.pila[x.t]) || {};
+const icono = (n) => n ? fs.readFileSync(path.resolve("src/lib/iconos-eje", n + ".svg"), "utf8").trim().replace("<svg", '<svg aria-hidden="true"') : "";
+---
+<h2 class="pf-oculto" id={b.id + "-t"}>{b.titulo}</h2>
+{e.cards === "slider" ? <Slider b={b} e={e} /> : (<Fragment>
+<PilaCards b={b} e={e} />
+<div class="pq-pila" style={`--total: ${b.items.length}`}>
+  <div class="pq-pila__pie pq-grilla">
+    <nav class="pq-pila__indicador" aria-label={b.titulo}>
+      {b.items.map((x, i) => (
+        <a class="pq-pila__tramo" href={`#${b.id}-${i + 1}`} data-i={i} style={`--i: ${i}`}>
+          <span class="pq-pila__tramo-t"><span class="pq-pila__tramo-i" set:html={icono(x.i)} /><span class="pq-pila__tramo-nombre">{x.t}</span></span>
+          {/* El lleno es blanco y lleva adentro el mismo texto en el color del eje: el color cambia justo en su borde. */}
+          <span class="pq-pila__lleno" aria-hidden="true"><span class="pq-pila__tramo-t"><span class="pq-pila__tramo-i" set:html={icono(x.i)} /><span class="pq-pila__tramo-nombre">{x.t}</span></span></span>
+        </a>
+      ))}
+    </nav>
+  </div>
+  <ol class="pq-pila__lista">
+    {b.items.map((x, i) => (
+      <li class="pq-pila__card" id={`${b.id}-${i + 1}`} data-texto={aj(x).texto} data-texto-celular={aj(x).textoCelular}
+        style={`--i: ${i}` + (aj(x).foto ? `; --foto: ${aj(x).foto}` : "") + (aj(x).fotoCelular ? `; --foto-m: ${aj(x).fotoCelular}` : "")}>
+        <Marco class="pq-pila__foto" src={(e.fotos && e.fotos[x.t]) || x.f} />
+        <div class="pq-pila__txt">
+          <div class="pq-pila__txt-in">
+            <Revela as="h3" class="pq-pila__t" texto={x.t} />
+            <Revela class="pq-pila__p" texto={x.p} />
+          </div>
+        </div>
+      </li>
+    ))}
+  </ol>
+  <div class="pq-pila__marcas" aria-hidden="true">{b.items.map((x, i) => <span class="pq-pila__marca" style={`--i: ${i}`} />)}</div>
+</div>
+</Fragment>)}
+<script is:inline>
+  (function () {
+    // La página se marca como página con pila (pila.css: la barra sin fondo). Clase y no :root:has(...) (ver pila.css).
+    if (document.querySelector(".pq-pila")) document.documentElement.classList.add("pq-con-pila");
+    document.querySelectorAll(".pq-pila:not([data-js])").forEach(function (sec) {
+      sec.setAttribute("data-js", "");
+      if (/[?&]velo=degradado\b/.test(location.search)) sec.setAttribute("data-velo", "degradado");
+      var lista = sec.querySelector(".pq-pila__lista");
+      var marcas = [].slice.call(sec.querySelectorAll(".pq-pila__marca"));
+      var cards = [].slice.call(sec.querySelectorAll(".pq-pila__card"));
+      // Tocar un tramo lleva a su tarjeta recién llegada arriba: el lugar sale de su marca (quieta, en el lugar de la
+      // tarjeta sin pegar; la tarjeta pegada ya está arriba y no sirve de destino). Lenis también toma los enlaces con #.
+      sec.querySelectorAll(".pq-pila__tramo").forEach(function (a) {
+        a.addEventListener("click", function (ev) {
+          ev.preventDefault(); ev.stopPropagation();
+          var i = Number(a.dataset.i), c = cards[i];
+          var tope = getComputedStyle(c).position === "sticky" ? parseFloat(getComputedStyle(c).top) || 0 : 80;
+          var destino = marcas[i].getBoundingClientRect().top + window.scrollY - tope + 2;
+          if (window.pqLenis) window.pqLenis.scrollTo(destino, { duration: 1.2 });
+          else window.scrollTo({ top: destino, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+          history.replaceState(null, "", "#" + c.id);
+        });
+      });
+    });
+  })();
+</script>

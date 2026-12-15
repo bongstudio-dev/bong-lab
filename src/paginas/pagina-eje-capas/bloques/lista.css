@@ -48,6 +48,9 @@ a.pq-item__grupo:focus-visible { outline: 2px solid var(--pe-1); outline-offset:
   } }
   .pq-item__i { grid-row: 1 / span 3; width: 32px; margin: 0; }
   .pq-item__t, .pq-item__p, .pq-item__flecha { grid-column: 2; }
+  /* Sin ícono, el texto va contra el margen, alineado con el titular: no se reserva su columna. */
+  .pq-item__grupo:not(:has(.pq-item__i)) { grid-template-columns: minmax(0, 1fr); }
+  .pq-item__grupo:not(:has(.pq-item__i)) > * { grid-column: 1; }
   .pq-item__flecha { margin-top: 12px; }
   .pq-lista__items { --sube: 48px; --largo: 24svh; }
 }

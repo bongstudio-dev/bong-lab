@@ -1,0 +1,113 @@
+/* --- Slider (Slider.astro): cards cuadradas en fila a todo el ancho, la activa al centro y más alta, las demás
+   escalonadas en espejo a los dos lados ---
+   Cada card se ubica sola: parte del centro de la ventana y se corre --d lugares (ancho de card más espacio). Al pasar,
+   cambia --d y la card se desliza (--dur). El escalón es el alto de la card, apoyada abajo: la foto queda quieta con el
+   alto entero y se ve menos de arriba. El alto cambia en cascada, --desfase por lugar desde la activa. Sin recortes
+   animados, sin una tira más ancha que la pantalla. */
+.pq-bloque--slider { background: none; color: var(--ink); }
+.pq-sl { --gap: calc(16 * var(--u)); --ancho: calc((100vw - 2 * var(--pq-m) - 2 * var(--gap)) / 3.2); --alto: var(--ancho);
+  --radio: var(--pq-radio); --pad: calc(24 * var(--u)); --dur: .5s; --desfase: 130ms; --baja: 0; }
+.pq-sl:focus-visible { outline: 2px solid var(--pe-1); outline-offset: -2px; }
+/* En pantallas grandes los textos de la card crecen menos que los de la página. */
+@media (min-width: 1441px) { .pq-sl { --pq-t-titular: min(max(20px, 1.25vw), 26px); --pq-t-dato: min(1.11vw, 22px); } }
+
+.pq-sl__ventana { position: relative; height: var(--alto); margin: 0; padding: 0; list-style: none; overflow: clip; touch-action: pan-y; }
+/* Mientras se arrastra, las cards siguen al dedo sin animación; al soltar vuelven a animarse desde donde quedaron. */
+.pq-sl[data-arrastra] .pq-sl__card { transition: none; cursor: grabbing; }
+.pq-sl__card { position: absolute; bottom: 0; left: calc(50% - var(--ancho) / 2); box-sizing: border-box; width: var(--ancho);
+  height: calc(var(--alto) * (1 - var(--baja))); padding: var(--pad); display: flex; flex-direction: column; justify-content: flex-end;
+  overflow: hidden; border-radius: var(--radio); color: var(--tiza); background: color-mix(in srgb, #000 20%, var(--pe-1));
+  translate: calc(var(--d) * (var(--ancho) + var(--gap)) + var(--arrastre, 0px)) 0; user-select: none; -webkit-user-select: none;
+  transition: translate var(--dur) ease, height var(--dur) ease calc(var(--orden, 0) * var(--desfase)); }
+.pq-sl__card:not([data-activa]) { cursor: pointer; }
+/* El escalón, igual a los dos lados. */
+.pq-sl__card[data-d="1"], .pq-sl__card[data-d="-1"] { --baja: .24; --orden: 1; }
+.pq-sl__card[data-d="2"], .pq-sl__card[data-d="-2"] { --baja: .38; --orden: 2; }
+.pq-sl__card:not([data-d="0"], [data-d="1"], [data-d="-1"], [data-d="2"], [data-d="-2"]) { --baja: .5; --orden: 3; }
+/* La que pasa de un extremo al otro (fuera de la pantalla) no se anima. */
+.pq-sl__card[data-salta] { transition: none; }
+
+/* La foto con el alto entero de la card, apoyada abajo, con el velo del sistema (negro al 20%). */
+.pq-sl__foto { position: absolute; left: 0; bottom: 0; width: 100%; height: var(--alto); object-fit: cover; pointer-events: none;
+  object-position: var(--pos, 50% 50%); scale: var(--zoom, 1); transform-origin: var(--pos, 50% 50%); }
+.pq-sl__card::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: var(--pq-velo); }
+
+/* El panel: nombre siempre; el texto se abre en la activa (fila de alto cero que pasa a su alto). Compacto en las demás. */
+/* El vidrio es el mismo material que el menú de la barra: el fondo y el borde de "Sobre foto" y el mismo desenfoque. */
+.pq-sl__vidrio { position: relative; z-index: 1; padding: var(--pad); border-radius: var(--radio);
+  border: 1px solid var(--foto-borde); background: var(--foto-fondo); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  transition: padding var(--dur) ease; }
+.pq-sl__card:not([data-activa]) .pq-sl__vidrio { padding: calc(9 * var(--u)) calc(14 * var(--u)); }
+.pq-sl__t { margin: 0; font: 600 var(--pq-t-titular)/1.1 var(--f-display); letter-spacing: var(--pq-tracking-titular); text-wrap: balance; }
+.pq-sl__mas { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .4s var(--pq-curva-sube); }
+.pq-sl__mas > div { min-height: 0; overflow: hidden; }
+.pq-sl__card[data-activa] .pq-sl__mas { grid-template-rows: 1fr; }
+.pq-sl__p { margin: 0; padding-top: calc(16 * var(--u)); max-width: 32em; font: 400 var(--pq-t-dato)/1.45 var(--f-body);
+  letter-spacing: var(--pq-tracking-frase); text-wrap: pretty; color: color-mix(in srgb, var(--tiza) 82%, transparent); }
+
+/* El texto de la activa debajo de la card (solo en celular con data-texto="abajo"). Los textos van apilados en la misma
+   celda, así el lugar es el del más largo y nada salta al pasar; se ve el de la activa. */
+.pq-sl__texto { display: none; }
+
+/* Las flechas: círculos en el color del eje, centradas debajo de la activa. */
+.pq-sl__flechas { display: flex; justify-content: center; gap: 10px; padding-top: calc(32 * var(--u)); }
+.pq-sl__flecha { display: grid; place-items: center; width: 50px; height: 50px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+  background: var(--pe-1); color: var(--tiza); transition: background-color .2s ease, scale .15s ease; }
+.pq-sl__flecha svg { width: 40%; height: 40%; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+@media (hover: hover) and (pointer: fine) { .pq-sl__flecha:hover { background: color-mix(in srgb, var(--pe-1) 86%, var(--ink)); } }
+.pq-sl__flecha:active { scale: .92; }
+.pq-sl__flecha:focus-visible { outline: 2px solid var(--pe-1); outline-offset: 3px; }
+
+@media (max-width: 760px) {
+  /* La activa más alta (1,4 del ancho); las de los costados quedan del alto que tenían (1,25 del ancho, menos 24%, 38%
+     y 50%), así la activa se despega más. */
+  .pq-sl { --ancho: min(320px, calc(100vw - 2 * var(--pq-m) - 64px)); --alto: calc(var(--ancho) * 1.4); --radio: 10px; --gap: 12px; --pad: 20px; }
+  .pq-sl__card[data-d="1"], .pq-sl__card[data-d="-1"] { --baja: .32; }
+  .pq-sl__card[data-d="2"], .pq-sl__card[data-d="-2"] { --baja: .45; }
+  .pq-sl__card:not([data-d="0"], [data-d="1"], [data-d="-1"], [data-d="2"], [data-d="-2"]) { --baja: .55; }
+  /* Texto abajo (el boceto del celular): cada card es un sólido con la foto adentro, a --marco del borde y con el radio
+     concéntrico. La activa, del color del eje, con el nombre y el texto debajo de la foto; las de los costados, de un verde
+     más claro y solo con la foto, apoyadas a la altura de la base de la foto activa. Al llegar al centro la card crece
+     hacia la activa: la foto sube (--baja), el texto se abre (fila de alto cero que pasa a su alto) y el color se
+     oscurece, en la misma cascada. La ventana recorta solo a los costados: el texto de la activa cuelga debajo, sobre el
+     lugar que guarda .pq-sl__texto (invisible, del alto del texto más largo). */
+  .pq-sl[data-texto="abajo"] { --ancho: min(300px, 64vw); --alto: calc(var(--ancho) * 1.16); --marco: 14px; --gap: calc(2 * var(--marco) + 10px);
+    --solido: var(--pe-1); --solido-lado: color-mix(in srgb, var(--pe-1) 55%, var(--tiza)); --texto-sl: var(--tiza); --texto-sl-p: var(--foto-texto); }
+  .pq-sl[data-texto="abajo"][data-solido="claro"] { --solido: var(--tiza); --solido-lado: color-mix(in srgb, var(--tiza) 55%, var(--bg));
+    --texto-sl: var(--ink); --texto-sl-p: var(--ink); }
+  .pq-sl[data-texto="abajo"] .pq-sl__ventana { height: calc(var(--alto) + 2 * var(--marco)); overflow: visible; overflow-x: clip; }
+  .pq-sl[data-texto="abajo"] .pq-sl__card { bottom: auto; top: calc(var(--alto) * var(--baja)); height: auto; display: block;
+    left: calc(50% - var(--ancho) / 2 - var(--marco)); width: calc(var(--ancho) + 2 * var(--marco)); padding: var(--marco);
+    border-radius: calc(var(--radio) + var(--marco)); background: var(--solido-lado); color: var(--texto-sl);
+    transition: translate var(--dur) ease, top var(--dur) ease calc(var(--orden, 0) * var(--desfase)),
+      background-color var(--dur) ease calc(var(--orden, 0) * var(--desfase)); }
+  .pq-sl[data-texto="abajo"] .pq-sl__card[data-activa] { background: var(--solido); }
+  .pq-sl[data-texto="abajo"][data-arrastra] .pq-sl__card, .pq-sl[data-texto="abajo"] .pq-sl__card[data-salta],
+  .pq-sl[data-texto="abajo"] .pq-sl__card[data-salta] .pq-sl__foto, .pq-sl[data-texto="abajo"] .pq-sl__card[data-salta] .pq-sl__vidrio { transition: none; }
+  .pq-sl[data-texto="abajo"] .pq-sl__card::after { display: none; }
+  .pq-sl[data-texto="abajo"] .pq-sl__foto { position: relative; display: block; height: calc(var(--alto) * (1 - var(--baja)));
+    border-radius: var(--radio); transition: height var(--dur) ease calc(var(--orden, 0) * var(--desfase)); }
+  .pq-sl[data-texto="abajo"] .pq-sl__card[data-d="1"], .pq-sl[data-texto="abajo"] .pq-sl__card[data-d="-1"] { --baja: .29; }
+  .pq-sl[data-texto="abajo"] .pq-sl__card[data-d="2"], .pq-sl[data-texto="abajo"] .pq-sl__card[data-d="-2"] { --baja: .42; }
+  .pq-sl[data-texto="abajo"] .pq-sl__card:not([data-d="0"], [data-d="1"], [data-d="-1"], [data-d="2"], [data-d="-2"]) { --baja: .52; }
+  /* El panel deja de ser vidrio: es la parte de abajo del sólido, cerrada en los costados. */
+  .pq-sl[data-texto="abajo"] .pq-sl__card .pq-sl__vidrio { display: grid; grid-template-rows: 0fr; padding: 0; border: 0; border-radius: 0;
+    background: none; -webkit-backdrop-filter: none; backdrop-filter: none; transition: grid-template-rows var(--dur) ease; }
+  .pq-sl[data-texto="abajo"] .pq-sl__card[data-activa] .pq-sl__vidrio { grid-template-rows: 1fr; }
+  .pq-sl[data-texto="abajo"] .pq-sl__vidrio-in { min-height: 0; overflow: hidden; padding-inline: 6px; }
+  .pq-sl[data-texto="abajo"] .pq-sl__mas { grid-template-rows: 1fr; }
+  .pq-sl[data-texto="abajo"] .pq-sl__t { padding-top: 16px; }
+  .pq-sl[data-texto="abajo"] .pq-sl__p { padding: 8px 0 4px; color: var(--texto-sl-p); }
+  .pq-sl[data-texto="abajo"] .pq-sl__texto { display: grid; visibility: hidden; box-sizing: border-box; width: calc(var(--ancho) + 2 * var(--marco));
+    margin: 0 auto; padding: 0 calc(var(--marco) + 6px); }
+  .pq-sl__textop { grid-area: 1 / 1; }
+  .pq-sl[data-texto="abajo"] .pq-sl__flechas { padding-top: 48px; }
+  /* Texto sobre la foto (la variante de siempre): letra más chica que en la página, así el texto deja ver la foto.
+     El vidrio es el mismo que en escritorio. */
+  .pq-sl:not([data-texto="abajo"]) { --pq-t-titular: var(--pq-t-dato); }
+  .pq-sl:not([data-texto="abajo"]) .pq-sl__card[data-activa] .pq-sl__vidrio { padding: 14px; }
+  .pq-sl:not([data-texto="abajo"]) .pq-sl__p { padding-top: 8px; font-size: var(--pq-t-rotulo); }
+  .pq-sl__flechas { padding-top: 24px; gap: 12px; }
+  .pq-sl__card:not([data-activa]) .pq-sl__vidrio { padding: 9px 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .pq-sl { --dur: 0s; --desfase: 0ms; } .pq-sl__mas { transition: none; } }

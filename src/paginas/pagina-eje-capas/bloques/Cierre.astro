@@ -1,24 +1,59 @@
 ---
 // Cierre, "Seguí explorando": las columnas del cierre de la portada del eje (mismas Formas, mismo movimiento), sin la
 // página actual. Lo pone la plantilla al final de toda página; no es un bloque de contenido.mjs.
+// Si la página tiene páginas hijas en el menú (h), van primero, en el mismo "Seguí explorando". Con seis enlaces, grilla
+// de 3 × 2 (pe-cf__lista--grilla); hasta cinco, una columna por enlace.
 //   p   la página (de contenido.mjs). e: lo propio de la página (paginas.mjs); e.formas y FORMAS_CIERRE pisan la Forma de una columna.
 import Revela from "../piezas/Revela.astro";
 import { sitio } from "../../../lib/productos";
 import { MENU } from "../../../lib/sistema.mjs";
 import { FORMAS } from "../../../lib/piezas.mjs";
 import { PORTADAS } from "../../../lib/portadas-eje/contenido.mjs";
-import { FORMAS_CIERRE } from "../paginas.mjs";
+import { FORMAS_CIERRE, seccionDe, CAPAS } from "../paginas.mjs";
+import { PAGINAS_EJE } from "../../../lib/paginas-eje/contenido.mjs";
 const { p, e } = Astro.props;
-const seccion = MENU.secciones.find((s) => s.id === p.eje);
+const seccion = seccionDe(MENU, p.eje);
 const FLECHA = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>';
 
 // Las páginas del eje en el menú, sin la actual, con la Forma y la foto de su columna en el cierre de la portada.
-const portada = PORTADAS.find((x) => x.seccion === p.eje);
-const columnas = seccion.items.filter((x) => x.n !== p.nombre).map((x) => {
-  const c = portada && portada.cierre.columnas.find((k) => k.t === x.n);
+// La portada de Sostenibilidad es el prototipo a mano (profertil/portada-eje/): su cierre se copia acá, con las fotos
+// en la raíz de portada-eje/media/.
+const SOSTENIBILIDAD = { id: "", seccion: "sostenibilidad", cierre: { columnas: [
+  { t: "Certificaciones", forma: "industria", foto: "certificaciones" },
+  { t: "Cuidado ambiental", forma: "hoja", foto: "ambiente" },
+  { t: "Comunidad", forma: "plantas", foto: "comunidad" },
+  { t: "Reporte de Sostenibilidad", forma: "lupa", foto: "reporte" }] } };
+const portada = [...PORTADAS, SOSTENIBILIDAD].find((x) => x.seccion === seccion.id);
+// Solo los ítems del menú que tienen columna en el cierre de la portada del eje (un link externo o una sección sin página
+// propia pueden no tenerla). Una página interna sin columna avisa en el build.
+// El nombre del menú sin lo que va entre paréntesis ("Hojas de seguridad (MSDS)" es "Hojas de seguridad" en la portada).
+const limpio = (n) => n.replace(/\s*\(.*\)$/, "");
+const columnas = seccion.items.filter((x) => x.n !== p.nombre).filter((x) => {
+  const tiene = portada && portada.cierre.columnas.some((k) => k.t === limpio(x.n));
+  if (!tiene && x.r && !x.e) console.warn(`Plantilla E (${p.id}): "${x.n}" no tiene columna en el cierre de la portada de ${seccion.nombre}.`);
+  return tiene;
+}).map((x) => {
+  const c = portada && portada.cierre.columnas.find((k) => k.t === limpio(x.n));
   if (!c) throw new Error(`Plantilla E (${p.id}): "${x.n}" no está en el cierre de la portada de ${seccion.nombre}.`);
-  return { t: x.n, forma: (e.formas && e.formas[x.n]) || FORMAS_CIERRE[x.n] || c.forma, foto: sitio("portada-eje/media/" + portada.id + "/cierre-" + c.foto + ".webp"), href: x.e || (x.r ? sitio(x.r) : null), externo: !!x.e };
+  return { t: x.n, forma: (e.formas && e.formas[x.n]) || FORMAS_CIERRE[x.n] || c.forma, foto: sitio("portada-eje/media/" + (portada.id ? portada.id + "/" : "") + "cierre-" + c.foto + ".webp"), href: x.e || (x.r ? sitio(x.r) : null), externo: !!x.e };
 });
+// Las hijas del menú que llevan a algún lado (r o e); las que no tienen página propia quedan afuera.
+// Una hija que es página de esta plantilla trae su Forma y la foto de su hero. Las demás toman la foto de la card del
+// cuerpo que lleva al mismo lugar y la Forma de FORMAS_HIJAS. SIN_HIJAS: páginas que no llevan esta fila.
+const SIN_HIJAS = ["compliance"];
+const FORMAS_HIJAS = { "Biblioteca Virtual": "lupa", "Red de ensayos": "trigo" };
+const item = seccion.items.find((x) => x.n === p.nombre);
+const cards = p.bloques.flatMap((b) => b.items || []);
+const hijas = SIN_HIJAS.includes(p.id) ? [] : ((item && item.h) || []).filter((x) => x.r || x.e).map((x) => {
+  const q = x.r && PAGINAS_EJE.find((k) => x.r === k.eje + "/" + k.id + "/");
+  const card = cards.find((k) => k.f && ((x.r && k.r === x.r) || (x.e && k.e === x.e)));
+  const foto = q ? ((CAPAS[q.id] && CAPAS[q.id].hero) || q.foto) : card && card.f;
+  const forma = q ? q.forma : FORMAS_HIJAS[x.n];
+  if (!foto || !forma) { console.warn(`Plantilla E (${p.id}): la hija "${x.n}" no tiene foto o Forma para el cierre.`); return null; }
+  return { t: x.n, forma, foto: sitio(foto), href: x.e || sitio(x.r), externo: !!x.e };
+}).filter(Boolean);
+const todas = [...hijas, ...columnas];
+const grilla = todas.length > 5;
 // La Forma de cada columna: un marco del color del fondo con el hueco de la Forma encima de la foto, y un dibujo
 // transparente de la misma Forma que recibe el puntero (como en la portada de eje).
 function marco(nombre, i) {
@@ -33,14 +68,14 @@ function marco(nombre, i) {
     `<rect ${rect} style="fill: var(--bg)" mask="url(#pq-hueco-${i})"/></svg><svg class="pe-cf__toca" viewBox="${F.vb}" aria-hidden="true">${F.d}</svg>` };
 }
 ---
-{columnas.length > 0 && (
+{todas.length > 0 && (
   <section class="pq-bloque pq-cierre" aria-labelledby="pq-cierre-t">
     <Revela as="h2" class="pq-cierre__t pq-titulo pq-titulo--grande pq-rv--palabras" id="pq-cierre-t" texto={"Seguí explorando " + seccion.nombre} />
-    <nav class="pe-cf__lista" aria-label={"Más de " + seccion.nombre} style={"--cf-total: " + columnas.length}>
-      {columnas.map((c, i) => {
+    <nav class={"pe-cf__lista" + (grilla ? " pe-cf__lista--grilla" : "")} aria-label={"Más de " + seccion.nombre} style={"--cf-total: " + todas.length}>
+      {todas.map((c, i) => {
         const mk = marco(c.forma, i);
         return (
-          <a class="pe-cf__item" href={c.href || undefined} target={c.externo ? "_blank" : undefined} rel={c.externo ? "noopener" : undefined}>
+          <a class="pe-cf__item" style={"--col: " + (i % 3)} href={c.href || undefined} target={c.externo ? "_blank" : undefined} rel={c.externo ? "noopener" : undefined}>
             <div class="pe-cf__grupo">
               <div class="pe-cf__escena"><div class="pe-cf__forma" style={"--ar: " + mk.ar}><div class="pe-cf__foto"><img src={c.foto} alt="" loading="lazy" /></div><Fragment set:html={mk.svg} /></div></div>
               <Revela as="h3" class="pe-h2" texto={c.t} />

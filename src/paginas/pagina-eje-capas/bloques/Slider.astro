@@ -1,0 +1,141 @@
+---
+// Bloque "slider": pocas piezas del mismo peso (los servicios) en cards cuadradas en fila, a todo el ancho. La activa
+// va al centro de la pantalla, más alta, con un panel de vidrio que muestra el nombre y el texto; las demás, a los dos
+// lados, escalonadas en espejo y cada vez más petisas, con un label compacto solo con el nombre. Se pasa con las
+// flechas (centradas debajo de la activa), tocando una card o con el teclado, y no tiene fin. Pasa con el scroll como
+// cualquier bloque, sobre el fondo de la página. Lo arma Pila.astro cuando la página pide e.cards = "slider".
+//   b.items   [{ t: título, p: texto, f: foto }]. e.fotos pisa la foto, por título.
+//   e.encuadre, por título: { pos: "x% y%", zoom } para que lo importante de la foto quede arriba, fuera del vidrio
+//   (que tapa de la mitad para abajo). pos es el punto de la foto que se ve y desde el que se acerca.
+// Cada card se ubica sola con su distancia a la activa (--d): no hay una tira ancha que se corra entera. Para que no
+// tenga fin hay tantas cards como lugares a la vista (siete) redondeado a un múltiplo de la lista: con tres servicios,
+// nueve. La que sale por un costado, ya fuera de la pantalla, pasa al otro sin animación. El movimiento lo hace el
+// CSS (slider.css); el JS solo cambia --d y data-activa al tocar una flecha, una card o el teclado, nunca con el scroll.
+// También se arrastra con el dedo: mientras dura, las cards siguen al dedo (--arrastre); al soltar, se corre los lugares
+// arrastrados, o uno si pasó un poco, y si no vuelve a su lugar.
+// En celular el texto de la activa puede ir debajo de la card, fuera de la foto (e.sliderTexto = "abajo"; ?texto=abajo o
+// ?texto=encima lo pisan para comparar). Ahí cada card es un sólido con la foto adentro: la activa, del color del eje,
+// con el nombre y el texto debajo de la foto; las de los costados, de un verde más claro y solo con la foto. Al llegar al
+// centro la card crece (foto más alta, el texto se abre, el verde se oscurece) y se arrastra entera. .pq-sl__texto no se
+// ve: guarda el lugar del texto más largo, así las flechas no se mueven. ?solido=claro prueba los sólidos claros.
+import { sitio } from "../../../lib/productos";
+const { b, e } = Astro.props;
+const foto = (x) => sitio((e.fotos && e.fotos[x.t]) || x.f);
+const encuadre = (x) => {
+  const q = e.encuadre && e.encuadre[x.t];
+  return q ? `--pos: ${q.pos || "50% 50%"}; --zoom: ${q.zoom || 1}` : undefined;
+};
+const n = b.items.length;
+const lugares = n * Math.ceil(7 / n);
+const mitad = Math.floor(lugares / 2);
+// La card k arranca a distancia k - mitad de la activa y muestra la pieza que cae ahí (la activa es la primera).
+const cards = Array.from({ length: lugares }, (_, k) => {
+  const d = k - mitad;
+  const i = ((d % n) + n) % n;
+  return { d, i, x: b.items[i], copia: k < mitad || k >= mitad + n };
+});
+---
+<div class="pq-sl" tabindex="0" aria-roledescription="carrusel" aria-label={b.titulo} data-texto={e.sliderTexto}
+  style={`--n: ${n}; --mitad: ${mitad}`}>
+  <ul class="pq-sl__ventana">
+    {cards.map((c) => (
+      <li class="pq-sl__card" data-i={c.i} data-d={c.d} data-activa={c.d === 0 ? "" : undefined} style={`--d: ${c.d}`}
+        aria-hidden={c.copia ? "true" : undefined}>
+        <img class="pq-sl__foto" src={foto(c.x)} alt="" loading="lazy" decoding="async" draggable="false" style={encuadre(c.x)} />
+        <div class="pq-sl__vidrio"><div class="pq-sl__vidrio-in">
+          <h3 class="pq-sl__t">{c.x.t}</h3>
+          <div class="pq-sl__mas"><div><p class="pq-sl__p">{c.x.p}</p></div></div>
+        </div></div>
+      </li>
+    ))}
+  </ul>
+  <div class="pq-sl__texto" aria-hidden="true">
+    {b.items.map((x, i) => (
+      <div class="pq-sl__textop" data-i={i} data-activo={i === 0 ? "" : undefined}><p class="pq-sl__t">{x.t}</p><p class="pq-sl__p">{x.p}</p></div>
+    ))}
+  </div>
+  <div class="pq-sl__flechas">
+    <button type="button" class="pq-sl__flecha" data-paso="-1" aria-label="Anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" /></svg></button>
+    <button type="button" class="pq-sl__flecha" data-paso="1" aria-label="Siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></button>
+  </div>
+  <p class="pf-oculto" aria-live="polite" data-estado></p>
+</div>
+<script is:inline>
+  (function () {
+    // El bloque va sobre el fondo de la página, no sobre la superficie de color de la pila: la sección se marca una vez,
+    // al armarse.
+    var sec = document.currentScript && document.currentScript.closest("section");
+    if (sec) sec.classList.add("pq-bloque--slider");
+    document.querySelectorAll(".pq-sl:not([data-js])").forEach(function (s) {
+      s.setAttribute("data-js", "");
+      var cards = [].slice.call(s.querySelectorAll(".pq-sl__card"));
+      var total = cards.length, mitad = Math.floor(total / 2), n = Number(getComputedStyle(s).getPropertyValue("--n")) || 1;
+      var estado = s.querySelector("[data-estado]"), libre = 0, sinClic = 0;
+      var textos = [].slice.call(s.querySelectorAll(".pq-sl__textop"));
+      var pide = new URLSearchParams(location.search).get("texto");
+      if (pide === "abajo" || pide === "encima") s.setAttribute("data-texto", pide);
+      if (new URLSearchParams(location.search).get("solido") === "claro") s.setAttribute("data-solido", "claro");
+      var d = cards.map(function (c) { return Number(c.dataset.d); });
+      // Corre todas las cards `paso` lugares. La que se pasa de un extremo vuelve por el otro sin animación (está fuera
+      // de la pantalla en los dos lados). Mientras dura el corrimiento no se toma otro, así ninguna salta a la vista.
+      function ir(paso) {
+        var ahora = Date.now();
+        if (!paso || ahora < libre) return;
+        var dur = parseFloat(getComputedStyle(s).getPropertyValue("--dur")) || 0;
+        libre = ahora + dur * 1000;
+        var saltan = [];
+        cards.forEach(function (c, k) {
+          var nuevo = d[k] - paso;
+          if (nuevo > mitad || nuevo < -mitad) { nuevo += nuevo > 0 ? -total : total; saltan.push(c); }
+          d[k] = nuevo;
+        });
+        saltan.forEach(function (c) { c.setAttribute("data-salta", ""); });
+        cards.forEach(function (c, k) {
+          c.style.setProperty("--d", d[k]); c.setAttribute("data-d", d[k]);
+          if (d[k] === 0) { c.setAttribute("data-activa", ""); textos.forEach(function (t) { if (t.dataset.i === c.dataset.i) t.setAttribute("data-activo", ""); else t.removeAttribute("data-activo"); }); estado.textContent = (Number(c.dataset.i) + 1) + " de " + n + ": " + c.querySelector(".pq-sl__t").textContent; }
+          else c.removeAttribute("data-activa");
+        });
+        if (saltan.length) { s.offsetWidth; saltan.forEach(function (c) { c.removeAttribute("data-salta"); }); }
+      }
+      s.querySelectorAll(".pq-sl__flecha").forEach(function (f) { f.addEventListener("click", function () { ir(Number(f.dataset.paso)); }); });
+      cards.forEach(function (c, k) { c.addEventListener("click", function () { if (Date.now() > sinClic) ir(d[k]); }); });
+      // Arrastre: se decide en los primeros píxeles si el gesto es de costado (el slider) o vertical (la página).
+      var ventana = s.querySelector(".pq-sl__ventana"), x0 = null, y0 = 0, dx = 0, arrastra = false, idp = null;
+      ventana.addEventListener("pointerdown", function (ev) {
+        if (ev.button !== 0 || Date.now() < libre) return;
+        x0 = ev.clientX; y0 = ev.clientY; dx = 0; arrastra = false; idp = ev.pointerId;
+      });
+      ventana.addEventListener("pointermove", function (ev) {
+        if (x0 === null || ev.pointerId !== idp) return;
+        dx = ev.clientX - x0;
+        if (!arrastra) {
+          if (Math.abs(dx) < 8) return;
+          if (Math.abs(ev.clientY - y0) > Math.abs(dx)) { x0 = null; return; }
+          arrastra = true; s.setAttribute("data-arrastra", "");
+          try { ventana.setPointerCapture(idp); } catch (e) {}
+        }
+        s.style.setProperty("--arrastre", dx + "px");
+      });
+      function suelta(ev) {
+        if (x0 === null || ev.pointerId !== idp) return;
+        x0 = null;
+        if (!arrastra) return;
+        arrastra = false; sinClic = Date.now() + 400;
+        // Lo que mide un lugar (card más espacio), medido entre la activa y la de al lado.
+        var a = cards[d.indexOf(0)].getBoundingClientRect(), b1 = cards[d.indexOf(1)].getBoundingClientRect();
+        var lugar = b1.left - a.left || 1;
+        var paso = ev.type === "pointercancel" ? 0 : Math.round(-dx / lugar);
+        if (!paso && ev.type !== "pointercancel" && Math.abs(dx) > lugar * 0.15) paso = dx < 0 ? 1 : -1;
+        paso = Math.max(-2, Math.min(2, paso));
+        s.removeAttribute("data-arrastra"); s.style.setProperty("--arrastre", "0px");
+        libre = 0; ir(paso);
+      }
+      ventana.addEventListener("pointerup", suelta);
+      ventana.addEventListener("pointercancel", suelta);
+      s.addEventListener("keydown", function (ev) {
+        if (ev.key === "ArrowRight") { ev.preventDefault(); ir(1); }
+        if (ev.key === "ArrowLeft") { ev.preventDefault(); ir(-1); }
+      });
+    });
+  })();
+</script>

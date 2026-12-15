@@ -1,0 +1,238 @@
+/* --- PRUEBA: alternativas a la pila (PilaCards.astro), elegidas con ?cards=rail|wiper|pliegue|indice ---
+   Sin ?cards= no se ve ninguna. Con una elegida, la pila se oculta. */
+.pq-cards { display: none; }
+:root[data-cards] .pq-pila { display: none; }
+:root[data-cards="rail"] .pq-rail, :root[data-cards="wiper"] .pq-wiper, :root[data-cards="pliegue"] .pq-pliegue, :root[data-cards="indice"] .pq-indice { display: block; }
+
+/* --- Piezas comunes --- */
+.pq-cards { --arriba: var(--pf-barra-h, 76px); --alto: calc(100svh - var(--arriba) - var(--pq-m)); --pad: calc(40 * var(--u));
+  --curva: cubic-bezier(.22, .8, .2, 1); }
+.pq-cards img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.pq-cards__rotulo { margin: 0; font: 500 var(--pq-t-rotulo)/1 var(--f-body); letter-spacing: var(--pq-tracking-rotulo); text-transform: uppercase; }
+.pq-cards__contador { margin: 0; font: 600 var(--pq-t-cifra-chica)/1 var(--f-display); letter-spacing: var(--pq-tracking-titular); font-variant-numeric: tabular-nums; }
+.pq-cards__total { opacity: .45; }
+.pq-cards__t { margin: 0 0 calc(14 * var(--u)); font: 600 var(--pq-t-titular-seccion)/1.02 var(--f-display); letter-spacing: var(--pq-tracking-titular); text-wrap: balance; }
+.pq-cards__p { margin: 0; max-width: 32em; font: 400 var(--pq-t-dato)/1.45 var(--f-body); letter-spacing: var(--pq-tracking-frase); text-wrap: pretty; }
+.pq-cards__ico { display: inline-grid; flex: none; width: max(14px, calc(14 * var(--u))); height: max(14px, calc(14 * var(--u))); }
+.pq-cards__ico svg, .pq-cards__chip svg { width: 100%; height: 100%; }
+/* Chip: el ícono del servicio en un círculo. */
+.pq-cards__chip { display: inline-grid; place-items: center; flex: none; box-sizing: border-box; width: max(36px, calc(40 * var(--u))); height: max(36px, calc(40 * var(--u)));
+  padding: max(9px, calc(10 * var(--u))); border-radius: 50%; background: color-mix(in srgb, var(--tiza) 16%, transparent); color: var(--tiza); }
+.pq-cards__chip--vidrio { background: rgb(255 255 255 / .2); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); color: #fff; }
+
+/* ============ 1. horizontal-rail ============
+   Pista (.pq-rail) alta: su alto es el recorrido de la tira más una pantalla, así la velocidad es pareja sin importar
+   el ancho (invariante 4 de la ficha). Escena (sticky): se queda fija y recorta; arriba el título, el contador y una
+   barra por pieza que se llena en su tramo; abajo la tira, que se corre en x con la línea de tiempo de la pista. La
+   foto de cada card se corre más lento que la card (es más ancha que su marco y se corre al revés). */
+.pq-rail { position: relative; view-timeline: --pq-rail block; --ancho-card: calc(600 * var(--u)); }
+.pq-rail__escena { box-sizing: border-box; height: var(--alto); display: grid; grid-template-rows: auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); row-gap: calc(36 * var(--u));
+  padding-block: calc(28 * var(--u)) var(--pad); }
+.pq-rail__cab { display: flex; align-items: end; justify-content: space-between; gap: var(--pq-g); padding-inline: var(--pq-m); }
+.pq-rail__titulo { display: grid; gap: calc(12 * var(--u)); }
+.pq-rail__indicador { display: grid; grid-template-columns: repeat(var(--n), auto); gap: calc(6 * var(--u)); }
+.pq-rail__tramo { position: relative; display: block; height: max(30px, calc(32 * var(--u))); overflow: hidden; border-radius: var(--radio-control);
+  background: color-mix(in srgb, var(--tiza) 16%, transparent); color: var(--tiza); text-decoration: none; }
+.pq-rail__tramo-t { position: relative; box-sizing: border-box; height: 100%; display: flex; align-items: center; justify-content: center;
+  gap: calc(8 * var(--u)); padding-inline: calc(14 * var(--u)); white-space: nowrap; font: 500 max(12px, calc(12 * var(--u)))/1 var(--f-body); }
+.pq-rail__lleno { position: absolute; inset: 0; background: var(--tiza); color: var(--pe-1); clip-path: inset(0 100% 0 0); }
+.pq-rail__lleno .pq-rail__tramo-t { position: absolute; inset: 0; }
+@media (hover: hover) { .pq-rail__tramo:hover { background: color-mix(in srgb, var(--tiza) 28%, transparent); } }
+.pq-rail__tramo:focus-visible { outline: 2px solid var(--tiza); outline-offset: 3px; }
+
+.pq-rail__ventana { min-height: 0; min-width: 0; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.pq-rail__tira { height: 100%; display: flex; gap: calc(24 * var(--u)); list-style: none; margin: 0; padding: 0 var(--pq-m); width: max-content; box-sizing: border-box; }
+.pq-rail__card { flex: none; width: var(--ancho-card); min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; row-gap: calc(24 * var(--u));
+  scroll-snap-align: start; scroll-margin-left: var(--pq-m); }
+.pq-rail__foto { position: relative; margin: 0; min-height: 0; overflow: hidden; border-radius: var(--pq-radio); background: color-mix(in srgb, #000 20%, var(--pe-1)); }
+.pq-rail__foto img { position: absolute; top: 0; left: 0; width: 116%; }
+.pq-rail__txt { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: calc(20 * var(--u)); align-items: start; padding-right: calc(24 * var(--u)); }
+.pq-rail__txt > :not(.pq-rail__meta) { grid-column: 2; }
+.pq-rail__meta { grid-row: 1 / 3; margin: 0; display: grid; justify-items: center; gap: calc(10 * var(--u));
+  font: 500 var(--pq-t-rotulo)/1 var(--f-body); letter-spacing: var(--pq-tracking-rotulo); }
+.pq-rail__meta > span:last-child { opacity: .7; }
+
+@keyframes pq-rail-x { to { translate: calc(var(--recorrido, 0px) * -1) 0; } }
+@keyframes pq-rail-foto { from { translate: 0 0; } to { translate: -13.5% 0; } }
+@keyframes pq-rail-llena { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@media (prefers-reduced-motion: no-preference) and (min-height: 480px) { @supports (animation-timeline: view()) {
+  .pq-rail { height: calc(100svh + var(--recorrido, 800px) * 1.6 + 30svh); }
+  .pq-rail__escena { position: sticky; top: var(--arriba); overflow: clip; }
+  .pq-rail__ventana { overflow: visible; scroll-snap-type: none; }
+  .pq-rail__tira { will-change: transform; animation: pq-rail-x linear both; animation-timeline: --pq-rail; animation-range: contain 8% contain 92%; }
+  .pq-rail__foto img { animation: pq-rail-foto linear both; animation-timeline: --pq-rail; animation-range: contain 0% contain 100%; }
+  .pq-rail__lleno { animation: pq-rail-llena linear both; animation-timeline: --pq-rail;
+    animation-range: contain calc(var(--i) * 100% / var(--n)) contain calc((var(--i) + 1) * 100% / var(--n)); }
+} }
+@media (max-width: 1024px) { .pq-rail { --ancho-card: 62vw; } }
+@media (max-width: 760px) {
+  .pq-rail { --ancho-card: 80vw; --pad: 20px; }
+  .pq-rail__escena { row-gap: 20px; padding-top: 16px; }
+  .pq-rail__cab { flex-direction: column; align-items: stretch; gap: 14px; }
+  .pq-rail__titulo { grid-auto-flow: column; justify-content: space-between; align-items: end; }
+  .pq-rail__indicador { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+  .pq-rail__tramo-nombre { display: none; }
+  .pq-rail__tira { gap: 12px; }
+  .pq-rail__card { row-gap: 16px; }
+  .pq-rail__txt { grid-template-columns: minmax(0, 1fr); padding-right: 4px; }
+  .pq-rail__txt > :not(.pq-rail__meta) { grid-column: 1; }
+  .pq-rail__meta { grid-row: auto; display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .pq-cards .pq-cards__p { font-size: 15px; }
+}
+
+/* ============ 2. wiper ============
+   Escena fija. Cada card entra en su tramo barriendo desde la derecha (clip-path), con un filo de luz en el borde; la
+   foto llega deslizándose y el texto aparece al final. La de abajo no desaparece: queda como pestaña a la izquierda
+   (cada card arranca --tab más a la derecha que la anterior), se oscurece y muestra su número y nombre en vertical.
+   Entre card y card hay una pausa (--quieto, en fracción de tramo) en la que no se mueve nada. */
+.pq-wiper { position: relative; view-timeline: --pq-wiper block; --tab: calc(76 * var(--u)); --quieto: .22; }
+.pq-wiper__escena { box-sizing: border-box; height: var(--alto); padding: 0 var(--pq-m); }
+.pq-wiper__pila { position: relative; height: 100%; list-style: none; margin: 0; padding: 0; }
+.pq-wiper__card { position: absolute; top: 0; bottom: 0; right: 0; left: calc(var(--i) * var(--tab)); overflow: hidden; border-radius: var(--pq-radio);
+  color: #fff; background: color-mix(in srgb, #000 25%, var(--pe-1));
+  /* Su tramo de entrada y el de la siguiente (cuando la tapan). */
+  --desde: calc((var(--i) - 1 + var(--quieto)) * 100% / (var(--n) - 1)); --hasta: calc((var(--i) - var(--quieto)) * 100% / (var(--n) - 1));
+  --tapa-desde: calc((var(--i) + var(--quieto)) * 100% / (var(--n) - 1)); --tapa-hasta: calc((var(--i) + 1 - var(--quieto)) * 100% / (var(--n) - 1)); }
+.pq-wiper__foto { position: absolute; inset: 0; overflow: hidden; }
+.pq-wiper__velo { position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(to top, rgb(0 0 0 / .72) 0%, rgb(0 0 0 / .3) 38%, rgb(0 0 0 / 0) 62%), linear-gradient(to bottom, rgb(0 0 0 / .25), rgb(0 0 0 / 0) 25%); }
+/* El oscurecido cuando la tapa la siguiente. */
+.pq-wiper__card::after { content: ""; position: absolute; inset: 0; z-index: 2; background: #0b1410; opacity: 0; pointer-events: none; }
+.pq-wiper__txt { position: absolute; z-index: 1; left: var(--pad); right: var(--pad); bottom: var(--pad); max-width: 40em; }
+.pq-wiper__meta { display: flex; align-items: center; gap: calc(14 * var(--u)); margin: 0 0 calc(22 * var(--u));
+  font: 500 var(--pq-t-rotulo)/1 var(--f-body); letter-spacing: var(--pq-tracking-rotulo); }
+.pq-wiper__t { font-size: max(34px, 3.6vw); line-height: .98; letter-spacing: var(--pq-tracking-display); max-width: 12em; }
+.pq-wiper .pq-cards__p { font-size: max(15px, 1.25vw); max-width: 28em; color: rgb(255 255 255 / .9); }
+/* La pestaña: el número y el nombre en vertical, en la franja que queda a la vista cuando la tapan. */
+.pq-wiper__pestana { position: absolute; z-index: 3; top: 0; bottom: 0; left: 0; width: var(--tab); box-sizing: border-box; margin: 0;
+  display: none; justify-content: space-between; align-items: center; padding-block: var(--pad); writing-mode: vertical-rl; rotate: 180deg;
+  font: 500 var(--pq-t-rotulo)/1 var(--f-body); letter-spacing: var(--pq-tracking-rotulo); text-transform: uppercase; white-space: nowrap; opacity: 0; }
+/* El filo: una línea de luz pegada al borde del barrido. */
+.pq-wiper__filo { display: none; position: absolute; z-index: 4; inset: 0; pointer-events: none; opacity: 0; }
+.pq-wiper__filo::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 2px; background: #fff;
+  box-shadow: 0 0 14px 3px rgb(255 255 255 / .5), 0 0 40px 8px rgb(255 255 255 / .12); }
+
+/* Sin línea de tiempo: una debajo de la otra, sin pestañas. */
+.pq-wiper__escena { height: auto; }
+.pq-wiper__pila { display: grid; gap: var(--pq-g); }
+.pq-wiper__card { position: relative; left: 0; height: var(--alto); }
+
+@keyframes pq-wiper-entra { from { clip-path: inset(0 0 0 100% round var(--pq-radio)); } to { clip-path: inset(0 0 0 0 round var(--pq-radio)); } }
+@keyframes pq-wiper-filo { 0% { translate: 100% 0; opacity: 1; } 88% { opacity: 1; } 100% { translate: 0 0; opacity: 0; } }
+@keyframes pq-wiper-foto-entra { from { translate: 22% 0; scale: 1.12; } to { translate: 0 0; scale: 1; } }
+@keyframes pq-wiper-foto-sale { to { translate: -6% 0; scale: 1.04; } }
+@keyframes pq-wiper-txt-entra { from { opacity: 0; translate: 0 28px; } to { opacity: 1; translate: 0 0; } }
+@keyframes pq-wiper-txt-sale { to { opacity: 0; translate: -24px 0; } }
+@keyframes pq-wiper-oscurece { to { opacity: .55; } }
+@keyframes pq-wiper-pestana { to { opacity: 1; } }
+@media (prefers-reduced-motion: no-preference) and (min-height: 480px) { @supports (animation-timeline: view()) {
+  .pq-wiper { height: calc(100svh + (var(--n) - 1) * 110svh); }
+  .pq-wiper__escena { position: sticky; top: var(--arriba); height: var(--alto); }
+  .pq-wiper__pila { display: block; }
+  .pq-wiper__card { position: absolute; height: auto; left: calc(var(--i) * var(--tab)); }
+  .pq-wiper__card + .pq-wiper__card { box-shadow: -10px 0 28px rgb(0 0 0 / .3); }
+  .pq-wiper__pestana { display: flex; }
+  .pq-wiper__filo { display: block; }
+  /* Entra: la card se descubre de derecha a izquierda, el filo acompaña el borde y la foto llega deslizándose. */
+  .pq-wiper__card:not(:first-child) { animation: pq-wiper-entra linear both; animation-timeline: --pq-wiper; animation-range: contain var(--desde) contain var(--hasta); }
+  .pq-wiper__filo { animation: pq-wiper-filo linear both; animation-timeline: --pq-wiper; animation-range: contain var(--desde) contain var(--hasta); }
+  .pq-wiper__card:not(:first-child) .pq-wiper__foto { animation: pq-wiper-foto-entra var(--pq-curva-entra) both; animation-timeline: --pq-wiper;
+    animation-range: contain var(--desde) contain var(--hasta); }
+  /* La tapan: se oscurece, la foto se corre un poco y aparece la pestaña. */
+  .pq-wiper__card:not(:last-child)::after { animation: pq-wiper-oscurece linear both; animation-timeline: --pq-wiper; animation-range: contain var(--tapa-desde) contain var(--tapa-hasta); }
+  .pq-wiper__card:not(:last-child) .pq-wiper__foto img { animation: pq-wiper-foto-sale linear both; animation-timeline: --pq-wiper; animation-range: contain var(--tapa-desde) contain var(--tapa-hasta); }
+  .pq-wiper__card:not(:last-child) .pq-wiper__pestana { animation: pq-wiper-pestana linear both; animation-timeline: --pq-wiper;
+    animation-range: contain calc(var(--tapa-hasta) - 10%) contain var(--tapa-hasta); }
+  /* El texto: entra al final del barrido y se va al empezar el siguiente. */
+  .pq-wiper__card:first-child .pq-wiper__txt { animation: pq-wiper-txt-sale linear both; animation-timeline: --pq-wiper;
+    animation-range: contain var(--tapa-desde) contain calc(var(--tapa-desde) + 10%); }
+  .pq-wiper__card:last-child .pq-wiper__txt { animation: pq-wiper-txt-entra var(--pq-curva-sube) both; animation-timeline: --pq-wiper;
+    animation-range: contain calc(var(--hasta) - 12%) contain calc(var(--hasta) + 4%); }
+  .pq-wiper__card:not(:first-child):not(:last-child) .pq-wiper__txt {
+    animation: pq-wiper-txt-entra var(--pq-curva-sube) backwards, pq-wiper-txt-sale linear forwards;
+    animation-timeline: --pq-wiper, --pq-wiper;
+    animation-range: contain calc(var(--hasta) - 12%) contain calc(var(--hasta) + 4%), contain var(--tapa-desde) contain calc(var(--tapa-desde) + 10%); }
+} }
+@media (max-width: 760px) {
+  .pq-wiper { --tab: 40px; --pad: 20px; }
+  .pq-wiper__pestana { padding-block: 20px; font-size: 11px; }
+  .pq-wiper__t { font-size: 34px; }
+  .pq-wiper .pq-cards__p { font-size: 15px; }
+  .pq-wiper__meta { margin-bottom: 16px; }
+}
+
+/* --- Piezas de las variantes 4 y 5 --- */
+.pq-pliegue, .pq-indice { --u24: calc(24 * var(--u)); padding-block: calc(48 * var(--u)); }
+.pq-cards__titular { margin: 0; max-width: 14em; font: 600 var(--pq-t-titular-seccion)/1.08 var(--f-display); letter-spacing: var(--pq-tracking-titular); text-wrap: balance; }
+/* Etiqueta: el ícono y el número en una pastilla. */
+.pq-cards__etiqueta { display: inline-flex; align-items: center; gap: calc(8 * var(--u)); margin: 0; padding: 7px 12px; border-radius: 999px;
+  background: color-mix(in srgb, var(--tiza) 16%, transparent); font: 500 var(--pq-t-rotulo)/1 var(--f-body); letter-spacing: var(--pq-tracking-rotulo); font-variant-numeric: tabular-nums; }
+/* ============ 4. pliegue ============
+   Dos columnas: el titular (3 partes) se queda pegado arriba mientras la lista (9 partes) pasa. Cada fila es la foto
+   grande (4 partes) y el texto al lado (3 partes): la etiqueta, el nombre y el texto. Las filas se pegan todas a la
+   misma altura y tienen el fondo del eje, así la que llega tapa a la anterior como una hoja que se apoya encima. Sin
+   escala ni transparencia: todo es sticky, no hay animación. */
+.pq-pliegue { --top: calc(var(--arriba) + var(--pq-g)); padding-inline: var(--pq-m); }
+.pq-pliegue__grilla { display: grid; grid-template-columns: 3fr 9fr; gap: calc(48 * var(--u)); align-items: start; }
+.pq-pliegue__cab { position: sticky; top: var(--top); max-width: calc(332 * var(--u)); }
+.pq-pliegue__lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: calc(16 * var(--u)); }
+.pq-pliegue__fila { position: sticky; top: var(--top); display: grid; grid-template-columns: 4fr 3fr; gap: calc(48 * var(--u)); align-items: start;
+  background: var(--pe-1); color: var(--tiza); }
+.pq-pliegue__foto { margin: 0; height: min(calc(480 * var(--u)), calc(100svh - var(--top) - var(--pq-m))); overflow: hidden; border-radius: var(--pq-radio); }
+.pq-pliegue__txt { display: flex; flex-direction: column; align-items: flex-start; gap: var(--u24); }
+.pq-pliegue__t { margin: 0; max-width: 12em; }
+.pq-pliegue .pq-cards__p { color: color-mix(in srgb, var(--tiza) 72%, transparent); }
+@media (max-width: 991px) {
+  .pq-pliegue__grilla { grid-template-columns: minmax(0, 1fr); gap: 48px; }
+  .pq-pliegue__cab { position: static; max-width: none; }
+}
+@media (max-width: 760px) {
+  .pq-pliegue { --top: calc(var(--arriba) + 12px); }
+  .pq-pliegue__lista { gap: 48px; }
+  .pq-pliegue__fila { grid-template-columns: minmax(0, 1fr); gap: 24px; padding-bottom: 8px; }
+  .pq-pliegue__foto { height: min(280px, 36svh); border-radius: 10px; }
+  .pq-pliegue__txt { gap: 16px; }
+}
+
+/* ============ 5. índice ============
+   Arriba el titular. Abajo dos columnas iguales: a la izquierda los nombres de los servicios, uno por renglón con un
+   filete abajo, pegados arriba mientras pasan las cards; el de la card que cruza la mitad de la pantalla se ilumina
+   (el JS lo marca con aria-current, el color cambia con una transición). A la derecha las cards en columna: la foto a
+   sangre con un velo del color del eje y abajo una franja de vidrio con el texto y el ícono. El nombre va en el índice,
+   así que en la card queda solo para lectores de pantalla. En celular no hay índice: el nombre vuelve a la card y las
+   cards se apilan pegadas arriba. */
+.pq-indice { --top: calc(var(--arriba) + var(--pq-g)); padding-inline: var(--pq-m); }
+.pq-indice__titular { margin-bottom: calc(64 * var(--u)); }
+.pq-indice__grilla { display: grid; grid-template-columns: 1fr 1fr; gap: var(--pq-g); align-items: start; }
+.pq-indice__lista { position: sticky; top: var(--top); display: flex; flex-direction: column; border-top: 1px solid color-mix(in srgb, var(--tiza) 16%, transparent); }
+.pq-indice__nombre { padding-block: calc(18 * var(--u)); border-bottom: 1px solid color-mix(in srgb, var(--tiza) 16%, transparent);
+  font: 600 var(--pq-t-titular)/1.15 var(--f-display); letter-spacing: var(--pq-tracking-titular);
+  color: color-mix(in srgb, var(--tiza) 64%, transparent); text-decoration: none; transition: color .3s ease; }
+.pq-indice__nombre[aria-current] { color: var(--tiza); }
+@media (hover: hover) { .pq-indice__nombre:hover { color: var(--tiza); } }
+.pq-indice__nombre:focus-visible { outline: 2px solid var(--tiza); outline-offset: 2px; }
+.pq-indice__cards { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: calc(16 * var(--u)); }
+.pq-indice__card { position: relative; box-sizing: border-box; height: min(calc(420 * var(--u)), calc(100svh - var(--top) - var(--pq-m))); padding: var(--u24);
+  display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; border-radius: var(--pq-radio); color: var(--tiza);
+  background: color-mix(in srgb, #000 20%, var(--pe-1)); scroll-margin-top: var(--top); }
+.pq-indice__foto { position: absolute; inset: 0; margin: 0; }
+.pq-indice__foto::after { content: ""; position: absolute; inset: 0; mix-blend-mode: overlay; background: color-mix(in srgb, var(--pe-1) 20%, transparent); }
+.pq-indice__vidrio { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: calc(16 * var(--u)); padding: var(--u24);
+  border-radius: var(--pq-radio); outline: 1px solid color-mix(in srgb, var(--tiza) 16%, transparent); outline-offset: -1px;
+  background: color-mix(in srgb, var(--tiza) 16%, transparent); -webkit-backdrop-filter: blur(32px); backdrop-filter: blur(32px); }
+.pq-indice__txt .pq-cards__p { max-width: 26em; }
+.pq-indice__t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.pq-indice__ico { flex: none; display: grid; box-sizing: border-box; width: max(40px, calc(44 * var(--u))); height: max(40px, calc(44 * var(--u))); padding: max(10px, calc(11 * var(--u)));
+  border-radius: max(8px, calc(10 * var(--u))); background: color-mix(in srgb, var(--tiza) 16%, transparent); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.pq-indice__ico svg { width: 100%; height: 100%; }
+@media (max-width: 760px) {
+  .pq-indice { --top: calc(var(--arriba) + 12px); }
+  .pq-indice__titular { margin-bottom: 40px; }
+  .pq-indice__grilla { grid-template-columns: minmax(0, 1fr); }
+  .pq-indice__lista { display: none; }
+  .pq-indice__cards { gap: 24px; }
+  .pq-indice__card { position: sticky; top: var(--top); height: min(440px, calc(100svh - var(--top) - 20px)); padding: 12px; border-radius: 10px; }
+  .pq-indice__vidrio { align-items: flex-end; padding: 18px; border-radius: 10px; }
+  .pq-indice__t { position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; margin: 0 0 10px; }
+  .pq-indice__ico { width: 38px; height: 38px; padding: 9px; border-radius: 6px; }
+}

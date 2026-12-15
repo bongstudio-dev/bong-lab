@@ -49,13 +49,39 @@
     var PORTADA = { empresa: "portada-eje/empresa/", comercial: "portada-eje/comercial/", sostenibilidad: "portada-eje/",
       empleo: "portada-eje/empleo-y-formacion/", finanzas: "portada-eje/finanzas/", proveedores: "portada-eje/proveedores/", novedades: "novedades/" };
     var hoja = function (s) { return !s.items; };
+
+    /* Escritorio: el menú se abre al pasar el cursor por un eje y las tarjetas con hijas crecen al pasar el cursor y
+       muestran sus links debajo del nombre. Es la versión del sitio, sin nada que elegir. La anterior (abrir con clic,
+       tarjetas sin hijas) se ve solo con ?menu=a en la dirección, para comparar; no queda guardada. */
+    var B = new URLSearchParams(location.search).get("menu") !== "a";
+    try { localStorage.removeItem("pf-menu"); } catch (e) {}   // la elección que quedaba guardada de las pruebas
+    if (B) document.documentElement.classList.add("pf-menu-b");
+    // Las hijas que se muestran: las que llevan a otro lado. Una sección de la misma página (un ancla de la madre) o
+    // un nombre sin destino no van.
+    var hijas = function (it) {
+      return (it.h || []).filter(function (h) {
+        if (h.e) return true;
+        if (!h.r) return false;
+        return !it.r || h.r.split("#")[0] !== it.r.split("#")[0];
+      });
+    };
     var portada = function (s) { return PORTADA[s.id] ? ' href="' + R + PORTADA[s.id] + '"' : ""; };
+    // La página donde se está: su link lleva aria-current. Un ancla cuenta solo si es la que está en la dirección.
+    var aca = function (x) {
+      if (!x.r) return "";
+      var u = new URL(x.r, R);
+      return u.pathname === location.pathname && (!u.hash || u.hash === location.hash) ? ' aria-current="page"' : "";
+    };
+    var MAS = '<svg class="pf-nl-mas__i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9.5l5 5 5-5"/></svg>';
 
     // Las piezas: el velo y la caja, al final del body.
     var raiz = document.documentElement;
     var velo = document.createElement("div"); velo.className = "pf-nl-velo";
     var nl = document.createElement("nav"); nl.className = "pf-nl pf-nl-quieto"; nl.setAttribute("aria-label", "Menú principal");
     nl.innerHTML = '<div class="pf-nl-v"><div class="pf-nl-in" id="pf-nl-in" hidden><div class="pf-nl-cuerpo"></div></div></div>';
+    // El scroll suave de la página (Lenis) no toma la rueda ni el dedo sobre el menú: el velo y la caja quedan fuera de
+    // su alcance, y con el menú abierto también la barra. Así la página no se mueve por debajo ni al cerrar.
+    velo.setAttribute("data-lenis-prevent", ""); nl.setAttribute("data-lenis-prevent", "");
     document.body.append(velo, nl);
     var v = nl.firstElementChild, inn = v.firstElementChild, cuerpo = inn.firstElementChild;
     raiz.classList.add("pf-nl-listo");
@@ -63,7 +89,7 @@
     var T = 600;
     var conHover = matchMedia("(hover: hover) and (pointer: fine)");
     var escritorio = matchMedia("(min-width: 981px)");
-    var abierto = false, eje = null;
+    var abierto = false, eje = null, conDedo = false;
 
     // Escritorio: cada eje de la cápsula abre la caja con ese eje ya desplegado. La sección donde se está sigue marcada.
     var marcado = capsula.querySelector("[aria-current]");
@@ -71,8 +97,12 @@
     var marca = marcado ? marcado.getAttribute("aria-current") : "";
     capsula.innerHTML = M.secciones.map(function (s) {
       var m = s.nombre === actual ? ' aria-current="' + marca + '"' : "";
-      return hoja(s) ? "<a" + portada(s) + m + ">" + esc(s.nombre) + "</a>" : '<button type="button" data-eje="' + s.id + '"' + m + ">" + esc(s.nombre) + "</button>";
+      return hoja(s) ? "<a" + portada(s) + m + ">" + esc(s.nombre) + "</a>" : '<button type="button" data-eje="' + s.id + '"' + m + ' aria-expanded="false" aria-controls="pf-nl-in">' + esc(s.nombre) + "</button>";
     }).join("");
+    // Escritorio: el eje de la cápsula que está abierto en la caja (ninguno, con la caja cerrada).
+    function expCapsula(id) {
+      capsula.querySelectorAll("button[data-eje]").forEach(function (b) { b.setAttribute("aria-expanded", String(b.dataset.eje === id)); });
+    }
 
     /* ---------- Piezas de texto ----------
        rueda(t): la palabra y su copia, para que ruede. linea(html): el recorte por el que sube. */
@@ -86,8 +116,21 @@
           return '<li><a class="pf-nl-pag"' + L(n) + ">" + linea(rueda(esc(n.t))) + "</a>" + linea('<span class="pf-nl-fecha">' + n.fe + "</span>") + "</li>";
         }).join("") + "</ul>";
       }
-      return '<ul class="pf-nl-pags">' + s.items.map(function (it) {
-        return '<li><a class="pf-nl-pag"' + L(it) + ">" + linea(rueda(esc(it.n), it.e ? EXT : "")) + "</a></li>";
+      return '<ul class="pf-nl-pags">' + s.items.map(function (it, k) {
+        var hs = hijas(it);
+        if (!hs.length) return '<li><a class="pf-nl-pag"' + L(it) + aca(it) + ">" + linea(rueda(esc(it.n), it.e ? EXT : "")) + "</a></li>";
+        // Con hijas: el nombre lleva a la página y el botón de al lado despliega las hijas debajo. Sin página propia,
+        // el nombre mismo despliega. Abierta de entrada si la página donde se está es una de ellas.
+        var id = "pf-nl-h-" + s.id + "-" + k, ya = hs.some(function (h) { return !!aca(h); });
+        var exp = ' aria-expanded="' + ya + '" aria-controls="' + id + '"';
+        var nombre = it.r || it.e
+          ? '<a class="pf-nl-pag"' + L(it) + aca(it) + ">" + linea(rueda(esc(it.n), it.e ? EXT : "")) + "</a>" +
+            '<button class="pf-nl-mas" type="button"' + exp + ' aria-label="' + esc("Más en " + it.n) + '">' + MAS + "</button>"
+          : '<button class="pf-nl-pag pf-nl-pag--abre" type="button"' + exp + ">" + linea(esc(it.n) + MAS) + "</button>";
+        return '<li class="pf-nl-conh' + (ya ? " pf-nl-desplegada" : "") + '"><div class="pf-nl-conh__fila">' + nombre + "</div>" +
+          '<div class="pf-nl-subs" id="' + id + '"' + (ya ? "" : " hidden") + '><ul>' + hs.map(function (h) {
+            return '<li><a' + L(h) + aca(h) + ">" + linea(esc(h.n) + (h.e ? EXT : "")) + "</a></li>";
+          }).join("") + "</ul></div></li>";
       }).join("") + "</ul>";
     }
     function util() {
@@ -153,7 +196,19 @@
     function tarjetas(s) {
       i = 0;
       return '<div class="pf-nl-panel pf-nl-tjs" data-eje="' + s.id + '" style="--k:' + s.items.length + '">' + s.items.map(function (it, k) {
-        return '<a class="pf-nl-tj"' + L(it) + ' style="--j:' + k + '"><img src="' + R + it.f + '" alt="">' +
+        // Las hijas van en la versión B y, en cualquier versión, con el dedo (sin cursor no hay otra forma de llegar).
+        var hs = B || conDedo || !conHover.matches ? hijas(it) : [];
+        // Con hijas, la tarjeta no puede ser un link entero (no van links adentro de un link): el link de la página
+        // cubre la tarjeta por debajo y el texto va encima, con las hijas en una lista que se abre al pasar el cursor.
+        if (hs.length) {
+          return '<div class="pf-nl-tj pf-nl-tj--h" style="--j:' + k + '"><img src="' + R + it.f + '" alt=""><span class="pf-nl-tj__sombra"></span>' +
+            (it.r || it.e ? '<a class="pf-nl-tj__ir"' + L(it) + aca(it) + ' aria-label="' + esc(it.n) + '"></a>' : "") +
+            '<span class="pf-nl-tj__txt"><span class="pf-nl-tj__n">' + linea(rueda(esc(it.n), it.e ? EXT : "")) + "</span>" +
+            '<span class="pf-nl-tj__h"><ul>' + hs.map(function (h, m) {
+              return '<li style="--m:' + m + '"><a' + L(h) + '><span class="pf-nl-tj__m"><span>' + esc(h.n) + (h.e ? EXT : "") + "</span></span></a></li>";
+            }).join("") + "</ul></span></span></div>";
+        }
+        return '<a class="pf-nl-tj"' + L(it) + aca(it) + ' style="--j:' + k + '"><img src="' + R + it.f + '" alt="">' +
           '<span class="pf-nl-tj__n">' + linea(rueda(esc(it.n), it.e ? EXT : "")) + "</span></a>";
       }).join("") + "</div>";
     }
@@ -272,6 +327,7 @@
       // Desde la lupa, Menú sube y se va en vez de apagarse (pieza menu): la marca va junto con la apertura.
       raiz.classList.toggle("pf-nl-menu-sube", !!desde);
       raiz.classList.add("pf-nl-abierto", "pf-nl-bloqueo");
+      barra.setAttribute("data-lenis-prevent", "");
       nl.classList.remove("pf-nl-con-eje");
       abrir.setAttribute("aria-expanded", "true");
       buscandoMenu = false; estirada = false; nl.classList.remove("pf-nl-buscando", "pf-nl-estirada", "pf-nl-alc-ya"); clearTimeout(tBusca);
@@ -288,6 +344,7 @@
       if (!escritorio.matches) setTimeout(cargarIdx, 700);   // el índice, de antemano: al escribir ya está
       nl.classList.toggle("pf-nl-mega", !!sm);
       if (sm) eje = sm.id;
+      expCapsula(sm ? sm.id : null);
       inn.hidden = false;
       if (sm) marcarPild(sm.id);   // con la caja ya visible, para poder medir la pastilla
       inn.classList.remove("pf-nl-ve", "pf-nl-tirando");
@@ -317,7 +374,10 @@
     function cerrarMenu(desdeTiro) {
       if (!abierto) return;
       abierto = false;
+      // En escritorio el foco vuelve al eje de la cápsula que estaba abierto (Menú no se ve ahí).
+      var foco = escritorio.matches && eje ? capsula.querySelector('[data-eje="' + eje + '"]') : null;
       eje = null;
+      expCapsula(null);
       clearTimeout(tBusca); estirada = false; nl.classList.remove("pf-nl-estirada");
       var qm = cuerpo.querySelector(".pf-nl-bq__q"); if (qm) qm.blur();
       if (desdeTiro !== true) cuerpo.querySelectorAll(".pf-nl-panel").forEach(function (p) { salir(p); });
@@ -329,6 +389,7 @@
         nl.classList.remove("pf-nl-con-eje");
         v.style.width = ""; v.style.height = ""; v.style.borderRadius = "";
         raiz.classList.remove("pf-nl-abierto", "pf-nl-bloqueo");
+        barra.removeAttribute("data-lenis-prevent");
       };
       raiz.classList.add("pf-nl-cerrando");
       var espera = desdeTiro === true || raiz.classList.contains("pf-nl-hacia-busca") || matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : ESPERA;
@@ -339,7 +400,7 @@
         if (!abierto) raiz.classList.remove("pf-nl-desde-lupa", "pf-nl-menu-sube");
         if (!abierto) { inn.hidden = true; cuerpo.innerHTML = ""; inn.classList.remove("pf-nl-tirando"); cuerpo.style.removeProperty("--pf-nl-p"); }
       }, T + espera);
-      if (!raiz.classList.contains("pf-nl-hacia-busca")) abrir.focus({ preventScroll: true });
+      if (!raiz.classList.contains("pf-nl-hacia-busca")) (foco || abrir).focus({ preventScroll: true });
     }
 
     /* ---------- Abrir un eje ----------
@@ -369,6 +430,7 @@
     // Escritorio: cambian las tarjetas y el paso a la portada; la caja no se mueve.
     function cambiarMega(s) {
       eje = s.id;
+      expCapsula(s.id);
       marcarPild(s.id);
       var megas = cuerpo.querySelector(".pf-nl-megas");
       megas.querySelectorAll(".pf-nl-tjs:not(.pf-nl-fuera)").forEach(function (p) { salir(p, "pf-nl-fuera"); setTimeout(function () { p.remove(); }, 420); });
@@ -421,6 +483,50 @@
       cuerpo.querySelectorAll(".pf-nl-p2").forEach(function (p) { salir(p, "pf-nl-fuera"); setTimeout(function () { p.remove(); }, 420); });
       cuerpo.querySelectorAll(".pf-nl-eje").forEach(function (b) { b.removeAttribute("aria-current"); });
       ajustar();
+    }
+
+    /* ---------- Celular: las hijas de una página ----------
+       Se despliegan debajo de su madre, dentro del mismo nivel: la caja crece con la misma curva y al mismo tiempo que
+       se abre el hueco, y las hijas suben desde su recorte como las demás líneas. Una abierta a la vez: abrir otra
+       cierra la anterior en el mismo movimiento. */
+    function desplegar(btn) {
+      var li = btn.closest(".pf-nl-conh"), panel = btn.closest(".pf-nl-panel");
+      if (!li || !panel) return;
+      var abre = btn.getAttribute("aria-expanded") !== "true";
+      var cs = getComputedStyle(nl), reposo = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var dur = parseFloat(cs.getPropertyValue("--pf-nl-t")) || 500, curva = cs.getPropertyValue("--pf-nl-c").trim() || "ease";
+      var cierran = (abre ? [].slice.call(panel.querySelectorAll('.pf-nl-conh [aria-expanded="true"]')) : [btn]).map(function (b) {
+        var s = b.closest(".pf-nl-conh").querySelector(".pf-nl-subs");
+        return { b: b, s: s, h: s.offsetHeight };
+      });
+      cierran.forEach(function (x) {
+        x.b.setAttribute("aria-expanded", "false");
+        x.b.closest(".pf-nl-conh").classList.remove("pf-nl-desplegada");
+        x.s.getAnimations().forEach(function (a) { a.cancel(); });
+        x.s.hidden = true;
+      });
+      var sub = li.querySelector(".pf-nl-subs");
+      if (abre) {
+        btn.setAttribute("aria-expanded", "true"); li.classList.add("pf-nl-desplegada");
+        sub.getAnimations().forEach(function (a) { a.cancel(); });
+        sub.hidden = false;
+      }
+      ajustar();   // la caja va a su alto nuevo con su propia transición
+      if (reposo) return;
+      // Las que se cierran siguen a la vista mientras se achican, a la par de la caja.
+      cierran.forEach(function (x) {
+        x.s.hidden = false;
+        var a = x.s.animate({ height: [x.h + "px", "0px"], opacity: [1, 0] }, { duration: dur, easing: curva });
+        a.onfinish = function () { if (x.b.getAttribute("aria-expanded") !== "true") x.s.hidden = true; };
+      });
+      if (abre) {
+        sub.animate({ height: ["0px", sub.offsetHeight + "px"] }, { duration: dur, easing: curva });
+        var paso = parseFloat(cs.getPropertyValue("--pf-nl-paso")) || 34, sube = parseFloat(cs.getPropertyValue("--pf-nl-sube")) || 560;
+        var cs2 = cs.getPropertyValue("--pf-nl-sube-c").trim() || "ease-out";
+        sub.querySelectorAll(".pf-nl-l__in").forEach(function (l, k) {
+          l.animate({ transform: ["translateY(110%)", "none"] }, { duration: sube, easing: cs2, delay: 80 + k * paso, fill: "backwards" });
+        });
+      }
     }
 
     /* ---------- Celular: tirar la caja hacia arriba la cierra ---------- */
@@ -564,6 +670,75 @@
       if (!enMega()) abrirEje(b.dataset.eje);
     });
     velo.addEventListener("click", cerrarMenu);
+
+    /* Con el menú abierto la página no se mueve. No se toca el overflow de la página (ver base.css): se frenan la rueda,
+       el dedo y las teclas de scroll. Adentro de la caja, la lista scrollea mientras tenga para dónde ir; en el borde,
+       el gesto no pasa a la página. */
+    function frenaScroll(e) {
+      if (!abierto) return;
+      var c = e.target.closest ? e.target.closest(".pf-nl-cuerpo") : null;
+      if (c && c.scrollHeight > c.clientHeight + 1) {
+        if (e.type !== "wheel") return;   // con el dedo, overscroll-behavior: contain ya lo frena en el borde
+        var arriba = c.scrollTop <= 0, abajo = c.scrollTop + c.clientHeight >= c.scrollHeight - 1;
+        if ((e.deltaY < 0 && arriba) || (e.deltaY > 0 && abajo)) e.preventDefault();
+        return;
+      }
+      if (e.cancelable) e.preventDefault();
+    }
+    addEventListener("wheel", frenaScroll, { passive: false });
+    addEventListener("touchmove", frenaScroll, { passive: false });
+    var TECLAS = { " ": 1, PageUp: 1, PageDown: 1, Home: 1, End: 1, ArrowUp: 1, ArrowDown: 1 };
+    addEventListener("keydown", function (e) {
+      if (!abierto || !TECLAS[e.key] || e.target.closest("input, textarea, select, button, [contenteditable]")) return;   // la barra espaciadora en un botón lo aprieta
+      var c = e.target.closest(".pf-nl-cuerpo");
+      if (!c || c.scrollHeight <= c.clientHeight + 1) e.preventDefault();
+    });
+
+    // Versión B, escritorio con mouse: pasar por un eje de la cápsula abre el menú en ese eje, con una pausa corta para
+    // que cruzar la barra no lo dispare. Salir de la caja no lo cierra (ver "Escritorio: qué cierra el menú").
+    if (B) {
+      var tAbre;
+      var conMouse = function (e) { return e.pointerType === "mouse" && escritorio.matches && conHover.matches; };
+      capsula.addEventListener("pointerover", function (e) {
+        if (!conMouse(e) || abierto) return;
+        var b = e.target.closest("[data-eje]");
+        clearTimeout(tAbre);
+        if (b) tAbre = setTimeout(function () { if (!abierto) abrirMenu(b.dataset.eje); }, 120);
+      });
+      capsula.addEventListener("pointerleave", function () { clearTimeout(tAbre); });
+    }
+
+    /* Escritorio: qué cierra el menú. Solo un clic afuera de la caja (la página, el velo o la barra fuera de la
+       cápsula), un clic en un link que lleva a otra página, Escape o la lupa. Sacar el cursor, la rueda o cambiar de
+       pastilla no lo cierran, y tampoco lo que despliega algo adentro (pastillas, botones). La cápsula queda afuera de
+       la cuenta: sus ejes abren o cambian el eje. */
+    /* Escritorio sin cursor (tablet en horizontal): las tarjetas con hijas las muestran al pasar el cursor, y con el
+       dedo no hay paso del cursor. El primer toque en una de esas tarjetas la despliega (las hijas quedan a la vista y
+       tocables) en vez de ir a su página; con la tarjeta ya desplegada, tocarla lleva a la página. Una desplegada a la
+       vez. Vale si el último toque no fue con mouse, aunque el aparato diga que tiene cursor. */
+    // En todo el documento: el toque en la cápsula que abre el menú ya cuenta para armar las tarjetas.
+    addEventListener("pointerdown", function (e) { conDedo = e.pointerType !== "mouse"; nl.classList.toggle("pf-nl-dedo", conDedo); }, true);
+    function tarjetaConDedo(e) {
+      if (!conDedo && conHover.matches) return false;
+      var tj = e.target.closest(".pf-nl-tj--h");
+      if (!tj || e.target.closest(".pf-nl-tj__h a") || tj.classList.contains("pf-nl-tj--abierta")) return false;
+      e.preventDefault(); e.stopPropagation();
+      tj.parentNode.querySelectorAll(".pf-nl-tj--abierta").forEach(function (o) { o.classList.remove("pf-nl-tj--abierta"); });
+      tj.classList.add("pf-nl-tj--abierta");
+      return true;
+    }
+    document.addEventListener("click", function (e) {
+      if (!abierto || !escritorio.matches) return;
+      var t = e.target;
+      if (nl.contains(t)) {
+        if (tarjetaConDedo(e)) return;
+        var a = t.closest("a[href]");
+        if (a && a.getAttribute("role") !== "button") cerrarMenu();
+        return;
+      }
+      if (capsula.contains(t) || (lupa && lupa.contains(t))) return;
+      cerrarMenu();
+    }, true);
 
     /* ---------- Buscador ----------
        Lo abre y lo cierra el buscador del sitio (../buscador/alcance.js) o la página. Acá solo convive con el menú:
@@ -792,6 +967,8 @@
       var alc = e.target.closest("[data-alc]");
       if (alc) return elegirAlcance(alc.dataset.alc === "sitio");
       if (e.target.closest("[data-volver]")) return volver();
+      var mas = e.target.closest(".pf-nl-conh [aria-expanded]");
+      if (mas) return desplegar(mas);
       var pild = e.target.closest(".pf-nl-pild[data-eje]");
       if (pild) return abrirEje(pild.dataset.eje);
       var ej = e.target.closest(".pf-nl-eje");

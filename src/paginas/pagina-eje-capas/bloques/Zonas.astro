@@ -1,0 +1,79 @@
+---
+// Bloque "fichas", variantes "zonas" y "temas": a quién llamar. Cada persona va con su nombre, una nota si atiende algo
+// puntual y sus datos completos (celular y mail), con su enlace: son para usar.
+//
+// zonas   una fila por zona, que se abre (las filas de Desplegables: mismo marcado, mismo CSS, mismo movimiento y el mismo
+//         JS de la plantilla para abrir en Safari y fijar lo que sigue). Cerrada: el número de la zona en la columna 2 y
+//         su nombre en la 3 y la 4. Abierta: cada tema con su rótulo debajo del número y las personas debajo del nombre.
+//   b.items   [{ n: "Zona 1", t: nombre, temas: [{ t: tema, personas: [persona] }] }].
+// temas   lo que se atiende igual en todo el país, a la vista (las filas de Contactos: rótulo en la columna 2 y las
+//         personas en la 3 y la 4).
+//   b.items   [{ t: tema, personas: [persona] }].
+// persona { t: nombre, nota?, tel?: como se publica, href?: tel:, mail? }.
+import Seccion from "../piezas/Seccion.astro";
+import Revela from "../piezas/Revela.astro";
+const { b } = Astro.props;
+const zonas = b.variante === "zonas";
+---
+{zonas ? (
+  <Seccion clase="pq-desplegables pq-zonas" titulo={b.titulo} id={b.id}>
+    <ul class="pq-desplegables__lista">
+      {b.items.map((z) => (
+        <li class="pq-desplegable">
+          <details class="pq-desplegable__d">
+            <summary class="pq-desplegable__s">
+              <Revela as="span" class="pq-desplegable__n" texto={z.n} />
+              <Revela as="span" class="pq-desplegable__t" texto={z.t} />
+              <svg class="pq-desplegable__signo" viewBox="0 0 22 22" aria-hidden="true"><path d="M0 11H22M11 0V22" /></svg>
+            </summary>
+            <div class="pq-desplegable__cuerpo">
+              <dl class="pq-zona">
+                {z.temas.map((t) => (
+                  <div class="pq-zona__tema">
+                    <dt class="pq-zona__r"><Revela as="span" texto={t.t} /></dt>
+                    <dd class="pq-zona__dd">
+                      <ul class="pq-zona__personas">
+                        {t.personas.map((x) => (
+                          <li class="pq-zona__persona">
+                            <Revela as="span" class="pq-zona__nombre" texto={x.t} />
+                            {x.nota && <Revela as="span" class="pq-zona__nota" texto={x.nota} />}
+                            {x.tel && <a class="pq-zona__dato" href={x.href}><Revela as="span" texto={x.tel} /></a>}
+                            {x.mail && <a class="pq-zona__dato" href={"mailto:" + x.mail}><Revela as="span" texto={x.mail} /></a>}
+                          </li>
+                        ))}
+                      </ul>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </details>
+        </li>
+      ))}
+      {/* El filete de abajo de la lista, como pieza aparte (como en Desplegables). */}
+      <li class="pq-desplegable pq-desplegable--fin" aria-hidden="true"><div class="pq-desplegable__fin"></div></li>
+    </ul>
+  </Seccion>
+) : (
+  <Seccion clase="pq-contactos pq-zonas" titulo={b.titulo} id={b.id}>
+    <ul class="pq-contactos__lista">
+      {b.items.map((t, i) => (
+        <li class="pq-contacto" style={"--n: " + i}>
+          <div class="pq-contacto__grupo">
+            <Revela as="span" class="pq-contacto__s" texto={t.t} />
+            <ul class="pq-zona__personas pq-zona__personas--tema">
+              {t.personas.map((x) => (
+                <li class="pq-zona__persona">
+                  <Revela as="span" class="pq-zona__nombre" texto={x.t} />
+                  {x.nota && <Revela as="span" class="pq-zona__nota" texto={x.nota} />}
+                  {x.tel && <a class="pq-zona__dato" href={x.href}><Revela as="span" texto={x.tel} /></a>}
+                  {x.mail && <a class="pq-zona__dato" href={"mailto:" + x.mail}><Revela as="span" texto={x.mail} /></a>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </Seccion>
+)}

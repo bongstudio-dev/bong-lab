@@ -34,6 +34,8 @@ pagina-eje-capas/
     Lugares.astro     fichas/lugares: una pila de fichas con cabecera (+ lugares.css)
     Mapa.astro        fichas/mapa: mapa de provincias y lugares en acordeón, sincronizados (+ mapa.css)
     Lista.astro       lista: piezas con ícono, nombre y línea (+ lista.css)
+    Formulario.astro  formulario: turno, inscripción, contacto o interferencias (+ formulario.css)
+    Pila.astro        pila: una tarjeta a pantalla completa por pieza, que se apilan, con indicador fijo (+ pila.css)
     Cierre.astro      "Seguí explorando", al final de toda página (+ cierre.css)
 ```
 
@@ -159,10 +161,17 @@ Titulares en Familjen Grotesk (`--f-display`), textos en DM Sans (`--f-body`). U
 | `--pq-t-cifra-grande` | cifras de un bloque de datos | 88 | 56 |
 | `--pq-t-palabra` | palabras grandes (valores) | 72 | 36 |
 | `--pq-t-rotulo` | rótulos en mayúscula y numeración | 14 | 13 |
+| `--pq-t-interfaz` | textos de la interfaz (el indicador de posición de la pila) | 10 | 10 |
 | `--pq-t-nombre` / `--pq-t-cargo` | persona | 16 / 14 | 14 / 12 |
 
 Tracking: `--pq-tracking-display` (-0,04 em) en tamaños grandes, `--pq-tracking-titular` (-0,03 em) en titulares,
 `--pq-tracking-frase` (-0,01 em) en frases. Interlínea de frase: `--pq-interlinea-frase` (1,18).
+
+## Velo
+
+- `--pq-velo`: negro parejo al 20% sobre las fotos a sangre que llevan texto blanco (la pila). Nada de degradados del
+  color del eje.
+- `--pq-velo-degradado`: negro de abajo hacia arriba, para fotos muy claras. En prueba (`?velo=degradado`).
 
 ## Radios
 
@@ -200,6 +209,46 @@ Tracking: `--pq-tracking-display` (-0,04 em) en tamaños grandes, `--pq-tracking
   con `window.pqFijarEntradas(el)`, donde `el` es lo que crece (así lo hace el acordeón del mapa). En Chrome el
   problema casi no se ve porque el navegador compensa el scroll (scroll anchoring); Safari no lo hace: probar ahí, o en
   Chrome con `overflow-anchor: none` en `html` y `body`.
+- **La foto del hero que salta en el iPhone.** En algunas páginas, en Safari y Chrome de iPhone, la foto del hero salta
+  de a ratos al bajar: por uno a tres cuadros se dibuja en otro lugar y vuelve, mientras la hoja y la barra quedan
+  quietas. Suele pasar en los primeros cientos de píxeles, mientras Safari esconde su barra de abajo. En escritorio no
+  se ve. El código ubica bien la foto (medido cuadro a cuadro): es el iPhone el que arma mal, al cargar la página, la
+  capa que la mueve con el scroll (`animation-timeline: scroll(root)`). Cualquier cambio en los estilos apenas termina
+  de leerse la página la vuelve a armar bien; hecho más tarde, ya no sirve. Qué tiene una página para que le pase y
+  otra no, no se encontró: no depende del contenido de los bloques, las fotos, el largo de la página, la barra ni las
+  reglas `:has`. Cómo se procede:
+  - Se arregla sin tocar el hero: en `DOMContentLoaded`, agregar y sacar una regla vacía (`insertRule` y `deleteRule`
+    en la última hoja de estilos). No cambia nada de lo que se ve. Lo hace `Plantilla.astro`, así que lo tienen todas
+    las páginas: no repetirlo en los bloques. Si estuviera en un bloque, solo lo tendrían las páginas que lo usan (pasó
+    con el slider: Servicios andaba y las demás saltaban).
+  - Para confirmar que es este caso, probar primero ese cambio vacío solo, como placebo. Cualquier prueba que borre o
+    cambie reglas por JS al cargar también lo arregla y apunta a una causa falsa: la prueba que vale es la que deja los
+    estilos como están.
+  - Evitar `:root:has(...)` o `html:has(...)` en reglas que toquen la barra: junto con el fondo de la barra que baja,
+    alcanza para que vuelva el salto aunque esté el cambio vacío al cargar. Marcar la página con una clase desde el JS
+    del bloque (así lo hace la pila con `.pq-con-pila`).
+  - El parpadeo solo se ve en el teléfono: probar en el iPhone, con un número nuevo en la dirección (`?v=N`) en cada
+    prueba, porque Safari guarda la página anterior.
+
+## Fotos
+
+Las fotos propias de estas páginas viven en `profertil/pagina-eje-capas/media/`, en WebP, con nombre `<página>-<uso>`:
+
+| Uso | Medida | Calidad | Ejemplo |
+|---|---|---|---|
+| Hero | 2400 × 1600 | 76 | `comunidad-hero.webp` |
+| Hero en celular | 1000 × 667, se declara como `heroChica` en `capas/<eje>.mjs` | 72 | `comunidad-hero-chica.webp` |
+| Card de filas | 1600 × 1778 | 76 | `comunidad-creciendo.webp`, `comunidad-mesa.webp` |
+
+- El marco de la card recorta más que la foto (la foto entra con zoom y se corre con el scroll): el motivo va al centro
+  y nada importante en el borde de arriba. Una foto con algo clave arriba (una mano levantada, un cartel) pierde eso.
+- Para los programas comunitarios (Educar para Transformar, Mesa de Proyectos, Creciendo en Comunidad) las fotos salen
+  del banco de los cuadernos 2026, no de la Sala de prensa: son actividades reales de cada programa. Club de Huertas
+  sigue con las fotos de la huerta (`huerta-*.webp`).
+- Página Comunidad (15/12/2026): hero con el encuentro de los 10 años de la Mesa de Proyectos, card de Creciendo en
+  Comunidad con el grupo alrededor del mapa del barrio y card de Mesa de Proyectos con vecinas de las organizaciones.
+  Reemplazan fotos genéricas de planta, oficina y campo. Visitas a Planta conserva la suya.
+- Becas ya usa fotos de Educar para Transformar (`becas-hero`, `becas-educar`).
 
 ## Piezas
 
@@ -214,7 +263,7 @@ Tracking: `--pq-tracking-display` (-0,04 em) en tamaños grandes, `--pq-tracking
 
 ## Sumar un tipo de bloque
 
-Las páginas que vienen pueden traer tipos que todavía no tienen diseño en esta plantilla (hoy, solo `formulario`).
+Las páginas que vienen pueden traer tipos que todavía no tienen diseño en esta plantilla (hoy, ninguno).
 Están en `PENDIENTES` de `bloques.mjs`: mientras estén ahí, una página que los use no se arma y el build dice cuál
 falta.
 
@@ -274,6 +323,8 @@ Lo que tiene que cumplir:
 | `desplegables` | `items: [{ t, p, i? }]` | `<details>` nativo: ícono (`i`, de `src/lib/iconos-eje/`) o número, tema y signo más; con ícono, el tema y el texto van pegados al ícono; sin ícono, el texto en las cols 3 y 4. El filete de abajo es una fila aparte | titular fijo, filas que suben; abrir es una transición de alto a auto sin medir. En Safari (sin `interpolate-size`) lo anima el JS de la plantilla: transform y recorte, nunca el alto, y la lista deja de atarse al scroll al primer toque. En todos los navegadores, al tocar, las entradas de lo que sigue que ya empezaron quedan fijas (`fijarEntradas`) |
 | `docs` | `items: [{ t, u? }]` | una hoja por documento, de a tres; sin `u` no es enlace y queda punteada (`data-sin-archivo`) | titular fijo, hojas que suben de izquierda a derecha |
 | `lista` | `items: [{ t, p, i?, r?, e? }]` | una pieza por columna sobre un filete del color del eje: ícono, nombre, línea y flecha si es enlace; en celular el filete va abajo | titular fijo, piezas que suben de izquierda a derecha, filete que se dibuja |
+| `formulario` | `variante` (`turno`, `inscripcion`, `contacto`, `interferencias`), `linea?`, `gracias`, `boton?`, `campos?` | una fila por campo sobre un filete, como contactos: etiqueta (rótulo) en la col 2 y control en la 3 y la 4; el botón debajo, alineado con los controles. Los campos de cada variante están en el componente (`CAMPOS`); `campos` con objetos los pisa, una lista de nombres no. Controles del sistema: campo tiza con `--radio-control` y borde de 1, foco con borde de 2 en el color del eje (sin aro ni sombra), opciones de 2 o 3 valores con el Selector (radios reales, siempre una elegida, el indicador se ubica por CSS), aceptar términos con el Interruptor (casilla real), botón UI/Botón L en el color del eje. Validación nativa con mensajes propios junto a cada campo (`aria-describedby`, `aria-invalid`), solo al enviar y después al salir de cada campo; el foco va al primero con error. Sin envío real: al enviar bien, el mensaje de `gracias` (anunciado con `role=status`, recibe el foco) reemplaza al formulario. Errores y gracias cambian el alto: desde el primer intento las filas dejan de atarse al scroll (`pq-fo--usado`) y llama a `pqFijarEntradas`. En celular, etiqueta arriba y control y botón a todo el ancho; la primera fila sin filete arriba | titular fijo, filas y botón que suben escalonados |
+| `pila` | `items: [{ t, p, f, i? }]` (hasta seis) | pocas piezas del mismo peso (los servicios), sin titular a la vista (queda para lectores de pantalla). La sección es una superficie del color del eje (`--pe-1`) con las esquinas redondeadas (`--pq-radio`) y el margen de la grilla arriba y abajo. En una página con pila la barra no lleva fondo en ningún momento (la franja del color nunca baja; la clase `.pq-con-pila` que pone el JS de la pila en `<html>`, en `pila.css`, y no `:root:has(...)`: ver "La foto del hero que salta en el iPhone". Con `cards: "slider"` no hay pila y la barra baja como en las demás) y las tarjetas se pegan justo debajo de la barra, sin pisarla, hasta un margen del borde de abajo. Una tarjeta por pieza del alto de la pantalla menos la barra y el margen de abajo, a todo el ancho entre márgenes, con el radio de superficie: foto a sangre con el velo (`--pq-velo`, negro al 20%; `?velo=degradado` prueba `--pq-velo-degradado`), el título (`--pq-t-titular-seccion`) y el texto (`--pq-t-dato`) en tiza abajo en las cols 3 y 4. Arriba, centrado y fijo mientras dura la pila, el indicador: una barra por pieza, del ancho de su nombre (12 de aire a cada lado y 6 entre barras, a 1440) (vidrio claro, `--radio-control`, 24 de alto) con su ícono (`i`, de `src/lib/iconos-eje/`) y su nombre adentro, en `--pq-t-interfaz` y en caja baja; el indicador mide lo mismo que una tarjeta y se pega igual (la lista sube lo que mide), así se va con la última, que se llena de tiza mientras su tarjeta está arriba; el lleno lleva el mismo texto en el color del eje y se descubre con `clip-path`, así el color cambia justo en el borde. Tocar una barra lleva a su tarjeta (JS: solo el scroll, con el lugar de su marca; Lenis iría a la tarjeta pegada). Cada tarjeta tiene una marca quieta en su lugar sin pegar: la tarjeta pegada no avanza su línea de tiempo, la marca sí, y de ella salen el revelado del texto, el lleno y cómo se va la de abajo (`timeline-scope`). En celular el texto en una columna y las barras solo con el ícono. Sin líneas de tiempo o con movimiento reducido, tarjetas una debajo de otra y sin indicador | tarjetas que se pegan y se apilan (la de abajo se achica y se oscurece mientras sube la siguiente), texto que se revela al llegar, indicador quieto que se llena, foto que se desliza en su marco |
 
 ## Piezas compartidas entre bloques
 

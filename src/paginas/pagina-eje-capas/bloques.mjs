@@ -35,6 +35,12 @@ import lista from "./bloques/lista.css?raw";
 
 // variante: si está, el bloque tiene que traer esa variante; si no está, sirve para cualquiera. El orden es el de su CSS
 // en la página.
+import { BLOQUES_COMERCIAL } from "./registro/comercial.mjs";
+import { BLOQUES_SOSTENIBILIDAD } from "./registro/sostenibilidad.mjs";
+import { BLOQUES_EMPLEO } from "./registro/empleo.mjs";
+import { BLOQUES_FORMULARIO } from "./registro/formulario.mjs";
+import { BLOQUES_PILA } from "./registro/pila.mjs";
+
 export const BLOQUES = [
   { tipo: "filas", componente: Filas, css: filas },
   { tipo: "secuencia", variante: "anios", componente: Anios, css: anios },
@@ -48,11 +54,14 @@ export const BLOQUES = [
   { tipo: "fichas", variante: "lugares", componente: Lugares, css: lugares },
   { tipo: "fichas", variante: "mapa", componente: Mapa, css: mapa },
   { tipo: "lista", componente: Lista, css: lista },
+  // Bloques y variantes nuevos de cada tanda, en su propio archivo de registro/. Van antes que los genéricos de su tipo
+  // si traen variante (bloqueDe toma el primero que coincide): por eso se suman con unshift abajo.
 ];
+BLOQUES.unshift(...BLOQUES_PILA, ...BLOQUES_FORMULARIO, ...BLOQUES_COMERCIAL, ...BLOQUES_SOSTENIBILIDAD, ...BLOQUES_EMPLEO);
 
 // Los que traen las páginas que vienen y todavía no tienen diseño en esta plantilla. Mientras estén acá, una página
 // que los use no se arma (el build avisa cuál falta).
-export const PENDIENTES = ["formulario"];
+export const PENDIENTES = BLOQUES_FORMULARIO.length ? [] : ["formulario"];
 
 const nombre = (b) => b.tipo + (b.variante ? "/" + b.variante : "");
 

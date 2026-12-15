@@ -39,6 +39,7 @@ import Hero from "./piezas/Hero.astro";
 import Hoja from "./piezas/Hoja.astro";
 import Apertura from "./piezas/Apertura.astro";
 import Cierre from "./bloques/Cierre.astro";
+import { seccionDe } from "./paginas.mjs";
 import { BLOQUES, bloqueDe } from "./bloques.mjs";
 import tokens from "./sistema/tokens.css?raw";
 import base from "./sistema/base.css?raw";
@@ -53,7 +54,7 @@ import cierreCss from "./bloques/cierre.css?raw";
 interface Props { p: (typeof PAGINAS_EJE)[number]; e: { hero: string; heroChica?: string; fotos?: Record<string, string>; hitos?: Record<string, string>; cortes?: Record<string, string>; sin?: string[]; formas?: Record<string, string>; valores?: { titulo: string; linea: string; fotos: Record<string, string> } } }
 const { p, e } = Astro.props;
 const [c1, c2, tema] = COLORES[p.eje];
-const seccion = MENU.secciones.find((s) => s.id === p.eje);
+const seccion = seccionDe(MENU, p.eje) || { id: undefined, nombre: p.nombre, items: [] };
 
 // Los bloques de la página, sin los que esta página no lleva, cada uno con su componente. Si un tipo no está
 // registrado, el build frena y dice cuál falta (bloques.mjs).
@@ -65,7 +66,7 @@ const css = [tokens, base, revelaCss, heroCss, hojaCss, aperturaCss, seccionCss,
 const url = new URL(Astro.url.pathname, Astro.site);
 ---
 <Pagina firma={{ nombre: "PROFERTIL · " + p.nombre.toUpperCase(), que: "Página interna del eje " + seccion.nombre + ".", contexto: "Prototipo de la plantilla E (capas) de páginas internas para la web de Profertil." }} transicion="biblioteca" css={css} entrada>
-  <Cabeza slot="head" titulo={p.titulo + " · Profertil"} descripcion={p.bajada} raiz="../../" temaColor={tema} alcance={{ seccion: p.eje, nombre: seccion.nombre }}>
+  <Cabeza slot="head" titulo={p.titulo + " · Profertil"} descripcion={p.bajada} raiz="../../" temaColor={tema} alcance={{ seccion: seccion.id || p.eje, nombre: seccion.nombre }}>
     <link rel="canonical" href={url} />
     <link rel="preload" as="image" href={sitio(e.hero)} fetchpriority="high" media="(min-width: 761px)" />
     {e.heroChica && <link rel="preload" as="image" href={sitio(e.heroChica)} fetchpriority="high" media="(max-width: 760px)" />}
@@ -105,7 +106,7 @@ const url = new URL(Astro.url.pathname, Astro.site);
   </Cabeza>
   <Simbolos />
   <a class="pf-saltar" href="#pq-panel">Ir al contenido</a>
-  <Barra actual={p.eje} busca={{ etiqueta: "Buscar en el sitio", placeholder: "Buscá en Profertil" }} />
+  <Barra actual={seccion.id} busca={{ etiqueta: "Buscar en el sitio", placeholder: "Buscá en Profertil" }} />
 
   <Hero titulo={p.titulo} foto={e.hero} fotoChica={e.heroChica} />
 
@@ -116,9 +117,20 @@ const url = new URL(Astro.url.pathname, Astro.site);
         <Bloque b={b} e={e} />
       </section>
     ))}
-    <Cierre p={p} e={e} />
+    {seccion.id && <Cierre p={p} e={e} />}
   </Hoja>
   <Pie />
+
+  <script is:inline>
+    // En el iPhone (Safari y Chrome) la foto del hero saltaba de a ratos al bajar: la capa que la mueve con el scroll
+    // queda mal armada al cargar. Un cambio vacío en los estilos apenas termina de leerse la página (agregar y sacar una
+    // regla sin nada) hace que el navegador la vuelva a armar, y ya no salta. Más tarde no sirve. No cambia nada de lo
+    // que se ve. Va en la plantilla para que lo tengan todas las páginas (ver SISTEMA.md, "La foto del hero que salta").
+    addEventListener("DOMContentLoaded", function () {
+      var h = document.styleSheets[document.styleSheets.length - 1];
+      try { h.insertRule(".pq-rearma {}", h.cssRules.length); h.deleteRule(h.cssRules.length - 1); } catch (e) {}
+    });
+  </script>
 
   <script is:inline>
     // Solo mide. Lo que se mueve con el scroll lo mueve el CSS (animation-timeline): acá no se toca ninguna posición por cuadro.

@@ -1,0 +1,136 @@
+/* --- Pila (Pila.astro): una tarjeta a pantalla completa por pieza, que se apilan con el scroll ---
+   Planos: la tarjeta que llega sube y tapa a la anterior, que se achica y se oscurece atrás; el texto se revela al
+   llegar; el indicador queda quieto arriba y se llena; la foto se desliza en su marco.
+   --alto: la tarjeta, del alto de la pantalla debajo de la barra, con un margen abajo. --queda: cuánto scroll se queda
+   arriba cada tarjeta antes de que llegue la siguiente. --llega: cuánto scroll hay desde que la marca de una tarjeta
+   asoma abajo hasta que la tarjeta llega arriba (la cuenta de los rangos de abajo).
+   Cada tarjeta tiene una marca (pq-pila__marca): una caja quieta y vacía en su lugar sin pegar. La tarjeta pegada no se
+   mueve, así que su propia línea de tiempo se congela; la de la marca sigue con el scroll, y de ella salen el revelado
+   del texto, el tramo del indicador y cómo se va la tarjeta de abajo. Hasta seis tarjetas. */
+/* La sección es una superficie del color del eje con las esquinas redondeadas; las tarjetas van adentro, con el
+   margen de la grilla alrededor. La barra no tiene fondo en esta página (ver al final) y las tarjetas se pegan justo debajo de la barra, sin pisarla, y llegan hasta un margen del borde de abajo. */
+.pq-bloque--pila { padding-block: var(--pq-m); border-radius: var(--pq-radio); background: var(--pe-1); color: var(--tiza); }
+.pq-pila { --arriba: var(--pf-barra-h, 76px);
+  --alto: calc(100svh - var(--arriba) - var(--pq-m)); --queda: 55svh; --llega: calc(100svh - var(--arriba));
+  --pad: calc(40 * var(--u)); --pie: calc(24 * var(--u)); position: relative; timeline-scope: --pq-pila-1, --pq-pila-2, --pq-pila-3, --pq-pila-4, --pq-pila-5, --pq-pila-6; }
+
+.pq-pila__lista { position: relative; list-style: none; margin: 0; padding: 0 var(--pq-m); display: grid;
+  grid-template-columns: repeat(var(--pq-columnas), minmax(0, 1fr)); column-gap: var(--pq-g); row-gap: var(--pq-g); }
+.pq-pila__marcas { position: absolute; inset: 0 auto 0 0; width: 1px; pointer-events: none; }
+.pq-pila__marca { position: absolute; left: 0; width: 1px; top: calc(var(--i) * (var(--alto) + var(--pq-g))); height: var(--alto);
+  visibility: hidden; pointer-events: none; }
+
+/* La tarjeta: la foto a sangre y las columnas de la página (subgrid), así el texto cae en la 3 y la 4. */
+.pq-pila__card { position: relative; grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-content: end;
+  box-sizing: border-box; height: var(--alto); overflow: hidden; border-radius: var(--pq-radio); color: var(--tiza);
+  background: var(--pe-1); transform-origin: 50% 0; scroll-margin-top: var(--arriba); }
+.pq-pila__foto { position: absolute; inset: 0; z-index: 0; }
+.pq-pila__foto img { object-position: var(--foto, 50% 50%); }
+/* El velo: negro parejo (--pq-velo) para que el blanco se lea sobre cualquier foto; con ?velo=degradado, el degradado. */
+.pq-pila__card::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: var(--pq-velo); }
+.pq-pila[data-velo="degradado"] .pq-pila__card::after { background: var(--pq-velo-degradado); }
+/* El texto abajo a la derecha, en las columnas 3 y 4, al ras del indicador. */
+.pq-pila__txt { position: relative; z-index: 2; grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; padding: 0 0 var(--pad); }
+.pq-pila__txt-in { grid-column: var(--pq-col-frase); padding-right: var(--pad); }
+.pq-pila__t { margin: 0 0 calc(12 * var(--u)); font: 600 var(--pq-t-titular-seccion)/1 var(--f-display); letter-spacing: var(--pq-tracking-titular); text-wrap: balance; }
+.pq-pila__p { margin: 0; max-width: 30em; font: 400 var(--pq-t-dato)/1.4 var(--f-body); letter-spacing: var(--pq-tracking-frase); text-wrap: pretty; }
+/* Ajuste de una página (e.pila): el texto abajo a la izquierda, en las columnas 1 y 2. */
+.pq-pila__card[data-texto="izquierda"] .pq-pila__txt-in { grid-column: 1 / 3; padding-left: var(--pad); padding-right: 0; }
+
+/* El indicador: arriba, centrado, fijo mientras dura la pila. Una barra por pieza (vidrio claro,
+   con su ícono y su nombre adentro) que se llena de tiza mientras su tarjeta está arriba; el lleno lleva el mismo texto
+   en el color del eje y se descubre recortado (clip-path), así el color cambia justo en el borde. Va antes de la lista, del
+   alto de una tarjeta y pegado igual que ellas (no ocupa lugar): se va con la última. Sin las líneas de tiempo no hay qué llenar: no va. */
+.pq-pila__pie { display: none; }
+.pq-pila__indicador { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(var(--total), auto); justify-content: center; gap: calc(6 * var(--u));
+  padding-inline: var(--pad); }
+.pq-pila__tramo { position: relative; display: block; height: var(--pie); overflow: hidden; border-radius: var(--radio-control);
+  background: color-mix(in srgb, var(--tiza) 26%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  color: var(--tiza); text-decoration: none; }
+.pq-pila__tramo-t { position: relative; box-sizing: border-box; height: 100%; display: flex; align-items: center; justify-content: center; gap: calc(6 * var(--u)); padding-inline: calc(12 * var(--u));
+  white-space: nowrap; font: 500 var(--pq-t-interfaz)/1 var(--f-body); }
+.pq-pila__tramo-i { display: inline-grid; flex: none; width: calc(12 * var(--u)); height: calc(12 * var(--u)); }
+.pq-pila__tramo-i svg { width: 100%; height: 100%; }
+.pq-pila__lleno .pq-pila__tramo-t { position: absolute; inset: 0; }
+.pq-pila__lleno { position: absolute; inset: 0; background: var(--tiza); color: var(--pe-1); clip-path: inset(0 100% 0 0); }
+@media (hover: hover) { .pq-pila__tramo:hover { background: color-mix(in srgb, var(--tiza) 40%, transparent); } }
+.pq-pila__tramo:focus-visible { outline: 2px solid var(--tiza); outline-offset: 3px; }
+
+@keyframes pq-pila-atras { to { scale: .9; filter: brightness(.45); } }
+@keyframes pq-pila-llena { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@media (prefers-reduced-motion: no-preference) and (min-height: 480px) { @supports (animation-timeline: view()) {
+  /* Al final, una fila vacía: con el medianil de la pila, la última tarjeta también se queda --queda arriba (el pegado
+     no cuenta el relleno de la lista), y el indicador, que mide lo mismo, se va con ella. */
+  .pq-pila__lista { row-gap: var(--queda); }
+  .pq-pila__lista::after { content: ""; grid-column: 1 / -1; height: 0; }
+  .pq-pila__marca { top: calc(var(--i) * (var(--alto) + var(--queda))); }
+  .pq-pila__card { position: sticky; top: var(--arriba); }
+    .pq-pila__marca:nth-child(1) { view-timeline: --pq-pila-1 block; }
+    .pq-pila__marca:nth-child(2) { view-timeline: --pq-pila-2 block; }
+    .pq-pila__marca:nth-child(3) { view-timeline: --pq-pila-3 block; }
+    .pq-pila__marca:nth-child(4) { view-timeline: --pq-pila-4 block; }
+    .pq-pila__marca:nth-child(5) { view-timeline: --pq-pila-5 block; }
+    .pq-pila__marca:nth-child(6) { view-timeline: --pq-pila-6 block; }
+  /* La de abajo se achica y se oscurece mientras sube la siguiente (con la marca de la siguiente). */
+  .pq-pila__card:not(:last-child) { animation: pq-pila-atras linear both; animation-range: cover 0% cover var(--llega); }
+    .pq-pila__card:nth-child(1):not(:last-child) { animation-timeline: --pq-pila-2; }
+    .pq-pila__card:nth-child(2):not(:last-child) { animation-timeline: --pq-pila-3; }
+    .pq-pila__card:nth-child(3):not(:last-child) { animation-timeline: --pq-pila-4; }
+    .pq-pila__card:nth-child(4):not(:last-child) { animation-timeline: --pq-pila-5; }
+    .pq-pila__card:nth-child(5):not(:last-child) { animation-timeline: --pq-pila-6; }
+  /* El texto se revela cuando la tarjeta está por llegar arriba, con la marca de su tarjeta (ver el encabezado). */
+  .pq-pila__card .pq-rv { view-timeline: none; }
+  .pq-pila__t { --rv-desde: calc(var(--llega) - 22svh); }
+  .pq-pila__p { --rv-desde: calc(var(--llega) - 22svh + var(--pq-rv-segundo)); }
+    .pq-pila__card:nth-child(1) .pq-rv__p { animation-timeline: --pq-pila-1; }
+    .pq-pila__card:nth-child(2) .pq-rv__p { animation-timeline: --pq-pila-2; }
+    .pq-pila__card:nth-child(3) .pq-rv__p { animation-timeline: --pq-pila-3; }
+    .pq-pila__card:nth-child(4) .pq-rv__p { animation-timeline: --pq-pila-4; }
+    .pq-pila__card:nth-child(5) .pq-rv__p { animation-timeline: --pq-pila-5; }
+    .pq-pila__card:nth-child(6) .pq-rv__p { animation-timeline: --pq-pila-6; }
+  /* El indicador: llega con la primera tarjeta y cada barra se llena desde que su tarjeta llega arriba hasta que llega
+     la siguiente (la última, mientras se queda). */
+  .pq-pila__pie { display: grid; position: sticky; z-index: 3; top: var(--arriba); box-sizing: border-box; height: var(--alto);
+    padding-top: var(--pad); align-items: start; pointer-events: none; }
+  /* La lista sube lo que mide el indicador (el margen negativo va en la lista y no en el indicador: con él, el pegado
+     del indicador lo cuenta sin alto y no se suelta junto con la última tarjeta). */
+  .pq-pila__pie + .pq-pila__lista { margin-top: calc(var(--alto) * -1); }
+  .pq-pila__indicador { pointer-events: auto; }
+  .pq-pila__lleno { animation: pq-pila-llena linear both; animation-range: cover var(--llega) cover calc(var(--llega) + var(--alto) + var(--queda)); }
+  .pq-pila__tramo:last-child .pq-pila__lleno { animation-range: cover var(--llega) cover calc(var(--llega) + var(--queda)); }
+    .pq-pila__tramo:nth-child(1) .pq-pila__lleno { animation-timeline: --pq-pila-1; }
+    .pq-pila__tramo:nth-child(2) .pq-pila__lleno { animation-timeline: --pq-pila-2; }
+    .pq-pila__tramo:nth-child(3) .pq-pila__lleno { animation-timeline: --pq-pila-3; }
+    .pq-pila__tramo:nth-child(4) .pq-pila__lleno { animation-timeline: --pq-pila-4; }
+    .pq-pila__tramo:nth-child(5) .pq-pila__lleno { animation-timeline: --pq-pila-5; }
+    .pq-pila__tramo:nth-child(6) .pq-pila__lleno { animation-timeline: --pq-pila-6; }
+} }
+
+/* Tablet: el texto toma las columnas 2 a 4. */
+@media (max-width: 1024px) {
+  .pq-pila__txt-in { grid-column: 2 / 5; }
+  .pq-pila { --pie: 30px; }
+}
+/* Celular: una columna; el indicador a todo el ancho, solo con números, y el texto encima. */
+@media (max-width: 760px) {
+  .pq-pila { --pad: 20px; --queda: 45svh; }
+  .pq-pila__lista { grid-template-columns: minmax(0, 1fr); }
+  .pq-pila__txt-in { grid-column: 1; padding-right: 0; }
+  .pq-pila__txt { padding-inline: var(--pad); }
+  .pq-pila__p { font-size: 15px; }
+  .pq-pila__card[data-texto="izquierda"] .pq-pila__txt-in { grid-column: 1; padding-left: 0; }
+  .pq-pila__foto img { object-position: var(--foto-m, var(--foto, 50% 50%)); }
+  /* Ajuste de una página (e.pila): el texto arriba, debajo del indicador. */
+  .pq-pila__card[data-texto-celular="arriba"] { align-content: start; }
+  .pq-pila__card[data-texto-celular="arriba"] .pq-pila__txt { padding-top: calc(var(--pad) + var(--pie) + 24px); padding-bottom: 0; }
+  .pq-pila__indicador { grid-column: 1; grid-template-columns: repeat(var(--total), minmax(0, 1fr)); gap: 6px; }
+  .pq-pila__tramo-nombre { display: none; }
+  .pq-pila__tramo-i { width: 16px; height: 16px; }
+}
+
+/* En una página con pila la barra no lleva fondo en ningún momento: la franja del color nunca baja. La página se marca
+   con una clase que pone el JS de la pila al cargar (.pq-con-pila), solo si hay pila (con el slider en su lugar, la
+   barra baja como en las demás). No con :root:has(...): en el iPhone, una regla así junto con el fondo de la barra hace
+   saltar la foto del hero (ver "La foto del hero que salta en el iPhone" en SISTEMA.md). */
+.pq-con-pila .pf-barra::before { transform: translateY(-100%); box-shadow: none; }
+@media (prefers-reduced-motion: reduce) { .pq-con-pila .pf-barra::before { opacity: 0; } }

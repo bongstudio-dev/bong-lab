@@ -1,0 +1,38 @@
+/* --- Zonas y temas (Zonas.astro): las filas, los filetes y el movimiento son los de Desplegables (zonas) y Contactos
+   (temas); acá va solo lo de adentro: cada tema con su rótulo y las personas con sus datos, de a dos. Planos: el
+   titular queda fijo y las filas suben escalonadas (lo de las piezas que reusa); abierta una zona, sus datos ya están
+   en pantalla y aparecen enteros. --- */
+/* Zona abierta: cada tema en una fila de la grilla del cuerpo, el rótulo debajo del número y las personas debajo del nombre. */
+/* La grilla de la zona va al ancho entero, como la fila del nombre, así las columnas coinciden con las de arriba y con
+   las de los temas. Los datos no comparten fila con el signo: no llevan su aire. */
+.pq-zona { grid-column: 1 / 4; display: grid; row-gap: calc(32 * var(--u)); margin: 0; }
+.pq-zona__tema { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--pq-g); align-items: baseline; }
+.pq-zona__r { font: 600 var(--pq-t-rotulo)/1.3 var(--f-body); letter-spacing: var(--pq-tracking-rotulo); text-transform: uppercase; color: var(--pe-1); }
+.pq-zona__dd { grid-column: 2 / 4; margin: 0; }
+/* Las personas, de a dos: nombre, nota, celular y mail, uno debajo del otro. */
+.pq-zona__personas { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(24 * var(--u)) var(--pq-g); }
+.pq-zona__personas--tema { grid-column: 2 / 4; }
+.pq-zona__persona { display: flex; flex-direction: column; align-items: flex-start; gap: calc(6 * var(--u)); min-width: 0; }
+.pq-zona__nombre { font: 500 var(--pq-t-nota)/1.2 var(--f-display); letter-spacing: var(--pq-tracking-titular); color: var(--ink); }
+.pq-zona__nota { font: 400 var(--pq-t-dato)/1.3 var(--f-body); color: var(--pq-apagado); }
+.pq-zona__dato { max-width: 100%; font: 400 var(--pq-t-dato)/1.35 var(--f-body); color: var(--pe-1); text-decoration: none; overflow-wrap: anywhere;
+  transition: color var(--pq-dur-pega) var(--pq-curva-pega); }
+/* Al pasar el mouse, el color del eje se oscurece (como en las portadas de eje), sin subrayado. Solo con mouse. */
+@media (hover: hover) { .pq-zona__dato:hover { color: color-mix(in srgb, var(--pe-1) 72%, var(--ink)); } }
+.pq-zona__dato:focus-visible { outline: 2px solid var(--pe-1); outline-offset: 3px; border-radius: 4px; }
+/* El número de la zona va del color del eje, como los rótulos de adentro. */
+.pq-zonas .pq-desplegable__n { color: var(--pe-1); text-transform: uppercase; letter-spacing: var(--pq-tracking-rotulo); }
+/* Adentro de una zona abierta, el texto ya está en pantalla: aparece entero (como el texto de los desplegables). */
+.pq-zona .pq-rv { --rv-desde: 0svh; --rv-paso: 0svh; --rv-largo: 1svh; }
+/* En los temas, los datos llegan después del rótulo. */
+.pq-zona__personas--tema .pq-rv { --rv-desde: 6svh; }
+
+/* Celular: el rótulo arriba y las personas abajo, una debajo de la otra. */
+@media (max-width: 760px) {
+  .pq-zona { grid-column: 1; row-gap: 24px; }
+  .pq-zona__tema { grid-template-columns: minmax(0, 1fr); row-gap: 10px; }
+  .pq-zona__dd { grid-column: 1; }
+  .pq-zona__personas { grid-template-columns: minmax(0, 1fr); row-gap: 16px; }
+  .pq-zona__personas--tema { grid-column: 1; }
+  .pq-zona__persona { gap: 4px; }
+}

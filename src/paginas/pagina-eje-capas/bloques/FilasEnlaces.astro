@@ -1,0 +1,30 @@
+---
+// Bloque "filas", variante "enlaces": el bloque azul de Filas (mismo marcado, mismo CSS, mismo movimiento) con un botón
+// en las cards que llevan a algún lado. El botón es la píldora tiza del sistema (pf-boton-color), la de los llamados sobre
+// color, con la flecha que avanza al pasar el mouse.
+//   b.items   [{ t: título, p: texto, f: foto, e?: URL externa, r?: ruta desde /profertil/ }]. e.fotos pisa la foto de una card, por título.
+import Revela from "../piezas/Revela.astro";
+import Marco from "../piezas/Marco.astro";
+import { sitio } from "../../../lib/productos";
+const { b, e } = Astro.props;
+const FLECHA = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>';
+---
+<h2 class="pf-oculto" id={b.id + "-t"}>{b.titulo}</h2>
+<ol class="pq-filas">
+  {b.items.map((x) => {
+    const href = x.e || (x.r ? sitio(x.r) : null);
+    return (
+      <li class="pq-fila pq-grilla">
+        <Marco class="pq-fila__foto" src={(e.fotos && e.fotos[x.t]) || x.f} />
+        <div class="pq-fila__txt">
+          <Revela as="h3" class="pq-fila__t" texto={x.t} />
+          <Revela class="pq-fila__p" texto={x.p} />
+          {href && (
+            <a class="pf-boton-color pq-fila__boton" href={href} target={x.e ? "_blank" : undefined} rel={x.e ? "noopener" : undefined}
+              aria-label={"Ver más sobre " + x.t + (x.e ? " (se abre en otra pestaña)" : "")}>Ver más<Fragment set:html={FLECHA} /></a>
+          )}
+        </div>
+      </li>
+    );
+  })}
+</ol>

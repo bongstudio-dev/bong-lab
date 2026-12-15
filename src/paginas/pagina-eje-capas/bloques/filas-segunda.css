@@ -1,0 +1,33 @@
+/* --- Filas, segunda vez en la página (tipo "filas-segunda", componente Filas.astro): el bloque de color cuando ya
+   hubo uno antes. Toma todo lo de las cards de filas.css (foto fija, texto que pasa, paralaje) y repite acá lo de la
+   superficie, con su propia transición Se apila (timeline --pq-tapa-2), para que las dos no se pisen.
+   La alternancia sigue la de la página: esta card va con la foto a la derecha. ---
+   Las keyframes pq-quieto, pq-se-va y pq-se-apila son las de filas.css. */
+.pq-bloque--filas-segunda { --pq-azul-r: var(--pq-radio); padding-block: var(--pq-m); border-radius: var(--pq-azul-r); background: var(--pe-1); color: var(--tiza); }
+@media (min-width: 761px) {
+  .pq-bloque--filas-segunda { --pq-m: var(--pq-azul-r); }
+  .pq-bloque--filas-segunda .pq-fila:nth-child(odd) .pq-fila__foto { grid-column: 3 / 5; grid-row: 1; }
+  .pq-bloque--filas-segunda .pq-fila:nth-child(odd) .pq-fila__txt { grid-column: 1 / 3; grid-row: 1; padding-left: 0; padding-right: calc(var(--pq-m) - var(--pq-g)); }
+  .pq-bloque--filas-segunda .pq-fila:nth-child(even) .pq-fila__foto { grid-column: 1 / 3; }
+  .pq-bloque--filas-segunda .pq-fila:nth-child(even) .pq-fila__txt { grid-column: 3 / 5; padding-left: calc(var(--pq-m) - var(--pq-g)); padding-right: calc(60 * var(--u)); }
+}
+
+@media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
+  /* Lo que va después del primer bloque de color lleva el fondo de la página: este vuelve a su color. */
+  :root[data-salida="apila"] .pq-panel .pq-bloque--filas + .pq-bloque ~ .pq-bloque--filas-segunda { background: var(--pe-1); }
+  :root[data-salida="apila"] .pq-panel:has(.pq-bloque--filas-segunda) { timeline-scope: --pq-tapa, --pq-tapa-2; }
+  :root[data-salida="apila"] .pq-bloque--filas-segunda {
+    animation: pq-quieto linear both, pq-se-va linear both; animation-timeline: --pq-tapa-2, --pq-tapa-2; animation-range: cover 0% cover 100svh; }
+  :root[data-salida="apila"] .pq-bloque--filas-segunda .pq-filas { transform-origin: 50% calc(100% + var(--pq-m) - 50svh);
+    animation: pq-se-apila linear both; animation-timeline: --pq-tapa-2; animation-range: cover 0% cover 100svh; }
+  :root[data-salida="apila"] .pq-bloque--filas-segunda + .pq-bloque { position: relative; z-index: 1; margin-top: 0; padding-top: var(--pq-m); background: var(--bg);
+    view-timeline: --pq-tapa-2 block; border-radius: var(--pq-radio) var(--pq-radio) 0 0; }
+  /* La sección que la tapa no rellena el aire de arriba (ese relleno taparía el final de este bloque). */
+  :root[data-salida="apila"] .pq-panel .pq-bloque--filas-segunda + .pq-bloque.pq-bloque::before { content: none; }
+  @media (max-width: 760px) { :root[data-salida="apila"] .pq-bloque--filas-segunda + .pq-bloque { margin-top: 30svh; } }
+} }
+
+@media (max-width: 760px) {
+  .pq-bloque--filas-segunda { padding-block: var(--pq-m) 40px; }
+  :root[data-salida="apila"] .pq-bloque--filas-segunda + .pq-bloque { overflow: clip; }
+}

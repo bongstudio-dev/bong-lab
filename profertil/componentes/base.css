@@ -603,14 +603,17 @@ html:has(.pf-solapas) .pf-campo-seguir { display: none; } /* la pista de scroll 
 /* En azul de marca: la portada del eje (lo único de color en la segunda pantalla, para que se vea primero), los accesos
    del pie y todos los ejes de la primera pantalla (.pf-nl-eje). Las páginas del eje van en tinta; lo que no tiene
    destino, gris. */
-.pf-nl a[href]:not([role="button"], .pf-nl-pag, .pf-nl-pild, .pf-nl-tj, .pf-nl-hijos a) { color: var(--azul); }
+.pf-nl a[href]:not([role="button"], .pf-nl-pag, .pf-nl-pild, .pf-nl-tj, .pf-nl-hijos a, .pf-nl-tj__h a, .pf-nl-subs a) { color: var(--azul); }
 .pf-nl .pf-nl-eje { color: var(--azul); }   /* gana a ".pf-nl a"; con un eje abierto en escritorio mandan las reglas de abajo */
 button.pf-barra__menu-mobile { border: 0; font: inherit; cursor: pointer; }
 @media (max-width: 980px) {
   .pf-nl-listo .pf-barra .pf-barra__menu { display: none; }
   .pf-nl-listo .pf-barra .pf-barra__menu-mobile { display: inline-flex; border-radius: 999px; background: var(--foto-fondo); border: 1px solid var(--foto-borde); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
 }
-html.pf-nl-bloqueo { overflow: hidden; }
+/* Con el menú abierto la página no scrollea, pero el bloqueo no toca sus estilos: lo hace menu.js frenando la rueda,
+   el dedo y las teclas. Un overflow: hidden en html le saca al body el scroll de la ventana (el body tiene overflow
+   propio), y las piezas sticky y las animaciones atadas al scroll se recalculan: la página cambia de alto, salta y
+   la barra se corre. */
 
 /* Al apretar, Menú y la lupa crecen un poco, como los botones de iOS: crecen rápido y vuelven con un rebote corto.
    Solo en pantallas táctiles. menu.js marca .pf-toque mientras el dedo está apoyado (:active llega tarde o no llega
@@ -684,6 +687,23 @@ html.pf-nl-bloqueo { overflow: hidden; }
     transition: translate 520ms var(--pf-nl-sube-c) 120ms, opacity 300ms ease 120ms; }
 }
 @media (hover: hover) and (pointer: fine) { .pf-barra__menu > :is(button, a):hover { background: rgba(255, 255, 255, .14); } }
+/* Escritorio: al cerrar, la cápsula no se prende sobre la caja (dos vidrios juntos se ven más oscuros y, al irse la caja,
+   pestañean). Aparece de golpe justo cuando la caja llega a su tamaño, y los ejes bajan desde arriba dentro de su
+   recorte, uno detrás de otro, como Menú en el celular. La transición vive en el estado de reposo para que siga
+   corriendo cuando se va la marca de cierre. */
+@media (min-width: 981px) {
+  .pf-nl-listo .pf-barra .pf-barra__menu > * { transition: background 200ms ease, color 200ms ease,
+    translate 520ms var(--pf-nl-sube-c) var(--pf-nl-eje-d, 0ms), opacity 280ms ease var(--pf-nl-eje-d, 0ms); }
+  .pf-nl-abierto .pf-barra .pf-barra__menu, .pf-nl-cerrando .pf-barra .pf-barra__menu { overflow: clip; }
+  .pf-nl-abierto .pf-barra .pf-barra__menu > * { translate: 0 -120%; opacity: 0; transition: none; }
+  .pf-nl-cerrando:not(.pf-nl-abierto) .pf-barra .pf-barra__menu { opacity: 1; transition: opacity 0s linear var(--pf-nl-t-cierra); }
+  .pf-nl-cerrando:not(.pf-nl-abierto) .pf-barra .pf-barra__menu > * { --pf-nl-eje-d: calc(var(--pf-nl-t-cierra) - 60ms + var(--k, 0) * 28ms); }
+  .pf-barra__menu > :nth-child(2) { --k: 1; } .pf-barra__menu > :nth-child(3) { --k: 2; } .pf-barra__menu > :nth-child(4) { --k: 3; }
+  .pf-barra__menu > :nth-child(5) { --k: 4; } .pf-barra__menu > :nth-child(6) { --k: 5; } .pf-barra__menu > :nth-child(7) { --k: 6; }
+}
+@media (min-width: 981px) and (prefers-reduced-motion: reduce) {
+  .pf-nl-listo .pf-barra .pf-barra__menu > * { --pf-nl-eje-d: 0ms !important; translate: none !important; }
+}
 .pf-nl-quieto .pf-nl-v { transition: none !important; }
 
 /* El contenido: ancho propio, anclado arriba. La caja lo destapa mientras crece y nada se reacomoda. */
@@ -779,6 +799,28 @@ html.pf-nl-bloqueo { overflow: hidden; }
 .pf-nl-hijos a { font: 400 var(--texto-chico)/1.5 var(--f-body); color: var(--ink-2); transition: color 200ms ease; }
 .pf-nl-hijos a:not([href]) { color: var(--ink-3); }
 @media (hover: hover) and (pointer: fine) { .pf-nl-hijos a[href]:hover { color: var(--azul); } }
+/* La página donde se está, en azul. */
+.pf-nl .pf-nl-pag[aria-current="page"], .pf-nl-subs a[aria-current="page"] { color: var(--azul); }
+/* Una página con hijas: el nombre y, a la derecha, el botón que las despliega debajo (lo maneja menu.js). El botón
+   ocupa 40 px de alto para el dedo sin agrandar la fila; la flecha gira al abrir. */
+.pf-nl-conh__fila { display: flex; align-items: center; gap: 8px; }
+.pf-nl-conh__fila > .pf-nl-pag { flex: 1 1 auto; min-width: 0; }
+.pf-nl-mas, .pf-nl-pag--abre { border: 0; padding: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.pf-nl-mas { flex: none; display: grid; place-items: center; width: 40px; height: 40px; margin: -8px -10px -8px 0; border-radius: 999px; color: var(--ink-2); transition: background-color 200ms ease, color 200ms ease; }
+.pf-nl-pag--abre { display: block; width: 100%; text-align: left; }
+.pf-nl-pag--abre .pf-nl-mas__i { display: inline-block; width: .6em; height: .6em; margin-left: .2em; vertical-align: .02em; color: var(--ink-2); }
+.pf-nl-mas__i { display: block; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: rotate 420ms var(--pf-nl-sube-c); }
+.pf-nl-desplegada .pf-nl-mas__i { rotate: -180deg; }
+.pf-nl-desplegada .pf-nl-mas { color: var(--azul); background: rgba(10, 30, 74, .06); }
+.pf-nl-mas:active { scale: .92; }
+@media (hover: hover) and (pointer: fine) { .pf-nl-mas:hover { color: var(--azul); background: rgba(10, 30, 74, .06); } }
+/* Las hijas: DM Sans, una por línea, al mismo margen que su madre. */
+.pf-nl-subs { overflow: hidden; }
+.pf-nl-subs[hidden] { display: none; }
+.pf-nl-subs > ul { list-style: none; margin: 0; padding: 6px 0 2px; }
+.pf-nl-subs a { display: block; padding: 6px 0; font: 500 var(--texto-cuerpo)/1.3 var(--f-body); color: var(--ink-2); transition: color 200ms ease; }
+.pf-nl-subs a .pf-nl-fl { width: 12px; height: 12px; margin-left: 4px; vertical-align: -1px; }
+@media (hover: hover) and (pointer: fine) { .pf-nl-subs a[href]:hover { color: var(--azul); } }
 .pf-nl-fecha { display: block; margin-top: 3px; font: 400 var(--texto-mini)/1 var(--f-body); color: var(--ink-3); }
 .pf-nl-notas .pf-nl-pag { font-size: 20px; line-height: 1.1; }
 
@@ -816,7 +858,7 @@ html.pf-nl-bloqueo { overflow: hidden; }
   .pf-nl-tj::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgba(0, 0, 0, .55), rgba(0, 0, 0, 0) 55%); }
   .pf-nl-tj__n { position: absolute; left: 14px; right: 14px; bottom: 12px; font: 600 16px/1.12 var(--f-display); letter-spacing: -.01em; color: var(--color-blanco); }
   .pf-nl-tj:not([href]) { cursor: default; }
-  .pf-nl-tj:not([href]) img { filter: grayscale(.6); opacity: .7; }
+  .pf-nl-tj:not([href]) img { filter: grayscale(1); opacity: .7; }   /* sin página todavía: la foto sin color */
   @media (hover: hover) and (pointer: fine) {
     .pf-nl-tj[href]:hover img { scale: 1.04; }
     .pf-nl-tj[href]:hover .pf-nl-r > span:first-child { transform: translateY(-110%); }
@@ -828,6 +870,48 @@ html.pf-nl-bloqueo { overflow: hidden; }
     animation-delay: calc(var(--pf-nl-d, var(--pf-nl-texto)) + var(--j, 0) * 40ms); }
   @keyframes pf-nl-tj { from { opacity: 0; translate: 0 14px; } to { opacity: 1; translate: none; } }
   .pf-nl-sale .pf-nl-tj { animation: none; opacity: 0; transition: opacity 160ms ease; }
+
+  /* Versión B: la tarjeta con hijas crece al pasar el cursor (las otras ceden ancho) y debajo del nombre suben sus
+     links, cada uno desde su recorte, sobre una sombra más alta para que se lean. El link de la página cubre la tarjeta
+     por debajo del texto; el nombre rueda al pasar por la tarjeta, como en las demás. */
+  .pf-nl-tj--h { transition: flex-grow 560ms var(--pf-nl-c); }
+  /* Con el dedo (.pf-nl-dedo, la pone menu.js) el hover queda pegado tras un toque: ahí manda solo .pf-nl-tj--abierta. */
+  /* Como el paralaje del sitio: la tarjeta es una ventana sobre una foto quieta. En una fila con hijas, cada foto mide
+     lo que la tarjeta más ancha (la que creció) y queda centrada: al crecer o ceder, la ventana se abre o se cierra
+     sobre ella, sin reescalarla cuadro a cuadro. Los textos tienen el ancho de la tarjeta más angosta, así no cambian
+     de renglón mientras se mueven; las hijas, el de la más ancha. Las medidas salen del ancho de la fila (cqw). */
+  .pf-nl-tjs:has(.pf-nl-tj--h) { container-type: inline-size;
+    --pf-nl-libre: calc(100cqw - (var(--k) - 1) * 10px);
+    --pf-nl-ancha: calc(var(--pf-nl-libre) * 1.9 / (var(--k) + .9));
+    --pf-nl-angosta: calc(var(--pf-nl-libre) / (var(--k) + .9)); }
+  .pf-nl-tjs:has(.pf-nl-tj--h) .pf-nl-tj img { left: 50%; width: var(--pf-nl-ancha); translate: -50% 0; }
+  .pf-nl-tjs:has(.pf-nl-tj--h) .pf-nl-tj { will-change: flex-grow; }
+  .pf-nl-tjs:has(.pf-nl-tj--h) .pf-nl-tj__n { width: calc(var(--pf-nl-angosta) - 28px); }
+  .pf-nl-tjs:has(.pf-nl-tj--h) .pf-nl-tj__txt { right: auto; width: calc(var(--pf-nl-ancha) - 28px); }
+  .pf-nl-tj__sombra { position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgba(0, 0, 0, .5), rgba(0, 0, 0, 0) 80%);
+    opacity: 0; transition: opacity 420ms ease; }
+  .pf-nl-tj__ir { position: absolute; inset: 0; border-radius: inherit; }
+  .pf-nl-tj__ir:focus-visible { outline: 2px solid var(--color-blanco); outline-offset: -4px; }
+  .pf-nl-tj__txt { position: absolute; left: 14px; right: 14px; bottom: 12px; display: flex; flex-direction: column; pointer-events: none; color: var(--color-blanco); }
+  .pf-nl-tj--h .pf-nl-tj__n { position: static; }
+  .pf-nl-tj.pf-nl-tj--h img { filter: none; opacity: 1; }   /* una madre sin página propia igual lleva a algún lado: sus hijas */
+  .pf-nl-tj__h { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 460ms var(--pf-nl-c); }
+  .pf-nl-tj__h > ul { min-height: 0; overflow: hidden; list-style: none; margin: 0; padding: 0; }
+  .pf-nl-tj__h li:first-child { padding-top: 8px; }
+  .pf-nl-tj__h a { display: block; pointer-events: auto; font: 500 var(--texto-chico)/1.3 var(--f-body); color: rgba(255, 255, 255, .8); text-wrap: balance; transition: color 200ms ease; }
+  .pf-nl-tj__h li + li { margin-top: 3px; }
+  .pf-nl-tj__h .pf-nl-fl { width: 12px; height: 12px; margin-left: 3px; vertical-align: -1px; }
+  .pf-nl-tj__m { display: block; overflow: clip; }
+  .pf-nl-tj__m > span { display: block; translate: 0 105%; transition: translate 260ms var(--pf-nl-c); }
+  :is(.pf-nl:not(.pf-nl-dedo) .pf-nl-tj--h:is(:hover, :focus-within), .pf-nl-tj--abierta) { flex-grow: 1.9; }
+  :is(.pf-nl:not(.pf-nl-dedo) .pf-nl-tj--h:is(:hover, :focus-within), .pf-nl-tj--abierta) .pf-nl-tj__sombra { opacity: 1; }
+  :is(.pf-nl:not(.pf-nl-dedo) .pf-nl-tj--h:is(:hover, :focus-within), .pf-nl-tj--abierta) .pf-nl-tj__h { grid-template-rows: 1fr; }
+  :is(.pf-nl:not(.pf-nl-dedo) .pf-nl-tj--h:is(:hover, :focus-within), .pf-nl-tj--abierta) .pf-nl-tj__m > span { translate: none; transition: translate 420ms var(--pf-nl-sube-c) calc(140ms + var(--m) * 50ms); }
+  @media (hover: hover) and (pointer: fine) {
+    .pf-nl-tj--h:has(.pf-nl-tj__ir):hover .pf-nl-r > span:first-child { transform: translateY(-110%); }
+    .pf-nl-tj--h:has(.pf-nl-tj__ir):hover .pf-nl-r > span + span { transform: none; }
+    .pf-nl-tj__h a[href]:hover { color: var(--color-blanco); }
+  }
 
   .pf-nl-pie { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
   .pf-nl-ir { font: 600 20px/1 var(--f-display); letter-spacing: -.02em; }

@@ -48,6 +48,7 @@
   --pq-t-cifra-grande: max(56px, 6.11vw);       /* cifras de un bloque de datos (88 a 1440) */
   --pq-t-palabra: max(44px, 5vw);               /* palabras grandes (valores) */
   --pq-t-rotulo: max(13px, .97vw);              /* rótulos en mayúscula y numeración */
+  --pq-t-interfaz: max(10px, calc(10 * var(--u))); /* textos de la interfaz: el indicador de posición de la pila */
   --pq-t-dato: max(15px, 1.11vw);               /* datos chicos que van juntos: dirección, teléfono, capacidad (mapa) */
   --pq-t-nombre: calc(16 * var(--u));           /* nombre de una persona */
   --pq-t-cargo: calc(14 * var(--u));            /* cargo de una persona */
@@ -68,6 +69,10 @@
   --barra: var(--pe-1);
   --pq-filete: color-mix(in srgb, var(--ink) 18%, var(--bg));
   --pq-apagado: var(--ink-3);
+  /* Velo sobre las fotos a sangre con texto blanco encima (las tarjetas de la pila): negro parejo al 20%. La variante
+     degradado (negro de abajo hacia arriba, para fotos muy claras) se prueba con ?velo=degradado. */
+  --pq-velo: rgb(0 0 0 / .2);
+  --pq-velo-degradado: linear-gradient(to top, rgb(0 0 0 / .6) 0%, rgb(0 0 0 / .25) 35%, rgb(0 0 0 / 0) 60%);
 
   /* --- Movimiento ---
      Revelado Sube: cada renglón empieza cuando el texto asomó --pq-rv-desde, tarda --pq-rv-largo de scroll y el
