@@ -209,6 +209,16 @@ Tracking: `--pq-tracking-display` (-0,04 em) en tamaños grandes, `--pq-tracking
   con `window.pqFijarEntradas(el)`, donde `el` es lo que crece (así lo hace el acordeón del mapa). En Chrome el
   problema casi no se ve porque el navegador compensa el scroll (scroll anchoring); Safari no lo hace: probar ahí, o en
   Chrome con `overflow-anchor: none` en `html` y `body`.
+  - En Becas, el primer acordeón puede abrirse mientras está entrando la foto de Experiencia UP.
+    Si se cancela su entrada de golpe, el marco salta hacia arriba al mismo tiempo que el bloque baja.
+    En páginas con `filas-segunda`, las entradas parciales de esa foto, de los textos y del cierre
+    terminan desde su posición visible con la curva y el tiempo del acordeón. Cada superposición
+    conserva su propia línea de tiempo (`--pq-tapa` y `--pq-tapa-2`). Para probar, abrir y cerrar
+    con la foto apenas visible y volver a recorrer las dos secciones en ambos sentidos.
+- **Límites de los fondos.** En las páginas de Comercial, Sostenibilidad, Empleo y Contacto,
+  `sistema/solapes.css` deja el espacio de la apertura móvil en la bajada. Un margen inferior
+  en el título fijo deja ver esa cantidad de texto cuando se suelta. El fondo que rellena el
+  espacio entre bloques mide exactamente `--pq-aire` para respetar el borde de la última fila.
 - **La foto del hero que salta en el iPhone.** En algunas páginas, en Safari y Chrome de iPhone, la foto del hero salta
   de a ratos al bajar: por uno a tres cuadros se dibuja en otro lugar y vuelve, mientras la hoja y la barra quedan
   quietas. Suele pasar en los primeros cientos de píxeles, mientras Safari esconde su barra de abajo. En escritorio no

@@ -43,6 +43,7 @@ import { seccionDe } from "./paginas.mjs";
 import { BLOQUES, bloqueDe } from "./bloques.mjs";
 import tokens from "./sistema/tokens.css?raw";
 import base from "./sistema/base.css?raw";
+import solapes from "./sistema/solapes.css?raw";
 import revelaCss from "./piezas/revela.css?raw";
 import heroCss from "./piezas/hero.css?raw";
 import hojaCss from "./piezas/hoja.css?raw";
@@ -61,7 +62,7 @@ const seccion = seccionDe(MENU, p.eje) || { id: undefined, nombre: p.nombre, ite
 const bloques = p.bloques.filter((b) => !(e.sin || []).includes(b.id)).map((b) => ({ b, Bloque: bloqueDe(b, p.id).componente }));
 
 // El CSS de la página, en este orden: tokens, base, piezas, bloques y cierre. Cada pieza trae el suyo.
-const css = [tokens, base, revelaCss, heroCss, hojaCss, aperturaCss, seccionCss, marcoCss, ...BLOQUES.map((x) => x.css), cierreCss].join("\n") +
+const css = [tokens, base, revelaCss, heroCss, hojaCss, aperturaCss, seccionCss, marcoCss, ...BLOQUES.map((x) => x.css), cierreCss, ...(p.eje === "empresa" ? [] : [solapes])].join("\n") +
   `\n:root { --pe-1: ${c1}; --pe-2: ${c2}; }`;
 const url = new URL(Astro.url.pathname, Astro.site);
 ---
@@ -235,10 +236,25 @@ const url = new URL(Astro.url.pathname, Astro.site);
       // que terminan en el estado natural del elemento (sube, prende, crece...). Las de recorrido continuo (paralaje de
       // fotos, apagados) siguen atadas. Una entrada nueva tiene que llevar una de estas palabras en el nombre.
       var ENTRADA = /sube|prende|crece|entra|filete|llega|traza|punto|riel|aleja/;
+      // Con dos bloques de color, la foto del segundo puede estar entrando al abrir el
+      // primer acordeón. Terminar su recorrido desde la posición visible evita que salte
+      // hasta el borde del marco. La superposición y el paralaje conservan su timeline.
+      var dosFilas = !!document.querySelector(".pq-bloque--filas-segunda");
       var fijarEntradas = function (lista) {
         siguientes(lista).forEach(function (x) { x.getAnimations({ subtree: true }).forEach(function (a) {
           if (!a.timeline || a.timeline === document.timeline || !ENTRADA.test(a.animationName || "")) return;
-          if (a.effect.getComputedTiming().progress > 0) a.cancel();
+          var progreso = a.effect.getComputedTiming().progress;
+          if (!(progreso > 0)) return;
+          if (dosFilas && progreso < 1 && /^(pq-foto-entra(-m)?|pe-cf-sube|pq-sube)$/.test(a.animationName)) {
+            var el = a.effect.target, estilo = getComputedStyle(el);
+            var desde = a.animationName === "pq-sube"
+              ? { transform: estilo.transform, opacity: estilo.opacity }
+              : { translate: estilo.translate };
+            var tiempo = parseFloat(estilo.getPropertyValue("--pq-dur-pega")) * 1000;
+            var curva = estilo.getPropertyValue("--pq-curva-pega").trim();
+            a.cancel();
+            el.animate([desde, {}], { duration: tiempo, easing: curva });
+          } else a.cancel();
         }); });
       };
       // A mano para los bloques con su propio script que cambian de alto (el acordeón del mapa): pqFijarEntradas(el).
