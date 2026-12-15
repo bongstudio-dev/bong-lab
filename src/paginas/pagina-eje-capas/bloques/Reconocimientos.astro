@@ -1,0 +1,20 @@
+---
+// Variante de Filas para Certificaciones. Cada reconocimiento conserva su foto y lleva la marca del programa.
+import Revela from "../piezas/Revela.astro";
+import Marco from "../piezas/Marco.astro";
+import { sitio } from "../../../lib/productos";
+const { b, e } = Astro.props;
+---
+<h2 class="pf-oculto" id={b.id + "-t"}>{b.titulo}</h2>
+<ol class="pq-filas">
+  {b.items.map((x) => (
+    <li class="pq-fila pq-grilla">
+      <Marco class="pq-fila__foto" src={e.fotos?.[x.t] || x.f} />
+      <div class="pq-fila__txt">
+        <img class="pq-reconocimiento__logo" src={sitio(x.logo.src)} alt={x.logo.alt} loading="lazy" />
+        <Revela as="h3" class="pq-fila__t" texto={x.t} />
+        <Revela class="pq-fila__p" texto={x.p} />
+      </div>
+    </li>
+  ))}
+</ol>
