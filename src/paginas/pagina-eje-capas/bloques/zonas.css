@@ -12,25 +12,27 @@
 
 /* Atención regional. La lista de contactos es más larga que la de sedes, así que queda fijo el mapa.
    La grilla, el acordeón, el dibujo y los controles vienen de mapa.css. */
-/* El área, su punto y el indicador del acordeón comparten un color. La selección además
-   llena el punto, deja visible el número y aumenta la intensidad del área. */
-.pq-zonas [data-zona="1"] { --zona: var(--azul); }
-.pq-zonas [data-zona="2"] { --zona: var(--color-verde-oscuro); }
-.pq-zonas [data-zona="3"] { --zona: var(--celeste); }
-.pq-zonas [data-zona="4"] { --zona: var(--verde-claro); --sobre-zona: var(--ink); }
-.pq-zonas [data-zona="5"] { --zona: var(--amarillo); --sobre-zona: var(--ink); }
-.pq-zonas [data-zona="6"] { --zona: var(--verde); }
-.pq-zonas [data-zona="7"] { --zona: var(--naranja); --sobre-zona: var(--ink); }
-.pq-zonas [data-zona="8"] { --zona: var(--terra); }
-.pq-zonas .pq-mapa__prov { fill: none; stroke: color-mix(in srgb, var(--ink) 35%, transparent); stroke-width: 2.8; }
+/* Colores plenos. El área cambia al otro color del par cuando se señala desde el mapa o la lista.
+   El verde oscuro comparte el complementario de la familia verde. */
+.pq-zonas [data-zona="1"] { --zona: var(--fam-azul); --par: var(--fam-azul-comp); }
+.pq-zonas [data-zona="2"] { --zona: var(--color-verde-oscuro); --par: var(--fam-verde-comp); }
+.pq-zonas [data-zona="3"] { --zona: var(--fam-azul-comp); --par: var(--fam-azul); }
+.pq-zonas [data-zona="4"] { --zona: var(--fam-verde-comp); --par: var(--fam-verde); }
+.pq-zonas [data-zona="5"] { --zona: var(--fam-amarillo); --par: var(--fam-amarillo-comp); }
+.pq-zonas [data-zona="6"] { --zona: var(--fam-verde); --par: var(--fam-verde-comp); }
+.pq-zonas [data-zona="7"] { --zona: var(--fam-naranja); --par: var(--fam-naranja-comp); }
+.pq-zonas [data-zona="8"] { --zona: var(--fam-naranja-comp); --par: var(--fam-naranja); }
+.pq-zonas .pq-mapa__prov { fill: none; stroke: var(--ink-3); stroke-width: 2.8; }
 .pq-zonas .pq-mapa__prov:not([data-zona]) { pointer-events: none; }
-.pq-zonas .pq-mapa__prov[data-zona] { fill: color-mix(in srgb, var(--zona) 78%, var(--bg)); }
-.pq-zonas .pq-zonas__area { stroke: color-mix(in srgb, var(--zona) 72%, var(--ink)); stroke-width: 3.8; }
-.pq-zonas .pq-mapa__prov[data-zona].pq-mapa--encima { fill: color-mix(in srgb, var(--zona) 90%, var(--bg)); }
-.pq-zonas .pq-mapa__prov[data-zona].pq-mapa--activo { fill: var(--zona); }
-.pq-zonas .pq-mapa__punto { --punto: color-mix(in srgb, var(--zona) 78%, var(--ink)); }
-.pq-zonas .pq-mapa__punto.pq-mapa--activo .pq-mapa__centro { stroke: var(--tiza); }
-.pq-zonas .pq-mapa__rotulo { outline: 1px solid var(--tiza); background: var(--zona); color: var(--sobre-zona, var(--tiza)); }
+.pq-zonas .pq-mapa__prov[data-zona] { fill: var(--zona); }
+.pq-zonas .pq-zonas__area { stroke: var(--ink-2); stroke-width: 3.8; }
+.pq-zonas .pq-mapa__prov[data-zona].pq-mapa--encima { fill: var(--par); }
+/* El punto lleno y el rótulo identifican la selección aunque el puntero esté sobre otra zona. */
+.pq-zonas .pq-mapa__punto { --punto: var(--ink); }
+.pq-zonas .pq-mapa__punto .pq-mapa__centro { fill: var(--tiza); }
+.pq-zonas .pq-mapa__punto.pq-mapa--encima .pq-mapa__centro { fill: var(--zona); stroke: var(--tiza); }
+.pq-zonas .pq-mapa__punto.pq-mapa--activo .pq-mapa__centro { fill: var(--ink); stroke: var(--tiza); }
+.pq-zonas .pq-mapa__rotulo { background: var(--tiza); color: var(--ink); transition: none; }
 .pq-zonas .pq-mapa__s::before { content: ""; display: inline-block; width: .8em; height: .8em;
   margin-right: .55em; border-radius: 50%; background: var(--zona); }
 .pq-zonas[data-js] .pq-mapa__svg [data-zona] { cursor: pointer; }

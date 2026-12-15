@@ -42,7 +42,6 @@ const puntos = zonas ? b.items.map(({ numero, n }) => {
         <g class="pq-mapa__puntos">
           {puntos.map(({ x, y, numero }, i) => (
             <g class="pq-mapa__punto" data-zona={numero} style={"--n: " + i}>
-              <circle class="pq-mapa__halo" cx={x} cy={y} r="22" />
               <circle class="pq-mapa__centro" cx={x} cy={y} r="9" />
             </g>
           ))}
