@@ -24,13 +24,13 @@
 .pq-zonas [data-zona="8"] { --zona: var(--terra); }
 .pq-zonas .pq-mapa__prov { fill: none; stroke: color-mix(in srgb, var(--ink) 35%, transparent); stroke-width: 2.8; }
 .pq-zonas .pq-mapa__prov:not([data-zona]) { pointer-events: none; }
-.pq-zonas .pq-mapa__prov[data-zona] { fill: color-mix(in srgb, var(--zona) 38%, var(--bg)); }
+.pq-zonas .pq-mapa__prov[data-zona] { fill: color-mix(in srgb, var(--zona) 78%, var(--bg)); }
 .pq-zonas .pq-zonas__area { stroke: color-mix(in srgb, var(--zona) 72%, var(--ink)); stroke-width: 3.8; }
-.pq-zonas .pq-mapa__prov[data-zona].pq-mapa--encima { fill: color-mix(in srgb, var(--zona) 56%, var(--bg)); }
-.pq-zonas .pq-mapa__prov[data-zona].pq-mapa--activo { fill: color-mix(in srgb, var(--zona) 78%, var(--bg)); }
+.pq-zonas .pq-mapa__prov[data-zona].pq-mapa--encima { fill: color-mix(in srgb, var(--zona) 90%, var(--bg)); }
+.pq-zonas .pq-mapa__prov[data-zona].pq-mapa--activo { fill: var(--zona); }
 .pq-zonas .pq-mapa__punto { --punto: color-mix(in srgb, var(--zona) 78%, var(--ink)); }
 .pq-zonas .pq-mapa__punto.pq-mapa--activo .pq-mapa__centro { stroke: var(--tiza); }
-.pq-zonas .pq-mapa__rotulo { background: var(--zona); color: var(--sobre-zona, var(--tiza)); }
+.pq-zonas .pq-mapa__rotulo { outline: 1px solid var(--tiza); background: var(--zona); color: var(--sobre-zona, var(--tiza)); }
 .pq-zonas .pq-mapa__s::before { content: ""; display: inline-block; width: .8em; height: .8em;
   margin-right: .55em; border-radius: 50%; background: var(--zona); }
 .pq-zonas[data-js] .pq-mapa__svg [data-zona] { cursor: pointer; }
