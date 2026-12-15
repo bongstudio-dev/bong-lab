@@ -12,7 +12,27 @@
 
 /* Atención regional. La lista de contactos es más larga que la de sedes, así que queda fijo el mapa.
    La grilla, el acordeón, el dibujo y los controles vienen de mapa.css. */
-.pq-zonas .pq-zonas__area { fill: transparent; stroke: var(--pe-1); stroke-width: 2.5; }
+/* El área, su punto y el indicador del acordeón comparten un color. La selección además
+   llena el punto, deja visible el número y aumenta la intensidad del área. */
+.pq-zonas [data-zona="1"] { --zona: var(--azul); }
+.pq-zonas [data-zona="2"] { --zona: var(--color-verde-oscuro); }
+.pq-zonas [data-zona="3"] { --zona: var(--celeste); }
+.pq-zonas [data-zona="4"] { --zona: var(--verde-claro); --sobre-zona: var(--ink); }
+.pq-zonas [data-zona="5"] { --zona: var(--amarillo); --sobre-zona: var(--ink); }
+.pq-zonas [data-zona="6"] { --zona: var(--verde); }
+.pq-zonas [data-zona="7"] { --zona: var(--naranja); --sobre-zona: var(--ink); }
+.pq-zonas [data-zona="8"] { --zona: var(--terra); }
+.pq-zonas .pq-mapa__prov { fill: none; stroke: color-mix(in srgb, var(--ink) 35%, transparent); stroke-width: 2.8; }
+.pq-zonas .pq-mapa__prov:not([data-zona]) { pointer-events: none; }
+.pq-zonas .pq-mapa__prov[data-zona] { fill: color-mix(in srgb, var(--zona) 38%, var(--bg)); }
+.pq-zonas .pq-zonas__area { stroke: color-mix(in srgb, var(--zona) 72%, var(--ink)); stroke-width: 3.8; }
+.pq-zonas .pq-mapa__prov[data-zona].pq-mapa--encima { fill: color-mix(in srgb, var(--zona) 56%, var(--bg)); }
+.pq-zonas .pq-mapa__prov[data-zona].pq-mapa--activo { fill: color-mix(in srgb, var(--zona) 78%, var(--bg)); }
+.pq-zonas .pq-mapa__punto { --punto: color-mix(in srgb, var(--zona) 78%, var(--ink)); }
+.pq-zonas .pq-mapa__punto.pq-mapa--activo .pq-mapa__centro { stroke: var(--tiza); }
+.pq-zonas .pq-mapa__rotulo { background: var(--zona); color: var(--sobre-zona, var(--tiza)); }
+.pq-zonas .pq-mapa__s::before { content: ""; display: inline-block; width: .8em; height: .8em;
+  margin-right: .55em; border-radius: 50%; background: var(--zona); }
 .pq-zonas[data-js] .pq-mapa__svg [data-zona] { cursor: pointer; }
 .pq-zonas .pq-mapa__puntos { pointer-events: none; }
 .pq-zonas .pq-mapa__boton:disabled { cursor: default; }
@@ -38,9 +58,10 @@
 }
 @media (max-width: 760px) {
   /* Si la altura achica el mapa, darles aire a las flechas sin pasarse del margen. */
-  .pq-zonas .pq-mapa__paso--ant { left: max(calc(50% - 50vw + var(--pq-m)), -44px); }
-  .pq-zonas .pq-mapa__paso--sig { right: max(calc(50% - 50vw + var(--pq-m)), -44px); }
-  .pq-zonas .pq-zonas__area { stroke-width: 3.5; }
+  .pq-zonas .pq-mapa__paso--ant { left: max(calc(50% - 50vw + var(--pq-m)), -80px); }
+  .pq-zonas .pq-mapa__paso--sig { right: max(calc(50% - 50vw + var(--pq-m)), -80px); }
+  .pq-zonas .pq-mapa__prov { stroke-width: 3.6; }
+  .pq-zonas .pq-zonas__area { stroke-width: 4.8; }
 }
 @media (max-width: 350px) {
   .pq-zonas .pq-mapa__rotulo { padding-inline: 5px; }

@@ -27,11 +27,6 @@ const puntos = zonas ? b.items.map(({ numero, n }) => {
             </clipPath>
           ))}
         </defs>
-        <g class="pq-mapa__provincias">
-          {PROVINCIAS.map(p => (
-            <path class="pq-mapa__prov" id={b.id + "-prov-" + p.id} data-zona={porProvincia.get(p.id)} d={p.d} pathLength="1" />
-          ))}
-        </g>
         {RECORTES.map(({ areas }, i) => (
           <g clip-path={`url(#${b.id}-recorte-${i})`}>
             {Object.entries(areas).map(([n, borde]) => (
@@ -39,6 +34,11 @@ const puntos = zonas ? b.items.map(({ numero, n }) => {
             ))}
           </g>
         ))}
+        <g class="pq-mapa__provincias">
+          {PROVINCIAS.map(p => (
+            <path class="pq-mapa__prov" id={b.id + "-prov-" + p.id} data-zona={porProvincia.get(p.id)} d={p.d} pathLength="1" />
+          ))}
+        </g>
         <g class="pq-mapa__puntos">
           {puntos.map(({ x, y, numero }, i) => (
             <g class="pq-mapa__punto" data-zona={numero} style={"--n: " + i}>
