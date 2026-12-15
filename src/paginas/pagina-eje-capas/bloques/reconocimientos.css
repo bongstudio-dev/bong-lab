@@ -9,7 +9,7 @@
 
 /* En la salida apilada, el recorte de las esquinas también corta el último documento mientras sube.
    El aire del cierre pasa dentro de la sección de documentos para dar lugar a todo su recorrido. */
-@media (max-width: 760px) and (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
+@media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
   :root[data-salida="apila"] #reconocimientos + #documentos { padding-bottom: var(--pq-aire); }
   :root[data-salida="apila"] #reconocimientos + #documentos + .pq-cierre { margin-top: 0; }
   :root[data-salida="apila"] #reconocimientos + #documentos + .pq-cierre::before { content: none; }
