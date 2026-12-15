@@ -1,38 +1,64 @@
-/* --- Zonas y temas (Zonas.astro): las filas, los filetes y el movimiento son los de Desplegables (zonas) y Contactos
-   (temas); acá va solo lo de adentro: cada tema con su rótulo y las personas con sus datos, de a dos. Planos: el
-   titular queda fijo y las filas suben escalonadas (lo de las piezas que reusa); abierta una zona, sus datos ya están
-   en pantalla y aparecen enteros. --- */
-/* Zona abierta: cada tema en una fila de la grilla del cuerpo, el rótulo debajo del número y las personas debajo del nombre. */
-/* La grilla de la zona va al ancho entero, como la fila del nombre, así las columnas coinciden con las de arriba y con
-   las de los temas. Los datos no comparten fila con el signo: no llevan su aire. */
-.pq-zona { grid-column: 1 / 4; display: grid; row-gap: calc(32 * var(--u)); margin: 0; }
-.pq-zona__tema { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--pq-g); align-items: baseline; }
-.pq-zona__r { font: 600 var(--pq-t-rotulo)/1.3 var(--f-body); letter-spacing: var(--pq-tracking-rotulo); text-transform: uppercase; color: var(--pe-1); }
-.pq-zona__dd { grid-column: 2 / 4; margin: 0; }
 /* Las personas, de a dos: nombre, nota, celular y mail, uno debajo del otro. */
 .pq-zona__personas { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(24 * var(--u)) var(--pq-g); }
-.pq-zona__personas--tema { grid-column: 2 / 4; }
+.pq-contactos .pq-zona__personas { grid-column: 2 / 4; }
 .pq-zona__persona { display: flex; flex-direction: column; align-items: flex-start; gap: calc(6 * var(--u)); min-width: 0; }
 .pq-zona__nombre { font: 500 var(--pq-t-nota)/1.2 var(--f-display); letter-spacing: var(--pq-tracking-titular); color: var(--ink); }
 .pq-zona__nota { font: 400 var(--pq-t-dato)/1.3 var(--f-body); color: var(--pq-apagado); }
 .pq-zona__dato { max-width: 100%; font: 400 var(--pq-t-dato)/1.35 var(--f-body); color: var(--pe-1); text-decoration: none; overflow-wrap: anywhere;
   transition: color var(--pq-dur-pega) var(--pq-curva-pega); }
-/* Al pasar el mouse, el color del eje se oscurece (como en las portadas de eje), sin subrayado. Solo con mouse. */
+/* Al pasar el mouse, el color del eje se oscurece como en las portadas. */
 @media (hover: hover) { .pq-zona__dato:hover { color: color-mix(in srgb, var(--pe-1) 72%, var(--ink)); } }
 .pq-zona__dato:focus-visible { outline: 2px solid var(--pe-1); outline-offset: 3px; border-radius: 4px; }
-/* El número de la zona va del color del eje, como los rótulos de adentro. */
-.pq-zonas .pq-desplegable__n { color: var(--pe-1); text-transform: uppercase; letter-spacing: var(--pq-tracking-rotulo); }
-/* Adentro de una zona abierta, el texto ya está en pantalla: aparece entero (como el texto de los desplegables). */
-.pq-zona .pq-rv { --rv-desde: 0svh; --rv-paso: 0svh; --rv-largo: 1svh; }
-/* En los temas, los datos llegan después del rótulo. */
-.pq-zona__personas--tema .pq-rv { --rv-desde: 6svh; }
 
-/* Celular: el rótulo arriba y las personas abajo, una debajo de la otra. */
+/* Atención regional. La lista de contactos es más larga que la de sedes, así que queda fijo el mapa.
+   La grilla, el acordeón, el dibujo y los controles vienen de mapa.css. */
+.pq-zonas .pq-zonas__area { fill: transparent; stroke: var(--pe-1); stroke-width: 2.5; }
+.pq-zonas[data-js] .pq-mapa__svg [data-zona] { cursor: pointer; }
+.pq-zonas .pq-mapa__puntos { pointer-events: none; }
+.pq-zonas .pq-mapa__boton:disabled { cursor: default; }
+.pq-zonas .pq-mapa__boton:disabled .pq-mapa__signo { display: none; }
+.pq-zonas .pq-mapa__lista { position: static; }
+.pq-zonas .pq-mapa__lugar { scroll-margin-top: var(--pq-tope); }
+.pq-zonas .pq-mapa__rotulo .pq-rv { --rv-desde: 0svh; --rv-largo: 1svh; }
+/* La lista alta prolonga el recorrido del mapa fijo. Terminar el trazo al entrar en pantalla. */
+@media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
+  .pq-zonas .pq-mapa__prov { animation-range: entry 10% entry 86%; }
+  .pq-zonas .pq-mapa__punto { animation-range: entry calc(40% + var(--n) * 5%) entry calc(58% + var(--n) * 5%); }
+  .pq-zonas .pq-mapa__paso { animation-range: entry 0% entry calc(100% + 3svh); }
+  .pq-zonas .pq-mapa__paso--sig { animation-range: entry 2svh entry calc(100% + 5svh); }
+} }
+@media (min-width: 761px) and (min-height: 480px) {
+  .pq-zonas .pq-mapa__mapa { position: sticky; top: var(--pq-tope); }
+}
+@media (max-width: 1024px) {
+  .pq-zonas .pq-mapa__lugar { scroll-margin-top: calc(var(--pq-barra-vista) + 32px + var(--pq-t-titular)); }
+}
+@media (min-width: 761px) and (max-width: 1024px) and (min-height: 480px) {
+  .pq-zonas .pq-mapa__mapa { top: calc(var(--pq-barra-vista) + 32px + var(--pq-t-titular)); }
+}
 @media (max-width: 760px) {
-  .pq-zona { grid-column: 1; row-gap: 24px; }
-  .pq-zona__tema { grid-template-columns: minmax(0, 1fr); row-gap: 10px; }
-  .pq-zona__dd { grid-column: 1; }
-  .pq-zona__personas { grid-template-columns: minmax(0, 1fr); row-gap: 16px; }
-  .pq-zona__personas--tema { grid-column: 1; }
+  /* Si la altura achica el mapa, darles aire a las flechas sin pasarse del margen. */
+  .pq-zonas .pq-mapa__paso--ant { left: max(calc(50% - 50vw + var(--pq-m)), -44px); }
+  .pq-zonas .pq-mapa__paso--sig { right: max(calc(50% - 50vw + var(--pq-m)), -44px); }
+  .pq-zonas .pq-zonas__area { stroke-width: 3.5; }
+}
+@media (max-width: 350px) {
+  .pq-zonas .pq-mapa__rotulo { padding-inline: 5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pq-zonas :is(.pq-mapa__cuerpo, .pq-mapa__signo, .pq-mapa__prov, .pq-mapa__rotulo, .pq-mapa__punto circle) { transition: none; }
+}
+
+/* Contactos en una zona abierta, a una columna. */
+.pq-zona { display: grid; row-gap: calc(20 * var(--u)); margin: 0; }
+.pq-zona__r { font: 600 var(--pq-t-rotulo)/1.3 var(--f-body); letter-spacing: var(--pq-tracking-rotulo); text-transform: uppercase; color: var(--pe-1); }
+.pq-zona__dd { margin: calc(6 * var(--u)) 0 0; }
+.pq-zona .pq-zona__personas { grid-template-columns: minmax(0, 1fr); row-gap: calc(12 * var(--u)); }
+.pq-zona .pq-zona__persona { gap: calc(2 * var(--u)); }
+.pq-zona .pq-zona__nombre { font-size: var(--pq-t-titular); }
+.pq-zona .pq-zona__dato .pq-rv__p { text-decoration: underline; text-underline-offset: .16em; text-decoration-thickness: 1px; }
+.pq-contactos .pq-zona__personas .pq-rv { --rv-desde: 6svh; }
+@media (max-width: 760px) {
+  .pq-contactos .pq-zona__personas { grid-column: 1; grid-template-columns: minmax(0, 1fr); row-gap: 16px; }
   .pq-zona__persona { gap: 4px; }
 }
