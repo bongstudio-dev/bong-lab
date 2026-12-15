@@ -12,16 +12,20 @@ export const PAGINAS_SOSTENIBILIDAD = [
     titulo: "Certificaciones",
     bajada: "Trabajamos con un sistema integrado de gestión, que auditan nuestros procesos internos, los accionistas y auditores independientes.",
     bloques: [
-      { tipo: "lista", id: "normas-iso", titulo: "Normas ISO", items: [
-        { t: "ISO 9001", p: "Calidad." },
-        { t: "ISO 14001", p: "Medioambiente." },
-        { t: "ISO 45001", p: "Seguridad y salud ocupacional." },
-        { t: "ISO 50001", p: "Energía." }] },
-      { tipo: "filas", id: "reconocimientos", titulo: "Otros reconocimientos", items: [
-        { t: "Huella de carbono verificada", p: "En 2026 una auditoría independiente verificó la huella de nuestra urea granulada, 777,8 kg de CO2 equivalente por tonelada. Es un 42% menor al promedio de 59 publicaciones internacionales.", f: UR + "01.webp" },
-        { t: "Protect & Sustain", p: "Es la máxima certificación a la que puede aspirar una planta como la nuestra. La otorga la Asociación Internacional de Fertilizantes (IFA) y reconoce el manejo integral del fertilizante durante todo su ciclo de vida. La obtuvimos en 2019.", f: UR + "05.webp" },
-        { t: "Cuidado Responsable", p: "Desde 2005 adherimos al Programa de Cuidado Responsable del Medio Ambiente, que administra la Cámara de Industrias Químicas y Petroquímicas y se audita de manera bienal.", f: VI + "20.webp" },
-        { t: "Programa Argentino de Carbono Neutro", p: "Es un programa privado de adhesión voluntaria que trabaja sobre la huella de carbono de los alimentos, las bebidas y las bioenergías que exporta el país. Participamos en la Mesa de trigo y en la Mesa de maíz y sorgo.", f: VI + "13.webp" }] },
+      { tipo: "lista", variante: "normas", id: "normas-iso", titulo: "Normas ISO", items: [
+        { t: "ISO 9001", p: "Calidad.", icono: M + "certificaciones-iso-9001.svg" },
+        { t: "ISO 14001", p: "Medioambiente.", icono: M + "certificaciones-iso-14001.svg" },
+        { t: "ISO 45001", p: "Seguridad y salud ocupacional.", icono: M + "certificaciones-iso-45001.svg" },
+        { t: "ISO 50001", p: "Energía.", icono: M + "certificaciones-iso-50001.svg" }] },
+      { tipo: "filas", variante: "reconocimientos", id: "reconocimientos", titulo: "Otros reconocimientos", items: [
+        { t: "Huella de carbono verificada", p: "En 2026 una auditoría independiente verificó la huella de nuestra urea granulada, 777,8 kg de CO2 equivalente por tonelada. Es un 42% menor al promedio de 59 publicaciones internacionales.", f: UR + "01.webp",
+          logo: { src: M + "certificaciones-scs.webp", alt: "SCS Global Services, huella de carbono de producto verificada de la cuna a la puerta" } },
+        { t: "Protect & Sustain", p: "Es la máxima certificación a la que puede aspirar una planta como la nuestra. La otorga la Asociación Internacional de Fertilizantes (IFA) y reconoce el manejo integral del fertilizante durante todo su ciclo de vida. La obtuvimos en 2019.", f: UR + "05.webp",
+          logo: { src: M + "certificaciones-protect-sustain.webp", alt: "Protect & Sustain de la IFA" } },
+        { t: "Cuidado Responsable", p: "Desde 2005 adherimos al Programa de Cuidado Responsable del Medio Ambiente, que administra la Cámara de Industrias Químicas y Petroquímicas y se audita de manera bienal.", f: VI + "20.webp",
+          logo: { src: M + "certificaciones-pcrma.webp", alt: "Programa de Cuidado Responsable del Medio Ambiente" } },
+        { t: "Programa Argentino de Carbono Neutro", p: "Es un programa privado de adhesión voluntaria que trabaja sobre la huella de carbono de los alimentos, las bebidas y las bioenergías que exporta el país. Participamos en la Mesa de trigo y en la Mesa de maíz y sorgo.", f: VI + "13.webp",
+          logo: { src: M + "certificaciones-pacn.webp", alt: "Programa Argentino de Carbono Neutro" } }] },
       // Los dos PDF, tal como están publicados en el sitio actual.
       { tipo: "docs", id: "documentos", titulo: "Certificados y política", items: [
         { t: "Política Integrada", u: WP + "2023/10/POLITICA-INTEGRADA-DE-CALIDAD-MEDIO-AMBIENTE-SEGURIDAD-SALUD-OCUPACIONAL-Y-ENERGIA.pdf" },

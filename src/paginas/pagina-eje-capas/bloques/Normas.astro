@@ -1,0 +1,22 @@
+---
+// Una norma por fila. Pictogramas del Reporte de Sostenibilidad 2025 de Profertil, sección 3.9, página 50.
+import Seccion from "../piezas/Seccion.astro";
+import Revela from "../piezas/Revela.astro";
+import { sitio } from "../../../lib/productos";
+const { b } = Astro.props;
+---
+<Seccion clase="pq-lista pq-normas" titulo={b.titulo} id={b.id}>
+  <ul class="pq-lista__items">
+    {b.items.map((x) => (
+      <li class="pq-item">
+        <div class="pq-item__grupo">
+          <div class="pq-normas__nombre">
+            <img class="pq-item__i" src={sitio(x.icono)} alt="" />
+            <Revela as="h3" class="pq-item__t" texto={x.t} />
+          </div>
+          <Revela class="pq-item__p" texto={x.p} />
+        </div>
+      </li>
+    ))}
+  </ul>
+</Seccion>
