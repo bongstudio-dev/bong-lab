@@ -1,0 +1,15 @@
+---
+// El mismo contacto en el mapa y en la lista de temas nacionales.
+import Revela from "../piezas/Revela.astro";
+const { personas } = Astro.props;
+---
+<ul class="pq-zona__personas">
+  {personas.map((x) => (
+    <li class="pq-zona__persona">
+      {x.t && <Revela as="span" class="pq-zona__nombre" texto={x.t} />}
+      {x.nota && <Revela as="span" class="pq-zona__nota" texto={x.nota} />}
+      {x.tel && <a class="pq-zona__dato" href={x.href}><Revela as="span" texto={x.tel} /></a>}
+      {x.mail && <a class="pq-zona__dato" href={"mailto:" + x.mail}><Revela as="span" texto={x.mail} /></a>}
+    </li>
+  ))}
+</ul>

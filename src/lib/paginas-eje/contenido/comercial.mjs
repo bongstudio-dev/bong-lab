@@ -28,7 +28,7 @@ const P = {
   moriones: per("Federico Moriones", "(0291) 15-5115359", "fmoriones@profertil.com.ar"),
 };
 // Una zona: número, nombre y quién atiende cada tema, en el orden de la bajada de la página.
-const zona = (n, t, ventas, admin, creditos, tecnica) => ({ n: "Zona " + n, t, temas: [
+const zona = (n, t, ventas, admin, creditos, tecnica) => ({ numero: n, n: "Zona " + n, t, temas: [
   { t: "Ventas", personas: ventas }, { t: "Administración minorista", personas: admin },
   { t: "Créditos", personas: creditos }, { t: "Atención técnica", personas: tecnica }] });
 
@@ -66,7 +66,8 @@ export const PAGINAS_COMERCIAL = [
           per("Julieta Koenig", null, "jkoenig@profertil.com.ar", "Clientes mayoristas"),
           per("Micaela Morresi", null, "mmorresi@profertil.com.ar", "Clientes industriales")] },
         { t: "Ventas industriales y comercio exterior", personas: [per("Federico Mazini", null, "fmazini@profertil.com.ar"), per("Maria Julia Schenkel", null, "mschenkel@profertil.com.ar"), per("Marianela Menna", null, "mmenna@profertil.com.ar")] },
-        { t: "Canjes", personas: [per("Nicolas Gabriel Biscione", "(011) 15-40270255", "nbiscione@profertil.com.ar"), per("Albano Stortoni", "(0291) 15-4076491", "astortoni@profertil.com.ar", "Industriales")] }] },
+        { t: "Canjes", personas: [per("Nicolas Gabriel Biscione", "(011) 15-40270255", "nbiscione@profertil.com.ar"), per("Albano Stortoni", "(0291) 15-4076491", "astortoni@profertil.com.ar", "Industriales")] },
+        { t: "Consultas generales de granos", personas: [{ mail: "granos@profertil.com.ar" }] }] },
     ],
     cierre: null,
   },
