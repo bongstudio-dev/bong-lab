@@ -12,7 +12,7 @@ export const PAGINAS_SOSTENIBILIDAD = [
     titulo: "Certificaciones",
     bajada: "Trabajamos con un sistema integrado de gestión, que auditan nuestros procesos internos, los accionistas y auditores independientes.",
     bloques: [
-      { tipo: "lista", variante: "normas-compacta", id: "normas-iso", titulo: "Normas ISO", items: [
+      { tipo: "lista", variante: "normas", id: "normas-iso", titulo: "Normas ISO", items: [
         { t: "ISO 9001", p: "Calidad.", icono: M + "certificaciones-iso-9001.svg" },
         { t: "ISO 14001", p: "Medioambiente.", icono: M + "certificaciones-iso-14001.svg" },
         { t: "ISO 45001", p: "Seguridad y salud ocupacional.", icono: M + "certificaciones-iso-45001.svg" },

@@ -1,23 +1,19 @@
-/* --- ODS (Ods.astro): titular fijo en la columna 1, la línea en las columnas 2 y 3 (arranca donde arrancan los niveles) y
-   una fila por nivel sobre un filete del color del eje: el nivel y su línea en la columna 2, en tamaño de dato para que
-   se distinga de la línea de arriba; los íconos desde la 3, todos del mismo tamaño fijo en una grilla de cinco, así los
-   de un nivel quedan alineados con los del otro y la lista entera entra en menos pantalla. Planos: el titular queda fijo,
-   el filete se dibuja al entrar la fila y los íconos suben atados al scroll, de izquierda a derecha.
-   Los íconos de Naciones Unidas van tal cual: cuadrados, sin radio, sin filtro, sin fusión y sin transparencia. --- */
-.pq-ods { row-gap: calc(48 * var(--u)); }
-.pq-ods__linea { grid-column: 2 / 4; margin: 0; max-width: none; font: 400 var(--pq-t-texto)/1.33 var(--f-body);
+/* ODS: las columnas 3 y 4 contienen la bajada y los tres niveles. Las descripciones tienen
+   el tamaño de las tarjetas de AgroHub y los íconos conservan su formato cuadrado. */
+.pq-ods { row-gap: calc(56 * var(--u)); }
+.pq-ods__linea { grid-column: var(--pq-col-frase); margin: 0; max-width: 24em; font: 400 var(--pq-t-texto)/1.33 var(--f-body);
   letter-spacing: var(--pq-tracking-frase); color: var(--ink); text-wrap: pretty; }
 .pq-ods > .pq-fijo { grid-row: 1 / span 2; }
-.pq-ods__niveles { grid-column: var(--pq-col-contenido); list-style: none; margin: 0; padding: 0; }
-.pq-ods__grupo { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--pq-g);
+.pq-ods__niveles { grid-column: var(--pq-col-frase); list-style: none; margin: 0; padding: 0; }
+.pq-ods__grupo { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); row-gap: var(--pq-g);
   align-items: start; padding-block: calc(24 * var(--u)); }
 .pq-ods__grupo::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--pe-1); transform-origin: 0 50%; }
 .pq-ods__t { margin: 0 0 calc(10 * var(--u)); font: 600 var(--pq-t-rotulo)/1 var(--f-body); letter-spacing: var(--pq-tracking-rotulo);
   text-transform: uppercase; color: var(--pe-1); }
-.pq-ods__p { margin: 0; max-width: 18em; padding-right: calc(24 * var(--u)); font: 400 var(--pq-t-dato)/1.35 var(--f-body); color: var(--ink); text-wrap: pretty; }
+.pq-ods__p { margin: 0; max-width: 34em; font: 400 var(--pq-t-dato)/1.4 var(--f-body); color: var(--ink); text-wrap: pretty; }
 .pq-ods__p { --rv-desde: var(--pq-rv-segundo); }
-.pq-ods__iconos { grid-column: 2 / 4; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, calc(104 * var(--u)));
-  gap: calc(16 * var(--u)); }
+.pq-ods__iconos { grid-column: 1; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, calc(84 * var(--u))));
+  gap: calc(var(--pq-g) / 2); }
 /* El ícono no lleva radio, sombra ni borde: Naciones Unidas pide usarlo sin modificar. */
 .pq-ods__icono img { display: block; width: 100%; height: auto; aspect-ratio: 1; }
 .pq-ods__pie { grid-column: var(--pq-col-contenido); display: grid; justify-items: start; row-gap: calc(8 * var(--u)); max-width: 46em; }
@@ -45,17 +41,16 @@
   .pq-ods__niveles { grid-column: var(--pq-col-toda); }
   .pq-ods__pie { grid-column: var(--pq-col-toda); }
 }
-/* Celular: el nivel y su línea arriba, los íconos de a cuatro abajo. El filete va abajo de cada nivel: el titular fijo ya
+/* Celular: el nivel y su línea arriba, los íconos de a tres abajo. El filete va abajo de cada nivel: el titular fijo ya
    lleva el suyo (regla de filetes en celular, SISTEMA.md). */
 @media (max-width: 760px) {
   .pq-ods { row-gap: 24px; }
-  .pq-ods__grupo { grid-template-columns: minmax(0, 1fr); row-gap: 20px; padding-block: 24px 32px; }
+  .pq-ods__grupo { row-gap: 20px; padding-block: 24px 32px; }
   .pq-ods__grupo::before { top: auto; bottom: 0; }
   @media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
     .pq-ods__grupo::before { animation-range: contain 0% contain 40%; }
   } }
-  .pq-ods__grupo { row-gap: 16px; padding-block: 20px 24px; }
-  .pq-ods__iconos { grid-column: 1; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .pq-ods__iconos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
   .pq-ods__icono { --n: 0 !important; }
   .pq-ods__niveles { --sube: 40px; --largo: 24svh; }
 }

@@ -1,4 +1,5 @@
-/* Normas ISO. La lista ocupa las columnas 2 a 4 y conserva los filetes y la entrada de Lista. */
+/* Certificaciones: la lista comienza en la misma columna que la bajada y los niveles de ODS. */
+@media (min-width: 1025px) { .pq-normas .pq-lista__items { grid-column: var(--pq-col-frase); } }
 .pq-normas .pq-lista__items { grid-template-columns: minmax(0, 1fr); gap: 0; }
 .pq-normas .pq-item { --n: 0; }
 .pq-normas .pq-item__grupo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center;
