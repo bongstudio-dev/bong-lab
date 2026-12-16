@@ -13,9 +13,9 @@ import glob, os, subprocess, sys
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ORIG = os.path.expanduser(sys.argv[1])
 PRENSA = os.path.join(RAIZ, "profertil/sala-de-prensa/fotos")
-SES = os.path.join(ORIG, "Actualizacion sistema de Marca/Recursos/Sesión Profertil Junio 2025/PROFERTIL-%s.jpg")
-BIB = {"P": "Planta Profertil Junio 2026/planta", "C": "Campo Pergamino/campo", "H": "Huerta Profertil/huerta"}
-EPT = os.path.join(ORIG, "Sist. Editorial Profertil/Fotos/02. Educar para Transformar/Primera seleccion Fotos Educar Para Transformar")
+SES = os.path.join(ORIG, "Fotos/Sesión Junio 2025 (originales)/PROFERTIL-%s.jpg")
+BIB = {"P": "Planta/planta", "C": "Campo/campo", "H": "Huerta/huerta"}
+EPT = os.path.join(ORIG, "Fotos/Cuadernos/02. Educar para Transformar/Primera seleccion Fotos Educar Para Transformar")
 AR = dict(barras=.92, c=1.24, capas=.78, casco=1.14, escudo=.86, estrella=1, flor=.96, grafico=1, hoja=1.02, industria=1.05, lupa=1.15, plantas=.92, sol=.99, trigo=.90, urea=.86)
 PL, TN, CA, BA, VI = "planta-ingeniero-white/", "terminales-norte/", "profertil-en-el-campo/", "oficinas-de-buenos-aires/", "vida-para-tierra/"
 E14 = "EBienvenida Educar Para Transformar E.E.S.T. N°1 - Abril 2026 (56).jpg"; E62 = "EIMG_6382.jpg"
@@ -63,7 +63,7 @@ CHICA = dict(hero=(.95, 1600), cifras=(.34, 2400), pantalla=(.5, 1700), fila=(.9
 
 def origen(f):
     if f[0] == "S" and f[1:].isdigit(): return SES % f[1:]
-    if f[0] in BIB and f[1:].isdigit(): return glob.glob(os.path.join(ORIG, "Actualizacion sistema de Marca/Recursos", f"{BIB[f[0]]}-{int(f[1:]):03d}-*.jpg"))[0]
+    if f[0] in BIB and f[1:].isdigit(): return glob.glob(os.path.join(ORIG, "Fotos", f"{BIB[f[0]]}-{int(f[1:]):03d}-*.jpg"))[0]
     return os.path.join(EPT, f[1:]) if f[0] == "E" else os.path.join(PRENSA, f + ".webp")
 
 def medida(f):
