@@ -284,7 +284,17 @@ Las fotos propias de estas páginas viven en `profertil/pagina-eje-capas/media/`
   sigue con las fotos de la huerta (`huerta-*.webp`).
 - Página Comunidad (15/12/2026): hero con el encuentro de los 10 años de la Mesa de Proyectos, card de Creciendo en
   Comunidad con el grupo alrededor del mapa del barrio y card de Mesa de Proyectos con vecinas de las organizaciones.
-  Reemplazan fotos genéricas de planta, oficina y campo. Visitas a Planta conserva la suya.
+  Reemplazan fotos genéricas de planta, oficina y campo. Desde el 16/12/2026 la card de Visitas a Planta usa
+  `comunidad-visitas` (el grupo con cascos alrededor de la guía, en el depósito), en lugar de la de la Sala de prensa.
+- Visitas a Planta: `visitas-01` (llegada en el colectivo), `visitas-02` (sala de control) y `visitas-03` (recorrida
+  con cascos en el depósito), a 2000 de ancho y calidad 76, tal como llegaron (no hay originales más grandes).
+  `comunidad-visitas` es el recorte vertical de `visitas-03` para la card: 1200 × 1333, sin agrandar.
+- Mesa de Proyectos en Comunidad: desde el 16/12/2026 la card usa el brindis de las organizaciones (`mesa-brindis`,
+  2000 × 1334, guardada tal cual llegó, ya en WebP). `comunidad-mesa` es su recorte vertical, 1200 × 1334, y reemplazó
+  a la foto anterior de vecinas de las organizaciones (queda en el historial de git).
+- Club de Huertas: `huertas-01` (el encuentro de docentes alrededor del fuego, vista de arriba), 2000 de ancho y calidad
+  70 (con 76 pasaba los 400 KB por el detalle). `comunidad-huertas` es su recorte vertical para la card de Comunidad,
+  1200 × 1333, que reemplaza a `huerta-cosecha` ahí (la página Club de Huertas sigue con sus `huerta-*`).
 - Becas ya usa fotos de Educar para Transformar (`becas-hero`, `becas-educar`).
 - Mesa de Proyectos: `mesa-hero(-chica)`, `mesa-galeria-NN` (2000 de ancho, el número es el de la foto en el banco) y
   `mesa-hito-<año o tema>` (1200 de ancho, para la ventana de los hitos). Carteles, muro verde, plazas con juegos y el

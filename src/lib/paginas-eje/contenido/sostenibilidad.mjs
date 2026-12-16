@@ -72,8 +72,8 @@ export const PAGINAS_SOSTENIBILIDAD = [
         { n: "+250", t: "docentes hicieron los talleres de huerta" }] },
       // Variante enlaces: las cards de Visitas a Planta, Club de Huertas y Mesa de Proyectos llevan a su página (r, ruta desde /profertil/).
       { tipo: "filas", id: "programas", titulo: "Los cuatro programas", variante: "enlaces", items: [
-        { t: "Visitas a Planta", p: "Desde 2001 mostramos las instalaciones de la planta a instituciones educativas, vecinos y organizaciones sociales, priorizando el diálogo y la transparencia. Recibimos a más de 2.000 visitantes por año.", f: PL + "13.webp", r: "sostenibilidad/visitas-a-planta/" },
-        { t: "Club de Huertas", p: "Con los talleres, docentes llevan a las aulas la experiencia de realizar una huerta y motivan a sus estudiantes a hacer la suya en casa. Así, la experiencia de crear alimentos se multiplica por toda la ciudad.", f: M + "huerta-cosecha.webp", r: "sostenibilidad/club-de-huertas/" },
+        { t: "Visitas a Planta", p: "Desde 2001 mostramos las instalaciones de la planta a instituciones educativas, vecinos y organizaciones sociales, priorizando el diálogo y la transparencia. Recibimos a más de 2.000 visitantes por año.", f: M + "comunidad-visitas.webp", r: "sostenibilidad/visitas-a-planta/" },
+        { t: "Club de Huertas", p: "Con los talleres, docentes llevan a las aulas la experiencia de realizar una huerta y motivan a sus estudiantes a hacer la suya en casa. Así, la experiencia de crear alimentos se multiplica por toda la ciudad.", f: M + "comunidad-huertas.webp", r: "sostenibilidad/club-de-huertas/" },
         { t: "Creciendo en Comunidad", p: "Es un programa de formación de líderes sociales que fortalece organizaciones de Ingeniero White y Bahía Blanca. Genera un espacio de aprendizaje, desarrollo y diálogo en pos del bienestar de la comunidad.", f: M + "comunidad-creciendo.webp" },
         { t: "Mesa de Proyectos", p: "Nació en 2015. Es un espacio democrático donde organizaciones de Ingeniero White desarrollan proyectos que mejoran la calidad de vida y embellecen el lugar. Cada institución tiene un voto, igual que Profertil.", f: M + "comunidad-mesa.webp", r: "sostenibilidad/mesa-de-proyectos/" }] },
       { tipo: "simple", id: "lo-que-hicimos", titulo: "Lo que hicimos juntos", items: [
@@ -111,7 +111,7 @@ export const PAGINAS_SOSTENIBILIDAD = [
     // hitos con foto flotante (bloques galeria e hitos, registro/programas.mjs). Textos y fotos del cuaderno Mesa de
     // Proyectos 2026; los años que el cuaderno no dice salen de las notas de Novedades (anfiteatro 2017, monumento
     // 2024, 10 años 2025). Fotos del banco de los cuadernos (sin las generadas o agrandadas).
-    id: "mesa-de-proyectos", eje: "sostenibilidad", nombre: "Mesa de Proyectos", forma: "plantas", foto: M + "mesa-hero.webp",
+    id: "mesa-de-proyectos", eje: "sostenibilidad", nombre: "Mesa de Proyectos", forma: "capas", foto: M + "mesa-hero.webp",
     titulo: "Mesa de Proyectos",
     bajada: "Desde 2015, organizaciones de Ingeniero White y Profertil deciden juntas qué proyectos hacer para mejorar la localidad. Cada una tiene un voto, igual que la empresa.",
     bloques: [
