@@ -23,6 +23,7 @@ pagina-eje-capas/
     Marco.astro       foto en su marco (+ marco.css)
   bloques/
     Filas.astro       filas: cards de foto y texto, el bloque azul (+ filas.css)
+    FilasPantalla.astro filas/pantalla: Fotos a pantalla completa, como en las portadas de eje (+ filas-pantalla.css)
     Anios.astro       secuencia/anios: la historia (+ anios.css)
     Valores.astro     valores, con sus variantes en prueba (+ valores.css)
     Personas.astro    fichas/personas: el equipo (+ personas.css)
@@ -353,6 +354,7 @@ Lo que tiene que cumplir:
 | Tipo | Qué trae (`b`) | Cómo se ve | Planos |
 |---|---|---|---|
 | `filas` | `items: [{ t, p, f }]` | el bloque azul: foto y texto, alternando | foto fija que se desliza, texto que pasa, Se apila al irse |
+| `filas/pantalla` | `items: [{ t, p, f, forma?, foco? }]` | el componente Fotos a pantalla completa de la librería (modo Como páginas), el mismo de las portadas de eje con `data-fotos="paginas"` (Empleo y Formación): cada foto ocupa la pantalla con un filtro negro parejo y encima, centrados a la izquierda, la Forma con fondo (`forma`, de `src/lib/formas-con-fondo.mjs`, en `--pe-1`/`--pe-2` alternados), el título y el texto en tiza. Foto y texto son `position: fixed` y cada página es una ventana (`clip-path: inset(0)`) que los recorta: por eso el bloque no lleva la salida apilada de `filas` (moverlo soltaría lo fijo) ni el aire de 30svh que `filas` deja en celular antes de la sección siguiente, y nada que lo contenga puede llevar transform, filter ni contain. `foco` es el `object-position` de la foto. Hoy, Cuidado ambiental | foto fija con paralaje al 20% del scroll, el borde de cada página cambia foto y texto por los siguientes, la sección siguiente sube encima |
 | `secuencia/anios` | `items: [{ n, p, tipo?, icono? }]` | la historia: línea de tiempo a pantalla completa | pila de años con cabeceras como índice |
 | `secuencia/pasos` | `items: [{ t, p }]` | un riel vertical de punto a punto; número en la col 2, paso en la 3 y la 4 | titular fijo, riel que se llena, punto y número que se encienden a mitad de pantalla |
 | `valores` | `items`, `linea` | una fila por valor con filete: palabra a la izquierda y su número a la derecha, del mismo tamaño (otras variantes en prueba con `?valores=`) | titular fijo, la fila que cruza la mitad de la pantalla se enciende |

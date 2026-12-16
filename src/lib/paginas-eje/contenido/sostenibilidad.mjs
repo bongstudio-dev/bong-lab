@@ -50,10 +50,10 @@ export const PAGINAS_SOSTENIBILIDAD = [
         { n: "76%", t: "de la electricidad comprada en 2024, renovable" },
         { n: "Casi 40%", t: "menos huella de carbono en la urea desde 2014" },
         { n: "6", t: "aspectos ambientales que monitoreamos" }] },
-      { tipo: "filas", id: "como-lo-hacemos", titulo: "Cómo lo hacemos", items: [
-        { t: "Energía del viento", p: "Desde 2020 el parque eólico Los Teros, de YPF Luz, abastece buena parte de la energía de la planta. Es un acuerdo de largo plazo. También usamos gas residual del proceso en lugar de combustibles tradicionales.", f: VI + "04.webp" },
-        { t: "Lo que medimos", p: "Monitoreamos la calidad del aire, el nivel sonoro, las emisiones gaseosas, el agua subterránea, el estuario de Bahía Blanca y los efluentes líquidos.", f: PL + "12.webp" },
-        { t: "Preparados junto a la comunidad", p: "Las plantas tienen monitoreos, controles y alarmas. Entrenamos brigadas propias y trabajamos con los servicios de emergencia de cada localidad, para planificar la respuesta antes de que haga falta.", f: PL + "19.webp" }] },
+      { tipo: "filas", id: "como-lo-hacemos", titulo: "Cómo lo hacemos", variante: "pantalla", items: [
+        { forma: "ondas", t: "Energía del viento", p: "Desde 2020 el parque eólico Los Teros, de YPF Luz, abastece buena parte de la energía de la planta. Es un acuerdo de largo plazo. También usamos gas residual del proceso en lugar de combustibles tradicionales.", f: VI + "04.webp" },
+        { forma: "lupa", t: "Lo que medimos", p: "Monitoreamos la calidad del aire, el nivel sonoro, las emisiones gaseosas, el agua subterránea, el estuario de Bahía Blanca y los efluentes líquidos.", f: PL + "12.webp" },
+        { forma: "escudo", t: "Preparados junto a la comunidad", p: "Las plantas tienen monitoreos, controles y alarmas. Entrenamos brigadas propias y trabajamos con los servicios de emergencia de cada localidad, para planificar la respuesta antes de que haga falta.", f: PL + "19.webp" }] },
       { tipo: "secuencia", id: "bolsa-vacia", titulo: "Qué hacer con la bolsa vacía", variante: "pasos", items: [
         { t: "Vaciala bien", p: "Que quede la menor cantidad posible de producto." },
         { t: "Dale otro uso", p: "Sirve para productos compatibles, como macetón o para residuos. No es apta para alimentos." },

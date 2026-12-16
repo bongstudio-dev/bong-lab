@@ -1,0 +1,31 @@
+---
+// Variante "pantalla" de Filas: el componente Fotos a pantalla completa de la librería, modo Como páginas, el mismo que
+// usan las portadas de eje con data-fotos="paginas" (Empleo y Formación). Cada foto ocupa la pantalla y su texto va
+// encima, en tiza, sobre un filtro negro parejo. Arriba del título, la Forma con fondo del tema en los dos colores del
+// eje, alternados.
+//   b.items   [{ t: título, p: texto, f: foto, forma?: Forma con fondo (src/lib/formas-con-fondo.mjs), foco?: object-position }]
+//   e.fotos pisa la foto de una card, por título.
+import { sitio } from "../../../lib/productos";
+import { FORMAS_CON_FONDO } from "../../../lib/formas-con-fondo.mjs";
+const { b, e } = Astro.props;
+const forma = (n) => {
+  if (!n) return "";
+  const F = FORMAS_CON_FONDO[n];
+  if (!F) throw new Error(`Filas a pantalla completa (${b.id}): no existe la Forma "${n}".`);
+  return F;
+};
+---
+<h2 class="pf-oculto" id={b.id + "-t"}>{b.titulo}</h2>
+<ol class="pq-pantallas">
+  {b.items.map((x) => (
+    <li class="pq-pantalla">
+      <div class="pq-pantalla__foto"><img src={sitio((e.fotos && e.fotos[x.t]) || x.f)} alt="" loading="lazy"
+        style={x.foco ? `--foco: ${x.foco}` : undefined} /></div>
+      <div class="pq-pantalla__txt">
+        {x.forma && <svg class="pq-pantalla__forma" viewBox="0 0 452 452" aria-hidden="true"><rect width="452" height="452" rx="146.375" /><g set:html={forma(x.forma)} /></svg>}
+        <h3 class="pq-pantalla__t">{x.t}</h3>
+        <p class="pq-pantalla__p">{x.p}</p>
+      </div>
+    </li>
+  ))}
+</ol>
