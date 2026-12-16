@@ -657,7 +657,6 @@ button.pf-barra__menu-mobile { border: 0; font: inherit; cursor: pointer; }
   .pf-nl-desde-lupa .pf-nl .pf-nl-cuerpo { padding: 8px !important; }
   .pf-nl-desde-lupa .pf-nl-v::after { display: none; }
   .pf-nl-desde-lupa .pf-nl-res:not(:empty) { padding: 16px 10px 10px; }
-  .pf-nl-desde-lupa .pf-nl-alc__fila { padding-left: 10px; }
   /* La caja en sí es invisible: el papel es una capa (::before) que, sin nada escrito, se recorta a la forma del campo
      y queda tapada por él; al escribir, el recorte se abre hasta el borde de la caja mientras la caja crece hacia
      abajo. Así el contenedor crece desde el campo, sin fundido. Al cerrar, el recorte vuelve al campo, el campo se
@@ -666,7 +665,7 @@ button.pf-barra__menu-mobile { border: 0; font: inherit; cursor: pointer; }
   .pf-nl-desde-lupa .pf-nl-v::before { content: ""; position: absolute; inset: 0; background: var(--card); pointer-events: none;
     clip-path: inset(0px 0px 0% 0px round 26px); transition: clip-path var(--pf-nl-t) var(--pf-nl-c); }
   /* La forma del campo se mide desde arriba (8 + 46 px), no desde el pie de la caja: la caja puede tardar en achicarse. */
-  .pf-nl-solo .pf-nl-v::before { clip-path: inset(8px 64px calc(100% - 54px) 8px round 23px); }
+  .pf-nl-solo .pf-nl-v::before { clip-path: inset(8px 60px calc(100% - 54px) 8px round 23px); }
   /* Al cerrar: el campo arranca a achicarse de costado hacia la lupa y se apaga a mitad de camino, cuando ya se lee la
      dirección (más allá se ve como ruido). Con
      resultados, antes el contenedor sube y se cierra sobre el campo; recién ahí el campo arranca hacia la lupa. */
@@ -674,8 +673,8 @@ button.pf-barra__menu-mobile { border: 0; font: inherit; cursor: pointer; }
     transition: height 220ms var(--pf-nl-c-cierra), width 340ms var(--pf-nl-c-cierra) var(--pf-nl-de), border-radius 340ms var(--pf-nl-c-cierra) var(--pf-nl-de),
       opacity 90ms ease-out calc(var(--pf-nl-de) + 70ms), visibility 0s linear calc(360ms + var(--pf-nl-de)); }
   .pf-nl-cierra-res:not(.pf-nl-abierto) .pf-nl .pf-nl-v { --pf-nl-de: 180ms; }
-  .pf-nl-desde-lupa.pf-nl-cerrando .pf-nl { transition: left 340ms var(--pf-nl-c-cierra), top 340ms var(--pf-nl-c-cierra); }
-  .pf-nl-cierra-res.pf-nl-cerrando .pf-nl { transition-delay: 180ms; }
+  :root.pf-nl-desde-lupa.pf-nl-cerrando .pf-nl { transition: left 340ms var(--pf-nl-c-cierra), top 340ms var(--pf-nl-c-cierra); }
+  :root.pf-nl-cierra-res.pf-nl-cerrando .pf-nl { transition-delay: 180ms; }
   .pf-nl-desde-lupa:not(.pf-nl-abierto) .pf-nl-v::before { transition: clip-path 220ms var(--pf-nl-c-cierra); }
   .pf-nl-desde-lupa:not(.pf-nl-abierto) .pf-nl-res, .pf-nl-desde-lupa:not(.pf-nl-abierto) .pf-nl-alc { opacity: 0; transition: opacity 120ms ease; }
   .pf-nl-desde-lupa:not(.pf-nl-abierto) .pf-nl-sale .pf-nl-l__in { animation: none; }
@@ -978,8 +977,16 @@ button.pf-barra__menu-mobile { border: 0; font: inherit; cursor: pointer; }
   .pf-nl-cuerpo { padding-bottom: 30px !important; }
   /* Ejes y nombre del eje abierto, del mismo tamaño en las dos pantallas. */
   :root { --pf-nl-arriba: 12px; --pf-nl-grande: min(34px, 8.4vw); --pf-nl-medio: 24px; }
-  .pf-nl-cuerpo { padding: 16px 18px 18px; }
-  .pf-nl-panel.pf-nl-fuera { left: 18px; right: 18px; top: 16px; }
+  /* El buscador va con 8 px de aire arriba y a los costados, igual que abierto desde la lupa; lo demás (ejes, interruptor,
+     resultados, el nivel del eje) suma 10 px a los costados y queda a 18 px del borde, como siempre. */
+  .pf-nl-cuerpo { padding: 8px 8px 18px; }
+  .pf-nl-in { width: calc(var(--pf-nl-w) - 2px); }   /* el ancho de adentro de la caja, sin su borde */
+  .pf-nl-panel.pf-nl-fuera { left: 8px; right: 8px; top: 8px; }
+  .pf-nl-p1 > :not(:first-child), .pf-nl-p2 { padding-inline: 10px; }
+  .pf-nl-p2 { padding-top: 8px; }
+  /* La caja se abre en la fila de la barra (menu.js): viaja desde Menú hasta ahí y vuelve. */
+  .pf-nl-abierto .pf-nl { transition: left var(--pf-nl-t) var(--pf-nl-c), top var(--pf-nl-t) var(--pf-nl-c); }
+  .pf-nl-cerrando:not(.pf-nl-abierto) .pf-nl { transition: left var(--pf-nl-t-cierra) var(--pf-nl-c-cierra), top var(--pf-nl-t-cierra) var(--pf-nl-c-cierra); }
   .pf-nl-ejes > li { padding: 4px 0; }
 
   /* El buscador dentro de la caja: nace visible arriba de los ejes y sube con ellos, como una línea más. Reemplaza a la
@@ -996,7 +1003,7 @@ button.pf-barra__menu-mobile { border: 0; font: inherit; cursor: pointer; }
   .pf-nl-alc { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--pf-nl-push) var(--pf-nl-push-c); }
   .pf-nl-alc__in { min-height: 0; overflow: hidden; }
   .pf-nl-alc { margin-top: 0; }
-  .pf-nl-alc__fila { display: flex; gap: 2px; padding: 0 0 4px 6px; }
+  .pf-nl-alc__fila { display: flex; gap: 2px; padding: 0 0 4px; }
   /* Buscando, la caja cierra más cerca de lo último que muestra (el campo o los chips): el pie deja justo el lugar de
      la rayita. Los resultados, cuando hay, toman su aire arriba. */
   .pf-nl-buscando .pf-nl-cuerpo { padding-bottom: 22px !important; }
@@ -1037,7 +1044,8 @@ button.pf-barra__menu-mobile { border: 0; font: inherit; cursor: pointer; }
     border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); background: color-mix(in srgb, var(--ink) 6%, transparent);
     scale: .6; transition: scale 300ms var(--pf-nl-sube-c); }
   .pf-nl-bq__xc svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-  .pf-nl-buscando .pf-nl-bq__x { max-width: 56px; padding-left: 10px; opacity: 1; transition: max-width var(--pf-nl-push) var(--pf-nl-push-c), padding var(--pf-nl-push) var(--pf-nl-push-c), opacity 260ms ease 80ms; }
+  /* Entre el campo y la cruz, 6 px: el campo se estira hasta ahí. */
+  .pf-nl-buscando .pf-nl-bq__x { max-width: 52px; padding-left: 6px; opacity: 1; transition: max-width var(--pf-nl-push) var(--pf-nl-push-c), padding var(--pf-nl-push) var(--pf-nl-push-c), opacity 260ms ease 80ms; }
   .pf-nl-buscando .pf-nl-bq__xc { scale: 1; transition: scale 420ms cubic-bezier(.3, 1.5, .6, 1) 80ms; }
   .pf-nl-bq__x:active .pf-nl-bq__xc { scale: .92; transition: scale 110ms ease-out; }
   .pf-nl-menu[hidden], .pf-nl-res[hidden] { display: none; }
