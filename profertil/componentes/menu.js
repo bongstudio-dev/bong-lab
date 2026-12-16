@@ -37,6 +37,13 @@
       abrir.replaceWith(b); abrir = b;
     }
     abrir.setAttribute("aria-expanded", "false"); abrir.setAttribute("aria-controls", "pf-nl-in");
+    // El ícono y la palabra van juntos en un recorte: al cerrar el menú bajan desde arriba dentro de la cápsula
+    // (pieza menu de base.css).
+    if (!abrir.querySelector(".pf-nl-mm")) {
+      var mm = document.createElement("span"); mm.className = "pf-nl-mm";
+      while (abrir.firstChild) mm.appendChild(abrir.firstChild);
+      abrir.appendChild(mm);
+    }
 
     var FL = '<svg class="pf-nl-fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12M13 7l5 5-5 5"/></svg>';
     var EXT = '<svg class="pf-nl-fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16l8-8M10 8h6v6"/></svg>';
@@ -288,7 +295,8 @@
     // Estirada (buscando, tirando hacia abajo), la caja llega hasta abajo con el mismo margen que a los costados.
     var estirada = false;
     function tope() {
-      var alto = window.visualViewport ? Math.min(innerHeight, visualViewport.height + visualViewport.offsetTop) : innerHeight;
+      // El menú (sin buscar) no se achica con el teclado: el teclado le pasa por encima, como a las hojas de iOS.
+      var alto = window.visualViewport && buscandoMenu ? Math.min(innerHeight, visualViewport.height + visualViewport.offsetTop) : innerHeight;
       return alto - nl.getBoundingClientRect().top - 12 - (buscandoMenu ? 0 : 72);
     }
     // Lleva la caja al tamaño de lo que tiene adentro.
@@ -885,6 +893,10 @@
       buscandoMenu = true;
       nl.classList.add("pf-nl-buscando");
       cargarIdx();
+      // Celular: una vez que se escribió en el cajón, la búsqueda es la misma que desde la lupa. Si se borra todo,
+      // queda solo el campo y la cruz sobre la página (el papel se recoge hasta el campo y el velo se va), y la cruz
+      // o Escape cierran todo hacia la lupa.
+      if (!escritorio.matches && !origen && lupa) { origen = lupa; raiz.classList.add("pf-nl-desde-lupa", "pf-nl-menu-sube"); }
       // Los ejes y los accesos bajan a su recorte, de la última línea a la primera, como al cerrar.
       var n = P.menu.querySelectorAll(".pf-nl-l").length;
       P.menu.style.setProperty("--n", n + 1);
@@ -976,16 +988,16 @@
       cuerpo.scrollTop = 0;
       if (quieto !== true) ajustar();
     }
-    cuerpo.addEventListener("focusin", function (e) { if (e.target.classList.contains("pf-nl-bq__q")) entrarBusqueda(); });
-    // El interruptor aparece al apoyar el dedo en el campo, sin esperar a que el toque termine.
+    // En el cajón, entrar al campo no cambia nada: el menú sigue a la vista hasta que se escribe. Recién ahí se van
+    // los ejes y aparece la búsqueda; si después se borra todo, no vuelve el menú: queda el campo solo, como desde la
+    // lupa (entrarBusqueda).
     cuerpo.addEventListener("pointerdown", function (e) {
-      if (e.target.closest(".pf-nl-bq__campo")) return entrarBusqueda();
       // Tocar el interruptor no le saca el foco al campo: el teclado queda.
       if (e.target.closest("[data-alc]")) e.preventDefault();
     });
     cuerpo.addEventListener("input", function (e) {
       if (!e.target.classList.contains("pf-nl-bq__q")) return;
-      if (!buscandoMenu) entrarBusqueda();
+      if (!buscandoMenu) { if (!e.target.value.trim()) return; entrarBusqueda(); }
       clearTimeout(tPinta); tPinta = setTimeout(pintarRes, 60);
     });
     cuerpo.addEventListener("keydown", function (e) {
