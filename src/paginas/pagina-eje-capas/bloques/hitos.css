@@ -1,0 +1,82 @@
+/* --- Hitos con foto flotante (Hitos.astro): titular fijo y un hito por fila en las columnas de contenido, sobre un
+   filete: el año en la columna 2 y el nombre y el texto en la 3 y la 4. La foto va en una ventana aparte, que con mouse
+   sigue al cursor y con el dedo va pegada abajo de la pantalla.
+   Planos: el titular queda fijo, cada fila sube atada al scroll mientras su filete se dibuja, y la ventana va en un
+   plano propio, encima de todo. --- */
+.pq-hf { row-gap: calc(48 * var(--u)); }
+.pq-hf__linea { grid-column: var(--pq-col-frase); margin: 0; max-width: 20em; font: 400 var(--pq-t-frase-2)/var(--pq-interlinea-frase) var(--f-body);
+  letter-spacing: var(--pq-tracking-frase); color: var(--ink); text-wrap: pretty; }
+.pq-hf__lista { grid-column: var(--pq-col-contenido); list-style: none; margin: 0; padding: 0; }
+.pq-hf__fila { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--pq-g); align-items: baseline;
+  padding-block: calc(28 * var(--u)) calc(44 * var(--u)); transition: opacity .35s var(--pq-curva-entra); }
+.pq-hf__fila::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--pq-filete); transform-origin: 0 50%;
+  transition: background-color .35s var(--pq-curva-entra); }
+.pq-hf__n { grid-column: 1; font: 600 var(--pq-t-cifra-chica)/1 var(--f-display); letter-spacing: var(--pq-tracking-display); color: var(--pe-1);
+  font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* Sin fecha, el número del hito: un rótulo, para que no se lea como un año. */
+.pq-hf__n--orden { font: 600 var(--pq-t-rotulo)/1 var(--f-body); letter-spacing: var(--pq-tracking-rotulo); }
+.pq-hf__txt { grid-column: 2 / 4; }
+.pq-hf__t { margin: 0; font: 600 var(--pq-t-frase)/1.05 var(--f-display); letter-spacing: var(--pq-tracking-titular); color: var(--ink); text-wrap: balance;
+  transition: color .35s var(--pq-curva-entra); }
+.pq-hf__p { --rv-desde: var(--pq-rv-segundo); margin: calc(16 * var(--u)) 0 0; max-width: 30em; font: 400 var(--pq-t-nota)/1.4 var(--f-body);
+  color: color-mix(in srgb, var(--ink) 72%, var(--bg)); text-wrap: pretty; }
+
+/* El hito activo (bajo el cursor, o a mitad de pantalla con el dedo) se enciende en el color del eje y las demás filas
+   se apagan. Lo marca el JS: con el mouse fuera de la lista, todo vuelve a la vista. */
+.pq-hf__lista--sobre .pq-hf__item:not([data-activa]) .pq-hf__fila { opacity: .32; }
+.pq-hf__item[data-activa] .pq-hf__t { color: var(--pe-1); }
+.pq-hf__item[data-activa] .pq-hf__fila::before { background: var(--pe-1); }
+
+/* --- La ventana. Sin JS no se ve. Una foto encima de otra: la activa es la de arriba (z-index que pone el JS). --- */
+.pq-hf__ventana { display: none; overflow: hidden; aspect-ratio: 4 / 3; border-radius: var(--pq-radio-foto); pointer-events: none;
+  opacity: 0; scale: .6; transition: opacity .3s var(--pq-curva-entra), scale .5s var(--pq-curva-entra); }
+.pq-hf[data-js] .pq-hf__ventana, .pq-hf__ventana--flota { display: block; }
+.pq-hf__ventana.pq-hf__ventana--ve:not(.pq-hf__ventana--vacia) { opacity: 1; scale: 1; }
+.pq-hf__foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; -webkit-user-drag: none; }
+
+/* Con mouse: en <body>, fija y movida por el JS detrás del cursor. Crece desde la esquina más cercana al cursor. */
+.pq-hf__ventana--flota { position: fixed !important; left: 0; top: 0; z-index: 60; width: max(160px, calc(200 * var(--u))); transform-origin: 0 100%;
+  will-change: transform; }
+
+/* Con el dedo: va al final de la lista y se pega abajo a la derecha de la pantalla mientras la lista pasa. */
+.pq-hf[data-js] .pq-hf__ventana:not(.pq-hf__ventana--flota) { grid-column: var(--pq-col-frase); justify-self: end; width: min(46%, 220px);
+  position: sticky; bottom: calc(20px + env(safe-area-inset-bottom)); z-index: 2; transform-origin: 100% 100%; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pq-hf__fila, .pq-hf__fila::before, .pq-hf__t, .pq-hf__ventana { transition: none !important; }
+  .pq-hf__ventana { scale: 1 !important; }
+}
+
+@keyframes pq-hf-sube { from { translate: 0 var(--sube); } }
+@keyframes pq-hf-filete { from { scale: 0 1; } }
+@media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
+  .pq-hf__lista { --sube: 12svh; }
+  .pq-hf__item { view-timeline: --pq-hf block; }
+  .pq-hf__fila, .pq-hf__fila::before { animation-fill-mode: both; animation-timeline: --pq-hf; animation-range: cover 0% cover 40svh; }
+  .pq-hf__fila { animation-name: pq-hf-sube; animation-timing-function: var(--pq-curva-columna); }
+  .pq-hf__fila::before { animation-name: pq-hf-filete; animation-timing-function: var(--pq-curva-entra); animation-range: cover 4svh cover 44svh; }
+} }
+
+@media (max-width: 1024px) {
+  .pq-hf { row-gap: 8px; }
+  .pq-hf__linea, .pq-hf__lista { grid-column: var(--pq-col-toda); }
+  .pq-hf__linea { margin-bottom: 24px; }
+}
+/* Celular: el año en una columna angosta y el hito en la ancha. El filete va abajo de cada hito: el titular fijo ya
+   lleva el suyo (regla de filetes en celular, SISTEMA.md). */
+@media (max-width: 760px) {
+  .pq-hf { row-gap: 16px; }
+  .pq-hf__lista { padding-bottom: 2px; }
+  .pq-hf__fila { grid-template-columns: 64px minmax(0, 1fr); padding-block: 20px 28px; }
+  .pq-hf__fila::before { top: auto; bottom: 0; }
+  .pq-hf__n { font-size: 20px; }
+  .pq-hf__n--orden { font-size: var(--pq-t-rotulo); }
+  .pq-hf__txt { grid-column: 2; }
+  .pq-hf__t { font-size: var(--pq-t-frase-2); }
+  .pq-hf__p { margin-top: 8px; font-size: 15px; }
+  .pq-hf[data-js] .pq-hf__ventana:not(.pq-hf__ventana--flota) { justify-self: end; margin-top: 8px; }
+  @media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
+    .pq-hf__lista { --sube: 48px; }
+    .pq-hf__fila::before { animation-range: contain 0% contain 40%; }
+  } }
+}
