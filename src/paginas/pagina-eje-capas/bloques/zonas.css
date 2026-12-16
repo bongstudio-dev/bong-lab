@@ -85,3 +85,42 @@
   .pq-contactos .pq-zona__personas { grid-column: 1; grid-template-columns: minmax(0, 1fr); row-gap: 16px; }
   .pq-zona__persona { gap: 4px; }
 }
+
+/* ── Prueba de color (?color=a|b|c). Sin parámetro rige lo de arriba. ── */
+
+/* A · Monocromo con acento: las zonas en el fondo, la activa en el color del eje. */
+.pq-zonas[data-color="a"] .pq-mapa__prov[data-zona] { fill: var(--bg); }
+.pq-zonas[data-color="a"] .pq-mapa__prov[data-zona].pq-mapa--encima { fill: color-mix(in srgb, var(--ink) 9%, var(--bg)); }
+.pq-zonas[data-color="a"] .pq-mapa__prov[data-zona].pq-mapa--activo { fill: var(--pe-1); }
+.pq-zonas[data-color="a"] .pq-mapa__punto.pq-mapa--encima .pq-mapa__centro { fill: var(--ink-3); }
+.pq-zonas[data-color="a"] .pq-mapa__punto.pq-mapa--activo .pq-mapa__centro { fill: var(--tiza); stroke: var(--ink); }
+.pq-zonas[data-color="a"] .pq-mapa__rotulo { background: var(--ink); color: var(--tiza); }
+.pq-zonas[data-color="a"] .pq-mapa__s::before { background: none; box-shadow: inset 0 0 0 1.5px var(--ink-3); }
+.pq-zonas[data-color="a"] .pq-mapa__lugar[data-abierto] .pq-mapa__s::before { background: var(--pe-1); box-shadow: none; }
+
+/* B · Escala de un tono: pasos de azul alternados para que dos vecinas no se confundan; la activa en tinta. */
+.pq-zonas[data-color="b"] [data-zona="1"] { --paso: 88%; }
+.pq-zonas[data-color="b"] [data-zona="2"] { --paso: 30%; }
+.pq-zonas[data-color="b"] [data-zona="3"] { --paso: 62%; }
+.pq-zonas[data-color="b"] [data-zona="4"] { --paso: 16%; }
+.pq-zonas[data-color="b"] [data-zona="5"] { --paso: 48%; }
+.pq-zonas[data-color="b"] [data-zona="6"] { --paso: 76%; }
+.pq-zonas[data-color="b"] [data-zona="7"] { --paso: 24%; }
+.pq-zonas[data-color="b"] [data-zona="8"] { --paso: 56%; }
+.pq-zonas[data-color="b"] [data-zona] { --zona: color-mix(in oklch, var(--azul) var(--paso), var(--tiza)); }
+.pq-zonas[data-color="b"] .pq-mapa__prov[data-zona].pq-mapa--encima { fill: color-mix(in oklch, var(--zona) 70%, var(--ink)); }
+.pq-zonas[data-color="b"] .pq-mapa__prov[data-zona].pq-mapa--activo { fill: var(--ink); }
+.pq-zonas[data-color="b"] .pq-mapa__punto.pq-mapa--activo .pq-mapa__centro { fill: var(--tiza); stroke: var(--ink); }
+
+/* C · Color solo en el acordeón: mapa neutro, la activa en tinta; los colores quedan en la lista. */
+.pq-zonas[data-color="c"] .pq-mapa__prov[data-zona] { fill: var(--tiza); }
+.pq-zonas[data-color="c"] .pq-mapa__prov[data-zona].pq-mapa--encima { fill: color-mix(in srgb, var(--ink) 12%, var(--tiza)); }
+.pq-zonas[data-color="c"] .pq-mapa__prov[data-zona].pq-mapa--activo { fill: var(--ink); }
+.pq-zonas[data-color="c"] .pq-mapa__punto.pq-mapa--encima .pq-mapa__centro { fill: var(--ink-3); }
+.pq-zonas[data-color="c"] .pq-mapa__punto.pq-mapa--activo .pq-mapa__centro { fill: var(--zona); stroke: var(--tiza); }
+.pq-zonas[data-color="c"] .pq-mapa__lugar { border-radius: calc(8 * var(--u));
+  transition: background-color var(--pq-dur-pega) var(--pq-curva-pega), box-shadow var(--pq-dur-pega) var(--pq-curva-pega); }
+.pq-zonas[data-color="c"] .pq-mapa__lugar[data-abierto] { --tinte: color-mix(in srgb, var(--zona) 16%, var(--bg));
+  background: var(--tinte); box-shadow: 0 0 0 calc(14 * var(--u)) var(--tinte); }
+.pq-zonas[data-color="c"] .pq-mapa__lugar[data-abierto] .pq-mapa__cabeza,
+.pq-zonas[data-color="c"] .pq-mapa__lugar[data-abierto] + .pq-mapa__lugar .pq-mapa__cabeza { border-top-color: transparent; }

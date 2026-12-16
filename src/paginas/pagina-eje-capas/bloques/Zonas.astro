@@ -105,6 +105,9 @@ const puntos = zonas ? b.items.map(({ numero, n }) => {
 
 <script>
   document.querySelectorAll<HTMLElement>(".pq-mapa.pq-zonas").forEach((sec) => {
+    // Prueba de color: ?color=a, b o c elige un tratamiento. Sin parámetro, el actual.
+    const color = new URLSearchParams(location.search).get("color");
+    if (color && /^[abc]$/.test(color)) sec.dataset.color = color;
     const mapa = sec.querySelector<HTMLElement>(".pq-mapa__mapa")!;
     const partes = [...mapa.querySelectorAll<HTMLElement | SVGElement>("[data-zona]")];
     const lista = sec.querySelector<HTMLElement>(".pq-mapa__lista")!;
