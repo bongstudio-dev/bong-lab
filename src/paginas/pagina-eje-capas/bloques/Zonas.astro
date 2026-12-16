@@ -15,18 +15,42 @@ const puntos = zonas ? b.items.map(({ numero, n }) => {
   const { punto: [x, y], izquierda } = ZONAS[numero];
   return { numero, n, x, y, izquierda };
 }) : [];
+// Prueba de color: la forma de cada zona (sus provincias enteras y sus áreas recortadas) sirve para
+// trazar el borde de zona por fuera de la unión, sin las divisiones internas.
+const recortadas = new Set(RECORTES.flatMap(r => r.provincias));
+const formas = Object.entries(ZONAS).map(([n, zona]) => ({
+  n,
+  provincias: zona.provincias ?? [],
+  areas: RECORTES.flatMap(({ areas }, i) => areas[n] ? [{ i, borde: areas[n] }] : []),
+}));
 ---
 {zonas ? (
   <Seccion clase="pq-mapa pq-zonas" titulo={b.titulo} id={b.id}>
     <div class="pq-mapa__mapa">
       <svg class="pq-mapa__svg" viewBox={`0 0 ${ANCHO} ${ALTO}`} aria-hidden="true">
         <defs>
+          {PROVINCIAS.map(p => <path id={b.id + "-linea-" + p.id} d={p.d} />)}
+          {formas.map(({ n, provincias, areas }) => (
+            <g id={b.id + "-forma-" + n}>
+              {provincias.map(id => <use href={"#" + b.id + "-linea-" + id} />)}
+              {areas.map(({ i, borde }) => (
+                <g clip-path={`url(#${b.id}-recorte-${i})`}><polygon points={borde.join(" ")} /></g>
+              ))}
+            </g>
+          ))}
+          <filter id={b.id + "-banda"} filterUnits="userSpaceOnUse" x="0" y="0" width={ANCHO} height={ALTO}>
+            <feMorphology in="SourceAlpha" operator="erode" radius="5" result="adentro" />
+            <feComposite in="SourceGraphic" in2="adentro" operator="out" />
+          </filter>
           {RECORTES.map(({ provincias }, i) => (
             <clipPath id={b.id + "-recorte-" + i}>
               {provincias.map(id => <use href={"#" + b.id + "-prov-" + id} />)}
             </clipPath>
           ))}
         </defs>
+        <g class="pq-zonas__fondo" aria-hidden="true">
+          {PROVINCIAS.map(p => <use href={"#" + b.id + "-linea-" + p.id} />)}
+        </g>
         {RECORTES.map(({ areas }, i) => (
           <g clip-path={`url(#${b.id}-recorte-${i})`}>
             {Object.entries(areas).map(([n, borde]) => (
@@ -36,8 +60,17 @@ const puntos = zonas ? b.items.map(({ numero, n }) => {
         ))}
         <g class="pq-mapa__provincias">
           {PROVINCIAS.map(p => (
-            <path class="pq-mapa__prov" id={b.id + "-prov-" + p.id} data-zona={porProvincia.get(p.id)} d={p.d} pathLength="1" />
+            <path class:list={["pq-mapa__prov", { "pq-zonas__recortada": recortadas.has(p.id) }]} id={b.id + "-prov-" + p.id} data-zona={porProvincia.get(p.id)} d={p.d} pathLength="1" />
           ))}
+        </g>
+        <g class="pq-zonas__lineas" aria-hidden="true">
+          {formas.map(({ n }) => (
+            <g class="pq-zonas__banda" data-zona={n} filter={`url(#${b.id}-banda)`}><use href={"#" + b.id + "-forma-" + n} /></g>
+          ))}
+          <g class="pq-zonas__divisiones">
+            {PROVINCIAS.map(p => <use href={"#" + b.id + "-linea-" + p.id} />)}
+          </g>
+          {formas.map(({ n }) => <use class="pq-zonas__limite" href={"#" + b.id + "-forma-" + n} />)}
         </g>
         <g class="pq-mapa__puntos">
           {puntos.map(({ x, y, numero }, i) => (
@@ -105,6 +138,9 @@ const puntos = zonas ? b.items.map(({ numero, n }) => {
 
 <script>
   document.querySelectorAll<HTMLElement>(".pq-mapa.pq-zonas").forEach((sec) => {
+    // Prueba de color: ?color=a a e elige un tratamiento. Sin parámetro, el actual.
+    const color = new URLSearchParams(location.search).get("color");
+    if (color && /^[a-e]$/.test(color)) sec.dataset.color = color;
     const mapa = sec.querySelector<HTMLElement>(".pq-mapa__mapa")!;
     const partes = [...mapa.querySelectorAll<HTMLElement | SVGElement>("[data-zona]")];
     const lista = sec.querySelector<HTMLElement>(".pq-mapa__lista")!;
