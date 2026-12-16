@@ -19,8 +19,13 @@
   gap: var(--pq-g); }
 /* El ícono no lleva radio, sombra ni borde: Naciones Unidas pide usarlo sin modificar. */
 .pq-ods__icono img { display: block; width: 100%; height: auto; aspect-ratio: 1; }
-.pq-ods__nota { grid-column: var(--pq-col-contenido); margin: 0; max-width: 46em; font: 400 var(--pq-t-cargo)/1.4 var(--f-body); color: var(--ink-2); }
-@media (min-width: 1025px) { .pq-ods__nota { grid-column: var(--pq-col-frase); } }
+.pq-ods__pie { grid-column: var(--pq-col-contenido); display: grid; justify-items: start; row-gap: calc(8 * var(--u)); max-width: 46em; }
+@media (min-width: 1025px) { .pq-ods__pie { grid-column: var(--pq-col-frase); } }
+.pq-ods__nota { margin: 0; font: 400 var(--pq-t-cargo)/1.4 var(--f-body); color: var(--ink-2); }
+.pq-ods__guia { font: 500 var(--pq-t-cargo)/1.4 var(--f-body); color: var(--pe-1); text-decoration: underline; text-underline-offset: .2em;
+  transition: color var(--pq-dur-pega) var(--pq-curva-pega); }
+@media (hover: hover) { .pq-ods__guia:hover { color: color-mix(in srgb, var(--pe-1) 72%, var(--ink)); } }
+.pq-ods__guia:focus-visible { outline: 2px solid var(--pe-1); outline-offset: 4px; border-radius: 4px; }
 
 @keyframes pq-ods-filete { from { scale: 0 1; } }
 @keyframes pq-ods-sube { from { translate: 0 var(--sube); } }
@@ -37,7 +42,7 @@
   .pq-ods > .pq-fijo { grid-row: auto; }
   .pq-ods__linea { grid-column: var(--pq-col-contenido); }
   .pq-ods__niveles { grid-column: var(--pq-col-toda); }
-  .pq-ods__nota { grid-column: var(--pq-col-toda); }
+  .pq-ods__pie { grid-column: var(--pq-col-toda); }
 }
 /* Celular: el nivel y su línea arriba, los íconos de a tres abajo. El filete va abajo de cada nivel: el titular fijo ya
    lleva el suyo (regla de filetes en celular, SISTEMA.md). */

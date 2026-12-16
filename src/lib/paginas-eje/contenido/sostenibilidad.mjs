@@ -21,7 +21,8 @@ export const PAGINAS_SOSTENIBILIDAD = [
       // Íconos oficiales en español de Naciones Unidas (un.org/sustainabledevelopment/es), sin modificar.
       { tipo: "lista", variante: "ods", id: "ods", titulo: "Objetivos de Desarrollo Sostenible",
         linea: "Nuestra estrategia está alineada con los Objetivos de Desarrollo Sostenible de la Agenda 2030 de Naciones Unidas. Priorizamos nueve, según nuestros impactos y lo que esperan nuestros grupos de interés.",
-        nota: "El contenido de esta página no ha sido aprobado por las Naciones Unidas y no refleja las opiniones de las Naciones Unidas, de sus funcionarios ni de sus Estados Miembros.",
+        nota: "Usamos los íconos de los ODS con fines informativos. Su uso no implica que las Naciones Unidas respalden a Profertil ni a sus productos.",
+        guia: { t: "Guía de uso de los ODS de Naciones Unidas (PDF, en inglés)", u: "https://www.un.org/sustainabledevelopment/wp-content/uploads/2019/01/SDG_Guidelines_AUG_2019_Final.pdf" },
         items: [
         { t: "Primer nivel", p: "Nuestro propósito: nutrir la tierra de forma sostenible.", ods: [{ n: 2, t: "Hambre cero", src: M + "certificaciones-ods-02.webp" }] },
         { t: "Segundo nivel", p: "Con impacto ambiental, social y económico en nuestras operaciones.", ods: [{ n: 8, t: "Trabajo decente y crecimiento económico", src: M + "certificaciones-ods-08.webp" }, { n: 12, t: "Producción y consumo responsables", src: M + "certificaciones-ods-12.webp" }, { n: 13, t: "Acción por el clima", src: M + "certificaciones-ods-13.webp" }] },

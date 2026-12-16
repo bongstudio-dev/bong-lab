@@ -4,6 +4,7 @@
 // nivel sobre un filete: el rótulo y su línea en la columna 2, los íconos en la 3 y la 4.
 //   b.linea   la línea que explica.
 //   b.nota    la aclaración de uso de los íconos, al pie.
+//   b.guia    { t, u }: la guía de uso de Naciones Unidas, que tiene que estar a mano donde se publican los íconos.
 //   b.items   [{ t: nivel, p: línea, ods: [{ n, t, src }] }].
 // Los íconos son los oficiales en español de Naciones Unidas: se muestran enteros, cuadrados y sin tocar (ni color, ni
 // número, ni texto, ni proporción). Nada de radio, filtro, fusión ni transparencia: solo se mueven al entrar.
@@ -33,5 +34,10 @@ const { b } = Astro.props;
       </li>
     ))}
   </ol>
-  {b.nota && <Revela class="pq-ods__nota" texto={b.nota} />}
+  {(b.nota || b.guia) && (
+    <div class="pq-ods__pie">
+      {b.nota && <Revela class="pq-ods__nota" texto={b.nota} />}
+      {b.guia && <a class="pq-ods__guia" href={b.guia.u} target="_blank" rel="noopener"><Revela as="span" texto={b.guia.t} /></a>}
+    </div>
+  )}
 </Seccion>
