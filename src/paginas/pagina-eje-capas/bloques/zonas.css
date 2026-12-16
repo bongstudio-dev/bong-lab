@@ -146,3 +146,20 @@
 .pq-zonas[data-color="e"] [data-zona="8"] { --pleno: var(--fam-naranja-comp); }
 .pq-zonas[data-color="e"] .pq-mapa__prov[data-zona].pq-mapa--encima { fill: var(--pleno); }
 .pq-zonas[data-color="e"] .pq-mapa__prov[data-zona].pq-mapa--activo { fill: var(--ink); }
+/* Acordeón un paso más compacto en letra y en aire (a 1440: rótulo 11, nombre 15, dato 13), con piso legible. */
+@media (min-width: 1025px) {
+  .pq-zonas[data-color="e"] .pq-mapa__lista { --pq-t-rotulo: max(11px, calc(11 * var(--u))); --pq-t-titular: max(14px, calc(15 * var(--u)));
+    --pq-t-dato: max(12px, calc(13 * var(--u))); }
+  .pq-zonas[data-color="e"] .pq-mapa__boton { padding-block: calc(11 * var(--u)); row-gap: calc(3 * var(--u)); }
+  .pq-zonas[data-color="e"] .pq-mapa__datos > :last-child { margin-bottom: calc(12 * var(--u)); }
+  .pq-zonas[data-color="e"] .pq-zona { row-gap: calc(15 * var(--u)); }
+  .pq-zonas[data-color="e"] .pq-zona__dd { margin-top: calc(4 * var(--u)); }
+  .pq-zonas[data-color="e"] .pq-zona .pq-zona__personas { row-gap: calc(9 * var(--u)); }
+}
+@media (max-width: 1024px) {
+  .pq-zonas[data-color="e"] .pq-mapa__lista { --pq-t-rotulo: 12px; --pq-t-titular: 16px; --pq-t-dato: 14px; }
+  .pq-zonas[data-color="e"] .pq-mapa__boton { padding-block: 11px; row-gap: 3px; }
+  .pq-zonas[data-color="e"] .pq-zona { row-gap: 15px; }
+  .pq-zonas[data-color="e"] .pq-zona__dd { margin-top: 4px; }
+  .pq-zonas[data-color="e"] .pq-zona .pq-zona__personas { row-gap: 9px; }
+}
