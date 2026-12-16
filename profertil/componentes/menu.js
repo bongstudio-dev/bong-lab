@@ -829,7 +829,7 @@
     }, true);
 
     /* ---------- Celular: el buscador dentro de la caja ---------- */
-    var buscandoMenu = false, tBusca, tPinta, idx = null, cargandoIdx = null, tipoRes = "", LUGAR = null, amplio = true;
+    var buscandoMenu = false, tBusca, tPinta, tAlc, idx = null, cargandoIdx = null, tipoRes = "", LUGAR = null, amplio = true;
     var ORDEN = ["paginas", "productos", "notas", "documentos", "hojas", "inversores", "legajo", "proveedores", "prensa"];
     function plano(t) { return String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
     function coincide(texto, q) { return window.PF_BUSCA ? PF_BUSCA.coincide(texto, q) : plano(q).split(/\s+/).filter(Boolean).every(function (t) { return texto.indexOf(t) !== -1; }); }
@@ -961,7 +961,11 @@
       P.res.style.setProperty("--pf-nl-d", "0ms");
       tipoRes = tipo;
       // Desde la lupa, el contenedor aparece recién cuando hay algo escrito, como en escritorio.
+      var eraSolo = raiz.classList.contains("pf-nl-solo");
       raiz.classList.toggle("pf-nl-solo", !!origen && tipo === "nada");
+      // El interruptor se pliega o se despliega con su transición: al terminar, la caja se vuelve a medir. Si no, queda
+      // con el alto de antes (y, sin nada escrito, tapando la página debajo del campo).
+      if (origen && eraSolo !== raiz.classList.contains("pf-nl-solo")) { clearTimeout(tAlc); tAlc = setTimeout(function () { if (abierto) ajustar(); }, 500); }
       P.res.innerHTML = h;
       cuerpo.scrollTop = 0;
       if (quieto !== true) ajustar();

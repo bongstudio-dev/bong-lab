@@ -664,8 +664,9 @@ button.pf-barra__menu-mobile { border: 0; font: inherit; cursor: pointer; }
      achica de costado hasta la lupa y se apaga. */
   .pf-nl-desde-lupa .pf-nl .pf-nl-v { background-color: transparent; border-color: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; }
   .pf-nl-desde-lupa .pf-nl-v::before { content: ""; position: absolute; inset: 0; background: var(--card); pointer-events: none;
-    clip-path: inset(0px 0px 0px 0px round 26px); transition: clip-path var(--pf-nl-t) var(--pf-nl-c); }
-  .pf-nl-solo .pf-nl-v::before { clip-path: inset(8px 64px 8px 8px round 23px); }
+    clip-path: inset(0px 0px 0% 0px round 26px); transition: clip-path var(--pf-nl-t) var(--pf-nl-c); }
+  /* La forma del campo se mide desde arriba (8 + 46 px), no desde el pie de la caja: la caja puede tardar en achicarse. */
+  .pf-nl-solo .pf-nl-v::before { clip-path: inset(8px 64px calc(100% - 54px) 8px round 23px); }
   /* Al cerrar: el campo se achica de costado hasta la lupa (la cruz termina sobre ella) y se apaga al llegar. Con
      resultados, antes el contenedor sube y se cierra sobre el campo; recién ahí el campo arranca hacia la lupa. */
   .pf-nl-desde-lupa:not(.pf-nl-abierto) .pf-nl .pf-nl-v { --pf-nl-de: 0ms; opacity: 0;
