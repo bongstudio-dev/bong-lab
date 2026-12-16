@@ -6,7 +6,7 @@ Lo usan la Biblioteca y Novedades con el mismo componente.
 - `alcance.css` y `alcance.js`: el componente. Se suma al buscador que ya tiene la página (pieza "barra" de
   `../componentes/base.css`), sin reemplazarlo.
 - `indice.json`: el índice de todo el sitio. Se arma en el build del sitio (`src/pages/profertil/buscador/indice.json.ts`).
-- `fuente/paginas.json`: las páginas del mapa de arquitectura que suma el índice; las baja `fuente/indice.py`.
+- Las páginas del índice salen del menú del sitio (`componentes/menu-sitio.js`): solo las que tienen destino. `fuente/paginas.json` (de `fuente/indice.py`, mapa v0) ya no se usa.
 
 ## Cómo funciona
 
@@ -50,7 +50,6 @@ el interruptor), y Enter o el pie del panel llevan a la lista con la búsqueda h
 ## El índice
 
 ```bash
-python3 profertil/buscador/fuente/indice.py   # baja las páginas del mapa a fuente/paginas.json
 npm run build                                 # arma el índice con documentos, hojas, gacetillas, notas y páginas
 ```
 
@@ -63,7 +62,7 @@ sitio actual).
 | Hojas de seguridad (22) | `biblioteca/fuente/docs-msds.json` | Hoja de seguridad | `biblioteca/<id>/` |
 | Gacetillas (47) | `sala-de-prensa/fuente/prensa.json` | tipo, mes y año | `biblioteca/<id>/` |
 | Notas (471) | `novedades/fuente/notas.json` | tipo, año y bajada (hasta 140 letras) | `novedades/<nota>/` |
-| Páginas (28) | `fuente/paginas.json`, del mapa de arquitectura v0 (`/api/arquitectura`), solo nodos `pagina` | dónde está en el menú | la maqueta si existe (Novedades), si no la dirección del sitio actual |
+| Páginas (primero) | `componentes/menu-sitio.js`: ejes (a su portada), sus páginas, las hijas y los accesos de utilidad, solo con destino | el eje y la bajada del menú | la página del prototipo, o la dirección externa |
 
 Queda afuera: el texto completo de las notas (`novedades/notas/`) y de los PDF, los nodos del mapa que no son
 página (registros, secciones, plantillas) y las notas de trabajo del mapa.
