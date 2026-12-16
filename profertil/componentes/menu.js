@@ -892,6 +892,10 @@
       buscandoMenu = true;
       nl.classList.add("pf-nl-buscando");
       cargarIdx();
+      // Celular: buscar desde el cajón es lo mismo que buscar desde la lupa. Cuando los ejes se van, sin nada escrito
+      // queda solo el campo y la cruz sobre la página (el papel se recoge hasta el campo y el velo se va); al escribir
+      // aparece la caja con los resultados, y la cruz o Escape cierran todo hacia la lupa.
+      if (!escritorio.matches && !origen && lupa) { origen = lupa; raiz.classList.add("pf-nl-desde-lupa", "pf-nl-menu-sube"); }
       // Los ejes y los accesos bajan a su recorte, de la última línea a la primera, como al cerrar.
       var n = P.menu.querySelectorAll(".pf-nl-l").length;
       P.menu.style.setProperty("--n", n + 1);
