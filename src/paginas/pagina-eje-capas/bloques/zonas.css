@@ -86,7 +86,7 @@
   .pq-zona__persona { gap: 4px; }
 }
 
-/* ── Prueba de color (?color=a|b|c). Sin parámetro rige lo de arriba. ── */
+/* ── Prueba de color (?color=a|b|c|d). Sin parámetro rige lo de arriba. ── */
 
 /* Líneas como en los mapas de territorios: una sola línea calada en el color del papel, más ancha en el
    límite de zona. El país se lee por el relleno. Al señalar, una banda por dentro de la zona. */
@@ -132,3 +132,5 @@
 .pq-zonas:is([data-color="b"], [data-color="c"]) .pq-mapa__prov[data-zona].pq-mapa--encima { fill: color-mix(in srgb, var(--zona) 50%, var(--hondo)); }
 .pq-zonas:is([data-color="b"], [data-color="c"]) .pq-mapa__prov[data-zona].pq-mapa--activo { fill: var(--ink); }
 .pq-zonas:is([data-color="b"], [data-color="c"]) .pq-mapa__punto.pq-mapa--activo .pq-mapa__centro { fill: var(--tiza); stroke: var(--ink); }
+
+/* D · Los ocho colores plenos con las líneas caladas. El hover pasa al otro color del par, como en la versión actual. */
