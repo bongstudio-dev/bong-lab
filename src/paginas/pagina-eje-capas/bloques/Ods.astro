@@ -1,0 +1,37 @@
+---
+// Bloque "lista", variante "ods": los Objetivos de Desarrollo Sostenible que prioriza la empresa, en sus niveles de
+// relevancia. Titular fijo en la columna 1, la línea que explica en las columnas de la frase (3 y 4) y una fila por
+// nivel sobre un filete: el rótulo y su línea en la columna 2, los íconos en la 3 y la 4.
+//   b.linea   la línea que explica.
+//   b.nota    la aclaración de uso de los íconos, al pie.
+//   b.items   [{ t: nivel, p: línea, ods: [{ n, t, src }] }].
+// Los íconos son los oficiales en español de Naciones Unidas: se muestran enteros, cuadrados y sin tocar (ni color, ni
+// número, ni texto, ni proporción). Nada de radio, filtro, fusión ni transparencia: solo se mueven al entrar.
+import Seccion from "../piezas/Seccion.astro";
+import Revela from "../piezas/Revela.astro";
+import { sitio } from "../../../lib/productos";
+const { b } = Astro.props;
+---
+<Seccion clase="pq-ods" titulo={b.titulo} id={b.id}>
+  {b.linea && <Revela class="pq-ods__linea" texto={b.linea} />}
+  <ol class="pq-ods__niveles">
+    {b.items.map((x) => (
+      <li class="pq-ods__nivel">
+        <div class="pq-ods__grupo">
+          <div class="pq-ods__txt">
+            <Revela as="h3" class="pq-ods__t" texto={x.t} />
+            <Revela class="pq-ods__p" texto={x.p} />
+          </div>
+          <ul class="pq-ods__iconos">
+            {x.ods.map((o, i) => (
+              <li class="pq-ods__icono" style={"--n: " + i}>
+                <img src={sitio(o.src)} alt={"Objetivo " + o.n + ": " + o.t} width="600" height="600" loading="lazy" />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </li>
+    ))}
+  </ol>
+  {b.nota && <Revela class="pq-ods__nota" texto={b.nota} />}
+</Seccion>
