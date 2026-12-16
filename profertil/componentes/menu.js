@@ -892,9 +892,9 @@
       buscandoMenu = true;
       nl.classList.add("pf-nl-buscando");
       cargarIdx();
-      // Celular: buscar desde el cajón es lo mismo que buscar desde la lupa. Cuando los ejes se van, sin nada escrito
-      // queda solo el campo y la cruz sobre la página (el papel se recoge hasta el campo y el velo se va); al escribir
-      // aparece la caja con los resultados, y la cruz o Escape cierran todo hacia la lupa.
+      // Celular: una vez que se escribió en el cajón, la búsqueda es la misma que desde la lupa. Si se borra todo,
+      // queda solo el campo y la cruz sobre la página (el papel se recoge hasta el campo y el velo se va), y la cruz
+      // o Escape cierran todo hacia la lupa.
       if (!escritorio.matches && !origen && lupa) { origen = lupa; raiz.classList.add("pf-nl-desde-lupa", "pf-nl-menu-sube"); }
       // Los ejes y los accesos bajan a su recorte, de la última línea a la primera, como al cerrar.
       var n = P.menu.querySelectorAll(".pf-nl-l").length;
@@ -987,16 +987,16 @@
       cuerpo.scrollTop = 0;
       if (quieto !== true) ajustar();
     }
-    cuerpo.addEventListener("focusin", function (e) { if (e.target.classList.contains("pf-nl-bq__q")) entrarBusqueda(); });
-    // El interruptor aparece al apoyar el dedo en el campo, sin esperar a que el toque termine.
+    // En el cajón, entrar al campo no cambia nada: el menú sigue a la vista hasta que se escribe. Recién ahí se van
+    // los ejes y aparece la búsqueda; si después se borra todo, no vuelve el menú: queda el campo solo, como desde la
+    // lupa (entrarBusqueda).
     cuerpo.addEventListener("pointerdown", function (e) {
-      if (e.target.closest(".pf-nl-bq__campo")) return entrarBusqueda();
       // Tocar el interruptor no le saca el foco al campo: el teclado queda.
       if (e.target.closest("[data-alc]")) e.preventDefault();
     });
     cuerpo.addEventListener("input", function (e) {
       if (!e.target.classList.contains("pf-nl-bq__q")) return;
-      if (!buscandoMenu) entrarBusqueda();
+      if (!buscandoMenu) { if (!e.target.value.trim()) return; entrarBusqueda(); }
       clearTimeout(tPinta); tPinta = setTimeout(pintarRes, 60);
     });
     cuerpo.addEventListener("keydown", function (e) {
