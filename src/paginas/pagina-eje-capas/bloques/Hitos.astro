@@ -55,6 +55,7 @@ const dos = (n) => String(n).padStart(2, "0");
       var reducido = matchMedia("(prefers-reduced-motion: reduce)");
       var mouse = matchMedia("(hover: hover) and (pointer: fine)");
       var activa = -1, arriba = 0, vista = false;
+      var texto = lista.querySelector(".pq-hf__txt");
 
       // El hito activo: marca su fila y trae su foto adelante. La foto nueva entra de abajo hacia arriba sobre la
       // anterior, que queda debajo; si el hito no tiene foto, la ventana se esconde hasta el próximo que tenga.
@@ -86,9 +87,11 @@ const dos = (n) => String(n).padStart(2, "0");
         var f = Math.min(4, (ahora - ultimo) / 16.667); ultimo = ahora;
         var k = reducido.matches ? 1 : 1 - Math.pow(1 - 0.16, f);
         var m = medidas(), aire = 16, tope = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--pf-barra-h")) || 76) + aire;
-        // Arriba a la derecha del cursor; si no entra, se da vuelta contra el borde de la pantalla.
-        var x = cx + 20, y = cy - m.h - 20;
-        if (x + m.w > innerWidth - aire) x = cx - m.w - 20;
+        // Arriba del cursor, centrada en él, pero encerrada en la columna del año: nunca pasa sobre los textos.
+        // Si la columna no alcanza, se apoya contra el borde izquierdo del texto y crece hacia la izquierda.
+        var izq = lista.getBoundingClientRect().left, der = texto.getBoundingClientRect().left - 24;
+        var x = Math.max(izq, Math.min(cx - m.w / 2, der - m.w)), y = cy - m.h - 20;
+        if (x < aire) x = aire;
         if (y < tope) y = Math.min(cy + 20, innerHeight - m.h - aire);
         if (quieto) { px = x; py = y; quieto = false; }
         var dx = x - px;

@@ -401,14 +401,16 @@ programas comunitarios (Mesa de Proyectos primero), que tienen que leerse distin
 **Qué es.** Titular fijo y un hito por fila sobre un filete, como `simple`: el año en la columna 2 (`--pq-t-cifra-chica`,
 Familjen, color del eje) y en la 3 y la 4 el hito (`--pq-t-frase`) y su texto (`--pq-t-nota`). Si el hito no tiene
 año (`n`), va su número como rótulo, para que no se lea como una fecha. La foto de cada hito no está en la fila: aparece
-en una ventana chica (4:3, 240 de ancho y nunca menos de 180 px, `--pq-radio-foto`) para acompañar la lectura sin taparla. Las fotos se
+en una ventana chica (4:3, 200 de ancho y nunca menos de 160 px, `--pq-radio-foto`) para acompañar la lectura sin taparla. Las fotos se
 piden al cargar la página (sin `loading="lazy"`): si esperaran a verse, la ventana aparecería vacía. Cada hito
 lleva foto real; si no hay, el hito no va (una ventana que a veces no aparece se lee como una foto rota).
 
 **Con mouse** (`(hover: hover) and (pointer: fine)`):
 - Al entrar en la lista aparece la ventana junto al cursor (crece de .6 a 1 y se funde, desde la esquina de abajo).
-- Sigue al cursor con retardo: 16% del camino por cuadro, medido en tiempo (igual a 60 o 120 Hz). Va arriba a la derecha
-  del cursor, a 20 de distancia; si no entra, se da vuelta contra el borde de la pantalla y nunca pasa debajo de la barra.
+- Sigue al cursor con retardo: 16% del camino por cuadro, medido en tiempo (igual a 60 o 120 Hz). Va 20 arriba del
+  cursor y centrada en él, pero encerrada en la columna del año: en horizontal no sale de entre el borde de la lista y
+  24 antes del texto, así nunca tapa el hito ni su bajada. Con el cursor sobre el texto queda apoyada contra ese borde.
+  Si arriba no entra, pasa abajo del cursor; nunca va debajo de la barra.
 - Se inclina hasta 6° según hacia dónde y qué tan rápido va (`dx * .05`), y vuelve a 0 al frenar.
 - Al pasar al hito siguiente la ventana se queda donde está: solo cambia la foto. La nueva entra de abajo hacia arriba
   (`clip-path`) sobre la anterior, con un leve acercamiento (1,12 a 1), 560 ms con `--pq-curva-entra`.
