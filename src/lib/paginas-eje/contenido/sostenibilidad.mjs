@@ -136,7 +136,7 @@ export const PAGINAS_SOSTENIBILIDAD = [
         { n: "2015", t: "Nace la Mesa", p: "Organizaciones sociales de Ingeniero White y Profertil arman un espacio de trabajo horizontal, con un presupuesto anual para proyectos de la comunidad.", f: M + "mesa-hito-2015-votacion.webp", tono: "#ad8a70" },
         { n: "2017", t: "El anfiteatro Tulio Angelozzi", p: "Se rehízo el piso del escenario, se construyeron gradas y se puso en valor todo el predio.", f: M + "mesa-hito-2017-anfiteatro.webp", tono: "#8a8f8c" },
         { n: "2024", t: "Muro verde", p: "Las iniciales de la localidad, hechas con plantas, en el predio del anfiteatro.", f: M + "mesa-hito-2024-muro-verde.webp", tono: "#899091" },
-        { n: "2024", t: "Monumento de acceso", p: "La bienvenida a Ingeniero White, hecha junto con el Municipio, la UNS y la UTN. Se inauguró en el aniversario de la localidad.", f: M + "mesa-hito-2024-monumento.webp", tono: "#5d6774" },
+        { n: "2024", t: "Monumento de acceso", p: "La bienvenida a Ingeniero White, hecha junto con el Municipio, la UNS y la UTN. Se inauguró en el aniversario de la localidad.", f: M + "mesa-hito-2024-monumento.webp", tono: "#7b7b7a" },
         { n: "2025", t: "Plazas después de la inundación", p: "Tras la inundación del 7 de marzo, la Mesa puso en valor las plazas del barrio y plantó árboles nuevos.", f: M + "mesa-hito-2025-plazas.webp", tono: "#706c65" },
         { n: "2025", t: "Diez años juntos", p: "Más de 20 organizaciones pasaron por la Mesa. Lo celebramos con un encuentro para repasar lo hecho y seguir pensando proyectos.", f: M + "mesa-hito-2025-diez-anios.webp", tono: "#815847" }] },
       // Sin año: el cuaderno no los fecha. Van numerados.
