@@ -1,9 +1,10 @@
 // Índice del buscador de todo el sitio (lo lee profertil/buscador/alcance.js). Se arma en el build con los mismos datos
 // que las páginas, así cada ítem lleva a su dirección: biblioteca/<id>/ y novedades/<nota>/.
 // Cada grupo es un tipo de contenido; un ítem es [título, url, resumen], con la url relativa a profertil/ (o absoluta si
-// va al sitio actual). Las páginas salen del mapa de arquitectura: las baja profertil/buscador/fuente/indice.py a
-// paginas.json. Para sumar un tipo nuevo: una función que devuelva sus ítems y una entrada en GRUPOS.
-import { leerJson } from "../../../lib/sistema.mjs";
+// va a otro sitio). Las páginas salen del menú del sitio (profertil/componentes/menu-sitio.js): solo las que tienen
+// destino, así el buscador nunca lleva a una página que no está. Van primero: son lo que más se busca por nombre.
+// Para sumar un tipo nuevo: una función que devuelva sus ítems y una entrada en GRUPOS.
+import { leerJson, MENU } from "../../../lib/sistema.mjs";
 import { BIB, MSDS, FINANCIERA, GOBIERNO, DEUDA, LEGAJO, PROVEEDORES } from "../../../lib/datos.mjs";
 import { catalogo, resumenIndice } from "../../../lib/productos";
 
@@ -62,14 +63,34 @@ const notas = () => [...leerJson("profertil/novedades/fuente/notas.json")].sort(
     return [n.t, "novedades/" + n.ar + "/", meta + (bajada ? " · " + bajada : "")];
   });
 
-// --- Páginas del mapa de arquitectura (paginas.json, de indice.py) ---
-const paginas = () => leerJson("profertil/buscador/fuente/paginas.json").items;
+// --- Páginas del sitio, del menú: los ejes (a su portada), sus páginas y las hijas, y los accesos de utilidad ---
+// La portada de cada eje, la misma que usa menu.js.
+const PORTADA: Record<string, string> = { empresa: "portada-eje/empresa/", comercial: "portada-eje/comercial/", sostenibilidad: "portada-eje/",
+  empleo: "portada-eje/empleo-y-formacion/", finanzas: "portada-eje/finanzas/", proveedores: "portada-eje/proveedores/", novedades: "novedades/" };
+function paginas() {
+  const items: string[][] = [], vistos = new Set<string>();
+  const sumar = (t: string, u: string | undefined, r: string) => {
+    const k = t.toLowerCase();
+    if (!u || vistos.has(k)) return;
+    vistos.add(k); items.push([t, u, r]);
+  };
+  for (const s of MENU.secciones) {
+    sumar(s.nombre, PORTADA[s.id] || s.r, s.breve || "");
+    for (const it of s.items || []) {
+      sumar(it.n, it.r || it.e, s.nombre + (it.d ? " · " + it.d : ""));
+      for (const h of it.h || []) sumar(h.n, h.r || h.e, s.nombre + " · " + it.n);
+    }
+  }
+  for (const u of MENU.utilidad || []) sumar(u.n, u.r || u.e, "");
+  return items;
+}
 
 // id, nombre del grupo, singular, plural, artículo del plural, lista con la búsqueda aplicada (vacío: el panel muestra todos), ítems
 const productos = async () => (await catalogo()).map(p => [p.data.nombre, "productos/" + p.id + "/", [resumenIndice(p), ...p.data.alias.slice(0, 2)].filter(Boolean).join(" · ")]);
 
 type Grupo = [string, string, string, string, string, string, () => string[][] | Promise<string[][]>];
 const GRUPOS: Grupo[] = [
+  ["paginas", "Páginas", "página", "páginas", "las", "", paginas],
   ["documentos", "Biblioteca", "documento", "documentos", "los", "biblioteca/#q=", documentos],
   ["productos", "Productos", "producto", "productos", "los", "productos/#q=", productos],
   ["hojas", "Hojas de seguridad", "hoja", "hojas", "las", "hojas-de-seguridad/#q=", hojas],
@@ -78,7 +99,6 @@ const GRUPOS: Grupo[] = [
   ["proveedores", "Proveedores", "documento", "documentos", "los", "proveedores/#q=", proveedores],
   ["prensa", "Gacetillas", "gacetilla", "gacetillas", "las", "sala-de-prensa/#gacetillas&q=", gacetillas],
   ["notas", "Notas", "nota", "notas", "las", "novedades/#q=", notas],
-  ["paginas", "Páginas", "página", "páginas", "las", "", paginas],
 ];
 
 export async function GET() {
