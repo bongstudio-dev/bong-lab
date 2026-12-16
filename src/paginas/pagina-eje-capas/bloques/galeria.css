@@ -8,6 +8,8 @@
 /* A sangre de la hoja: sale de los márgenes de la grilla. El carrusel recorta lo suyo (la hoja no recorta nada). */
 .pq-galeria__fotos { grid-column: var(--pq-col-toda); margin-inline: calc(var(--pq-m) * -1); }
 .pq-galeria .pf-fotos { --radio: var(--pq-radio-foto); }
+/* El carrusel agranda la foto (132% del marco) y recorta arriba y abajo: el encuadre sube un poco para no cortar caras. */
+.pq-galeria .pf-foto img { object-position: 50% 30%; }
 .pq-galeria .pf-fotos__pastilla { background: var(--pe-1); }
 .pq-galeria .pf-fotos__pista:focus-visible { outline-color: var(--pe-1); }
 

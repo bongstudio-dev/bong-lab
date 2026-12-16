@@ -4,7 +4,8 @@
 // pieza("carrusel-fotos")): un ajuste en la librería llega acá en el próximo build. Este bloque solo escribe el marcado
 // con las fotos reales y lo ubica en la grilla.
 //   b.linea   opcional: una línea en las columnas 3 y 4, debajo del titular.
-//   b.items   [{ f: foto (ruta desde /profertil/), alt, tono?: color promedio de la foto, el que se ve mientras carga }].
+//   b.items   [{ f: foto (ruta desde /profertil/), alt, tono?: color promedio de la foto, el que se ve mientras carga,
+//             pos?: encuadre (object-position) cuando el recorte del carrusel deja afuera las caras }].
 // Planos: el titular queda fijo, el carrusel sube atado al scroll al entrar y, adentro, cada foto se corre en su marco
 // cuando se arrastra (el paralaje propio del carrusel).
 import Seccion from "../piezas/Seccion.astro";
@@ -21,7 +22,7 @@ const { b } = Astro.props;
       <div class="pf-fotos__pista" tabindex="0" role="group" aria-label="Fotos">
         {b.items.map((x) => (
           <figure class="pf-foto" style={x.tono ? `--tono: ${x.tono}` : undefined}>
-            <img src={sitio(x.f)} alt={x.alt || ""} draggable="false" decoding="async" />
+            <img src={sitio(x.f)} alt={x.alt || ""} draggable="false" decoding="async" style={x.pos ? `object-position: ${x.pos}` : undefined} />
           </figure>
         ))}
       </div>

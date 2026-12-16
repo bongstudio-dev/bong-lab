@@ -38,7 +38,7 @@ const dos = (n) => String(n).padStart(2, "0");
   </ol>
   <div class="pq-hf__ventana" aria-hidden="true">
     {b.items.map((x, i) => x.f && (
-      <img class="pq-hf__foto" data-i={i} src={sitio(x.f)} alt="" loading="lazy" decoding="async" draggable="false"
+      <img class="pq-hf__foto" data-i={i} src={sitio(x.f)} alt="" decoding="async" fetchpriority="low" draggable="false"
         style={x.tono ? `background: ${x.tono}` : undefined} />
     ))}
   </div>
@@ -87,9 +87,9 @@ const dos = (n) => String(n).padStart(2, "0");
         var k = reducido.matches ? 1 : 1 - Math.pow(1 - 0.16, f);
         var m = medidas(), aire = 16, tope = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--pf-barra-h")) || 76) + aire;
         // Arriba a la derecha del cursor; si no entra, se da vuelta contra el borde de la pantalla.
-        var x = cx + 28, y = cy - m.h - 28;
-        if (x + m.w > innerWidth - aire) x = cx - m.w - 28;
-        if (y < tope) y = Math.min(cy + 28, innerHeight - m.h - aire);
+        var x = cx + 20, y = cy - m.h - 20;
+        if (x + m.w > innerWidth - aire) x = cx - m.w - 20;
+        if (y < tope) y = Math.min(cy + 20, innerHeight - m.h - aire);
         if (quieto) { px = x; py = y; quieto = false; }
         var dx = x - px;
         px += dx * k; py += (y - py) * k;

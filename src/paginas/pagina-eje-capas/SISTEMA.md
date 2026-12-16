@@ -287,8 +287,9 @@ Las fotos propias de estas páginas viven en `profertil/pagina-eje-capas/media/`
 - Becas ya usa fotos de Educar para Transformar (`becas-hero`, `becas-educar`).
 - Mesa de Proyectos: `mesa-hero(-chica)`, `mesa-galeria-NN` (2000 de ancho, el número es el de la foto en el banco) y
   `mesa-hito-<año o tema>` (1200 de ancho, para la ventana de los hitos). Carteles, muro verde, plazas con juegos y el
-  mural salen de los raw images del cuaderno en Figma (fotos reales que el banco no tenía). El anfiteatro y los cestos
-  no llevan foto: las del cuaderno son generadas.
+  mural salen de los raw images del cuaderno en Figma (fotos reales que el banco no tenía). El mural va recortado a la
+  pared pintada, sin la persona. El anfiteatro usa la foto real de la obra del escenario (la del cuaderno con el piso
+  terminado es generada). Los cestos de residuos no tienen foto real y quedaron afuera de la lista.
 
 ## Piezas
 
@@ -365,7 +366,7 @@ Lo que tiene que cumplir:
 | `lista` | `items: [{ t, p, i?, r?, e? }]` | una pieza por columna sobre un filete del color del eje: ícono, nombre, línea y flecha si es enlace; en celular el filete va abajo | titular fijo, piezas que suben de izquierda a derecha, filete que se dibuja |
 | `formulario` | `variante` (`turno`, `inscripcion`, `contacto`, `interferencias`), `linea?`, `gracias`, `boton?`, `campos?` | una fila por campo sobre un filete, como contactos: etiqueta (rótulo) en la col 2 y control en la 3 y la 4; el botón debajo, alineado con los controles. Los campos de cada variante están en el componente (`CAMPOS`); `campos` con objetos los pisa, una lista de nombres no. Controles del sistema: campo tiza con `--radio-control` y borde de 1, foco con borde de 2 en el color del eje (sin aro ni sombra), opciones de 2 o 3 valores con el Selector (radios reales, siempre una elegida, el indicador se ubica por CSS), aceptar términos con el Interruptor (casilla real), botón UI/Botón L en el color del eje. Validación nativa con mensajes propios junto a cada campo (`aria-describedby`, `aria-invalid`), solo al enviar y después al salir de cada campo; el foco va al primero con error. Sin envío real: al enviar bien, el mensaje de `gracias` (anunciado con `role=status`, recibe el foco) reemplaza al formulario. Errores y gracias cambian el alto: desde el primer intento las filas dejan de atarse al scroll (`pq-fo--usado`) y llama a `pqFijarEntradas`. En celular, etiqueta arriba y control y botón a todo el ancho; la primera fila sin filete arriba | titular fijo, filas y botón que suben escalonados |
 | `pila` | `items: [{ t, p, f, i? }]` (hasta seis) | pocas piezas del mismo peso (los servicios), sin titular a la vista (queda para lectores de pantalla). La sección es una superficie del color del eje (`--pe-1`) con las esquinas redondeadas (`--pq-radio`) y el margen de la grilla arriba y abajo. En una página con pila la barra no lleva fondo en ningún momento (la franja del color nunca baja; la clase `.pq-con-pila` que pone el JS de la pila en `<html>`, en `pila.css`, y no `:root:has(...)`: ver "La foto del hero que salta en el iPhone". Con `cards: "slider"` no hay pila y la barra baja como en las demás) y las tarjetas se pegan justo debajo de la barra, sin pisarla, hasta un margen del borde de abajo. Una tarjeta por pieza del alto de la pantalla menos la barra y el margen de abajo, a todo el ancho entre márgenes, con el radio de superficie: foto a sangre con el velo (`--pq-velo`, negro al 20%; `?velo=degradado` prueba `--pq-velo-degradado`), el título (`--pq-t-titular-seccion`) y el texto (`--pq-t-dato`) en tiza abajo en las cols 3 y 4. Arriba, centrado y fijo mientras dura la pila, el indicador: una barra por pieza, del ancho de su nombre (12 de aire a cada lado y 6 entre barras, a 1440) (vidrio claro, `--radio-control`, 24 de alto) con su ícono (`i`, de `src/lib/iconos-eje/`) y su nombre adentro, en `--pq-t-interfaz` y en caja baja; el indicador mide lo mismo que una tarjeta y se pega igual (la lista sube lo que mide), así se va con la última, que se llena de tiza mientras su tarjeta está arriba; el lleno lleva el mismo texto en el color del eje y se descubre con `clip-path`, así el color cambia justo en el borde. Tocar una barra lleva a su tarjeta (JS: solo el scroll, con el lugar de su marca; Lenis iría a la tarjeta pegada). Cada tarjeta tiene una marca quieta en su lugar sin pegar: la tarjeta pegada no avanza su línea de tiempo, la marca sí, y de ella salen el revelado del texto, el lleno y cómo se va la de abajo (`timeline-scope`). En celular el texto en una columna y las barras solo con el ícono. Sin líneas de tiempo o con movimiento reducido, tarjetas una debajo de otra y sin indicador | tarjetas que se pegan y se apilan (la de abajo se achica y se oscurece mientras sube la siguiente), texto que se revela al llegar, indicador quieto que se llena, foto que se desliza en su marco |
-| `galeria` | `linea?`, `items: [{ f, alt, tono? }]` | el Carrusel de fotos de la librería (`c/carrusel.js`) a sangre de la hoja, debajo del titular y de su línea (cols 3 y 4). Su CSS y su JS salen de la librería al armar (`registro/carrusel.mjs`, `pieza("carrusel-fotos")`): un ajuste allá llega acá en el próximo build. Del sistema toma el radio de las fotos (`--pq-radio-foto`) y la pastilla "Arrastrá" en el color del eje. `tono` es el color promedio de la foto, que se ve mientras carga. Una galería por página (con dos, el JS del carrusel arrancaría dos veces cada una) | titular fijo, carrusel que sube al entrar, paralaje de cada foto en su marco al arrastrar |
+| `galeria` | `linea?`, `items: [{ f, alt, tono?, pos? }]` | el Carrusel de fotos de la librería (`c/carrusel.js`) a sangre de la hoja, debajo del titular y de su línea (cols 3 y 4). Su CSS y su JS salen de la librería al armar (`registro/carrusel.mjs`, `pieza("carrusel-fotos")`): un ajuste allá llega acá en el próximo build. Del sistema toma el radio de las fotos (`--pq-radio-foto`) y la pastilla "Arrastrá" en el color del eje. `tono` es el color promedio de la foto, que se ve mientras carga. El carrusel agranda cada foto (132% del marco) y recorta arriba y abajo: el encuadre va al 30% de alto para no cortar caras, y `pos` lo corrige foto por foto. Una galería por página (con dos, el JS del carrusel arrancaría dos veces cada una) | titular fijo, carrusel que sube al entrar, paralaje de cada foto en su marco al arrastrar |
 | `hitos` | `linea?`, `items: [{ n?, t, p?, f?, tono? }]` | ver [Hitos con foto flotante](#hitos-con-foto-flotante) | titular fijo, filas que suben con su filete que se dibuja, ventana con la foto en un plano propio |
 
 ## Piezas compartidas entre bloques
@@ -400,12 +401,14 @@ programas comunitarios (Mesa de Proyectos primero), que tienen que leerse distin
 **Qué es.** Titular fijo y un hito por fila sobre un filete, como `simple`: el año en la columna 2 (`--pq-t-cifra-chica`,
 Familjen, color del eje) y en la 3 y la 4 el hito (`--pq-t-frase`) y su texto (`--pq-t-nota`). Si el hito no tiene
 año (`n`), va su número como rótulo, para que no se lea como una fecha. La foto de cada hito no está en la fila: aparece
-en una ventana (4:3, `--pq-radio-foto`).
+en una ventana chica (4:3, 240 de ancho y nunca menos de 180 px, `--pq-radio-foto`) para acompañar la lectura sin taparla. Las fotos se
+piden al cargar la página (sin `loading="lazy"`): si esperaran a verse, la ventana aparecería vacía. Cada hito
+lleva foto real; si no hay, el hito no va (una ventana que a veces no aparece se lee como una foto rota).
 
 **Con mouse** (`(hover: hover) and (pointer: fine)`):
 - Al entrar en la lista aparece la ventana junto al cursor (crece de .6 a 1 y se funde, desde la esquina de abajo).
 - Sigue al cursor con retardo: 16% del camino por cuadro, medido en tiempo (igual a 60 o 120 Hz). Va arriba a la derecha
-  del cursor; si no entra, se da vuelta contra el borde de la pantalla y nunca pasa debajo de la barra.
+  del cursor, a 20 de distancia; si no entra, se da vuelta contra el borde de la pantalla y nunca pasa debajo de la barra.
 - Se inclina hasta 6° según hacia dónde y qué tan rápido va (`dx * .05`), y vuelve a 0 al frenar.
 - Al pasar al hito siguiente la ventana se queda donde está: solo cambia la foto. La nueva entra de abajo hacia arriba
   (`clip-path`) sobre la anterior, con un leve acercamiento (1,12 a 1), 560 ms con `--pq-curva-entra`.
@@ -419,7 +422,7 @@ en una ventana (4:3, `--pq-radio-foto`).
 **Con el dedo** (sin hover), el equivalente táctil:
 - El hito activo es el que cruza la mitad de la pantalla (`IntersectionObserver` con `rootMargin: -50% 0 -50% 0`). Se
   enciende igual que con mouse y los demás se apagan.
-- La ventana va al final de la lista, en las columnas 3 y 4 alineada a la derecha (62% del ancho, hasta 320), y se pega
+- La ventana va al final de la lista, en las columnas 3 y 4 alineada a la derecha (46% del ancho, hasta 220), y se pega
   abajo de la pantalla con `position: sticky; bottom: 20px` (más el área segura). La mueve el navegador, no el JS (regla
   del celular: nada que acompañe al scroll lo mueve el código).
 - Cambia de foto igual que con mouse. Antes de que la lista llegue a la mitad de la pantalla, escondida; después de la

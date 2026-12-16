@@ -115,7 +115,7 @@ export const PAGINAS_SOSTENIBILIDAD = [
       { tipo: "galeria", id: "fotos", titulo: "La Mesa en fotos",
         linea: "Encuentros, votaciones y obras terminadas: diez años de trabajo entre vecinas y vecinos.",
         items: [
-          { f: M + "mesa-galeria-08.webp", tono: "#a07761", alt: "Cuatro integrantes de la Mesa abrazadas en un encuentro." },
+          { f: M + "mesa-galeria-08.webp", pos: "50% 0%", tono: "#a07761", alt: "Cuatro integrantes de la Mesa abrazadas en un encuentro." },
           { f: M + "mesa-galeria-03.webp", tono: "#9c9e90", alt: "Juegos nuevos y una mesa de colores en una plaza de Ingeniero White." },
           { f: M + "mesa-galeria-10.webp", tono: "#68483b", alt: "Un salón lleno en el encuentro por los diez años de la Mesa." },
           { f: M + "mesa-galeria-04.webp", tono: "#7c858e", alt: "Vecinas y vecinos frente al cartel de una plaza puesta en valor." },
@@ -125,7 +125,7 @@ export const PAGINAS_SOSTENIBILIDAD = [
           { f: M + "mesa-galeria-06.webp", tono: "#76765e", alt: "Un árbol recién plantado con su cartel de cuidado." }] },
       { tipo: "hitos", id: "hitos", titulo: "Diez años de proyectos", items: [
         { n: "2015", t: "Nace la Mesa", p: "Organizaciones sociales de Ingeniero White y Profertil arman un espacio de trabajo horizontal, con un presupuesto anual para proyectos de la comunidad.", f: M + "mesa-hito-2015-votacion.webp", tono: "#ad8a70" },
-        { n: "2017", t: "El anfiteatro Tulio Angelozzi", p: "Se rehízo el piso del escenario, se construyeron gradas y se puso en valor todo el predio." },
+        { n: "2017", t: "El anfiteatro Tulio Angelozzi", p: "Se rehízo el piso del escenario, se construyeron gradas y se puso en valor todo el predio.", f: M + "mesa-hito-2017-anfiteatro.webp", tono: "#8a8f8c" },
         { n: "2024", t: "Muro verde", p: "Las iniciales de la localidad, hechas con plantas, en el predio del anfiteatro.", f: M + "mesa-hito-2024-muro-verde.webp", tono: "#646362" },
         { n: "2024", t: "Monumento de acceso", p: "La bienvenida a Ingeniero White, hecha junto con el Municipio, la UNS y la UTN. Se inauguró en el aniversario de la localidad.", f: M + "mesa-hito-2024-monumento.webp", tono: "#7b7b7a" },
         { n: "2025", t: "Plazas después de la inundación", p: "Tras la inundación del 7 de marzo, la Mesa puso en valor las plazas del barrio y plantó árboles nuevos.", f: M + "mesa-hito-2025-plazas.webp", tono: "#706c65" },
@@ -134,8 +134,7 @@ export const PAGINAS_SOSTENIBILIDAD = [
       { tipo: "hitos", id: "mas-proyectos", titulo: "Más proyectos de la Mesa", items: [
         { t: "Carteles para visitantes", p: "Tres carteles con el mapa de la localidad y orientación turística.", f: M + "mesa-hito-carteles.webp", tono: "#899695" },
         { t: "Plazas para encontrarse", p: "Plazas puestas en valor para promover los encuentros y las actividades al aire libre.", f: M + "mesa-hito-plazas-encuentro.webp", tono: "#7c8894" },
-        { t: "La identidad whitense", p: "Murales en la Escuela Técnica N° 1 y los mástiles de las banderas de las colectividades, acondicionados.", f: M + "mesa-hito-murales.webp", tono: "#4c5d9c" },
-        { t: "Residuos separados", p: "35 cestos dobles para separar residuos y una mano con el invernadero del CFP N° 401." }] },
+        { t: "La identidad whitense", p: "Murales en la Escuela Técnica N° 1 y los mástiles de las banderas de las colectividades, acondicionados.", f: M + "mesa-hito-murales.webp", tono: "#4c5d9c" } ] },
     ],
     cierre: null,
   },
