@@ -502,6 +502,10 @@ button, [role="button"] { -webkit-user-select: none; user-select: none; }
 :root.pf-pie-arriba :is(.pf-herramientas, .pf-pest).pf-atada { translate: 0 calc(-100% - 18px); opacity: 0; }
 :root.pf-pie-arriba :is(.pf-herramientas, .pf-pest).pf-fija:not(.pf-atada) { transform: translateY(calc(-100% - 18px)); opacity: 0; }
 :root.pf-pie-arriba :is(.pf-herramientas, .pf-pest):is(.pf-atada, .pf-fija) .pf-selector { pointer-events: none; }
+/* La fila fija guarda el ancho que midió con una opción marcada. La opción elegida va en peso 500 y ocupa un poco más: al marcar
+   otra más larga ("Por año") la fila no alcanzaba y el selector de vistas bajaba a una segunda línea, encima de la lista. Fija, la
+   fila va siempre en una línea (en escritorio entra entera en todos los anchos). */
+.pf-herramientas:is(.pf-atada, .pf-fija) { flex-wrap: nowrap; }
 
 /* @pieza solapas
    Solapas: las secciones hermanas de una página (Finanzas, Sala de prensa) salen del borde de arriba de la hoja y cambian el
