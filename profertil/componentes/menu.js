@@ -410,6 +410,9 @@
     function cerrarMenu(desdeTiro) {
       if (!abierto) return;
       abierto = false;
+      // Celular: la búsqueda (desde la lupa o desde el cajón) se cierra como el cajón: la caja se achica hasta Menú y
+      // su texto baja desde arriba.
+      if (origen && !escritorio.matches) { origen = null; raiz.classList.remove("pf-nl-desde-lupa", "pf-nl-menu-sube", "pf-nl-solo", "pf-nl-cierra-res"); }
       // Pasar el mouse por un eje no mueve el foco. Al cerrar, solo devolverlo si
       // se navegó dentro de la caja con teclado. El botón que la abrió con Enter
       // ya conserva el foco si no se llegó a entrar en la caja.
@@ -895,7 +898,7 @@
       cargarIdx();
       // Celular: una vez que se escribió en el cajón, la búsqueda es la misma que desde la lupa. Si se borra todo,
       // queda solo el campo y la cruz sobre la página (el papel se recoge hasta el campo y el velo se va), y la cruz
-      // o Escape cierran todo hacia la lupa.
+      // o Escape cierran todo, de vuelta a Menú (cerrarMenu).
       if (!escritorio.matches && !origen && lupa) { origen = lupa; raiz.classList.add("pf-nl-desde-lupa", "pf-nl-menu-sube"); }
       // Los ejes y los accesos bajan a su recorte, de la última línea a la primera, como al cerrar.
       var n = P.menu.querySelectorAll(".pf-nl-l").length;
