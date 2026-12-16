@@ -1,11 +1,13 @@
 ---
 // Una norma por fila. Pictogramas del Reporte de Sostenibilidad 2025 de Profertil, sección 3.9, página 50.
+// Variante "normas-compacta": el mismo componente con menos aire entre filas y el pictograma más chico
+// (normas-compacta.css, que se suma a normas.css).
 import Seccion from "../piezas/Seccion.astro";
 import Revela from "../piezas/Revela.astro";
 import { sitio } from "../../../lib/productos";
 const { b } = Astro.props;
 ---
-<Seccion clase="pq-lista pq-normas" titulo={b.titulo} id={b.id}>
+<Seccion clase={"pq-lista pq-normas" + (b.variante === "normas-compacta" ? " pq-normas--compacta" : "")} titulo={b.titulo} id={b.id}>
   <ul class="pq-lista__items">
     {b.items.map((x) => (
       <li class="pq-item">
