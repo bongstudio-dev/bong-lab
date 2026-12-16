@@ -9,9 +9,9 @@
 // Con mouse: al pasar sobre la lista aparece una ventanita con la foto del hito que sigue al cursor (con retardo, como
 // la pastilla del carrusel, y una inclinación leve según hacia dónde va). Al pasar al hito siguiente la ventana se
 // queda: solo cambia la foto, que entra de abajo hacia arriba sobre la anterior. Las demás filas se apagan.
-// Con el dedo (sin hover): el hito que cruza la mitad de la pantalla es el activo. La ventana va pegada abajo a la
-// derecha de la pantalla (sticky, la mueve el navegador) mientras pasa la lista y cambia la foto igual; al terminar la
-// lista queda en su lugar, debajo del último hito.
+// Con el dedo (sin hover): la ventana va antes de la lista, a su ancho, y queda fija arriba bajo la barra (sticky, la
+// mueve el navegador) mientras la lista pasa por debajo. El hito activo es el que asoma justo debajo de la foto; antes
+// de llegar a la lista muestra el primero.
 // El JS solo elige el hito activo y mueve la ventana detrás del cursor (no hace nada atado al scroll cuadro a cuadro).
 // Sin JS no hay ventana; con movimiento reducido la ventana va pegada al cursor, sin inclinarse, y la foto cambia sin
 // animar. La ventana es decorativa (aria-hidden): el texto de cada hito ya dice lo que muestra.
@@ -123,31 +123,31 @@ const dos = (n) => String(n).padStart(2, "0");
         requestAnimationFrame(function () { pendiente = false; activar(bajoElCursor()); });
       }, { passive: true });
 
-      // --- Con el dedo: el hito que cruza la mitad de la pantalla es el activo. Si la lista ya pasó entera, la ventana
-      // se queda con la última foto (está en su lugar, debajo de la lista); si todavía no llegó, se esconde.
-      var centro = null, cuerpo = null;
-      function tactil() {
-        centro = new IntersectionObserver(function (es) {
-          es.forEach(function (e) { if (e.isIntersecting) activar(items.indexOf(e.target)); });
-        }, { rootMargin: "-50% 0px -50% 0px" });
-        items.forEach(function (it) { centro.observe(it); });
-        cuerpo = new IntersectionObserver(function (es) {
-          var e = es[0];
-          if (!e.isIntersecting && e.boundingClientRect.top > 0) activar(-1);
-        }, { rootMargin: "-50% 0px -50% 0px" });
-        cuerpo.observe(lista);
+      // --- Con el dedo: el hito activo es el último que ya pasó una línea apenas debajo de la foto fija (se mide la
+      // foto en cada scroll, una vez por cuadro). Antes de llegar a la lista queda el primero; al final, el último.
+      var tactilOn = false, pideT = false;
+      function elegirTactil() {
+        pideT = false;
+        if (!tactilOn) return;
+        var linea = ventana.getBoundingClientRect().bottom + 96, k = 0;
+        for (var n = 0; n < items.length; n++) if (items[n].getBoundingClientRect().top <= linea) k = n;
+        activar(k);
       }
+      addEventListener("scroll", function () {
+        if (tactilOn && !pideT) { pideT = true; requestAnimationFrame(elegirTactil); }
+      }, { passive: true });
+      function tactil() { tactilOn = true; elegirTactil(); }
 
       function modo() {
         activar(-1);
-        if (centro) { centro.disconnect(); cuerpo.disconnect(); centro = cuerpo = null; }
+        tactilOn = false;
         if (mouse.matches) {
           ventana.classList.add("pq-hf__ventana--flota");
           document.body.appendChild(ventana);
         } else {
           ventana.classList.remove("pq-hf__ventana--flota");
           ventana.style.transform = "";
-          sec.appendChild(ventana);
+          lista.parentNode.insertBefore(ventana, lista);
           tactil();
         }
       }

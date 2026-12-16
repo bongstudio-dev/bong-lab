@@ -38,9 +38,11 @@
 .pq-hf__ventana--flota { position: fixed !important; left: 0; top: 0; z-index: 60; width: max(160px, calc(200 * var(--u))); transform-origin: 0 100%;
   will-change: transform; }
 
-/* Con el dedo: va al final de la lista y se pega abajo a la derecha de la pantalla mientras la lista pasa. */
-.pq-hf[data-js] .pq-hf__ventana:not(.pq-hf__ventana--flota) { grid-column: var(--pq-col-frase); justify-self: end; width: min(46%, 220px);
-  position: sticky; bottom: calc(20px + env(safe-area-inset-bottom)); z-index: 2; transform-origin: 100% 100%; }
+/* Con el dedo: va antes de la lista, a su ancho, y queda fija arriba, bajo la barra, mientras la lista pasa por debajo.
+   Un margen del color del papel tapa las filas que pasan por detrás. El hito activo es el que asoma justo debajo. */
+.pq-hf[data-js] .pq-hf__ventana:not(.pq-hf__ventana--flota) { grid-column: var(--pq-col-contenido); width: 100%; aspect-ratio: 16 / 9;
+  max-height: 34svh; position: sticky; top: calc(var(--pf-barra-h, 76px) + 12px); z-index: 2; transform-origin: 50% 0;
+  box-shadow: 0 0 0 12px var(--bg); }
 
 @media (prefers-reduced-motion: reduce) {
   .pq-hf__fila, .pq-hf__fila::before, .pq-hf__t, .pq-hf__ventana { transition: none !important; }
@@ -59,7 +61,7 @@
 
 @media (max-width: 1024px) {
   .pq-hf { row-gap: 8px; }
-  .pq-hf__linea, .pq-hf__lista { grid-column: var(--pq-col-toda); }
+  .pq-hf__linea, .pq-hf__lista, .pq-hf[data-js] .pq-hf__ventana:not(.pq-hf__ventana--flota) { grid-column: var(--pq-col-toda); }
   .pq-hf__linea { margin-bottom: 24px; }
 }
 /* Celular: el año en una columna angosta y el hito en la ancha. El filete va abajo de cada hito: el titular fijo ya
@@ -74,7 +76,6 @@
   .pq-hf__txt { grid-column: 2; }
   .pq-hf__t { font-size: var(--pq-t-frase-2); }
   .pq-hf__p { margin-top: 8px; font-size: 15px; }
-  .pq-hf[data-js] .pq-hf__ventana:not(.pq-hf__ventana--flota) { justify-self: end; margin-top: 8px; }
   @media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
     .pq-hf__lista { --sube: 48px; }
     .pq-hf__fila::before { animation-range: contain 0% contain 40%; }
