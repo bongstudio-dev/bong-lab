@@ -56,12 +56,6 @@
     var B = new URLSearchParams(location.search).get("menu") !== "a";
     try { localStorage.removeItem("pf-menu"); } catch (e) {}   // la elección que quedaba guardada de las pruebas
     if (B) document.documentElement.classList.add("pf-menu-b");
-    /* PRUEBA (celular): dos maneras de despegar el cajón de la hora sin mover el buscador. ?cajon=a baja la fila de la
-       barra 6 px (el cajón queda con el mismo aire arriba que a los costados); ?cajon=b lleva el cajón hasta el borde de
-       arriba de la pantalla, de lado a lado, redondeado solo abajo. ?cajon=0 vuelve a la actual. Queda guardada. */
-    var CAJON = new URLSearchParams(location.search).get("cajon");
-    try { if (CAJON) localStorage.setItem("pf-cajon", CAJON); else CAJON = localStorage.getItem("pf-cajon"); } catch (e) {}
-    if (CAJON === "a" || CAJON === "b") document.documentElement.classList.add("pf-cajon-" + CAJON);
     // Las hijas que se muestran: las que llevan a otro lado. Una sección de la misma página (un ancla de la madre) o
     // un nombre sin destino no van.
     var hijas = function (it) {
@@ -263,24 +257,8 @@
     // buscador está siempre en el mismo sitio, y desde la lupa se estira desde ella hacia la izquierda.
     var AIRE = 8;   // lo que separa el campo del borde de la caja (padding del cuerpo, pieza menu)
     var BORDE = 1;  // el borde (transparente) de la caja: el aire se cuenta desde adentro
-    var chico = matchMedia("(max-width: 640px)");
-    var pegado = function () { return CAJON === "b" && chico.matches; };
-    // El radio de la caja: pegado arriba (?cajon=b), solo las esquinas de abajo.
-    var rad = function (r, arriba) { return pegado() ? px(arriba || 0) + " " + px(arriba || 0) + " " + px(r) + " " + px(r) : px(r); };
     function alCampo() {
       var r = (lupa || abrir).getBoundingClientRect(), w = anchos().w;
-      if (pegado()) {
-        // La caja va de lado a lado y desde el borde de arriba; el aire hasta el campo crece para que el campo quede
-        // exactamente donde está la lupa.
-        // (un poco más ancha que la pantalla, centrada en ella: ni un filo de página a los costados)
-        var n = nav.getBoundingClientRect(), izq = innerWidth / 2 - w / 2;
-        nl.style.setProperty("--pf-nl-x", px(innerWidth / 2));
-        nl.style.setProperty("--pf-nl-y", "0px");
-        nl.style.setProperty("--pf-nl-ax", px(n.left - izq - BORDE));
-        nl.style.setProperty("--pf-nl-ay", px(r.top + r.height / 2 - 23 - BORDE));
-        return;
-      }
-      nl.style.removeProperty("--pf-nl-ax"); nl.style.removeProperty("--pf-nl-ay");
       var der = Math.max(r.right, nav.getBoundingClientRect().right) + AIRE + BORDE;
       nl.style.setProperty("--pf-nl-x", px(der - w / 2));
       nl.style.setProperty("--pf-nl-y", px(r.top + r.height / 2 - 23 - AIRE - BORDE));
@@ -296,7 +274,6 @@
       nl.style.setProperty("--pf-nl-ph", px(r.height + 2 * a));
     }
     function anchos() {
-      if (pegado()) { var wb = Math.max(innerWidth, nav.closest(".pf-barra").getBoundingClientRect().width) + 4; return { w: wb, w1: wb, w2: 0 }; }
       if (!escritorio.matches) {
         // El buscador ocupa el ancho de la barra (sus 16 px de margen): la caja, 8 px más de cada lado.
         // (el ancho de la barra, no el de la ventana: el body tiene su propio scroll).
@@ -336,7 +313,7 @@
       inn.style.setProperty("--pf-nl-max", px(tope()));
       v.style.width = px(a.w);
       v.style.height = px(estirada ? tope() : Math.min(altoNatural(), tope()));
-      if (abierto && !(tiro && tiro.activo)) v.style.borderRadius = rad(radio());
+      if (abierto && !(tiro && tiro.activo)) v.style.borderRadius = px(radio());
       nl.classList.toggle("pf-nl-estirada", estirada);
     }
     // El alto de lo que queda en pie: los paneles que se van (afuera del flujo) no cuentan.
@@ -414,7 +391,7 @@
       if (!escritorio.matches) { nl.offsetWidth; alCampo(); }
       // Ahora sí, con la caja en la cápsula, se suelta la transición hacia el tamaño de la lista.
       ajustar();
-      v.style.borderRadius = rad(radio());
+      v.style.borderRadius = px(radio());
       requestAnimationFrame(function () { inn.classList.add("pf-nl-ve"); raiz.classList.remove("pf-nl-campo-entra"); });
     }
 
@@ -609,7 +586,7 @@
         else hh = H + goma(d);
         inn.style.setProperty("--pf-nl-max", px(Math.max(H, hh)));
         v.style.height = px(hh);
-        v.style.width = px(tiro.w); v.style.borderRadius = rad(tiro.r);
+        v.style.width = px(tiro.w); v.style.borderRadius = px(tiro.r);
         velo.style.opacity = "";
         cuerpo.style.setProperty("--pf-nl-p", 0);
         return;
@@ -617,7 +594,7 @@
       var p = Math.min(1, -d / (H - ph));
       v.style.height = px(Math.max(ph, H + d));
       v.style.width = px(tiro.w + (pw - tiro.w) * p);
-      v.style.borderRadius = rad(tiro.r + (ph / 2 - tiro.r) * p, ph / 2 * p);
+      v.style.borderRadius = px(tiro.r + (ph / 2 - tiro.r) * p);
       velo.style.opacity = String(1 - p);
       cuerpo.style.setProperty("--pf-nl-p", p.toFixed(3));
     }
@@ -685,7 +662,7 @@
       cuerpo.style.setProperty("--pf-nl-p", 0);
       v.style.transition = "height 620ms cubic-bezier(.3, 1.45, .5, 1), width 520ms var(--pf-nl-c), border-radius 520ms var(--pf-nl-c)";
       v.offsetWidth;
-      v.style.width = px(w0); v.style.height = px(H); v.style.borderRadius = rad(r0);
+      v.style.width = px(w0); v.style.height = px(H); v.style.borderRadius = px(r0);
       inn.style.setProperty("--pf-nl-max", px(tope()));
       clearTimeout(tVuelta);
       tVuelta = setTimeout(function () {
