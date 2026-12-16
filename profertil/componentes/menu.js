@@ -259,8 +259,6 @@
     // La caja arranca y termina en la cápsula que se ve: Menú hasta 980 px, el menú completo arriba de eso.
     // origen: desde dónde se abrió, si no fue la cápsula (en el celular, la lupa de la barra). La caja sale de ahí y vuelve ahí.
     var origen = null;
-    // La búsqueda empezó en el cajón (abierto con Menú): se ve como desde la lupa, pero al cerrar vuelve a Menú.
-    var deCajon = false;
     // Celular: la caja abierta (desde la lupa o desde Menú) queda siempre en el mismo lugar, en la fila de la barra: su
     // borde derecho junto a la lupa y el buscador a la altura de la lupa, con 8 px de aire arriba y a los costados. Así el
     // buscador está siempre en el mismo sitio, y desde la lupa se estira desde ella hacia la izquierda.
@@ -352,7 +350,6 @@
       if (abierto) return;
       abierto = true;
       origen = desde || null;
-      deCajon = false;
       eje = null;
       var sm = escritorio.matches && id ? seccion(id) : null;
       raiz.classList.remove("pf-nl-cerrando", "pf-nl-hacia-busca", "pf-nl-solo", "pf-nl-cierra-res");
@@ -413,8 +410,9 @@
     function cerrarMenu(desdeTiro) {
       if (!abierto) return;
       abierto = false;
-      // Si la búsqueda empezó en el cajón, se cierra como el cajón: la caja se achica hasta Menú y su texto baja.
-      if (deCajon) { origen = null; deCajon = false; raiz.classList.remove("pf-nl-desde-lupa", "pf-nl-menu-sube", "pf-nl-solo", "pf-nl-cierra-res"); }
+      // Celular: la búsqueda (desde la lupa o desde el cajón) se cierra como el cajón: la caja se achica hasta Menú y
+      // su texto baja desde arriba.
+      if (origen && !escritorio.matches) { origen = null; raiz.classList.remove("pf-nl-desde-lupa", "pf-nl-menu-sube", "pf-nl-solo", "pf-nl-cierra-res"); }
       // Pasar el mouse por un eje no mueve el foco. Al cerrar, solo devolverlo si
       // se navegó dentro de la caja con teclado. El botón que la abrió con Enter
       // ya conserva el foco si no se llegó a entrar en la caja.
@@ -901,7 +899,7 @@
       // Celular: una vez que se escribió en el cajón, la búsqueda es la misma que desde la lupa. Si se borra todo,
       // queda solo el campo y la cruz sobre la página (el papel se recoge hasta el campo y el velo se va), y la cruz
       // o Escape cierran todo, de vuelta a Menú (cerrarMenu).
-      if (!escritorio.matches && !origen && lupa) { origen = lupa; deCajon = true; raiz.classList.add("pf-nl-desde-lupa", "pf-nl-menu-sube"); }
+      if (!escritorio.matches && !origen && lupa) { origen = lupa; raiz.classList.add("pf-nl-desde-lupa", "pf-nl-menu-sube"); }
       // Los ejes y los accesos bajan a su recorte, de la última línea a la primera, como al cerrar.
       var n = P.menu.querySelectorAll(".pf-nl-l").length;
       P.menu.style.setProperty("--n", n + 1);
