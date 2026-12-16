@@ -1,6 +1,5 @@
 // Páginas del eje en la plantilla E. Ver ../contenido.mjs.
 const F = "sala-de-prensa/fotos/";
-const M = "pagina-eje-capas/media/";
 const UR = F + "urea/", CA = F + "profertil-en-el-campo/", TN = F + "terminales-norte/", VI = F + "vida-para-tierra/", PL = F + "planta-ingeniero-white/";
 
 // Una persona de contacto: nombre, celular tal como se publica, mail y una nota (a quién atiende). El enlace del teléfono
@@ -91,14 +90,14 @@ export const PAGINAS_COMERCIAL = [
     titulo: "AgroHub",
     bajada: "¿Buscás fertilizar tu cultivo en forma eficiente y cuidando el medioambiente? Estas son las campañas de la temporada.",
     bloques: [
-      // Una tarjeta con foto por campaña; r, la ruta del sitio a la que lleva, si la tiene. Son las del menú AgroHub del
-      // sitio actual (diciembre de 2026): ninguna landing tiene página en el Lab todavía.
-      { tipo: "lista", id: "campanas", titulo: "Campañas de esta temporada", variante: "campanas", items: [
-        { t: "N en trigo", p: "Cinco pasos para lograr la correcta nutrición del trigo.", f: CA + "06.webp" },
-        { t: "N en maíz", p: "Protegé el nitrógeno y mejorá la eficiencia nutricional de tu producción.", f: M + "agrohub-maiz.webp" },
-        { t: "N en arroz", p: "N que llega. Rendimiento que se logra.", f: M + "agrohub-arroz.webp" },
-        { t: "N en caña", p: "Todo el nitrógeno a tu cultivo de caña de azúcar.", f: M + "agrohub-cana.webp" },
-        { t: "N en limón", p: "Todo el nitrógeno a tus cultivos citrícolas.", f: M + "agrohub-limon.webp" }] },
+      // Las campañas del menú AgroHub del sitio actual (diciembre de 2026), en la lista de a tres para que entren en una
+      // pantalla; r, la ruta del sitio a la que lleva, si la tiene: ninguna landing tiene página en el Lab todavía.
+      { tipo: "lista", id: "campanas", titulo: "Campañas de esta temporada", items: [
+        { t: "N en trigo", p: "Cinco pasos para lograr la correcta nutrición del trigo." },
+        { t: "N en maíz", p: "Protegé el nitrógeno y mejorá la eficiencia nutricional de tu producción." },
+        { t: "N en arroz", p: "N que llega. Rendimiento que se logra." },
+        { t: "N en caña", p: "Todo el nitrógeno a tu cultivo de caña de azúcar." },
+        { t: "N en limón", p: "Todo el nitrógeno a tus cultivos citrícolas." }] },
       // Las landings de campañas anteriores, de la más nueva a la más vieja (relevamiento del sitio, agosto de 2026).
       { tipo: "lista", id: "anteriores", titulo: "Campañas anteriores", items: [
         { t: "Eficiencia de eNeTOTAL PLUS 2024", p: "Rinde, eficiencia y sostenibilidad." },
