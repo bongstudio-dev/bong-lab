@@ -295,7 +295,8 @@
     // Estirada (buscando, tirando hacia abajo), la caja llega hasta abajo con el mismo margen que a los costados.
     var estirada = false;
     function tope() {
-      var alto = window.visualViewport ? Math.min(innerHeight, visualViewport.height + visualViewport.offsetTop) : innerHeight;
+      // El menú (sin buscar) no se achica con el teclado: el teclado le pasa por encima, como a las hojas de iOS.
+      var alto = window.visualViewport && buscandoMenu ? Math.min(innerHeight, visualViewport.height + visualViewport.offsetTop) : innerHeight;
       return alto - nl.getBoundingClientRect().top - 12 - (buscandoMenu ? 0 : 72);
     }
     // Lleva la caja al tamaño de lo que tiene adentro.
