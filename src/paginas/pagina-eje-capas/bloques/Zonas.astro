@@ -17,12 +17,12 @@ const puntos = zonas ? b.items.map(({ numero, n }) => {
 }) : [];
 // Prueba de color: la forma de cada zona (sus provincias enteras y sus áreas recortadas) sirve para
 // trazar el borde de zona por fuera de la unión, sin las divisiones internas.
+const recortadas = new Set(RECORTES.flatMap(r => r.provincias));
 const formas = Object.entries(ZONAS).map(([n, zona]) => ({
   n,
   provincias: zona.provincias ?? [],
   areas: RECORTES.flatMap(({ areas }, i) => areas[n] ? [{ i, borde: areas[n] }] : []),
 }));
-const conZona = new Set([...porProvincia.keys(), ...RECORTES.flatMap(r => r.provincias)]);
 ---
 {zonas ? (
   <Seccion clase="pq-mapa pq-zonas" titulo={b.titulo} id={b.id}>
@@ -38,15 +38,10 @@ const conZona = new Set([...porProvincia.keys(), ...RECORTES.flatMap(r => r.prov
               ))}
             </g>
           ))}
-          <g id={b.id + "-forma-pais"}>
-            {PROVINCIAS.map(p => <use href={"#" + b.id + "-linea-" + p.id} />)}
-          </g>
-          {[...formas.map(f => f.n), "pais"].map(n => (
-            <mask id={b.id + "-fuera-" + n} maskUnits="userSpaceOnUse" x="-50" y="-50" width={ANCHO + 100} height={ALTO + 100}>
-              <rect x="-50" y="-50" width={ANCHO + 100} height={ALTO + 100} fill="#fff" />
-              <use href={"#" + b.id + "-forma-" + n} fill="#000" stroke="#000" stroke-width="2" stroke-linejoin="round" />
-            </mask>
-          ))}
+          <filter id={b.id + "-banda"} filterUnits="userSpaceOnUse" x="0" y="0" width={ANCHO} height={ALTO}>
+            <feMorphology in="SourceAlpha" operator="erode" radius="12" result="adentro" />
+            <feComposite in="SourceGraphic" in2="adentro" operator="out" />
+          </filter>
           {RECORTES.map(({ provincias }, i) => (
             <clipPath id={b.id + "-recorte-" + i}>
               {provincias.map(id => <use href={"#" + b.id + "-prov-" + id} />)}
@@ -62,17 +57,17 @@ const conZona = new Set([...porProvincia.keys(), ...RECORTES.flatMap(r => r.prov
         ))}
         <g class="pq-mapa__provincias">
           {PROVINCIAS.map(p => (
-            <path class="pq-mapa__prov" id={b.id + "-prov-" + p.id} data-zona={porProvincia.get(p.id)} d={p.d} pathLength="1" />
+            <path class:list={["pq-mapa__prov", { "pq-zonas__recortada": recortadas.has(p.id) }]} id={b.id + "-prov-" + p.id} data-zona={porProvincia.get(p.id)} d={p.d} pathLength="1" />
           ))}
         </g>
         <g class="pq-zonas__lineas" aria-hidden="true">
-          <g class="pq-zonas__divisiones">
-            {PROVINCIAS.map(p => <use class:list={[{ "pq-zonas__sin-zona": !conZona.has(p.id) }]} href={"#" + b.id + "-linea-" + p.id} />)}
-          </g>
           {formas.map(({ n }) => (
-            <use class="pq-zonas__borde" data-zona={n} href={"#" + b.id + "-forma-" + n} mask={`url(#${b.id}-fuera-${n})`} />
+            <g class="pq-zonas__banda" data-zona={n} filter={`url(#${b.id}-banda)`}><use href={"#" + b.id + "-forma-" + n} /></g>
           ))}
-          <use class="pq-zonas__pais" href={"#" + b.id + "-forma-pais"} mask={`url(#${b.id}-fuera-pais)`} />
+          <g class="pq-zonas__divisiones">
+            {PROVINCIAS.map(p => <use href={"#" + b.id + "-linea-" + p.id} />)}
+          </g>
+          {formas.map(({ n }) => <use class="pq-zonas__limite" href={"#" + b.id + "-forma-" + n} />)}
         </g>
         <g class="pq-mapa__puntos">
           {puntos.map(({ x, y, numero }, i) => (

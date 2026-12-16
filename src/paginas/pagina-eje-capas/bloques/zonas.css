@@ -88,27 +88,25 @@
 
 /* ── Prueba de color (?color=a|b|c). Sin parámetro rige lo de arriba. ── */
 
-/* Líneas en tres capas: divisiones de provincia punteadas, borde de zona por fuera de su forma
-   (las dos zonas vecinas suman el trazo) y contorno del país. */
+/* Líneas como en los mapas de territorios: una sola línea calada en el color del papel, más ancha en el
+   límite de zona. El país se lee por el relleno. Al señalar, una banda por dentro de la zona. */
 .pq-zonas .pq-zonas__lineas { display: none; pointer-events: none; }
 .pq-zonas[data-color] .pq-zonas__lineas { display: inline; }
 .pq-zonas[data-color] .pq-mapa__prov { stroke: none; }
-.pq-zonas[data-color] .pq-zonas__divisiones { fill: none; stroke: var(--division); stroke-width: 1.6;
-  stroke-dasharray: 2 5; stroke-linecap: round; stroke-linejoin: round; }
-.pq-zonas[data-color] .pq-zonas__borde { fill: none; stroke: var(--borde-zona); stroke-width: 6; stroke-linejoin: round; }
-.pq-zonas[data-color] .pq-zonas__pais { fill: none; stroke: var(--ink); stroke-width: 7; stroke-linejoin: round; }
-.pq-zonas[data-color] .pq-zonas__sin-zona { stroke: color-mix(in srgb, var(--ink-3) 60%, transparent); }
-.pq-zonas[data-color] { --division: color-mix(in srgb, var(--tiza) 75%, transparent); --borde-zona: var(--ink); }
+.pq-zonas[data-color] .pq-mapa__prov:not([data-zona], .pq-zonas__recortada) { fill: color-mix(in srgb, var(--ink) 6%, var(--bg)); }
+.pq-zonas[data-color] .pq-zonas__divisiones { fill: none; stroke: var(--linea); stroke-width: 1.6; stroke-linejoin: round; }
+.pq-zonas[data-color] .pq-zonas__limite { fill: none; stroke: var(--linea); stroke-width: 4.5; stroke-linejoin: round; }
+.pq-zonas[data-color] .pq-zonas__banda { fill: var(--banda); stroke: var(--banda); stroke-width: 2; opacity: 0; }
+.pq-zonas[data-color] .pq-zonas__banda.pq-mapa--encima { opacity: .6; }
+.pq-zonas[data-color] { --linea: var(--bg); --banda: var(--ink); }
 @media (max-width: 760px) {
-  .pq-zonas[data-color] .pq-zonas__divisiones { stroke-width: 2.2; stroke-dasharray: 2.5 6.5; }
-  .pq-zonas[data-color] .pq-zonas__borde { stroke-width: 7.5; }
-  .pq-zonas[data-color] .pq-zonas__pais { stroke-width: 8.5; }
+  .pq-zonas[data-color] .pq-zonas__divisiones { stroke-width: 2.2; }
+  .pq-zonas[data-color] .pq-zonas__limite { stroke-width: 6; }
 }
 
 /* A · Monocromo con acento: las zonas en el fondo, la activa en el color del eje. */
-.pq-zonas[data-color="a"] { --division: color-mix(in srgb, var(--ink-3) 70%, transparent); }
-.pq-zonas[data-color="a"] .pq-mapa__prov[data-zona] { fill: var(--bg); }
-.pq-zonas[data-color="a"] .pq-mapa__prov[data-zona].pq-mapa--encima { fill: color-mix(in srgb, var(--ink) 9%, var(--bg)); }
+.pq-zonas[data-color="a"] [data-zona] { --zona: color-mix(in srgb, var(--ink) 13%, var(--bg)); }
+.pq-zonas[data-color="a"] .pq-mapa__prov[data-zona] { fill: var(--zona); }
 .pq-zonas[data-color="a"] .pq-mapa__prov[data-zona].pq-mapa--activo { fill: var(--pe-1); }
 .pq-zonas[data-color="a"] .pq-mapa__punto.pq-mapa--encima .pq-mapa__centro { fill: var(--ink-3); }
 .pq-zonas[data-color="a"] .pq-mapa__punto.pq-mapa--activo .pq-mapa__centro { fill: var(--tiza); stroke: var(--ink); }
@@ -128,6 +126,5 @@
 .pq-zonas[data-color="b"] { --tono: var(--azul); }
 .pq-zonas[data-color="c"] { --tono: var(--verde); }
 .pq-zonas:is([data-color="b"], [data-color="c"]) [data-zona] { --zona: color-mix(in oklch, var(--tono) var(--paso), var(--tiza)); }
-.pq-zonas:is([data-color="b"], [data-color="c"]) .pq-mapa__prov[data-zona].pq-mapa--encima { fill: color-mix(in oklch, var(--zona) 70%, var(--ink)); }
 .pq-zonas:is([data-color="b"], [data-color="c"]) .pq-mapa__prov[data-zona].pq-mapa--activo { fill: var(--ink); }
 .pq-zonas:is([data-color="b"], [data-color="c"]) .pq-mapa__punto.pq-mapa--activo .pq-mapa__centro { fill: var(--tiza); stroke: var(--ink); }
