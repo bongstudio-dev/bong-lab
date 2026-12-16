@@ -17,6 +17,6 @@ export const CAPAS_SOSTENIBILIDAD = {
     hero: M + "mesa-hero.webp", heroChica: M + "mesa-hero-chica.webp",
   },
   "club-de-huertas": {
-    hero: UR + "06.webp",
+    hero: M + "huertas-hero.webp", heroChica: M + "huertas-hero-chica.webp",
   },
 };

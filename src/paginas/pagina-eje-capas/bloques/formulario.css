@@ -6,8 +6,15 @@
    fila sube atada al scroll y escalonada, más lenta que la página.
    Controles del sistema: foco con borde de 2 en el color del eje, sin aro ni sombra; Selector para las opciones;
    Interruptor (UI/Toggle) para aceptar; UI/Botón L. --- */
-.pq-formulario { row-gap: calc(24 * var(--u)); --fo-letra: max(16px, var(--pq-t-dato)); --fo-aire: calc(10 * var(--u));
+.pq-formulario { row-gap: calc(20 * var(--u)); --fo-letra: max(16px, var(--pq-t-dato)); --fo-aire: calc(8 * var(--u));
   --fo-caja: color-mix(in srgb, var(--pe-1) 7%, var(--tiza)); --fo-caja-hover: color-mix(in srgb, var(--pe-1) 11%, var(--tiza)); }
+
+/* El botón es lo último y sube desde abajo de la sección. El aire hasta la sección siguiente es del formulario (relleno
+   con su fondo, no margen): así el botón hace su recorrido adentro, sin que lo recorte la sección ni lo tape la siguiente
+   (con Se apila, la siguiente rellena con su fondo el margen de arriba para que no asome lo de atrás, y tapaba el botón). */
+.pq-bloque--formulario { padding-bottom: var(--pq-aire); }
+:root:root .pq-panel .pq-bloque--formulario + .pq-bloque.pq-bloque { margin-top: 0; }
+:root:root .pq-panel .pq-bloque--formulario + .pq-bloque.pq-bloque::before { content: none; }
 
 .pq-formulario__linea { grid-column: var(--pq-col-frase); margin: 0; max-width: 24em; font: 400 var(--pq-t-dato)/1.4 var(--f-body);
   color: var(--ink); text-wrap: pretty; --rv-desde: var(--pq-rv-desde); }
@@ -16,8 +23,8 @@
 
 @media (min-width: 1025px) {
   .pq-formulario { grid-template-rows: auto auto 1fr; }
-  /* El titular grande: Familjen, interlínea cerrada. */
-  .pq-formulario > .pq-fijo { grid-column: 1 / 3; grid-row: 1; max-width: 9em; font: 400 var(--pq-t-palabra)/.98 var(--f-display);
+  /* El titular: el de los títulos que abren un tramo (--pq-t-titular-seccion), como la historia y el cierre. */
+  .pq-formulario > .pq-fijo { grid-column: 1 / 3; grid-row: 1; max-width: 12em; font: 600 var(--pq-t-titular-seccion)/1.02 var(--f-display);
     letter-spacing: var(--pq-tracking-titular); text-wrap: balance; }
   .pq-formulario__linea { grid-column: 1 / 3; grid-row: 2; }
   .pq-formulario > :is(.pq-fo, .pq-fo__gracias) { grid-column: 3 / 5; grid-row: 1 / 4; }
@@ -31,21 +38,22 @@
     position: sticky; top: calc(var(--pq-tope) + var(--fo-titulo-h) + 24 * var(--u)); }
 }
 
-/* La grilla de campos: dos columnas, aire chico entre cajas. Los subtítulos y los campos enteros van de punta a punta. */
+/* La grilla de campos: dos columnas, el mismo aire entre cajas a lo ancho y a lo alto (la ayuda y el error suman su
+   propio margen solo cuando están). Los subtítulos y los campos enteros van de punta a punta. */
 .pq-fo__campos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--fo-aire); align-items: start; }
-.pq-fo__campo { display: grid; row-gap: calc(6 * var(--u)); min-width: 0; }
+.pq-fo__campo { display: grid; min-width: 0; }
 .pq-fo__campo--toda, .pq-fo__subtitulo { grid-column: 1 / -1; }
 
 /* Subtítulo de grupo: chico, en mayúscula, en el color del eje. Separa los grupos con aire arriba (el primero no). */
-.pq-fo__subtitulo { margin-top: calc(40 * var(--u)); padding-bottom: calc(4 * var(--u));
+.pq-fo__subtitulo { margin-top: calc(28 * var(--u)); padding-bottom: calc(2 * var(--u));
   font: 500 max(11px, calc(11 * var(--u)))/1.2 var(--f-body); letter-spacing: .08em; text-transform: uppercase; color: var(--pe-1); }
 .pq-fo__subtitulo:first-child { margin-top: 0; }
 
 /* La caja: tinte del eje, sin borde, la etiqueta arriba y el control abajo. Toda la caja es la etiqueta: tocar en
    cualquier parte lleva al campo. Las cajas de una fila quedan del mismo alto. */
-.pq-fo__caja { display: flex; flex-direction: column; justify-content: space-between; gap: calc(8 * var(--u)); box-sizing: border-box; height: 100%;
-  min-height: calc(72 * var(--u)); padding: calc(14 * var(--u)) calc(16 * var(--u)) calc(12 * var(--u)); border-radius: 4px;
+.pq-fo__caja { display: flex; flex-direction: column; justify-content: space-between; gap: calc(6 * var(--u)); box-sizing: border-box; height: 100%;
+  min-height: calc(60 * var(--u)); padding: calc(11 * var(--u)) calc(14 * var(--u)) calc(10 * var(--u)); border-radius: 4px;
   background: var(--fo-caja); cursor: text; transition: background-color var(--pq-dur-pega) var(--pq-curva-pega); }
 .pq-fo__campo:not(.pq-fo__campo--toda) { align-self: stretch; grid-template-rows: 1fr auto; }
 @media (hover: hover) { .pq-fo__caja:not(.pq-fo__acepto):hover { background: var(--fo-caja-hover); } }
@@ -78,6 +86,9 @@
   color: var(--ink-2); font: 400 15px/1.2 var(--f-body); white-space: nowrap; transition: color 240ms ease; }
 .pq-fo__opcion input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .pq-fo__opcion:has(input:checked) { color: var(--pe-1); font-weight: 500; }
+/* Cada opción reserva el ancho de su texto en 500 (una copia invisible debajo): al elegir, nada cambia de tamaño. */
+.pq-fo__opcion > span { display: inline-grid; }
+.pq-fo__opcion > span::after { content: attr(data-t); grid-area: 1 / 1; height: 0; overflow: hidden; visibility: hidden; font-weight: 500; }
 .pq-fo__opcion:has(input:focus-visible) { outline: 2px solid var(--pe-1); outline-offset: -2px; }
 
 /* Aceptar: sin caja, el Interruptor (UI/Toggle) con su texto. 56 x 32, perilla de 26 con 3 de aire; prendido en verde. */
@@ -92,14 +103,14 @@
 .pq-fo__acepto input:focus-visible + .pq-fo__toggle { outline: 2px solid var(--pe-1); outline-offset: 2px; }
 
 /* Ayuda y error, debajo de la caja. El error toma el naranja de alerta y marca la caja. */
-.pq-fo__ayuda, .pq-fo__error { margin: 0; font: 400 14px/1.3 var(--f-body); color: var(--ink-3); }
+.pq-fo__ayuda, .pq-fo__error { margin: calc(6 * var(--u)) 0 0; font: 400 14px/1.3 var(--f-body); color: var(--ink-3); }
 .pq-fo__error { font-weight: 500; color: color-mix(in srgb, var(--naranja) 70%, var(--ink)); }
 .pq-fo__error:empty { display: none; }
 .pq-fo__campo--error .pq-fo__caja:not(.pq-fo__acepto) { outline: 1px solid var(--naranja); outline-offset: -1px; }
 .pq-fo__campo--error .pq-fo__toggle { outline: 1px solid var(--naranja); outline-offset: 2px; }
 
 /* El botón: UI/Botón L (48, padding 22, radio 32% del alto) en el color del eje, debajo de los campos. */
-.pq-fo__pie { display: flex; padding-top: calc(32 * var(--u)); }
+.pq-fo__pie { display: flex; padding-top: calc(24 * var(--u)); }
 .pq-fo__enviar { height: 48px; padding: 0 22px; border-radius: 15.36px; gap: 10px; background: var(--pe-1); border-color: var(--pe-1); font-size: 16px; }
 .pq-fo__enviar:active { background: color-mix(in srgb, var(--pe-1) 86%, var(--ink)); }
 .pq-fo__enviar svg { transition: translate var(--pq-dur-pega) var(--pq-curva-pega); }
@@ -119,9 +130,13 @@
 @media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
   .pq-fo__campos, .pq-fo__pie { --sube: calc(80 * var(--u)); --desde: 0svh; --largo: 34svh; --paso-fila: 2svh; }
   :is(.pq-fo__campo, .pq-fo__subtitulo), .pq-fo__pie { view-timeline: --pq-fo-campo block; }
-  /* El botón sube como una fila más, la última. */
+  /* El botón sube junto con la última fila de campos, atado a ella: ya está en su lugar cuando se llenan los últimos
+     campos (si tuviera su propio recorrido, llegaba tarde y quedaba abajo, fuera de la vista o partido). */
+  .pq-fo { timeline-scope: --pq-fo-ultima; }
+  .pq-fo__campos > :last-child { view-timeline: --pq-fo-campo block, --pq-fo-ultima block; }
   :is(.pq-fo__caja, .pq-fo__subtitulo > span, .pq-fo__enviar) { animation: pq-fo-sube var(--pq-curva-columna) both; animation-timeline: --pq-fo-campo;
     animation-range: cover calc(var(--desde) + var(--n) * var(--paso-fila)) cover calc(var(--desde) + var(--n) * var(--paso-fila) + var(--largo)); }
+  .pq-fo .pq-fo__enviar { animation-timeline: --pq-fo-ultima; }
   .pq-fo__subtitulo > span { display: block; }
   /* Desde el primer intento de envío aparecen los errores y cambia el alto: las filas quedan en su lugar, ya no se
      atan al scroll (si no, al correrse se deshace su entrada). */
@@ -137,8 +152,8 @@
 @media (max-width: 760px) {
   .pq-formulario { row-gap: 20px; }
   .pq-fo__campos { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-  .pq-fo__subtitulo { margin-top: 28px; }
-  .pq-fo__pie { padding-top: 24px; }
+  .pq-fo__subtitulo { margin-top: 20px; }
+  .pq-fo__pie { padding-top: 20px; }
   .pq-fo__enviar { flex: 1; justify-content: center; }
   :is(.pq-fo__campos, .pq-fo__pie) { --sube: 40px; }
 }

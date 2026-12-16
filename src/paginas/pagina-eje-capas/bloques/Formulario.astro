@@ -90,7 +90,7 @@ const ancho = (c) => (c.toda || c.tipo === "area" || c.tipo === "acepto" ? " pq-
                 {c.opciones.map((o, k) => (
                   <label class="pq-fo__opcion">
                     <input type="radio" name={c.id} value={o} checked={k === 0} />
-                    <span>{o}</span>
+                    <span data-t={o}>{o}</span>
                   </label>
                 ))}
               </div>
@@ -122,7 +122,7 @@ const ancho = (c) => (c.toda || c.tipo === "area" || c.tipo === "acepto" ? " pq-
         </li>
       ))}
     </ul>
-    <div class="pq-fo__pie" style={"--n: " + lista.length}>
+    <div class="pq-fo__pie" style={"--n: " + (lista.length - 1)}>
       <button class="pf-boton pf-boton--principal pq-fo__enviar" type="submit"><Revela as="span" texto={boton} /><Fragment set:html={FLECHA} /></button>
     </div>
   </form>
