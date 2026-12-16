@@ -4,6 +4,7 @@
 // Suben con el scroll, de izquierda a derecha.
 //   b.items   [{ t: nombre, p: línea, i?: ícono de src/lib/iconos-portadas, f?: foto, r?: ruta desde /profertil/, e?: URL externa }].
 //   Variante "fotos" (lista-fotos.css): una foto chica abre cada pieza en lugar del filete (las campañas de AgroHub).
+//   Variante "chica" (lista-fotos.css): la lista de siempre con la línea en tamaño dato. Fotos también la lleva así.
 import fs from "node:fs";
 import path from "node:path";
 import Seccion from "../piezas/Seccion.astro";
@@ -14,7 +15,7 @@ const { b } = Astro.props;
 const icono = (n) => fs.readFileSync(path.resolve("src/lib/iconos-portadas", n + ".svg"), "utf8").trim();
 const FLECHA = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>';
 ---
-<Seccion clase={"pq-lista" + (b.variante === "fotos" ? " pq-lista--fotos" : "")} titulo={b.titulo} id={b.id}>
+<Seccion clase={"pq-lista" + (b.variante ? " pq-lista--" + b.variante : "")} titulo={b.titulo} id={b.id}>
   <ul class="pq-lista__items">
     {b.items.map((x, i) => {
       const href = x.e || (x.r ? sitio(x.r) : undefined);

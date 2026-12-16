@@ -8,6 +8,8 @@
 .pq-item__foto { aspect-ratio: 2 / 1; margin-bottom: calc(20 * var(--u)); border-radius: var(--pq-radio-foto); }
 .pq-item__foto img { transition: scale var(--pq-dur-pega) var(--pq-curva-pega); }
 @media (hover: hover) { a.pq-item__grupo:hover .pq-item__foto img { scale: 1.04; } }
+/* La línea en tamaño dato, en la lista con fotos y en la variante "chica" (la lista de siempre, con la línea chica). */
+.pq-lista:is(.pq-lista--fotos, .pq-lista--chica) .pq-item__p { font-size: var(--pq-t-dato); line-height: 1.4; }
 
 /* Celular: la foto chica al lado del nombre, en el lugar del ícono, y el filete vuelve abajo de cada pieza. Doble clase:
    este CSS va antes que el de la lista y tiene que ganarle a sus reglas sin ícono. */

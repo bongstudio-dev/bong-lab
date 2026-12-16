@@ -4,6 +4,7 @@
 //   fichas/temas     lo que se atiende igual en todo el país, a la vista (las filas de Contactos); mismo componente y CSS.
 //   lista/campanas   una tarjeta con foto por campaña.
 //   lista/fotos      la lista de a tres con una foto chica en cada pieza (usa Lista.astro y suma lista-fotos.css).
+//   lista/chica      la lista de siempre con la línea en tamaño dato (su regla está en lista-fotos.css).
 import FilasEnlaces from "../bloques/FilasEnlaces.astro";
 import filasEnlaces from "../bloques/filas-enlaces.css?raw";
 import Zonas from "../bloques/Zonas.astro";

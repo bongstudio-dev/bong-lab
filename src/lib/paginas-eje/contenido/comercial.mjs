@@ -101,10 +101,9 @@ export const PAGINAS_COMERCIAL = [
         { t: "N en arroz", p: "N que llega. Rendimiento que se logra.", f: M + "agrohub-arroz.webp", e: PW + "cereales/arroz-cereales/landing-page-arroz/" },
         { t: "N en caña", p: "Todo el nitrógeno a tu cultivo de caña de azúcar.", f: M + "agrohub-cana.webp", e: HD + "landing-page-cana/" },
         { t: "N en limón", p: "Todo el nitrógeno a tus cultivos citrícolas.", f: M + "agrohub-limon.webp", e: HD + "landing-page-limon/" }] },
-      // Las landings de campañas anteriores, de la más nueva a la más vieja (relevamiento del sitio, agosto de 2026). La
-      // de 2024 hoy redirige a la de maíz: va sin enlace.
-      { tipo: "lista", id: "anteriores", titulo: "Campañas anteriores", items: [
-        { t: "Eficiencia de eNeTOTAL PLUS 2024", p: "Rinde, eficiencia y sostenibilidad." },
+      // Las landings de campañas anteriores que siguen en línea, de la más nueva a la más vieja (relevamiento del sitio,
+      // agosto de 2026). La de 2024 no va: su dirección hoy redirige a la de maíz. Descripciones en tamaño dato (chica).
+      { tipo: "lista", id: "anteriores", titulo: "Campañas anteriores", variante: "chica", items: [
         { t: "Eficiencia de eNeTOTAL PLUS 2023", p: "Mayor eficiencia de N y cuidado del medioambiente.", e: HD + "eficiencia-de-enetotal-plus-2023/" },
         { t: "Eficiencia de eNeTOTAL PLUS 2022", p: "La dosis justa, de manera segura.", e: HD + "eficiencia-de-enetotal-plus-2022/" },
         { t: "Análisis de suelo 2022", p: "Antes de la siembra de trigo o cebada.", e: HD + "por-que-es-importante-el-analisis-del-suelo/" },
