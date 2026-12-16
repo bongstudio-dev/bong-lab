@@ -93,7 +93,8 @@
 .pq-zonas .pq-zonas__lineas { display: none; pointer-events: none; }
 .pq-zonas[data-color] .pq-zonas__lineas { display: inline; }
 .pq-zonas[data-color] .pq-mapa__prov { stroke: none; }
-.pq-zonas[data-color] .pq-mapa__prov:not([data-zona], .pq-zonas__recortada) { fill: color-mix(in srgb, var(--ink) 6%, var(--bg)); }
+.pq-zonas .pq-zonas__fondo { display: none; }
+.pq-zonas[data-color] .pq-zonas__fondo { display: inline; fill: color-mix(in srgb, var(--ink) 6%, var(--bg)); pointer-events: none; }
 .pq-zonas[data-color] .pq-zonas__divisiones { fill: none; stroke: var(--linea); stroke-width: 1.6; stroke-linejoin: round; }
 .pq-zonas[data-color] .pq-zonas__limite { fill: none; stroke: var(--linea); stroke-width: 4.5; stroke-linejoin: round; }
 .pq-zonas[data-color] .pq-zonas__banda { fill: var(--banda); stroke: var(--banda); stroke-width: 2; opacity: 0; }

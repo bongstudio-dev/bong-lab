@@ -39,7 +39,7 @@ const formas = Object.entries(ZONAS).map(([n, zona]) => ({
             </g>
           ))}
           <filter id={b.id + "-banda"} filterUnits="userSpaceOnUse" x="0" y="0" width={ANCHO} height={ALTO}>
-            <feMorphology in="SourceAlpha" operator="erode" radius="12" result="adentro" />
+            <feMorphology in="SourceAlpha" operator="erode" radius="5" result="adentro" />
             <feComposite in="SourceGraphic" in2="adentro" operator="out" />
           </filter>
           {RECORTES.map(({ provincias }, i) => (
@@ -48,6 +48,9 @@ const formas = Object.entries(ZONAS).map(([n, zona]) => ({
             </clipPath>
           ))}
         </defs>
+        <g class="pq-zonas__fondo" aria-hidden="true">
+          {PROVINCIAS.map(p => <use href={"#" + b.id + "-linea-" + p.id} />)}
+        </g>
         {RECORTES.map(({ areas }, i) => (
           <g clip-path={`url(#${b.id}-recorte-${i})`}>
             {Object.entries(areas).map(([n, borde]) => (
