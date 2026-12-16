@@ -86,7 +86,7 @@
   .pq-zona__persona { gap: 4px; }
 }
 
-/* ── Prueba de color (?color=a|b|c|d). Sin parámetro rige lo de arriba. ── */
+/* ── Prueba de color (?color=a|b|c|d|e). Sin parámetro rige lo de arriba. ── */
 
 /* Líneas como en los mapas de territorios: una sola línea calada en el color del papel, más ancha en el
    límite de zona. El país se lee por el relleno. Al señalar, una banda por dentro de la zona. */
@@ -127,10 +127,22 @@
 .pq-zonas[data-color] [data-zona="7"] { --paso: 24%; }
 .pq-zonas[data-color] [data-zona="8"] { --paso: 56%; }
 .pq-zonas[data-color="b"] { --tono: var(--azul); --hondo: var(--ink); }
-.pq-zonas[data-color="c"] { --tono: var(--verde); --hondo: var(--color-verde-oscuro); }
-.pq-zonas:is([data-color="b"], [data-color="c"]) [data-zona] { --zona: color-mix(in oklch, var(--tono) var(--paso), var(--tiza)); }
-.pq-zonas:is([data-color="b"], [data-color="c"]) .pq-mapa__prov[data-zona].pq-mapa--encima { fill: color-mix(in srgb, var(--zona) 50%, var(--hondo)); }
-.pq-zonas:is([data-color="b"], [data-color="c"]) .pq-mapa__prov[data-zona].pq-mapa--activo { fill: var(--ink); }
-.pq-zonas:is([data-color="b"], [data-color="c"]) .pq-mapa__punto.pq-mapa--activo .pq-mapa__centro { fill: var(--tiza); stroke: var(--ink); }
+.pq-zonas:is([data-color="c"], [data-color="e"]) { --tono: var(--verde); --hondo: var(--color-verde-oscuro); }
+.pq-zonas:is([data-color="b"], [data-color="c"], [data-color="e"]) [data-zona] { --zona: color-mix(in oklch, var(--tono) var(--paso), var(--tiza)); }
+.pq-zonas:is([data-color="b"], [data-color="c"], [data-color="e"]) .pq-mapa__prov[data-zona].pq-mapa--encima { fill: color-mix(in srgb, var(--zona) 50%, var(--hondo)); }
+.pq-zonas:is([data-color="b"], [data-color="c"], [data-color="e"]) .pq-mapa__prov[data-zona].pq-mapa--activo { fill: var(--ink); }
+.pq-zonas:is([data-color="b"], [data-color="c"], [data-color="e"]) .pq-mapa__punto.pq-mapa--activo .pq-mapa__centro { fill: var(--tiza); stroke: var(--ink); }
 
 /* D · Los ocho colores plenos con las líneas caladas. El hover pasa al otro color del par, como en la versión actual. */
+
+/* E · Escala de verdes en reposo; al señalar, la zona toma su color pleno de la paleta. */
+.pq-zonas[data-color="e"] [data-zona="1"] { --pleno: var(--fam-azul); }
+.pq-zonas[data-color="e"] [data-zona="2"] { --pleno: var(--color-verde-oscuro); }
+.pq-zonas[data-color="e"] [data-zona="3"] { --pleno: var(--fam-azul-comp); }
+.pq-zonas[data-color="e"] [data-zona="4"] { --pleno: var(--fam-verde-comp); }
+.pq-zonas[data-color="e"] [data-zona="5"] { --pleno: var(--fam-amarillo); }
+.pq-zonas[data-color="e"] [data-zona="6"] { --pleno: var(--fam-verde); }
+.pq-zonas[data-color="e"] [data-zona="7"] { --pleno: var(--fam-naranja); }
+.pq-zonas[data-color="e"] [data-zona="8"] { --pleno: var(--fam-naranja-comp); }
+.pq-zonas[data-color="e"] .pq-mapa__prov[data-zona].pq-mapa--encima { fill: var(--pleno); }
+.pq-zonas[data-color="e"] .pq-mapa__prov[data-zona].pq-mapa--activo { fill: var(--ink); }

@@ -138,9 +138,9 @@ const formas = Object.entries(ZONAS).map(([n, zona]) => ({
 
 <script>
   document.querySelectorAll<HTMLElement>(".pq-mapa.pq-zonas").forEach((sec) => {
-    // Prueba de color: ?color=a, b, c o d elige un tratamiento. Sin parámetro, el actual.
+    // Prueba de color: ?color=a a e elige un tratamiento. Sin parámetro, el actual.
     const color = new URLSearchParams(location.search).get("color");
-    if (color && /^[abcd]$/.test(color)) sec.dataset.color = color;
+    if (color && /^[a-e]$/.test(color)) sec.dataset.color = color;
     const mapa = sec.querySelector<HTMLElement>(".pq-mapa__mapa")!;
     const partes = [...mapa.querySelectorAll<HTMLElement | SVGElement>("[data-zona]")];
     const lista = sec.querySelector<HTMLElement>(".pq-mapa__lista")!;
