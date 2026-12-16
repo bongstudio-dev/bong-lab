@@ -686,6 +686,10 @@ button.pf-barra__menu-mobile { border: 0; font: inherit; cursor: pointer; }
   /* La cruz, sobre la página: el botón de vidrio de la barra, como la de escritorio. Con la caja, pasa al del cajón. */
   .pf-nl-solo .pf-nl-bq__xc { background: var(--foto-boton); border-color: var(--foto-borde); color: var(--tiza);
     backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+  /* Al abrir desde la lupa, la cruz entra cuando la caja ya se estiró un poco: el campo sale solo de la lupa. */
+  .pf-nl-campo-entra .pf-nl .pf-nl-bq__x { max-width: 0; padding-left: 0; opacity: 0; }
+  .pf-nl-campo-entra .pf-nl .pf-nl-bq__xc { scale: .6; }
+  .pf-nl-desde-lupa .pf-nl-buscando .pf-nl-bq__x { transition: max-width var(--pf-nl-t) var(--pf-nl-c) 60ms, padding var(--pf-nl-t) var(--pf-nl-c) 60ms, opacity 220ms ease 160ms; }
   .pf-nl-desde-lupa .pf-nl-buscando .pf-nl-bq__xc { transition: scale 420ms cubic-bezier(.3, 1.5, .6, 1) 80ms, background-color 260ms ease, border-color 260ms ease, color 260ms ease; }
 }
 .pf-nl-hacia-busca .pf-nl { transition: left var(--pf-nl-t-cierra) var(--pf-nl-c-cierra), top var(--pf-nl-t-cierra) var(--pf-nl-c-cierra); }

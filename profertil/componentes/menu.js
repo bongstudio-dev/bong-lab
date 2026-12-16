@@ -347,6 +347,9 @@
       raiz.classList.remove("pf-nl-cerrando", "pf-nl-hacia-busca", "pf-nl-solo", "pf-nl-cierra-res");
       // Desde la lupa la caja se arma distinta (pieza menu): va antes de medirla.
       raiz.classList.toggle("pf-nl-desde-lupa", !!desde);
+      // Desde la lupa, la cruz espera afuera hasta que la caja tiene lugar (se suelta en el primer cuadro, abajo): si no,
+      // al arrancar el campo y la cruz no entran en el ancho de la lupa y asoman apretados.
+      raiz.classList.toggle("pf-nl-campo-entra", !!desde);
       // Desde la lupa, Menú sube y se va en vez de apagarse (pieza menu): la marca va junto con la apertura.
       raiz.classList.toggle("pf-nl-menu-sube", !!desde);
       raiz.classList.add("pf-nl-abierto", "pf-nl-bloqueo");
@@ -389,7 +392,7 @@
       // Ahora sí, con la caja en la cápsula, se suelta la transición hacia el tamaño de la lista.
       ajustar();
       v.style.borderRadius = px(radio());
-      requestAnimationFrame(function () { inn.classList.add("pf-nl-ve"); });
+      requestAnimationFrame(function () { inn.classList.add("pf-nl-ve"); raiz.classList.remove("pf-nl-campo-entra"); });
     }
 
     var cierre;
@@ -1046,13 +1049,21 @@
     (document.fonts ? document.fonts.ready : Promise.resolve()).then(medirCapsula);
     requestAnimationFrame(function () { nl.classList.remove("pf-nl-quieto"); });
 
-    var tr;
+    // En el celular la ventana cambia de alto sola (el teclado, la barra de Safari que se esconde), a veces en plena
+    // apertura. Con la caja abierta eso no la toca (el teclado lo atiende visualViewport, más arriba): congelarla o
+    // volver a medirla corta su transición y la deja corrida mientras su lugar sigue viajando. Solo un cambio de ancho
+    // (girar el teléfono, achicar la ventana) la vuelve a medir.
+    var tr, anchoVentana = innerWidth;
     addEventListener("resize", function () {
       clearTimeout(tr);
       tr = setTimeout(function () {
+        var otroAncho = innerWidth !== anchoVentana;
+        anchoVentana = innerWidth;
+        if (abierto && !otroAncho) return;
         medirCapsula();
         if (abierto && !escritorio.matches) alCampo();
-        if (abierto) { nl.classList.add("pf-nl-quieto"); ajustar(); requestAnimationFrame(function () { nl.classList.remove("pf-nl-quieto"); }); }
+        if (!abierto) return;
+        nl.classList.add("pf-nl-quieto"); ajustar(); requestAnimationFrame(function () { nl.classList.remove("pf-nl-quieto"); });
       }, 120);
     });
   }
