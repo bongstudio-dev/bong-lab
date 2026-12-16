@@ -1,0 +1,155 @@
+---
+// Bloque "hitos": una lista de hitos con foto flotante. Titular fijo y, en las columnas de contenido, un hito por fila
+// sobre un filete: el año (o el número, si el hito no tiene fecha) en la columna 2 y el nombre y su texto en la 3 y la 4.
+// La foto de cada hito no va en la fila: aparece en una ventana.
+//   b.linea   opcional: una línea en las columnas 3 y 4, antes de la lista.
+//   b.items   [{ n?: el año (sin n, va el número), t: el hito, p?: qué pasó, f?: foto (ruta desde /profertil/),
+//              tono?: color promedio de la foto }]. Un hito sin foto esconde la ventana mientras está activo.
+//
+// Con mouse: al pasar sobre la lista aparece una ventanita con la foto del hito que sigue al cursor (con retardo, como
+// la pastilla del carrusel, y una inclinación leve según hacia dónde va). Al pasar al hito siguiente la ventana se
+// queda: solo cambia la foto, que entra de abajo hacia arriba sobre la anterior. Las demás filas se apagan.
+// Con el dedo (sin hover): el hito que cruza la mitad de la pantalla es el activo. La ventana va pegada abajo a la
+// derecha de la pantalla (sticky, la mueve el navegador) mientras pasa la lista y cambia la foto igual; al terminar la
+// lista queda en su lugar, debajo del último hito.
+// El JS solo elige el hito activo y mueve la ventana detrás del cursor (no hace nada atado al scroll cuadro a cuadro).
+// Sin JS no hay ventana; con movimiento reducido la ventana va pegada al cursor, sin inclinarse, y la foto cambia sin
+// animar. La ventana es decorativa (aria-hidden): el texto de cada hito ya dice lo que muestra.
+import Seccion from "../piezas/Seccion.astro";
+import Revela from "../piezas/Revela.astro";
+import { sitio } from "../../../lib/productos";
+const { b } = Astro.props;
+const dos = (n) => String(n).padStart(2, "0");
+---
+<Seccion clase="pq-hf" titulo={b.titulo} id={b.id}>
+  {b.linea && <Revela class="pq-hf__linea" texto={b.linea} />}
+  <ol class="pq-hf__lista">
+    {b.items.map((x, i) => (
+      <li class="pq-hf__item" data-i={i} data-foto={x.f ? "" : undefined}>
+        <div class="pq-hf__fila">
+          <Revela as="span" class={"pq-hf__n" + (x.n ? "" : " pq-hf__n--orden")} texto={x.n || dos(i + 1)} />
+          <div class="pq-hf__txt">
+            <Revela as="h3" class="pq-hf__t" texto={x.t} />
+            {x.p && <Revela class="pq-hf__p" texto={x.p} />}
+          </div>
+        </div>
+      </li>
+    ))}
+  </ol>
+  <div class="pq-hf__ventana" aria-hidden="true">
+    {b.items.map((x, i) => x.f && (
+      <img class="pq-hf__foto" data-i={i} src={sitio(x.f)} alt="" loading="lazy" decoding="async" draggable="false"
+        style={x.tono ? `background: ${x.tono}` : undefined} />
+    ))}
+  </div>
+</Seccion>
+<script is:inline>
+  (function () {
+    document.querySelectorAll(".pq-hf:not([data-js])").forEach(function (sec) {
+      sec.setAttribute("data-js", "");
+      var lista = sec.querySelector(".pq-hf__lista");
+      var items = [].slice.call(lista.querySelectorAll(".pq-hf__item"));
+      var ventana = sec.querySelector(".pq-hf__ventana");
+      var fotos = {};
+      [].forEach.call(ventana.querySelectorAll(".pq-hf__foto"), function (im) { fotos[im.dataset.i] = im; });
+      var reducido = matchMedia("(prefers-reduced-motion: reduce)");
+      var mouse = matchMedia("(hover: hover) and (pointer: fine)");
+      var activa = -1, arriba = 0, vista = false;
+
+      // El hito activo: marca su fila y trae su foto adelante. La foto nueva entra de abajo hacia arriba sobre la
+      // anterior, que queda debajo; si el hito no tiene foto, la ventana se esconde hasta el próximo que tenga.
+      function activar(i) {
+        if (i === activa) return;
+        if (activa > -1) items[activa].removeAttribute("data-activa");
+        activa = i;
+        if (i < 0) { lista.classList.remove("pq-hf__lista--sobre"); mostrar(false); return; }
+        items[i].setAttribute("data-activa", "");
+        lista.classList.add("pq-hf__lista--sobre");
+        var im = fotos[i];
+        if (!im) { ventana.classList.add("pq-hf__ventana--vacia"); return; }
+        var estaba = vista && !ventana.classList.contains("pq-hf__ventana--vacia");
+        ventana.classList.remove("pq-hf__ventana--vacia");
+        im.style.zIndex = ++arriba;
+        if (estaba && !reducido.matches && im.animate) {
+          im.animate([{ clipPath: "inset(100% 0 0 0)", transform: "scale(1.12)" }, { clipPath: "inset(0 0 0 0)", transform: "scale(1)" }],
+            { duration: 560, easing: "cubic-bezier(.2, .6, .3, 1)" });
+        }
+        mostrar(true);
+      }
+      function mostrar(si) { vista = si; ventana.classList.toggle("pq-hf__ventana--ve", si); }
+
+      // --- Con mouse: la ventana vive en <body> (position: fixed no puede quedar dentro de algo que se transforma)
+      // y persigue al cursor con retardo: 16% del camino por cuadro, igual a cualquier tasa de cuadros.
+      var cx = 0, cy = 0, px = 0, py = 0, giro = 0, corre = false, ultimo = 0, quieto = true;
+      function medidas() { return { w: ventana.offsetWidth, h: ventana.offsetHeight }; }
+      function cuadro(ahora) {
+        var f = Math.min(4, (ahora - ultimo) / 16.667); ultimo = ahora;
+        var k = reducido.matches ? 1 : 1 - Math.pow(1 - 0.16, f);
+        var m = medidas(), aire = 16, tope = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--pf-barra-h")) || 76) + aire;
+        // Arriba a la derecha del cursor; si no entra, se da vuelta contra el borde de la pantalla.
+        var x = cx + 28, y = cy - m.h - 28;
+        if (x + m.w > innerWidth - aire) x = cx - m.w - 28;
+        if (y < tope) y = Math.min(cy + 28, innerHeight - m.h - aire);
+        if (quieto) { px = x; py = y; quieto = false; }
+        var dx = x - px;
+        px += dx * k; py += (y - py) * k;
+        giro += ((reducido.matches ? 0 : Math.max(-6, Math.min(6, dx * 0.05))) - giro) * k;
+        ventana.style.transform = "translate3d(" + px.toFixed(1) + "px," + py.toFixed(1) + "px,0) rotate(" + giro.toFixed(2) + "deg)";
+        if (vista || Math.abs(dx) > 0.3 || Math.abs(giro) > 0.05) requestAnimationFrame(cuadro); else corre = false;
+      }
+      function arrancar() { if (!corre) { corre = true; ultimo = performance.now(); requestAnimationFrame(cuadro); } }
+      function bajoElCursor() {
+        var el = document.elementFromPoint(cx, cy), it = el && el.closest(".pq-hf__item");
+        return it && lista.contains(it) ? items.indexOf(it) : -1;
+      }
+      function mover(e) {
+        if (!mouse.matches || e.pointerType !== "mouse") return;
+        cx = e.clientX; cy = e.clientY;
+        if (!vista) quieto = true;   // entra ya junto al cursor, sin cruzar la pantalla
+        activar(bajoElCursor());
+        arrancar();
+      }
+      lista.addEventListener("pointermove", mover);
+      lista.addEventListener("pointerenter", mover);
+      lista.addEventListener("pointerleave", function () { if (mouse.matches) activar(-1); });
+      // Con la rueda el cursor queda quieto y la lista pasa por debajo: se vuelve a ver qué hito quedó bajo el cursor.
+      var pendiente = false;
+      addEventListener("scroll", function () {
+        if (!mouse.matches || activa < 0 || pendiente) return;
+        pendiente = true;
+        requestAnimationFrame(function () { pendiente = false; activar(bajoElCursor()); });
+      }, { passive: true });
+
+      // --- Con el dedo: el hito que cruza la mitad de la pantalla es el activo. Si la lista ya pasó entera, la ventana
+      // se queda con la última foto (está en su lugar, debajo de la lista); si todavía no llegó, se esconde.
+      var centro = null, cuerpo = null;
+      function tactil() {
+        centro = new IntersectionObserver(function (es) {
+          es.forEach(function (e) { if (e.isIntersecting) activar(items.indexOf(e.target)); });
+        }, { rootMargin: "-50% 0px -50% 0px" });
+        items.forEach(function (it) { centro.observe(it); });
+        cuerpo = new IntersectionObserver(function (es) {
+          var e = es[0];
+          if (!e.isIntersecting && e.boundingClientRect.top > 0) activar(-1);
+        }, { rootMargin: "-50% 0px -50% 0px" });
+        cuerpo.observe(lista);
+      }
+
+      function modo() {
+        activar(-1);
+        if (centro) { centro.disconnect(); cuerpo.disconnect(); centro = cuerpo = null; }
+        if (mouse.matches) {
+          ventana.classList.add("pq-hf__ventana--flota");
+          document.body.appendChild(ventana);
+        } else {
+          ventana.classList.remove("pq-hf__ventana--flota");
+          ventana.style.transform = "";
+          sec.appendChild(ventana);
+          tactil();
+        }
+      }
+      modo();
+      if (mouse.addEventListener) mouse.addEventListener("change", modo);
+    });
+  })();
+</script>

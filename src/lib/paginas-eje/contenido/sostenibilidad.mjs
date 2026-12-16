@@ -62,12 +62,12 @@ export const PAGINAS_SOSTENIBILIDAD = [
         { n: "60 mil", t: "personas visitaron la planta desde 2001" },
         { n: "+20", t: "organizaciones pasaron por la Mesa de Proyectos" },
         { n: "+250", t: "docentes hicieron los talleres de huerta" }] },
-      // Variante enlaces: las cards de Visitas a Planta y Club de Huertas llevan a su página (r, ruta desde /profertil/).
+      // Variante enlaces: las cards de Visitas a Planta, Club de Huertas y Mesa de Proyectos llevan a su página (r, ruta desde /profertil/).
       { tipo: "filas", id: "programas", titulo: "Los cuatro programas", variante: "enlaces", items: [
         { t: "Visitas a Planta", p: "Desde 2001 mostramos las instalaciones de la planta a instituciones educativas, vecinos y organizaciones sociales, priorizando el diálogo y la transparencia. Recibimos a más de 2.000 visitantes por año.", f: PL + "13.webp", r: "sostenibilidad/visitas-a-planta/" },
         { t: "Club de Huertas", p: "Con los talleres, docentes llevan a las aulas la experiencia de realizar una huerta y motivan a sus estudiantes a hacer la suya en casa. Así, la experiencia de crear alimentos se multiplica por toda la ciudad.", f: M + "huerta-cosecha.webp", r: "sostenibilidad/club-de-huertas/" },
         { t: "Creciendo en Comunidad", p: "Es un programa de formación de líderes sociales que fortalece organizaciones de Ingeniero White y Bahía Blanca. Genera un espacio de aprendizaje, desarrollo y diálogo en pos del bienestar de la comunidad.", f: M + "comunidad-creciendo.webp" },
-        { t: "Mesa de Proyectos", p: "Nació en 2015. Es un espacio democrático donde organizaciones de Ingeniero White desarrollan proyectos que mejoran la calidad de vida y embellecen el lugar. Cada institución tiene un voto, igual que Profertil.", f: M + "comunidad-mesa.webp" }] },
+        { t: "Mesa de Proyectos", p: "Nació en 2015. Es un espacio democrático donde organizaciones de Ingeniero White desarrollan proyectos que mejoran la calidad de vida y embellecen el lugar. Cada institución tiene un voto, igual que Profertil.", f: M + "comunidad-mesa.webp", r: "sostenibilidad/mesa-de-proyectos/" }] },
       { tipo: "simple", id: "lo-que-hicimos", titulo: "Lo que hicimos juntos", items: [
         { t: "El monumento de acceso a Ingeniero White." },
         { t: "La puesta en valor del Anfiteatro Tulio Angelozzi." },
@@ -95,6 +95,47 @@ export const PAGINAS_SOSTENIBILIDAD = [
         linea: "Preinscribite para que te avisemos cuando abramos una nueva edición.",
         campos: ["Nombre y apellido", "DNI", "Nivel (inicial o primaria)", "Escuela", "Ciudad", "Teléfono", "Mail"],
         gracias: "¡Gracias! Te vamos a avisar cuando abramos una nueva edición." },
+    ],
+    cierre: null,
+  },
+  {
+    // Programa comunitario: no lleva los bloques de siempre en primer plano. Galería con el carrusel de la librería y
+    // hitos con foto flotante (bloques galeria e hitos, registro/programas.mjs). Textos y fotos del cuaderno Mesa de
+    // Proyectos 2026; los años que el cuaderno no dice salen de las notas de Novedades (anfiteatro 2017, monumento
+    // 2024, 10 años 2025). Fotos del banco de los cuadernos (sin las generadas o agrandadas).
+    id: "mesa-de-proyectos", eje: "sostenibilidad", nombre: "Mesa de Proyectos", forma: "plantas", foto: M + "mesa-hero.webp",
+    titulo: "Mesa de Proyectos",
+    bajada: "Desde 2015, organizaciones de Ingeniero White y Profertil deciden juntas qué proyectos hacer para mejorar la localidad. Cada una tiene un voto, igual que la empresa.",
+    bloques: [
+      { tipo: "secuencia", id: "como-funciona", titulo: "Cómo funciona", variante: "pasos", items: [
+        { t: "Proponer", p: "En los encuentros del año, cada organización trae sus ideas para la comunidad de Ingeniero White." },
+        { t: "Conversar", p: "Las propuestas se evalúan entre todas, con diálogo abierto y respeto mutuo." },
+        { t: "Votar", p: "Cada organización tiene un voto con el mismo valor que el de Profertil, que participa como una más." },
+        { t: "Hacerlo realidad", p: "Con el presupuesto anual que aporta Profertil se buscan recursos y proveedores, y el proyecto se concreta en el año. En cada reunión se comparten los avances." }] },
+      { tipo: "galeria", id: "fotos", titulo: "La Mesa en fotos",
+        linea: "Encuentros, votaciones y obras terminadas: diez años de trabajo entre vecinas y vecinos.",
+        items: [
+          { f: M + "mesa-galeria-08.webp", tono: "#a07761", alt: "Cuatro integrantes de la Mesa abrazadas en un encuentro." },
+          { f: M + "mesa-galeria-03.webp", tono: "#9c9e90", alt: "Juegos nuevos y una mesa de colores en una plaza de Ingeniero White." },
+          { f: M + "mesa-galeria-10.webp", tono: "#68483b", alt: "Un salón lleno en el encuentro por los diez años de la Mesa." },
+          { f: M + "mesa-galeria-04.webp", tono: "#7c858e", alt: "Vecinas y vecinos frente al cartel de una plaza puesta en valor." },
+          { f: M + "mesa-galeria-13.webp", tono: "#9d8986", alt: "Integrantes de la Mesa trabajando juntas alrededor de una mesa." },
+          { f: M + "mesa-galeria-11.webp", tono: "#868071", alt: "Subibajas recién pintados en una plaza." },
+          { f: M + "mesa-galeria-09.webp", tono: "#7e6f69", alt: "Dos integrantes de la Mesa leen juntas una propuesta." },
+          { f: M + "mesa-galeria-06.webp", tono: "#76765e", alt: "Un árbol recién plantado con su cartel de cuidado." }] },
+      { tipo: "hitos", id: "hitos", titulo: "Diez años de proyectos", items: [
+        { n: "2015", t: "Nace la Mesa", p: "Organizaciones sociales de Ingeniero White y Profertil arman un espacio de trabajo horizontal, con un presupuesto anual para proyectos de la comunidad.", f: M + "mesa-hito-2015-votacion.webp", tono: "#ad8a70" },
+        { n: "2017", t: "El anfiteatro Tulio Angelozzi", p: "Se rehízo el piso del escenario, se construyeron gradas y se puso en valor todo el predio." },
+        { n: "2024", t: "Muro verde", p: "Las iniciales de la localidad, hechas con plantas, en el predio del anfiteatro.", f: M + "mesa-hito-2024-muro-verde.webp", tono: "#646362" },
+        { n: "2024", t: "Monumento de acceso", p: "La bienvenida a Ingeniero White, hecha junto con el Municipio, la UNS y la UTN. Se inauguró en el aniversario de la localidad.", f: M + "mesa-hito-2024-monumento.webp", tono: "#7b7b7a" },
+        { n: "2025", t: "Plazas después de la inundación", p: "Tras la inundación del 7 de marzo, la Mesa puso en valor las plazas del barrio y plantó árboles nuevos.", f: M + "mesa-hito-2025-plazas.webp", tono: "#706c65" },
+        { n: "2025", t: "Diez años juntos", p: "Más de 20 organizaciones pasaron por la Mesa. Lo celebramos con un encuentro para repasar lo hecho y seguir pensando proyectos.", f: M + "mesa-hito-2025-diez-anios.webp", tono: "#815847" }] },
+      // Sin año: el cuaderno no los fecha. Van numerados.
+      { tipo: "hitos", id: "mas-proyectos", titulo: "Más proyectos de la Mesa", items: [
+        { t: "Carteles para visitantes", p: "Tres carteles con el mapa de la localidad y orientación turística.", f: M + "mesa-hito-carteles.webp", tono: "#899695" },
+        { t: "Plazas para encontrarse", p: "Plazas puestas en valor para promover los encuentros y las actividades al aire libre.", f: M + "mesa-hito-plazas-encuentro.webp", tono: "#7c8894" },
+        { t: "La identidad whitense", p: "Murales en la Escuela Técnica N° 1 y los mástiles de las banderas de las colectividades, acondicionados.", f: M + "mesa-hito-murales.webp", tono: "#4c5d9c" },
+        { t: "Residuos separados", p: "35 cestos dobles para separar residuos y una mano con el invernadero del CFP N° 401." }] },
     ],
     cierre: null,
   },

@@ -1,0 +1,32 @@
+---
+// Bloque "galeria": las fotos de un programa en el Carrusel de fotos de la librería de componentes (c/carrusel.js),
+// a todo el ancho de la hoja. El CSS y el JS del carrusel se toman de la librería al armar (registro/carrusel.mjs, con
+// pieza("carrusel-fotos")): un ajuste en la librería llega acá en el próximo build. Este bloque solo escribe el marcado
+// con las fotos reales y lo ubica en la grilla.
+//   b.linea   opcional: una línea en las columnas 3 y 4, debajo del titular.
+//   b.items   [{ f: foto (ruta desde /profertil/), alt, tono?: color promedio de la foto, el que se ve mientras carga }].
+// Planos: el titular queda fijo, el carrusel sube atado al scroll al entrar y, adentro, cada foto se corre en su marco
+// cuando se arrastra (el paralaje propio del carrusel).
+import Seccion from "../piezas/Seccion.astro";
+import Revela from "../piezas/Revela.astro";
+import { sitio } from "../../../lib/productos";
+import { GALERIA } from "../registro/carrusel.mjs";
+const { b } = Astro.props;
+---
+<Seccion clase="pq-galeria" titulo={b.titulo} id={b.id}>
+  {b.linea && <Revela class="pq-galeria__linea" texto={b.linea} />}
+  <div class="pq-galeria__fotos">
+    <div class="pf-fotos" data-c="carrusel-fotos" style={GALERIA.style} aria-roledescription="carrusel" aria-label={b.titulo}>
+      <p class="pf-oculto">Usá las flechas izquierda y derecha del teclado para recorrer las fotos.</p>
+      <div class="pf-fotos__pista" tabindex="0" role="group" aria-label="Fotos">
+        {b.items.map((x) => (
+          <figure class="pf-foto" style={x.tono ? `--tono: ${x.tono}` : undefined}>
+            <img src={sitio(x.f)} alt={x.alt || ""} draggable="false" decoding="async" />
+          </figure>
+        ))}
+      </div>
+      <div class="pf-fotos__cursor" aria-hidden="true"><span class="pf-fotos__pastilla">{GALERIA.s.pastilla}</span></div>
+    </div>
+  </div>
+</Seccion>
+<script is:inline set:html={GALERIA.js}></script>
