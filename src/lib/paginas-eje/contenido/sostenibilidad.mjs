@@ -17,6 +17,16 @@ export const PAGINAS_SOSTENIBILIDAD = [
         { t: "ISO 14001", p: "Medioambiente.", icono: M + "certificaciones-iso-14001.svg" },
         { t: "ISO 45001", p: "Seguridad y salud ocupacional.", icono: M + "certificaciones-iso-45001.svg" },
         { t: "ISO 50001", p: "Energía.", icono: M + "certificaciones-iso-50001.svg" }] },
+      // Los ODS que prioriza Profertil, en los tres niveles del Reporte de Sostenibilidad 2025 (4.2, página 54).
+      // Íconos oficiales en español de Naciones Unidas (un.org/sustainabledevelopment/es), sin modificar.
+      { tipo: "lista", variante: "ods", id: "ods", titulo: "Objetivos de Desarrollo Sostenible",
+        linea: "Nuestra estrategia está alineada con los Objetivos de Desarrollo Sostenible de la Agenda 2030 de Naciones Unidas. Priorizamos nueve, según nuestros impactos y lo que esperan nuestros grupos de interés.",
+        nota: "Usamos los íconos de los ODS con fines informativos. Su uso no implica que las Naciones Unidas respalden a Profertil ni a sus productos.",
+        guia: { t: "Guía de uso de los ODS de Naciones Unidas (PDF, en inglés)", u: "https://www.un.org/sustainabledevelopment/wp-content/uploads/2019/01/SDG_Guidelines_AUG_2019_Final.pdf" },
+        items: [
+        { t: "Primer nivel", p: "Nuestro propósito: nutrir la tierra de forma sostenible.", ods: [{ n: 2, t: "Hambre cero", src: M + "certificaciones-ods-02.webp" }] },
+        { t: "Segundo nivel", p: "Con impacto ambiental, social y económico en nuestras operaciones.", ods: [{ n: 8, t: "Trabajo decente y crecimiento económico", src: M + "certificaciones-ods-08.webp" }, { n: 12, t: "Producción y consumo responsables", src: M + "certificaciones-ods-12.webp" }, { n: 13, t: "Acción por el clima", src: M + "certificaciones-ods-13.webp" }] },
+        { t: "Tercer nivel", p: "Dan bases sólidas a nuestro desempeño.", ods: [{ n: 5, t: "Igualdad de género", src: M + "certificaciones-ods-05.webp" }, { n: 6, t: "Agua limpia y saneamiento", src: M + "certificaciones-ods-06.webp" }, { n: 7, t: "Energía asequible y no contaminante", src: M + "certificaciones-ods-07.webp" }, { n: 9, t: "Industria, innovación e infraestructura", src: M + "certificaciones-ods-09.webp" }, { n: 17, t: "Alianzas para lograr los objetivos", src: M + "certificaciones-ods-17.webp" }] }] },
       { tipo: "filas", variante: "reconocimientos", id: "reconocimientos", titulo: "Otros reconocimientos", items: [
         { t: "Huella de carbono verificada", p: "En 2026 una auditoría independiente verificó la huella de nuestra urea granulada, 777,8 kg de CO2 equivalente por tonelada. Es un 42% menor al promedio de 59 publicaciones internacionales.", f: UR + "01.webp",
           logo: { src: M + "certificaciones-scs.webp", ancho: 320, alto: 465, fondo: "sello", alt: "SCS Global Services, huella de carbono de producto verificada de la cuna a la puerta" } },
