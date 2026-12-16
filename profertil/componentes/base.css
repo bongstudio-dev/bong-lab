@@ -642,14 +642,34 @@ button.pf-barra__menu-mobile { border: 0; font: inherit; cursor: pointer; }
    estira, con su mismo color, y al llegar se apaga y deja ver el campo. Más corto que el cierre común y sin esperar
    a los textos: va al mismo tiempo que el teclado. */
 .pf-nl-hacia-busca { --pf-nl-t-cierra: 320ms; --pf-nl-baja: 260ms; }
-/* Celular, desde la lupa de la barra: la caja sale de la lupa y se corre al centro mientras crece; al cerrar, vuelve.
-   Un poco más larga que la apertura desde Menú, porque además de crecer viaja; el campo sube apenas después, cuando la
-   caja ya tiene lugar para mostrarlo. */
+/* Celular, desde la lupa de la barra: como el buscador de escritorio. El campo sale de la lupa y se estira hacia la
+   izquierda en la fila de la barra; al cerrar, vuelve a ella. El campo es el mismo del cajón del menú, ya entero (no
+   sube desde su recorte: se estira). Sin nada escrito (.pf-nl-solo) se ve solo el campo con su relleno: la caja no
+   tiene fondo, no hay velo y el interruptor queda plegado. Al escribir aparece la caja alrededor del campo, que no se
+   mueve, y debajo los resultados. */
 .pf-nl-desde-lupa { --pf-nl-t: 580ms; }
-.pf-nl-desde-lupa .pf-nl-ve .pf-nl-p1:not(.pf-nl-sale) > .pf-nl-l:first-child .pf-nl-l__in { animation-delay: 90ms; }
-.pf-nl-alc-ya .pf-nl-alc { transition: none; }
-.pf-nl-desde-lupa .pf-nl { transition: left var(--pf-nl-t) var(--pf-nl-c); }
-.pf-nl-desde-lupa.pf-nl-cerrando .pf-nl { transition: left var(--pf-nl-t-cierra) var(--pf-nl-c-cierra); }
+.pf-nl-desde-lupa .pf-nl-ve .pf-nl-p1:not(.pf-nl-sale) > .pf-nl-l:first-child .pf-nl-l__in { animation: none; }
+.pf-nl-desde-lupa .pf-nl { transition: left var(--pf-nl-t) var(--pf-nl-c), top var(--pf-nl-t) var(--pf-nl-c); }
+.pf-nl-desde-lupa.pf-nl-cerrando .pf-nl { transition: left var(--pf-nl-t-cierra) var(--pf-nl-c-cierra), top var(--pf-nl-t-cierra) var(--pf-nl-c-cierra); }
+.pf-nl-abierto.pf-nl-solo .pf-nl-velo { opacity: 0; }
+@media (max-width: 980px) {
+  /* La caja abraza el campo con 8 px alrededor, como el panel de escritorio, y no lleva la rayita de agarre. */
+  .pf-nl-desde-lupa .pf-nl .pf-nl-cuerpo { padding: 8px !important; }
+  .pf-nl-desde-lupa .pf-nl-v::after { display: none; }
+  .pf-nl-desde-lupa .pf-nl-res:not(:empty) { padding: 16px 10px 10px; }
+  .pf-nl-desde-lupa .pf-nl-alc__fila { padding-left: 10px; }
+  /* Solo el campo: la caja es invisible y el campo, que se estira con ella, lleva el relleno del campo con foco. */
+  .pf-nl-abierto.pf-nl-solo .pf-nl-v { background-color: transparent; border-color: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .pf-nl-solo .pf-nl-in { width: 100%; }
+  .pf-nl-solo .pf-nl-p1 > .pf-nl-l:first-child { margin-bottom: 0; }
+  .pf-nl-solo .pf-nl-bq__campo { background: var(--card); }
+  .pf-nl-solo .pf-nl .pf-nl-alc { grid-template-rows: 0fr; margin-top: 0; }
+  .pf-nl-solo .pf-nl .pf-nl-alc button { transform: translateY(110%); opacity: 0; }
+  /* La cruz, sobre la página: el botón de vidrio de la barra, como la de escritorio. Con la caja, pasa al del cajón. */
+  .pf-nl-solo .pf-nl-bq__xc { background: var(--foto-boton); border-color: var(--foto-borde); color: var(--tiza);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+  .pf-nl-desde-lupa .pf-nl-buscando .pf-nl-bq__xc { transition: scale 420ms cubic-bezier(.3, 1.5, .6, 1) 80ms, background-color 260ms ease, border-color 260ms ease, color 260ms ease; }
+}
 .pf-nl-hacia-busca .pf-nl { transition: left var(--pf-nl-t-cierra) var(--pf-nl-c-cierra), top var(--pf-nl-t-cierra) var(--pf-nl-c-cierra); }
 .pf-nl-hacia-busca:not(.pf-nl-abierto) .pf-nl-v { background-color: var(--tiza); border-color: var(--color-blanco); backdrop-filter: none; -webkit-backdrop-filter: none; }
 .pf-nl-abierto .pf-nl-velo { opacity: 1; visibility: visible; transition: opacity var(--pf-nl-t) var(--pf-nl-c), visibility 0s; }

@@ -252,7 +252,15 @@
     // La caja arranca y termina en la cápsula que se ve: Menú hasta 980 px, el menú completo arriba de eso.
     // origen: desde dónde se abrió, si no fue la cápsula (en el celular, la lupa de la barra). La caja sale de ahí y vuelve ahí.
     var origen = null;
-    function centrar() { nl.style.setProperty("--pf-nl-x", px(innerWidth / 2)); }
+    // Celular, desde la lupa: la caja queda en la fila de la barra, con el borde derecho junto a la lupa y el campo a la
+    // altura de la lupa, así el campo se estira desde ella hacia la izquierda, como el buscador de escritorio.
+    var AIRE = 8;   // lo que separa el campo del borde de la caja (padding del cuerpo, pieza menu)
+    function alCampo() {
+      var r = origen.getBoundingClientRect(), w = anchos().w;
+      var der = Math.min(innerWidth - AIRE, r.right + AIRE);
+      nl.style.setProperty("--pf-nl-x", px(der - w / 2));
+      nl.style.setProperty("--pf-nl-y", px(r.top + r.height / 2 - 23 - AIRE));
+    }
     function medirCapsula() {
       var r = (origen || (escritorio.matches ? capsula : abrir)).getBoundingClientRect();
       nl.style.setProperty("--pf-nl-x", px(r.left + r.width / 2));
@@ -261,7 +269,11 @@
       nl.style.setProperty("--pf-nl-ph", px(r.height));
     }
     function anchos() {
-      if (!escritorio.matches) { var w = Math.min(innerWidth - 24, 560); return { w: w, w1: w, w2: 0 }; }
+      if (!escritorio.matches) {
+        // Desde la lupa, el campo ocupa el ancho de la barra (sus 16 px de margen): la caja, 8 px más de cada lado.
+        var w = origen ? Math.min(innerWidth - 2 * AIRE, 576) : Math.min(innerWidth - 24, 560);
+        return { w: w, w1: w, w2: 0 };
+      }
       if (enMega()) { var wm = Math.min(920, innerWidth - 48); return { w: wm, w1: wm, w2: 0 }; }
       var w1 = 420, w2 = 380;
       return eje ? { w: w1 + w2 + 40 + 44, w1: w1, w2: w2 } : { w: w1 + 44, w1: w1, w2: w2 };
@@ -282,6 +294,7 @@
     // El radio de la caja. Vacía, concéntrico con el campo: el radio del campo (23) más lo que lo separa del borde (17),
     // así el aire alrededor del campo se ve parejo. Si no, el de las tarjetas.
     function radio() {
+      if (origen && raiz.classList.contains("pf-nl-solo")) return 32;
       return vacia() && !escritorio.matches ? 40 : parseFloat(getComputedStyle(raiz).getPropertyValue("--radio-tarjeta")) || 26;
     }
     function ajustar() {
@@ -325,21 +338,23 @@
       origen = desde || null;
       eje = null;
       var sm = escritorio.matches && id ? seccion(id) : null;
-      raiz.classList.remove("pf-nl-cerrando", "pf-nl-hacia-busca");
+      raiz.classList.remove("pf-nl-cerrando", "pf-nl-hacia-busca", "pf-nl-solo");
+      // Desde la lupa la caja se arma distinta (pieza menu): va antes de medirla.
+      raiz.classList.toggle("pf-nl-desde-lupa", !!desde);
       // Desde la lupa, Menú sube y se va en vez de apagarse (pieza menu): la marca va junto con la apertura.
       raiz.classList.toggle("pf-nl-menu-sube", !!desde);
       raiz.classList.add("pf-nl-abierto", "pf-nl-bloqueo");
       barra.setAttribute("data-lenis-prevent", "");
       nl.classList.remove("pf-nl-con-eje");
       abrir.setAttribute("aria-expanded", "true");
-      buscandoMenu = false; estirada = false; nl.classList.remove("pf-nl-buscando", "pf-nl-estirada", "pf-nl-alc-ya"); clearTimeout(tBusca);
+      buscandoMenu = false; estirada = false; nl.classList.remove("pf-nl-buscando", "pf-nl-estirada"); clearTimeout(tBusca);
       cuerpo.innerHTML = sm ? mega(sm) : panelUno();
-      // Desde la lupa, la caja se arma ya buscando antes de medirla: así crece una sola vez, directo a su tamaño final,
-      // con el interruptor ya desplegado (sin transición propia: lo destapa la caja al crecer).
+      // Desde la lupa, la caja se arma ya buscando antes de medirla: así crece una sola vez, directo a su tamaño final.
+      // Sin nada escrito es solo el campo (.pf-nl-solo, la marca pintarRes): sin fondo, sin velo y sin el interruptor.
       var P0 = desde ? partes() : null;
       if (P0) {
         buscandoMenu = true;
-        nl.classList.add("pf-nl-buscando", "pf-nl-alc-ya");
+        nl.classList.add("pf-nl-buscando");
         P0.menu.hidden = true; P0.res.hidden = false; tipoRes = "";
         pintarRes(true);
       }
@@ -360,9 +375,8 @@
       nl.classList.remove("pf-nl-quieto");
       v.style.width = px(v.offsetWidth); v.style.height = px(v.offsetHeight);
       v.offsetWidth;
-      // Desde la lupa (celular): la caja nace en la lupa y viaja al centro mientras crece.
-      raiz.classList.toggle("pf-nl-desde-lupa", !!origen);
-      if (origen) { nl.offsetWidth; centrar(); }
+      // Desde la lupa (celular): la caja nace en la lupa y se estira hacia la izquierda, en la fila de la barra.
+      if (origen) { nl.offsetWidth; alCampo(); }
       // Ahora sí, con la caja en la cápsula, se suelta la transición hacia el tamaño de la lista.
       ajustar();
       v.style.borderRadius = px(radio());
@@ -403,7 +417,7 @@
       clearTimeout(cierre);
       cierre = setTimeout(function () {
         raiz.classList.remove("pf-nl-cerrando");
-        if (!abierto) raiz.classList.remove("pf-nl-desde-lupa", "pf-nl-menu-sube");
+        if (!abierto) raiz.classList.remove("pf-nl-desde-lupa", "pf-nl-menu-sube", "pf-nl-solo");
         if (!abierto) { inn.hidden = true; cuerpo.innerHTML = ""; inn.classList.remove("pf-nl-tirando"); cuerpo.style.removeProperty("--pf-nl-p"); }
       }, T + espera);
       if (devolverFoco && !raiz.classList.contains("pf-nl-hacia-busca")) (foco || abrir).focus({ preventScroll: true });
@@ -936,6 +950,8 @@
       P.res.classList.toggle("pf-nl-quieta", tipo === tipoRes);
       P.res.style.setProperty("--pf-nl-d", "0ms");
       tipoRes = tipo;
+      // Desde la lupa, el contenedor aparece recién cuando hay algo escrito, como en escritorio.
+      raiz.classList.toggle("pf-nl-solo", !!origen && tipo === "nada");
       P.res.innerHTML = h;
       cuerpo.scrollTop = 0;
       if (quieto !== true) ajustar();
@@ -1018,7 +1034,7 @@
       clearTimeout(tr);
       tr = setTimeout(function () {
         medirCapsula();
-        if (abierto && origen) centrar();
+        if (abierto && origen) alCampo();
         if (abierto) { nl.classList.add("pf-nl-quieto"); ajustar(); requestAnimationFrame(function () { nl.classList.remove("pf-nl-quieto"); }); }
       }, 120);
     });
