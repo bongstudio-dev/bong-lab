@@ -1085,7 +1085,9 @@ button.pf-barra__menu-mobile { border: 0; font: inherit; cursor: pointer; }
   .pf-nl-rg + .pf-nl-rg { margin-top: 20px; }
   .pf-nl-rg ul { list-style: none; margin: 0; padding: 0; }
   .pf-nl-rg li + li { margin-top: 12px; }
-  .pf-nl-rg__t { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font: 500 .74rem/1 var(--f-body); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+  /* El aire bajo el título va afuera de su recorte: adentro, al bajar, el título quedaba asomando por la mitad. */
+  .pf-nl-rg > .pf-nl-l { margin-bottom: calc(10px - .12em); }
+  .pf-nl-rg__t { display: flex; align-items: center; gap: 8px; margin-bottom: 0; font: 500 .74rem/1 var(--f-body); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
   .pf-nl-rg__n { display: inline-grid; place-items: center; min-width: 22px; height: 20px; padding: .5px 6px 0; box-sizing: border-box; border-radius: calc(20px * .32);
     background: var(--chip-fondo); color: var(--chip-texto); font: 500 11px/12px var(--f-body); letter-spacing: 0; font-variant-numeric: tabular-nums; }
   .pf-nl .pf-nl-res a.pf-nl-ri[href] { display: block; color: var(--ink); }

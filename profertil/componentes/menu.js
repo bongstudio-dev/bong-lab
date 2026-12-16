@@ -407,6 +407,29 @@
       requestAnimationFrame(function () { inn.classList.add("pf-nl-ve"); raiz.classList.remove("pf-nl-campo-entra"); });
     }
 
+    // Celular: la búsqueda que se cierra como el cajón se vacía como el menú. Bajan solo las líneas que se ven, de la
+    // última a la primera y terminando en el campo, en el mismo tiempo que los ejes: así la caja queda en blanco a mitad
+    // de camino. Las que no se ven ya están abajo. Los resultados que se reemplazaron quietos al escribir
+    // (.pf-nl-quieta) también bajan.
+    function bajarBusqueda() {
+      var P = partes();
+      if (!P || P.res.hidden) return;
+      P.res.classList.remove("pf-nl-quieta");
+      P.res.style.removeProperty("--n");
+      var piso = cuerpo.getBoundingClientRect().bottom, k = 0, fuera = [];
+      [].forEach.call(P.p1.querySelectorAll(".pf-nl-l"), function (l) {
+        if (P.menu.contains(l)) return;
+        var r = l.getBoundingClientRect();
+        if (P.res.contains(l) && (r.bottom <= 0 || r.top >= piso || !r.height)) fuera.push(l);
+        else l.style.setProperty("--i", k++);
+      });
+      fuera.forEach(function (l) { l.style.setProperty("--i", k + 60); });
+      P.p1.style.setProperty("--n", k);
+      // Con muchas líneas a la vista, la cascada dura lo mismo que la del menú (unas 10 líneas): el paso se achica.
+      var paso = parseFloat(getComputedStyle(nl).getPropertyValue("--pf-nl-paso-sale")) || 16;
+      if (k > 10) P.p1.style.setProperty("--pf-nl-paso-sale", (paso * 9 / (k - 1)).toFixed(1) + "ms");
+    }
+
     var cierre;
     // Primero bajan los textos; la caja arranca un instante después, cuando ya casi no se ven. Tirando hacia arriba
     // (desdeTiro) la caja ya viene achicándose, y yendo al buscador va a la par del teclado: no esperan.
@@ -416,7 +439,8 @@
       abierto = false;
       // Celular: si el cajón alcanzó a abrirse (desde la lupa o desde el cajón), la búsqueda se cierra como el cajón:
       // la caja se achica hasta Menú y su texto baja desde arriba. Si no, sigue de largo y el campo vuelve a la lupa.
-      if (origen && crecio && !escritorio.matches) { origen = null; raiz.classList.remove("pf-nl-desde-lupa", "pf-nl-menu-sube", "pf-nl-solo", "pf-nl-cierra-res"); }
+      var comoCajon = origen && crecio && !escritorio.matches;
+      if (comoCajon) { origen = null; raiz.classList.remove("pf-nl-desde-lupa", "pf-nl-menu-sube", "pf-nl-solo", "pf-nl-cierra-res"); }
       // Pasar el mouse por un eje no mueve el foco. Al cerrar, solo devolverlo si
       // se navegó dentro de la caja con teclado. El botón que la abrió con Enter
       // ya conserva el foco si no se llegó a entrar en la caja.
@@ -431,6 +455,7 @@
       // Con resultados a la vista, primero el contenedor vuelve al campo y después el campo se va (.pf-nl-cierra-res).
       if (origen) { raiz.classList.toggle("pf-nl-cierra-res", !raiz.classList.contains("pf-nl-solo")); raiz.classList.add("pf-nl-solo"); }
       if (desdeTiro !== true) cuerpo.querySelectorAll(".pf-nl-panel").forEach(function (p) { salir(p); });
+      if (comoCajon && desdeTiro !== true) bajarBusqueda();
       inn.classList.remove("pf-nl-ve");
       abrir.setAttribute("aria-expanded", "false");
       var caja = function () {
