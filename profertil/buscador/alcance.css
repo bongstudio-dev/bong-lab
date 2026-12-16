@@ -29,6 +29,21 @@
   font-family: var(--f-body); animation: pf-alc-entra 260ms var(--ease); }
 @keyframes pf-alc-entra { from { opacity: 0; transform: translateY(-6px); } }
 .pf-alc__panel[hidden] { display: none; }
+/* Scrollea sin barra a la vista, como la caja del buscador en el celular. */
+.pf-alc__panel { scrollbar-width: none; }
+.pf-alc__panel::-webkit-scrollbar { display: none; }
+/* Escritorio: con resultados, el campo queda dentro del panel y forman una sola pieza, del mismo papel, como la caja
+   del buscador en el celular. La cruz queda afuera, sobre la página: el campo se corre 8 px para dejarle aire, y el
+   panel lo abraza con 8 px alrededor. */
+@media (min-width: 981px) {
+  .pf-barra__nav:has(.pf-alc__panel:not([hidden])) .pf-barra__busca { z-index: 3; }
+  .pf-barra__nav:has(.pf-alc__panel:not([hidden])) .pf-barra__busca.pf-abierto { right: 64px; width: 560px; border-color: var(--line); }
+  /* Escribiendo, el borde del campo en azul, como en el celular. */
+  .pf-barra__busca.pf-abierto:focus-within,
+  .pf-barra__nav:has(.pf-alc__panel:not([hidden])) .pf-barra__busca.pf-abierto:focus-within { border-color: color-mix(in srgb, var(--azul) 55%, transparent); }
+  .pf-alc__panel { top: calc(50% - 29px); right: 56px; width: 576px; max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); padding-top: 58px; }
+}
+}
 
 /* Velo parejo debajo de la barra mientras el panel está abierto (la barra queda arriba). */
 .pf-alc__velo { position: fixed; inset: 0; z-index: 45; background: color-mix(in srgb, var(--ink) 22%, transparent); animation: pf-alc-velo 260ms ease; }
@@ -39,12 +54,15 @@
 .pf-alc__titulo { margin: 0; font-size: var(--texto-chico); color: var(--ink-2); }
 .pf-alc__titulo b { color: var(--azul); font-weight: 600; font-variant-numeric: tabular-nums; }
 
-.pf-alc__grupo { padding: 4px 0 8px; border-top: 1px solid var(--line); }
+/* Los resultados, como en el buscador del celular: títulos grandes en Familjen y la palabra buscada en azul. */
+.pf-alc__grupo { padding: 8px 0 12px; border-top: 1px solid var(--line); }
 .pf-alc__g { display: flex; align-items: center; gap: 8px; margin: 0; padding: 12px 10px 6px; font: 500 0.74rem/1 var(--f-body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
 .pf-alc__n { display: inline-grid; place-items: center; min-width: 22px; height: 20px; padding: .5px 6px 0; border-radius: calc(20px * .32); background: var(--chip-fondo); color: var(--chip-texto); font: 500 11px/12px var(--f-body); letter-spacing: 0; font-variant-numeric: tabular-nums; }
 .pf-alc__lista { list-style: none; margin: 0; padding: 0; }
-.pf-alc__item { display: grid; gap: 2px; padding: 9px 10px; border-radius: var(--radio-control); color: inherit; text-decoration: none; transition: background 160ms ease; }
-.pf-alc__t { font: 500 var(--texto-cuerpo)/1.35 var(--f-body); color: var(--ink); }
+.pf-alc__item { display: grid; gap: 3px; padding: 8px 10px; border-radius: var(--radio-control); color: inherit; text-decoration: none; transition: background 160ms ease; }
+.pf-alc__lista li + li { margin-top: 4px; }
+.pf-alc__t { font: 600 19px/1.15 var(--f-display); letter-spacing: -.015em; color: var(--ink); }
+.pf-alc__panel mark { background: none; color: var(--azul); }
 .pf-alc__r { font-size: var(--texto-chico); line-height: 1.4; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (hover: hover) and (pointer: fine) { .pf-alc__item:hover { background: var(--line); } }
 .pf-alc__item:active { background: var(--line); }

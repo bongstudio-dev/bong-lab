@@ -240,6 +240,26 @@
       t = setTimeout(function () { pintar(); aHash(); }, 80);
     }, true);
 
+    // En la sección, la página filtra su lista en el lugar. Si la lista queda más abajo, la página baja sola hasta su
+    // principio, justo debajo de la barra (el mismo lugar al que vuelve la página al filtrar). Una vez por búsqueda,
+    // cuando se deja de escribir; si ya se está en la lista o más abajo, no se mueve.
+    var lista = $("pf-lista") || document.querySelector("main"), tBaja, bajoYa = false;   // Novedades no tiene #pf-lista: su lista es el main
+    function bajarALista() {
+      if (amplio || PREVIA || !lista || !input.value.trim()) return;
+      var barra = $("pf-top"), y = Math.round(lista.getBoundingClientRect().top + window.scrollY - (barra ? barra.offsetHeight : 0) - 8);
+      bajoYa = true;
+      if (window.scrollY >= y - 4) return;
+      window.scrollTo({ top: y, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+    }
+    if (lista) {
+      input.addEventListener("input", function () {
+        clearTimeout(tBaja);
+        if (!input.value.trim()) { bajoYa = false; return; }
+        if (!bajoYa && !amplio && !PREVIA) tBaja = setTimeout(bajarALista, 450);
+      });
+      cerrar.addEventListener("click", function () { clearTimeout(tBaja); bajoYa = false; });
+    }
+
     // Pasar del campo al interruptor o al panel no cuenta como salir del buscador.
     window.addEventListener("blur", function (e) {
       if (e.target !== input) return;
