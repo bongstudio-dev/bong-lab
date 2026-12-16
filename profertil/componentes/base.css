@@ -667,11 +667,12 @@ button.pf-barra__menu-mobile { border: 0; font: inherit; cursor: pointer; }
     clip-path: inset(0px 0px 0% 0px round 26px); transition: clip-path var(--pf-nl-t) var(--pf-nl-c); }
   /* La forma del campo se mide desde arriba (8 + 46 px), no desde el pie de la caja: la caja puede tardar en achicarse. */
   .pf-nl-solo .pf-nl-v::before { clip-path: inset(8px 64px calc(100% - 54px) 8px round 23px); }
-  /* Al cerrar: el campo se achica de costado hasta la lupa (la cruz termina sobre ella) y se apaga al llegar. Con
+  /* Al cerrar: el campo arranca a achicarse de costado hacia la lupa y se apaga a mitad de camino, cuando ya se lee la
+     dirección (más allá se ve como ruido). Con
      resultados, antes el contenedor sube y se cierra sobre el campo; recién ahí el campo arranca hacia la lupa. */
   .pf-nl-desde-lupa:not(.pf-nl-abierto) .pf-nl .pf-nl-v { --pf-nl-de: 0ms; opacity: 0;
     transition: height 220ms var(--pf-nl-c-cierra), width 340ms var(--pf-nl-c-cierra) var(--pf-nl-de), border-radius 340ms var(--pf-nl-c-cierra) var(--pf-nl-de),
-      opacity 140ms ease calc(var(--pf-nl-de) + 220ms), visibility 0s linear calc(360ms + var(--pf-nl-de)); }
+      opacity 90ms ease-out calc(var(--pf-nl-de) + 70ms), visibility 0s linear calc(360ms + var(--pf-nl-de)); }
   .pf-nl-cierra-res:not(.pf-nl-abierto) .pf-nl .pf-nl-v { --pf-nl-de: 180ms; }
   .pf-nl-desde-lupa.pf-nl-cerrando .pf-nl { transition: left 340ms var(--pf-nl-c-cierra), top 340ms var(--pf-nl-c-cierra); }
   .pf-nl-cierra-res.pf-nl-cerrando .pf-nl { transition-delay: 180ms; }
