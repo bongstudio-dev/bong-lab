@@ -30,6 +30,14 @@ a.pq-item__grupo:focus-visible { outline: 2px solid var(--pe-1); outline-offset:
   .pq-item__grupo::before { animation-name: pq-item-filete; animation-timing-function: var(--pq-curva-entra); }
 } }
 
+/* Variante "datos": datos prácticos cortos (cómo, cuándo, cuánto). Van de a dos en las columnas 3 y 4, con la línea en
+   tamaño dato (la de las campañas de AgroHub). */
+.pq-lista--datos .pq-lista__items { grid-column: var(--pq-col-frase); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pq-lista--datos .pq-item__p { font-size: var(--pq-t-dato); line-height: 1.4; }
+@media (max-width: 1024px) { .pq-lista--datos .pq-lista__items { grid-column: var(--pq-col-toda); } }
+/* Celular: una debajo de la otra, como la lista de siempre. */
+@media (max-width: 760px) { .pq-lista--datos .pq-lista__items { grid-template-columns: minmax(0, 1fr); } }
+
 @media (max-width: 1024px) {
   .pq-lista { row-gap: 8px; }
   .pq-lista__items { grid-column: var(--pq-col-toda); }

@@ -2,19 +2,132 @@
 // Bloque "filas" (el bloque azul): cards de foto y texto. La foto en dos columnas y el texto en las otras dos,
 // alternando de lado. El titular de la sección queda solo para lectores de pantalla: cada card trae el suyo.
 //   b.items   [{ t: título, p: texto, f: foto }]. e.fotos pisa la foto de una card, por título.
+// Una card con varias fotos (f o e.fotos con una lista) las pasa dentro de su marco: flechas redondas del color del eje,
+// una a cada lado (las de los mapas), y arrastre de costado, con la mecánica del slider. La que se va se achica y la que
+// llega entra agrandada y se asienta. Cada foto conserva el paralaje del marco. No tiene fin: después de la última
+// sigue la primera, siempre para el mismo lado.
 import Revela from "../piezas/Revela.astro";
 import Marco from "../piezas/Marco.astro";
+import { sitio } from "../../../lib/productos";
 const { b, e } = Astro.props;
+const fotoDe = (x) => (e.fotos && e.fotos[x.t]) || x.f;
+const hayCarrusel = b.items.some((x) => Array.isArray(fotoDe(x)));
 ---
 <h2 class="pf-oculto" id={b.id + "-t"}>{b.titulo}</h2>
 <ol class="pq-filas">
-  {b.items.map((x) => (
-    <li class="pq-fila pq-grilla">
-      <Marco class="pq-fila__foto" src={(e.fotos && e.fotos[x.t]) || x.f} />
-      <div class="pq-fila__txt">
-        <Revela as="h3" class="pq-fila__t" texto={x.t} />
-        <Revela class="pq-fila__p" texto={x.p} />
-      </div>
-    </li>
-  ))}
+  {b.items.map((x) => {
+    const f = fotoDe(x);
+    return (
+      <li class="pq-fila pq-grilla">
+        {Array.isArray(f) ? (
+          <figure class="pq-marco pq-fila__foto pq-carrusel" aria-roledescription="carrusel" aria-label={"Fotos: " + x.t} style={`--n: ${f.length}`}>
+            <ul class="pq-carrusel__tira">
+              {f.map((s, i) => (
+                <li class="pq-carrusel__foto" aria-hidden={i ? "true" : undefined} style={`--x: ${i > Math.floor(f.length / 2) ? i - f.length : i}; --e: ${i ? 1 : 0}`}><img src={sitio(s)} alt="" loading="lazy" decoding="async" draggable="false" /></li>
+              ))}
+            </ul>
+            <div class="pq-carrusel__flechas">
+              <button class="pq-carrusel__paso" type="button" data-paso="-1" aria-label="Foto anterior">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 12H7M11 8l-4 4 4 4" /></svg>
+              </button>
+              <button class="pq-carrusel__paso" type="button" data-paso="1" aria-label="Foto siguiente">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12h10M13 8l4 4-4 4" /></svg>
+              </button>
+            </div>
+            <p class="pf-oculto" aria-live="polite" data-estado></p>
+          </figure>
+        ) : (
+          <Marco class="pq-fila__foto" src={f} />
+        )}
+        <div class="pq-fila__txt">
+          <Revela as="h3" class="pq-fila__t" texto={x.t} />
+          <Revela class="pq-fila__p" texto={x.p} />
+        </div>
+      </li>
+    );
+  })}
 </ol>
+{hayCarrusel && (
+  <script is:inline>
+    (function () {
+      document.querySelectorAll(".pq-carrusel:not([data-js])").forEach(function (c) {
+        c.setAttribute("data-js", "");
+        var tira = c.querySelector(".pq-carrusel__tira"), fotos = [].slice.call(tira.children), n = fotos.length;
+        var estado = c.querySelector("[data-estado]"), sinClic = 0;
+        // Las de al lado están fuera del marco y la carga diferida no las pediría hasta verlas: se piden ya, así al pasar
+        // no aparece el marco vacío.
+        c.querySelectorAll("img").forEach(function (im) { im.loading = "eager"; });
+        // Un solo número manda todo: pos, la foto que está en el marco (con decimales mientras pasa). Cada foto se ubica con
+        // su distancia a pos por el camino más corto (--x, sin fin y siempre para el mismo lado) y su escala sale de esa
+        // distancia (--e): la que se va se achica en el primer tramo del recorrido y la que llega viaja chica y se completa
+        // al final. El dedo mueve pos directamente; las flechas y el soltar lo llevan con una curva, y se pueden
+        // interrumpir en cualquier punto (no hay transiciones de CSS que se pisen).
+        var pos = 0, anim = 0, quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        function pinta() {
+          fotos.forEach(function (f, k) {
+            var x = ((k - pos) % n + n) % n; if (x > n / 2) x -= n;
+            var e = Math.min(1, Math.abs(x) * 1.6);
+            f.style.setProperty("--x", x.toFixed(4)); f.style.setProperty("--e", e.toFixed(4));
+            f.style.visibility = Math.abs(x) > 1.2 ? "hidden" : "";
+          });
+        }
+        function marca(destino) {
+          var i = ((Math.round(destino) % n) + n) % n;
+          fotos.forEach(function (f, k) { if (k === i) f.removeAttribute("aria-hidden"); else f.setAttribute("aria-hidden", "true"); });
+          estado.textContent = "Foto " + (i + 1) + " de " + n;
+        }
+        var destino = 0;
+        function lleva(a, dur, curva) {
+          cancelAnimationFrame(anim); destino = a; marca(a);
+          if (quieto) { pos = a; pinta(); return; }
+          var desde = pos, t0 = performance.now();
+          (function cuadro(t) {
+            var p = Math.min(1, (t - t0) / dur);
+            pos = desde + (a - desde) * curva(p); pinta();
+            if (p < 1) anim = requestAnimationFrame(cuadro);
+          })(t0);
+        }
+        var suave = function (p) { return p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; };
+        var frena = function (p) { return 1 - Math.pow(1 - p, 3); };
+        c.querySelectorAll(".pq-carrusel__paso").forEach(function (b) {
+          b.addEventListener("click", function () { if (Date.now() > sinClic) lleva(destino + Number(b.dataset.paso), 750, suave); });
+        });
+        // Arrastre: en los primeros píxeles se decide si el gesto es de costado (las fotos) o vertical (la página). Al
+        // soltar cuenta el envión: un gesto corto y rápido también pasa de foto.
+        var x0 = null, y0 = 0, dx = 0, arrastra = false, idp = null, base = 0, ancho = 1, vel = 0, tAnt = 0, xAnt = 0;
+        tira.addEventListener("pointerdown", function (ev) {
+          if (ev.button !== 0) return;
+          x0 = ev.clientX; y0 = ev.clientY; dx = 0; arrastra = false; idp = ev.pointerId;
+        });
+        tira.addEventListener("pointermove", function (ev) {
+          if (x0 === null || ev.pointerId !== idp) return;
+          dx = ev.clientX - x0;
+          if (!arrastra) {
+            if (Math.abs(dx) < 6) return;
+            if (Math.abs(ev.clientY - y0) > Math.abs(dx)) { x0 = null; return; }
+            arrastra = true; c.setAttribute("data-arrastra", "");
+            cancelAnimationFrame(anim); base = pos; ancho = c.getBoundingClientRect().width || 1;
+            vel = 0; tAnt = ev.timeStamp; xAnt = ev.clientX;
+            try { tira.setPointerCapture(idp); } catch (e) {}
+          }
+          var dt = ev.timeStamp - tAnt;
+          if (dt > 0) { vel = .7 * vel + .3 * ((ev.clientX - xAnt) / dt); tAnt = ev.timeStamp; xAnt = ev.clientX; }
+          pos = base - dx / ancho; pinta();
+        });
+        function suelta(ev) {
+          if (x0 === null || ev.pointerId !== idp) return;
+          x0 = null;
+          if (!arrastra) return;
+          arrastra = false; sinClic = Date.now() + 300; c.removeAttribute("data-arrastra");
+          var corrido = pos - base, empuje = -vel * 180 / ancho;
+          var paso = ev.type === "pointercancel" ? 0 : Math.round(corrido + empuje);
+          if (!paso && ev.type !== "pointercancel" && Math.abs(corrido) > .15) paso = corrido > 0 ? 1 : -1;
+          paso = Math.max(-1, Math.min(1, paso));
+          lleva(Math.round(base) + paso, 520, frena);
+        }
+        tira.addEventListener("pointerup", suelta);
+        tira.addEventListener("pointercancel", suelta);
+      });
+    })();
+  </script>
+)}

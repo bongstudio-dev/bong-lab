@@ -102,3 +102,30 @@
   /* La sección que sube con Se apila recorta lo que tenga adentro (el fondo de su título fijo no tapa sus esquinas). */
   :root[data-salida="apila"] .pq-bloque--filas + .pq-bloque { overflow: clip; }
 }
+
+/* --- Carrusel dentro de la foto de una card (Filas.astro, una card con varias fotos). Cada foto, del tamaño del marco y
+   con su propio paralaje, se ubica con su distancia a la foto que está en el marco (--x): no tiene fin y nunca vuelve
+   para atrás. La que se va se achica en el primer tramo y la que llega viaja chica, con la imagen agrandada, y se completa
+   al final (--e). El script lleva esa posición cuadro a cuadro: el dedo la mueve directo y las flechas con una curva.
+   Fondo verde claro del eje, fotos con el radio del marco. Flechas redondas del color del eje, una a cada lado y a media
+   altura, como las de los mapas. --- */
+.pq-carrusel { background: var(--pe-2); }
+.pq-carrusel__tira { position: absolute; inset: 0; z-index: 0; margin: 0; padding: 0; list-style: none; border-radius: inherit; touch-action: pan-y;
+  cursor: grab; user-select: none; -webkit-user-select: none; }
+.pq-carrusel[data-arrastra] .pq-carrusel__tira { cursor: grabbing; }
+/* La posición (--x) y la escala (--e, de 0 en el marco a 1 afuera) las pone el script en cada cuadro: sin transiciones. */
+.pq-carrusel__foto { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; will-change: translate, scale;
+  translate: calc(var(--x, 0) * 100%) 0; scale: calc(1 - .16 * var(--e, 0)); }
+.pq-carrusel__foto img { pointer-events: none; scale: calc(1 + .25 * var(--e, 0)); }
+.pq-carrusel__paso { position: absolute; z-index: 1; top: 50%; translate: 0 -50%; display: none; place-items: center; width: 44px; height: 44px;
+  padding: 0; border: 0; border-radius: 50%; background: var(--pe-1); color: var(--tiza); cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: scale var(--pq-dur-pega) var(--pq-curva-pega), background-color .2s ease; }
+.pq-carrusel[data-js] .pq-carrusel__paso { display: grid; }
+.pq-carrusel__paso[data-paso="-1"] { left: calc(16 * var(--u)); }
+.pq-carrusel__paso[data-paso="1"] { right: calc(16 * var(--u)); }
+@media (hover: hover) { .pq-carrusel__paso:hover { background: color-mix(in srgb, var(--pe-1) 82%, var(--ink)); } }
+.pq-carrusel__paso:active { scale: .92; }
+.pq-carrusel__paso svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pq-carrusel__paso:focus-visible { outline: 2px solid var(--tiza); outline-offset: 2px; }
+@media (max-width: 760px) { .pq-carrusel__paso[data-paso="-1"] { left: 12px; } .pq-carrusel__paso[data-paso="1"] { right: 12px; } }
+@media (prefers-reduced-motion: reduce) { .pq-carrusel__foto, .pq-carrusel__foto img { scale: 1; } }

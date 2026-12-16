@@ -164,7 +164,7 @@ export const PAGINAS_EJE = [
     bloques: [
       { tipo: "filas", id: "recorrido", titulo: "El recorrido", items: [
         { t: "Qué vas a conocer", p: "Recorremos el proceso productivo, el silo y el muelle, te contamos lo que hacemos y respondemos tus preguntas. Vivimos mejor cuando sabemos quién es nuestro vecino. Conocernos nos da tranquilidad y seguridad.", f: PL + "01.webp" }] },
-      { tipo: "lista", id: "como-es", titulo: "Cómo es la visita", items: [
+      { tipo: "lista", id: "como-es", titulo: "Cómo es la visita", variante: "datos", items: [
         { t: "Presencial", p: "En Ingeniero White, de lunes a viernes a las 8.30.", i: "seguridad" },
         { t: "Virtual", p: "Por videoconferencia, en el horario que acordemos.", i: "atencion" },
         { t: "Duración", p: "Una hora y media, aproximadamente.", i: "horario" },

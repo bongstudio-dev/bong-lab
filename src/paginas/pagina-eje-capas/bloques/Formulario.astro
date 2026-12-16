@@ -90,7 +90,7 @@ const ancho = (c) => (c.toda || c.tipo === "area" || c.tipo === "acepto" ? " pq-
                 {c.opciones.map((o, k) => (
                   <label class="pq-fo__opcion">
                     <input type="radio" name={c.id} value={o} checked={k === 0} />
-                    <span data-t={o}>{o}</span>
+                    <span>{o}</span>
                   </label>
                 ))}
               </div>

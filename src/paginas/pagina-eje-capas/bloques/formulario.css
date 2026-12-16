@@ -85,10 +85,9 @@
 .pq-fo__opcion { position: relative; display: grid; place-items: center; padding: 0 calc(20 * var(--u)); border-radius: 999px; cursor: pointer;
   color: var(--ink-2); font: 400 15px/1.2 var(--f-body); white-space: nowrap; transition: color 240ms ease; }
 .pq-fo__opcion input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.pq-fo__opcion:has(input:checked) { color: var(--pe-1); font-weight: 500; }
-/* Cada opción reserva el ancho de su texto en 500 (una copia invisible debajo): al elegir, nada cambia de tamaño. */
-.pq-fo__opcion > span { display: inline-grid; }
-.pq-fo__opcion > span::after { content: attr(data-t); grid-area: 1 / 1; height: 0; overflow: hidden; visibility: hidden; font-weight: 500; }
+.pq-fo__opcion:has(input:checked) { color: var(--pe-1); }
+/* La elegida se marca solo con el color y el indicador, sin negrita: el cambio de peso movía las letras y se percibía
+   un salto al elegir. */
 .pq-fo__opcion:has(input:focus-visible) { outline: 2px solid var(--pe-1); outline-offset: -2px; }
 
 /* Aceptar: sin caja, el Interruptor (UI/Toggle) con su texto. 56 x 32, perilla de 26 con 3 de aire; prendido en verde. */
