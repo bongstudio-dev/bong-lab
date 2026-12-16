@@ -99,6 +99,8 @@
 .pq-zonas[data-color] .pq-zonas__limite { fill: none; stroke: var(--linea); stroke-width: 4.5; stroke-linejoin: round; }
 .pq-zonas[data-color] .pq-zonas__banda { fill: var(--banda); stroke: var(--banda); stroke-width: 2; opacity: 0; }
 .pq-zonas[data-color] .pq-zonas__banda.pq-mapa--encima { opacity: .6; }
+/* Sin banda: el límite calado separa y el relleno del hover señala. */
+.pq-zonas[data-color] .pq-zonas__banda { display: none; }
 .pq-zonas[data-color] { --linea: var(--bg); --banda: var(--ink); }
 @media (max-width: 760px) {
   .pq-zonas[data-color] .pq-zonas__divisiones { stroke-width: 2.2; }
@@ -124,8 +126,9 @@
 .pq-zonas[data-color] [data-zona="6"] { --paso: 76%; }
 .pq-zonas[data-color] [data-zona="7"] { --paso: 24%; }
 .pq-zonas[data-color] [data-zona="8"] { --paso: 56%; }
-.pq-zonas[data-color="b"] { --tono: var(--azul); }
-.pq-zonas[data-color="c"] { --tono: var(--verde); }
+.pq-zonas[data-color="b"] { --tono: var(--azul); --hondo: var(--ink); }
+.pq-zonas[data-color="c"] { --tono: var(--verde); --hondo: var(--color-verde-oscuro); }
 .pq-zonas:is([data-color="b"], [data-color="c"]) [data-zona] { --zona: color-mix(in oklch, var(--tono) var(--paso), var(--tiza)); }
+.pq-zonas:is([data-color="b"], [data-color="c"]) .pq-mapa__prov[data-zona].pq-mapa--encima { fill: color-mix(in srgb, var(--zona) 50%, var(--hondo)); }
 .pq-zonas:is([data-color="b"], [data-color="c"]) .pq-mapa__prov[data-zona].pq-mapa--activo { fill: var(--ink); }
 .pq-zonas:is([data-color="b"], [data-color="c"]) .pq-mapa__punto.pq-mapa--activo .pq-mapa__centro { fill: var(--tiza); stroke: var(--ink); }
