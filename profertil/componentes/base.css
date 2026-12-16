@@ -184,6 +184,14 @@ a.pf-etiqueta { text-decoration: none; }
    barra, se queda a la vista. */
 .pf-barra { --barra-alto: calc(76px + env(safe-area-inset-top, 0px)); translate: 0 var(--pf-empuje, 0px); }
 @media (max-width: 640px) { .pf-barra { --barra-alto: calc(66px + env(safe-area-inset-top, 0px)); } }
+/* PRUEBA ?cajon=a (menu.js): la fila de la barra baja 6 px en el celular, así el cajón abierto tiene arriba el mismo
+   aire que a los costados. */
+@media (max-width: 640px) {
+  .pf-cajon-a .pf-barra { --barra-alto: calc(72px + env(safe-area-inset-top, 0px)); }
+  .pf-cajon-a .pf-barra__in { padding-top: 6px; }
+  /* ?cajon=b: el papel que crece desde el campo, redondeado solo abajo. */
+  .pf-cajon-b.pf-nl-desde-lupa:not(.pf-nl-solo) .pf-nl-v::before { clip-path: inset(0px 0px 0% 0px round 0 0 26px 26px); }
+}
 @supports (animation-timeline: view()) and (timeline-scope: --a) {
   :root { timeline-scope: --pf-pie; }
   .pf-pie { view-timeline: --pf-pie block; view-timeline-inset: 0px; }   /* sin el 0, cuenta el scroll-padding de la página y se adelanta */
@@ -658,7 +666,7 @@ button.pf-barra__menu-mobile { border: 0; font: inherit; cursor: pointer; }
 .pf-nl-abierto.pf-nl-solo .pf-nl-velo { opacity: 0; }
 @media (max-width: 980px) {
   /* La caja abraza el campo con 8 px alrededor, como el panel de escritorio, y no lleva la rayita de agarre. */
-  .pf-nl-desde-lupa .pf-nl .pf-nl-cuerpo { padding: 8px !important; }
+  .pf-nl-desde-lupa .pf-nl .pf-nl-cuerpo { padding: var(--pf-nl-ay, 8px) var(--pf-nl-ax, 8px) 8px !important; }
   .pf-nl-desde-lupa .pf-nl-v::after { display: none; }
   .pf-nl-desde-lupa .pf-nl-res:not(:empty) { padding: 16px 10px 10px; }
   /* La caja en sí es invisible: el papel es una capa (::before) que, sin nada escrito, se recorta a la forma del campo
@@ -669,7 +677,7 @@ button.pf-barra__menu-mobile { border: 0; font: inherit; cursor: pointer; }
   .pf-nl-desde-lupa .pf-nl-v::before { content: ""; position: absolute; inset: 0; background: var(--card); pointer-events: none;
     clip-path: inset(0px 0px 0% 0px round 26px); transition: clip-path var(--pf-nl-t) var(--pf-nl-c); }
   /* La forma del campo se mide desde arriba (8 + 46 px), no desde el pie de la caja: la caja puede tardar en achicarse. */
-  .pf-nl-solo .pf-nl-v::before { clip-path: inset(8px 60px calc(100% - 54px) 8px round 23px); }
+  .pf-nl-solo .pf-nl-v::before { clip-path: inset(var(--pf-nl-ay, 8px) calc(var(--pf-nl-ax, 8px) + 52px) calc(100% - var(--pf-nl-ay, 8px) - 46px) var(--pf-nl-ax, 8px) round 23px); }
   /* Al cerrar: el campo se achica de costado hacia la lupa con el tiempo y la curva de los demás cierres, y se va
      apagando de a poco mientras viaja: llega casi transparente, así la pastilla blanca no pesa al final. Con
      resultados, antes el contenedor sube y se cierra sobre el campo; recién ahí el campo arranca hacia la lupa. */
@@ -988,9 +996,9 @@ button.pf-barra__menu-mobile { border: 0; font: inherit; cursor: pointer; }
   :root { --pf-nl-arriba: 12px; --pf-nl-grande: min(34px, 8.4vw); --pf-nl-medio: 24px; }
   /* El buscador va con 8 px de aire arriba y a los costados, igual que abierto desde la lupa; lo demás (ejes, interruptor,
      resultados, el nivel del eje) suma 10 px a los costados y queda a 18 px del borde, como siempre. */
-  .pf-nl-cuerpo { padding: 8px 8px 18px; }
+  .pf-nl-cuerpo { padding: var(--pf-nl-ay, 8px) var(--pf-nl-ax, 8px) 18px; }
   .pf-nl-in { width: calc(var(--pf-nl-w) - 2px); }   /* el ancho de adentro de la caja, sin su borde */
-  .pf-nl-panel.pf-nl-fuera { left: 8px; right: 8px; top: 8px; }
+  .pf-nl-panel.pf-nl-fuera { left: var(--pf-nl-ax, 8px); right: var(--pf-nl-ax, 8px); top: var(--pf-nl-ay, 8px); }
   .pf-nl-p1 > :not(:first-child), .pf-nl-p2 { padding-inline: 10px; }
   .pf-nl-p2 { padding-top: 8px; }
   /* La caja se abre en la fila de la barra (menu.js): viaja desde Menú hasta ahí y vuelve. */
