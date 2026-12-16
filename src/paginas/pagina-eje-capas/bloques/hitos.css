@@ -38,10 +38,11 @@
 .pq-hf__ventana--flota { position: fixed !important; left: 0; top: 0; z-index: 60; width: max(160px, calc(200 * var(--u))); transform-origin: 0 100%;
   will-change: transform; }
 
-/* Con el dedo: va antes de la lista, a su ancho, y queda fija arriba, bajo la barra, mientras la lista pasa por debajo.
+/* Con el dedo: va antes de la lista, a su ancho, y queda fija debajo del titular fijo (su alto lo mide el JS en
+   --hf-titulo) mientras la lista pasa por debajo.
    Un margen del color del papel tapa las filas que pasan por detrás. El hito activo es el que asoma justo debajo. */
 .pq-hf[data-js] .pq-hf__ventana:not(.pq-hf__ventana--flota) { grid-column: var(--pq-col-contenido); width: 100%; aspect-ratio: 16 / 9;
-  max-height: 34svh; position: sticky; top: calc(var(--pf-barra-h, 76px) + 12px); z-index: 2; transform-origin: 50% 0;
+  max-height: 34svh; position: sticky; top: calc(var(--pq-barra-vista, 76px) + var(--hf-titulo, 0px) + 12px); z-index: 2; transform-origin: 50% 0;
   box-shadow: 0 0 0 12px var(--bg); }
 
 @media (prefers-reduced-motion: reduce) {
