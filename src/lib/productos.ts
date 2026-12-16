@@ -79,9 +79,9 @@ const BOLSAS: Record<string, string> = {
   "bolsa-sulfato-de-potasio-y-magnesio": "spm", "bolsa-zincodur": "zincodur", "bolsa-proterra-zn": "proterra-zn",
   "bolsa-proterra-ar": "proterra-ar", "bolsa-proterra-ds": "proterra-ds", "bolsa-proterra": "proterra",
 };
-// Dorso de cada bolsa (bolsa-3d/web/dorso-<id>.webp, sale de la sección Dorsos del Master). Urea, eNeTOTAL PLUS y
-// Proterra se rearmaron con el arte que pasó Profertil; el resto son provisorios con lo que se repite entre esos
-// tres, hasta que llegue su arte (para cambiarlo, re-exportar el componente Dorso/<producto> y pisar su WebP).
+// Dorso de cada bolsa (bolsa-3d/web/dorso-<id>.webp, sale de la sección Dorsos del Master). Urea, eNeTOTAL PLUS,
+// Proterra, Fosfato Diamónico, Fosfato Monoamónico y Superfosfato Triple se rearmaron con el arte que pasó Profertil;
+// el resto son provisorios con lo que se repite entre los primeros, hasta que llegue su arte (para cambiarlo, re-exportar el componente Dorso/<producto> y pisar su WebP).
 // La imagen del producto es una bolsa: lleva el pie "*Imagen ilustrativa".
 export const esBolsa = ({ data }: Producto) => /\/bolsa-/.test(data.imagen || "");
 export function bolsa3d({ id, data }: Producto) {
