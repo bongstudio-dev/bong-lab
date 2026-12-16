@@ -259,6 +259,9 @@
     // La caja arranca y termina en la cápsula que se ve: Menú hasta 980 px, el menú completo arriba de eso.
     // origen: desde dónde se abrió, si no fue la cápsula (en el celular, la lupa de la barra). La caja sale de ahí y vuelve ahí.
     var origen = null;
+    // Celular: el cajón alcanzó a abrirse en esta búsqueda (hubo resultados, o empezó en el cajón). Si no, desde la lupa
+    // la búsqueda se cierra como se abrió: el campo se va hacia la lupa, a la derecha, apagándose. Si sí, como el cajón.
+    var crecio = false;
     // Celular: la caja abierta (desde la lupa o desde Menú) queda siempre en el mismo lugar, en la fila de la barra: su
     // borde derecho junto a la lupa y el buscador a la altura de la lupa, con 8 px de aire arriba y a los costados. Así el
     // buscador está siempre en el mismo sitio, y desde la lupa se estira desde ella hacia la izquierda.
@@ -350,6 +353,7 @@
       if (abierto) return;
       abierto = true;
       origen = desde || null;
+      crecio = false;
       eje = null;
       var sm = escritorio.matches && id ? seccion(id) : null;
       raiz.classList.remove("pf-nl-cerrando", "pf-nl-hacia-busca", "pf-nl-solo", "pf-nl-cierra-res");
@@ -403,6 +407,29 @@
       requestAnimationFrame(function () { inn.classList.add("pf-nl-ve"); raiz.classList.remove("pf-nl-campo-entra"); });
     }
 
+    // Celular: la búsqueda que se cierra como el cajón se vacía como el menú. Bajan solo las líneas que se ven, de la
+    // última a la primera y terminando en el campo, en el mismo tiempo que los ejes: así la caja queda en blanco a mitad
+    // de camino. Las que no se ven ya están abajo. Los resultados que se reemplazaron quietos al escribir
+    // (.pf-nl-quieta) también bajan.
+    function bajarBusqueda() {
+      var P = partes();
+      if (!P || P.res.hidden) return;
+      P.res.classList.remove("pf-nl-quieta");
+      P.res.style.removeProperty("--n");
+      var piso = cuerpo.getBoundingClientRect().bottom, k = 0, fuera = [];
+      [].forEach.call(P.p1.querySelectorAll(".pf-nl-l"), function (l) {
+        if (P.menu.contains(l)) return;
+        var r = l.getBoundingClientRect();
+        if (P.res.contains(l) && (r.bottom <= 0 || r.top >= piso || !r.height)) fuera.push(l);
+        else l.style.setProperty("--i", k++);
+      });
+      fuera.forEach(function (l) { l.style.setProperty("--i", k + 60); });
+      P.p1.style.setProperty("--n", k);
+      // Con muchas líneas a la vista, la cascada dura lo mismo que la del menú (unas 10 líneas): el paso se achica.
+      var paso = parseFloat(getComputedStyle(nl).getPropertyValue("--pf-nl-paso-sale")) || 16;
+      if (k > 10) P.p1.style.setProperty("--pf-nl-paso-sale", (paso * 9 / (k - 1)).toFixed(1) + "ms");
+    }
+
     var cierre;
     // Primero bajan los textos; la caja arranca un instante después, cuando ya casi no se ven. Tirando hacia arriba
     // (desdeTiro) la caja ya viene achicándose, y yendo al buscador va a la par del teclado: no esperan.
@@ -410,9 +437,10 @@
     function cerrarMenu(desdeTiro) {
       if (!abierto) return;
       abierto = false;
-      // Celular: la búsqueda (desde la lupa o desde el cajón) se cierra como el cajón: la caja se achica hasta Menú y
-      // su texto baja desde arriba.
-      if (origen && !escritorio.matches) { origen = null; raiz.classList.remove("pf-nl-desde-lupa", "pf-nl-menu-sube", "pf-nl-solo", "pf-nl-cierra-res"); }
+      // Celular: si el cajón alcanzó a abrirse (desde la lupa o desde el cajón), la búsqueda se cierra como el cajón:
+      // la caja se achica hasta Menú y su texto baja desde arriba. Si no, sigue de largo y el campo vuelve a la lupa.
+      var comoCajon = origen && crecio && !escritorio.matches;
+      if (comoCajon) { origen = null; raiz.classList.remove("pf-nl-desde-lupa", "pf-nl-menu-sube", "pf-nl-solo", "pf-nl-cierra-res"); }
       // Pasar el mouse por un eje no mueve el foco. Al cerrar, solo devolverlo si
       // se navegó dentro de la caja con teclado. El botón que la abrió con Enter
       // ya conserva el foco si no se llegó a entrar en la caja.
@@ -427,6 +455,7 @@
       // Con resultados a la vista, primero el contenedor vuelve al campo y después el campo se va (.pf-nl-cierra-res).
       if (origen) { raiz.classList.toggle("pf-nl-cierra-res", !raiz.classList.contains("pf-nl-solo")); raiz.classList.add("pf-nl-solo"); }
       if (desdeTiro !== true) cuerpo.querySelectorAll(".pf-nl-panel").forEach(function (p) { salir(p); });
+      if (comoCajon && desdeTiro !== true) bajarBusqueda();
       inn.classList.remove("pf-nl-ve");
       abrir.setAttribute("aria-expanded", "false");
       var caja = function () {
@@ -899,7 +928,7 @@
       // Celular: una vez que se escribió en el cajón, la búsqueda es la misma que desde la lupa. Si se borra todo,
       // queda solo el campo y la cruz sobre la página (el papel se recoge hasta el campo y el velo se va), y la cruz
       // o Escape cierran todo, de vuelta a Menú (cerrarMenu).
-      if (!escritorio.matches && !origen && lupa) { origen = lupa; raiz.classList.add("pf-nl-desde-lupa", "pf-nl-menu-sube"); }
+      if (!escritorio.matches && !origen && lupa) { origen = lupa; crecio = true; raiz.classList.add("pf-nl-desde-lupa", "pf-nl-menu-sube"); }
       // Los ejes y los accesos bajan a su recorte, de la última línea a la primera, como al cerrar.
       var n = P.menu.querySelectorAll(".pf-nl-l").length;
       P.menu.style.setProperty("--n", n + 1);
@@ -984,6 +1013,7 @@
       // Desde la lupa, el contenedor aparece recién cuando hay algo escrito, como en escritorio.
       var eraSolo = raiz.classList.contains("pf-nl-solo");
       raiz.classList.toggle("pf-nl-solo", !!origen && tipo === "nada");
+      if (origen && tipo !== "nada") crecio = true;
       // El interruptor se pliega o se despliega con su transición: al terminar, la caja se vuelve a medir. Si no, queda
       // con el alto de antes (y, sin nada escrito, tapando la página debajo del campo).
       if (origen && eraSolo !== raiz.classList.contains("pf-nl-solo")) { clearTimeout(tAlc); tAlc = setTimeout(function () { if (abierto) ajustar(); }, 500); }
