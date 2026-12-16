@@ -681,7 +681,7 @@ button.pf-barra__menu-mobile { border: 0; font: inherit; cursor: pointer; }
      achica de costado hasta la lupa y se apaga. */
   .pf-nl-desde-lupa .pf-nl .pf-nl-v { background-color: transparent; border-color: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; }
   .pf-nl-desde-lupa .pf-nl-v::before { content: ""; position: absolute; inset: 0; background: var(--card); pointer-events: none;
-    clip-path: inset(0px 0px 0% 0px round 26px); transition: clip-path var(--pf-nl-t) var(--pf-nl-c); }
+    clip-path: inset(0px 0px 0% 0px round 26px); transition: clip-path var(--pf-nl-t) var(--pf-nl-c), opacity 340ms cubic-bezier(.5, 0, .5, 1) 110ms; }
   /* La forma del campo se mide desde arriba (8 + 46 px), no desde el pie de la caja: la caja puede tardar en achicarse. */
   .pf-nl-solo .pf-nl-v::before { clip-path: inset(8px 60px calc(100% - 54px) 8px round 23px); }
   /* Al cerrar: el campo se achica de costado hacia la lupa con el tiempo y la curva de los demás cierres, y se va
@@ -693,7 +693,7 @@ button.pf-barra__menu-mobile { border: 0; font: inherit; cursor: pointer; }
   .pf-nl-cierra-res:not(.pf-nl-abierto) .pf-nl .pf-nl-v { --pf-nl-de: 180ms; }
   :root.pf-nl-desde-lupa.pf-nl-cerrando .pf-nl { transition: left var(--pf-nl-t-cierra) var(--pf-nl-c-cierra), top var(--pf-nl-t-cierra) var(--pf-nl-c-cierra); }
   :root.pf-nl-cierra-res.pf-nl-cerrando .pf-nl { transition-delay: 180ms; }
-  .pf-nl-desde-lupa:not(.pf-nl-abierto) .pf-nl-v::before { transition: clip-path 220ms var(--pf-nl-c-cierra); }
+  .pf-nl-desde-lupa:not(.pf-nl-abierto) .pf-nl-v::before { opacity: 0; transition: clip-path 220ms var(--pf-nl-c-cierra), opacity 180ms cubic-bezier(.2, 0, .4, 1) var(--pf-nl-de, 0ms); }
   .pf-nl-desde-lupa:not(.pf-nl-abierto) .pf-nl-res, .pf-nl-desde-lupa:not(.pf-nl-abierto) .pf-nl-alc { opacity: 0; transition: opacity 120ms ease; }
   .pf-nl-desde-lupa:not(.pf-nl-abierto) .pf-nl-sale .pf-nl-l__in { animation: none; }
   .pf-nl-solo .pf-nl-in { width: 100%; }
@@ -708,11 +708,12 @@ button.pf-barra__menu-mobile { border: 0; font: inherit; cursor: pointer; }
      con un rebote corto) y el campo crece hacia la izquierda desde ella. El campo recorta lo suyo mientras es angosto. */
   .pf-nl-campo-entra .pf-nl .pf-nl-bq__xc { scale: .8; }
   .pf-nl-desde-lupa .pf-nl-bq__campo { overflow: hidden; }
-  /* Mientras el campo es angosto, junto a la lupa, se ve como una pastilla apretada: ahí casi no se ve. Al abrir
+  /* Mientras el campo es angosto, junto a la lupa, se ve como una pastilla apretada: ahí casi no se ve (el campo y
+     el papel que tiene su forma, .pf-nl-v::before). Al abrir
      aparece recién cuando ya se estiró (arranca tarde y entra despacio); al cerrar se apaga enseguida, antes de
      compactarse. La cruz no se apaga con él: queda en el lugar de la lupa. */
   .pf-nl-desde-lupa .pf-nl-bq__campo { transition: opacity 340ms cubic-bezier(.5, 0, .5, 1) 110ms; }
-  .pf-nl-campo-entra .pf-nl .pf-nl-bq__campo { opacity: 0; transition: none; }
+  .pf-nl-campo-entra .pf-nl .pf-nl-bq__campo, .pf-nl-campo-entra .pf-nl-v::before { opacity: 0; transition: none; }
   .pf-nl-desde-lupa:not(.pf-nl-abierto) .pf-nl .pf-nl-bq__campo { opacity: 0; transition: opacity 180ms cubic-bezier(.2, 0, .4, 1) var(--pf-nl-de, 0ms); }
   .pf-nl-desde-lupa .pf-nl-bq { justify-content: flex-end; }   /* si no entran, el campo sobra hacia la izquierda, no la cruz */
   .pf-nl-desde-lupa .pf-nl-buscando .pf-nl-bq__xc { transition: scale 420ms cubic-bezier(.3, 1.5, .6, 1) 80ms, background-color 260ms ease, border-color 260ms ease, color 260ms ease; }
