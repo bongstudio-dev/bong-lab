@@ -143,7 +143,7 @@ export const PAGINAS_SOSTENIBILIDAD = [
       { tipo: "hitos", id: "mas-proyectos", titulo: "Más proyectos de la Mesa", items: [
         { t: "Carteles para visitantes", p: "Tres carteles con el mapa de la localidad y orientación turística.", f: M + "mesa-hito-carteles.webp", tono: "#899695" },
         { t: "Plazas para encontrarse", p: "Plazas puestas en valor para promover los encuentros y las actividades al aire libre.", f: M + "mesa-hito-plazas-encuentro.webp", tono: "#7c8894" },
-        { t: "La identidad whitense", p: "Murales en la Escuela Técnica N° 1 y los mástiles de las banderas de las colectividades, acondicionados.", f: M + "mesa-hito-murales.webp", tono: "#4c5d9c" } ] },
+        { t: "La identidad whitense", p: "Murales en la Escuela Técnica N° 1 y los mástiles de las banderas de las colectividades, acondicionados.", f: M + "mesa-hito-murales.webp", tono: "#7c728d" } ] },
     ],
     cierre: null,
   },
