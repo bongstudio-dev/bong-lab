@@ -658,8 +658,25 @@ button.pf-barra__menu-mobile { border: 0; font: inherit; cursor: pointer; }
   .pf-nl-desde-lupa .pf-nl-v::after { display: none; }
   .pf-nl-desde-lupa .pf-nl-res:not(:empty) { padding: 16px 10px 10px; }
   .pf-nl-desde-lupa .pf-nl-alc__fila { padding-left: 10px; }
-  /* Solo el campo: la caja es invisible y el campo, que se estira con ella, lleva el relleno del campo con foco. */
-  .pf-nl-abierto.pf-nl-solo .pf-nl-v { background-color: transparent; border-color: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  /* La caja en sí es invisible: el papel es una capa (::before) que, sin nada escrito, se recorta a la forma del campo
+     y queda tapada por él; al escribir, el recorte se abre hasta el borde de la caja mientras la caja crece hacia
+     abajo. Así el contenedor crece desde el campo, sin fundido. Al cerrar, el recorte vuelve al campo, el campo se
+     achica de costado hasta la lupa y se apaga. */
+  .pf-nl-desde-lupa .pf-nl .pf-nl-v { background-color: transparent; border-color: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .pf-nl-desde-lupa .pf-nl-v::before { content: ""; position: absolute; inset: 0; background: var(--card); pointer-events: none;
+    clip-path: inset(0px 0px 0px 0px round 26px); transition: clip-path var(--pf-nl-t) var(--pf-nl-c); }
+  .pf-nl-solo .pf-nl-v::before { clip-path: inset(8px 64px 8px 8px round 23px); }
+  /* Al cerrar: el campo se achica de costado hasta la lupa (la cruz termina sobre ella) y se apaga al llegar. Con
+     resultados, antes el contenedor sube y se cierra sobre el campo; recién ahí el campo arranca hacia la lupa. */
+  .pf-nl-desde-lupa:not(.pf-nl-abierto) .pf-nl .pf-nl-v { --pf-nl-de: 0ms; opacity: 0;
+    transition: height 220ms var(--pf-nl-c-cierra), width 340ms var(--pf-nl-c-cierra) var(--pf-nl-de), border-radius 340ms var(--pf-nl-c-cierra) var(--pf-nl-de),
+      opacity 140ms ease calc(var(--pf-nl-de) + 220ms), visibility 0s linear calc(360ms + var(--pf-nl-de)); }
+  .pf-nl-cierra-res:not(.pf-nl-abierto) .pf-nl .pf-nl-v { --pf-nl-de: 180ms; }
+  .pf-nl-desde-lupa.pf-nl-cerrando .pf-nl { transition: left 340ms var(--pf-nl-c-cierra), top 340ms var(--pf-nl-c-cierra); }
+  .pf-nl-cierra-res.pf-nl-cerrando .pf-nl { transition-delay: 180ms; }
+  .pf-nl-desde-lupa:not(.pf-nl-abierto) .pf-nl-v::before { transition: clip-path 220ms var(--pf-nl-c-cierra); }
+  .pf-nl-desde-lupa:not(.pf-nl-abierto) .pf-nl-res, .pf-nl-desde-lupa:not(.pf-nl-abierto) .pf-nl-alc { opacity: 0; transition: opacity 120ms ease; }
+  .pf-nl-desde-lupa:not(.pf-nl-abierto) .pf-nl-sale .pf-nl-l__in { animation: none; }
   .pf-nl-solo .pf-nl-in { width: 100%; }
   .pf-nl-solo .pf-nl-p1 > .pf-nl-l:first-child { margin-bottom: 0; }
   .pf-nl-solo .pf-nl-bq__campo { background: var(--card); }

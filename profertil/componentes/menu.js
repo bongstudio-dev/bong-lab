@@ -257,21 +257,25 @@
     var AIRE = 8;   // lo que separa el campo del borde de la caja (padding del cuerpo, pieza menu)
     function alCampo() {
       var r = origen.getBoundingClientRect(), w = anchos().w;
-      var der = Math.min(innerWidth - AIRE, r.right + AIRE);
+      var der = Math.max(r.right, nav.getBoundingClientRect().right) + AIRE;
       nl.style.setProperty("--pf-nl-x", px(der - w / 2));
       nl.style.setProperty("--pf-nl-y", px(r.top + r.height / 2 - 23 - AIRE));
     }
     function medirCapsula() {
       var r = (origen || (escritorio.matches ? capsula : abrir)).getBoundingClientRect();
+      // Desde la lupa, la caja (invisible) es la lupa más el aire del cuerpo: así el campo, que va adentro, sale y vuelve
+      // exactamente a la lupa, sin correrse para abajo.
+      var a = origen ? AIRE : 0;
       nl.style.setProperty("--pf-nl-x", px(r.left + r.width / 2));
-      nl.style.setProperty("--pf-nl-y", px(r.top));
-      nl.style.setProperty("--pf-nl-pw", px(r.width));
-      nl.style.setProperty("--pf-nl-ph", px(r.height));
+      nl.style.setProperty("--pf-nl-y", px(r.top - a));
+      nl.style.setProperty("--pf-nl-pw", px(r.width + 2 * a));
+      nl.style.setProperty("--pf-nl-ph", px(r.height + 2 * a));
     }
     function anchos() {
       if (!escritorio.matches) {
         // Desde la lupa, el campo ocupa el ancho de la barra (sus 16 px de margen): la caja, 8 px más de cada lado.
-        var w = origen ? Math.min(innerWidth - 2 * AIRE, 576) : Math.min(innerWidth - 24, 560);
+        // (el ancho de la barra, no el de la ventana: el body tiene su propio scroll).
+        var w = origen ? Math.min(nav.getBoundingClientRect().width + 2 * AIRE, 576) : Math.min(innerWidth - 24, 560);
         return { w: w, w1: w, w2: 0 };
       }
       if (enMega()) { var wm = Math.min(920, innerWidth - 48); return { w: wm, w1: wm, w2: 0 }; }
@@ -338,7 +342,7 @@
       origen = desde || null;
       eje = null;
       var sm = escritorio.matches && id ? seccion(id) : null;
-      raiz.classList.remove("pf-nl-cerrando", "pf-nl-hacia-busca", "pf-nl-solo");
+      raiz.classList.remove("pf-nl-cerrando", "pf-nl-hacia-busca", "pf-nl-solo", "pf-nl-cierra-res");
       // Desde la lupa la caja se arma distinta (pieza menu): va antes de medirla.
       raiz.classList.toggle("pf-nl-desde-lupa", !!desde);
       // Desde la lupa, Menú sube y se va en vez de apagarse (pieza menu): la marca va junto con la apertura.
@@ -368,7 +372,10 @@
       cuerpo.style.removeProperty("--pf-nl-p");
       inn.style.setProperty("--pf-nl-d", "var(--pf-nl-texto)");
       cuerpo.scrollTop = 0;
+      // La caja salta a la lupa sin viajar desde donde quedó (la marca desde-lupa ya trae la transición de lugar).
+      nl.style.transition = "none";
       medirCapsula();
+      nl.offsetWidth; nl.style.transition = "";
       quietoDesde = performance.now(); ultimo = null;
       nl.classList.add("pf-nl-quieto");
       v.offsetWidth;
@@ -400,6 +407,9 @@
       expCapsula(null);
       clearTimeout(tBusca); estirada = false; nl.classList.remove("pf-nl-estirada");
       var qm = cuerpo.querySelector(".pf-nl-bq__q"); if (qm) qm.blur();
+      // Desde la lupa, el contenedor vuelve al campo y el campo se achica hacia la lupa, de costado (pieza menu).
+      // Con resultados a la vista, primero el contenedor vuelve al campo y después el campo se va (.pf-nl-cierra-res).
+      if (origen) { raiz.classList.toggle("pf-nl-cierra-res", !raiz.classList.contains("pf-nl-solo")); raiz.classList.add("pf-nl-solo"); }
       if (desdeTiro !== true) cuerpo.querySelectorAll(".pf-nl-panel").forEach(function (p) { salir(p); });
       inn.classList.remove("pf-nl-ve");
       abrir.setAttribute("aria-expanded", "false");
@@ -412,12 +422,12 @@
         barra.removeAttribute("data-lenis-prevent");
       };
       raiz.classList.add("pf-nl-cerrando");
-      var espera = desdeTiro === true || raiz.classList.contains("pf-nl-hacia-busca") || matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : ESPERA;
+      var espera = desdeTiro === true || origen || raiz.classList.contains("pf-nl-hacia-busca") || matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : ESPERA;
       if (espera) setTimeout(caja, espera); else caja();
       clearTimeout(cierre);
       cierre = setTimeout(function () {
         raiz.classList.remove("pf-nl-cerrando");
-        if (!abierto) raiz.classList.remove("pf-nl-desde-lupa", "pf-nl-menu-sube", "pf-nl-solo");
+        if (!abierto) raiz.classList.remove("pf-nl-desde-lupa", "pf-nl-menu-sube", "pf-nl-solo", "pf-nl-cierra-res");
         if (!abierto) { inn.hidden = true; cuerpo.innerHTML = ""; inn.classList.remove("pf-nl-tirando"); cuerpo.style.removeProperty("--pf-nl-p"); }
       }, T + espera);
       if (devolverFoco && !raiz.classList.contains("pf-nl-hacia-busca")) (foco || abrir).focus({ preventScroll: true });
