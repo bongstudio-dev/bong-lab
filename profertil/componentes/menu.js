@@ -37,6 +37,13 @@
       abrir.replaceWith(b); abrir = b;
     }
     abrir.setAttribute("aria-expanded", "false"); abrir.setAttribute("aria-controls", "pf-nl-in");
+    // El ícono y la palabra van juntos en un recorte: al cerrar el menú bajan desde arriba dentro de la cápsula
+    // (pieza menu de base.css).
+    if (!abrir.querySelector(".pf-nl-mm")) {
+      var mm = document.createElement("span"); mm.className = "pf-nl-mm";
+      while (abrir.firstChild) mm.appendChild(abrir.firstChild);
+      abrir.appendChild(mm);
+    }
 
     var FL = '<svg class="pf-nl-fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12M13 7l5 5-5 5"/></svg>';
     var EXT = '<svg class="pf-nl-fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16l8-8M10 8h6v6"/></svg>';

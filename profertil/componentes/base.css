@@ -614,7 +614,19 @@ html:has(.pf-solapas) .pf-campo-seguir { display: none; } /* la pista de scroll 
 button.pf-barra__menu-mobile { border: 0; font: inherit; cursor: pointer; }
 @media (max-width: 980px) {
   .pf-nl-listo .pf-barra .pf-barra__menu { display: none; }
-  .pf-nl-listo .pf-barra .pf-barra__menu-mobile { display: inline-flex; border-radius: 999px; background: var(--foto-fondo); border: 1px solid var(--foto-borde); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+  .pf-nl-listo .pf-barra .pf-barra__menu-mobile { display: inline-flex; overflow: clip; border-radius: 999px; background: var(--foto-fondo); border: 1px solid var(--foto-borde); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+  /* Al cerrar desde Menú, la cápsula no se prende sobre la caja que se achica (dos vidrios juntos pestañean): aparece
+     de una vez cuando la caja ya es cápsula, y el ícono y "Menú" bajan desde arriba dentro de su recorte, como los
+     ejes de escritorio. La transición vive en el estado de reposo para que siga corriendo cuando se va la marca de
+     cierre. Desde la lupa manda pf-nl-menu-sube: el botón entero sube y vuelve. */
+  .pf-nl-mm { display: inline-flex; align-items: center; gap: 8px;
+    transition: translate 520ms var(--pf-nl-sube-c) var(--pf-nl-mm-d, 0ms), opacity 280ms ease var(--pf-nl-mm-d, 0ms); }
+  .pf-nl-abierto:not(.pf-nl-menu-sube) .pf-barra .pf-nl-mm { translate: 0 -120%; opacity: 0; transition: none; }
+  .pf-nl-cerrando:not(.pf-nl-abierto, .pf-nl-menu-sube) .pf-barra .pf-nl-mm { --pf-nl-mm-d: var(--pf-nl-t-cierra); }
+  .pf-nl-cerrando:not(.pf-nl-abierto, .pf-nl-menu-sube) .pf-barra .pf-barra__menu-mobile { opacity: 1; transition: opacity 0s linear var(--pf-nl-t-cierra); }
+}
+@media (max-width: 980px) and (prefers-reduced-motion: reduce) {
+  .pf-nl-mm { --pf-nl-mm-d: 0ms !important; translate: none !important; }
 }
 /* Con el menú abierto la página no scrollea, pero el bloqueo no toca sus estilos: lo hace menu.js frenando la rueda,
    el dedo y las teclas. Un overflow: hidden en html le saca al body el scroll de la ventana (el body tiene overflow
