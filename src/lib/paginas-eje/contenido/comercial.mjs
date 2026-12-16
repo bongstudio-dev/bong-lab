@@ -1,5 +1,8 @@
 // Páginas del eje en la plantilla E. Ver ../contenido.mjs.
 const F = "sala-de-prensa/fotos/";
+const M = "pagina-eje-capas/media/";
+// Las landings de campaña del sitio actual (AgroHub).
+const PW = "https://www.profertil.com.ar/index.php/", HD = PW + "herramientas-de-diagnostico/";
 const UR = F + "urea/", CA = F + "profertil-en-el-campo/", TN = F + "terminales-norte/", VI = F + "vida-para-tierra/", PL = F + "planta-ingeniero-white/";
 
 // Una persona de contacto: nombre, celular tal como se publica, mail y una nota (a quién atiende). El enlace del teléfono
@@ -90,22 +93,23 @@ export const PAGINAS_COMERCIAL = [
     titulo: "AgroHub",
     bajada: "¿Buscás fertilizar tu cultivo en forma eficiente y cuidando el medioambiente? Estas son las campañas de la temporada.",
     bloques: [
-      // Las campañas del menú AgroHub del sitio actual (diciembre de 2026), en la lista de a tres para que entren en una
-      // pantalla; r, la ruta del sitio a la que lleva, si la tiene: ninguna landing tiene página en el Lab todavía.
-      { tipo: "lista", id: "campanas", titulo: "Campañas de esta temporada", items: [
-        { t: "N en trigo", p: "Cinco pasos para lograr la correcta nutrición del trigo." },
-        { t: "N en maíz", p: "Protegé el nitrógeno y mejorá la eficiencia nutricional de tu producción." },
-        { t: "N en arroz", p: "N que llega. Rendimiento que se logra." },
-        { t: "N en caña", p: "Todo el nitrógeno a tu cultivo de caña de azúcar." },
-        { t: "N en limón", p: "Todo el nitrógeno a tus cultivos citrícolas." }] },
-      // Las landings de campañas anteriores, de la más nueva a la más vieja (relevamiento del sitio, agosto de 2026).
+      // Las campañas del menú AgroHub del sitio actual (diciembre de 2026), en la lista de a tres con foto (3 arriba y 2
+      // abajo, en una pantalla). Llevan a su landing en el sitio actual: ninguna tiene página en el Lab todavía.
+      { tipo: "lista", id: "campanas", titulo: "Campañas de esta temporada", variante: "fotos", items: [
+        { t: "N en trigo", p: "Cinco pasos para lograr la correcta nutrición del trigo.", f: CA + "06.webp", e: HD + "por-que-es-importante-el-analisis-del-suelo-2/" },
+        { t: "N en maíz", p: "Protegé el nitrógeno y mejorá la eficiencia nutricional de tu producción.", f: M + "agrohub-maiz.webp", e: HD + "destino-rendimiento-maiz/" },
+        { t: "N en arroz", p: "N que llega. Rendimiento que se logra.", f: M + "agrohub-arroz.webp", e: PW + "cereales/arroz-cereales/landing-page-arroz/" },
+        { t: "N en caña", p: "Todo el nitrógeno a tu cultivo de caña de azúcar.", f: M + "agrohub-cana.webp", e: HD + "landing-page-cana/" },
+        { t: "N en limón", p: "Todo el nitrógeno a tus cultivos citrícolas.", f: M + "agrohub-limon.webp", e: HD + "landing-page-limon/" }] },
+      // Las landings de campañas anteriores, de la más nueva a la más vieja (relevamiento del sitio, agosto de 2026). La
+      // de 2024 hoy redirige a la de maíz: va sin enlace.
       { tipo: "lista", id: "anteriores", titulo: "Campañas anteriores", items: [
         { t: "Eficiencia de eNeTOTAL PLUS 2024", p: "Rinde, eficiencia y sostenibilidad." },
-        { t: "Eficiencia de eNeTOTAL PLUS 2023", p: "Mayor eficiencia de N y cuidado del medioambiente." },
-        { t: "Eficiencia de eNeTOTAL PLUS 2022", p: "La dosis justa, de manera segura." },
-        { t: "Análisis de suelo 2022", p: "Antes de la siembra de trigo o cebada." },
-        { t: "eNeTOTAL PLUS en cítricos 2022", p: "Reduce los gases de efecto invernadero." },
-        { t: "Proterra S 2022", p: "Doble liberación, inmediata y gradual." }] },
+        { t: "Eficiencia de eNeTOTAL PLUS 2023", p: "Mayor eficiencia de N y cuidado del medioambiente.", e: HD + "eficiencia-de-enetotal-plus-2023/" },
+        { t: "Eficiencia de eNeTOTAL PLUS 2022", p: "La dosis justa, de manera segura.", e: HD + "eficiencia-de-enetotal-plus-2022/" },
+        { t: "Análisis de suelo 2022", p: "Antes de la siembra de trigo o cebada.", e: HD + "por-que-es-importante-el-analisis-del-suelo/" },
+        { t: "eNeTOTAL PLUS en cítricos 2022", p: "Reduce los gases de efecto invernadero.", e: HD + "enetotal-plus-en-citricos/" },
+        { t: "Proterra S 2022", p: "Doble liberación, inmediata y gradual.", e: HD + "trigo-soja-proterra-s/" }] },
     ],
     cierre: { frase: "¿Te interesa alguna? Hablá con quien atiende tu zona.", boton: "Ver Atención regional" },
   },
