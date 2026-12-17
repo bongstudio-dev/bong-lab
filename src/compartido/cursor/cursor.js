@@ -14,8 +14,8 @@
 // fondo pasa a tiza o a tinta. Sobre fotos y video, y siempre en el menú (la barra y su cajón), va de vidrio: tiza
 // con sombra y halo esmerilado. Cualquier otra zona lo pide con data-cursor-fondo="vidrio".
 //
-// Modo blanco (data-cursor-modo="blanco" en <html>): blanco con fusión por diferencia sobre cualquier fondo; no
-// se calcula color.
+// Modo blanco (data-cursor-modo="blanco" en <html>): blanco con fusión por diferencia en los fondos lisos; sobre
+// fotos, video y el menú, vidrio como en el modo color. No se calcula contraste.
 //
 // Mapa de lugares: el punto se va hacia el lugar que el mapa marca como más cercano, como un imán.
 (function () {
@@ -214,8 +214,16 @@
     return rgb(getComputedStyle(document.body).backgroundColor) || { r: 255, g: 254, b: 239, a: 1 };
   }
   function pintar(el) {
-    // Modo blanco: el color lo resuelve la fusión, no hay nada que calcular.
-    if (blanco) { if (fotoAct) { fotoAct = false; raiz.classList.remove("pf-cur--foto"); } return; }
+    // Modo blanco: en fondos lisos el color lo resuelve la fusión; sobre fotos, video y el menú la fusión da casi el
+    // mismo tono que hay abajo y el cursor desaparece, así que ahí pasa a vidrio. Solo se mira si hay foto, sin contraste.
+    if (blanco) {
+      var b = el.closest(MENU) ? "foto" : fondo(el), fb = b === "foto" || !!b.vidrio;
+      raiz.classList.toggle("pf-cur--blanco", !fb);
+      if (fb !== fotoAct) { fotoAct = fb; raiz.classList.toggle("pf-cur--foto", fb); }
+      var t = getComputedStyle(el).getPropertyValue("--tiza").trim() || "#FFFEEF";
+      if (fb && t !== colorAct) { colorAct = t; raiz.style.setProperty("--pf-cur-c", t); }
+      return;
+    }
     var cs = getComputedStyle(el);
     var tiza = cs.getPropertyValue("--tiza").trim() || "#FFFEEF", tinta = cs.getPropertyValue("--ink").trim() || "#0A1E4A";
     var c = cs.getPropertyValue("--sel-fondo").trim() || cs.getPropertyValue("--pe-1").trim() || cs.getPropertyValue("--azul").trim() || "#003DA5";

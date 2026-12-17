@@ -284,7 +284,7 @@ const raiz = "../";
   // Modo: color (por sección) o blanco con fusión. Se marca en <html> y el cursor lo relee.
   var modo = document.getElementById("pf-cv-modo"), modoTxt = document.getElementById("pf-cv-modo-txt");
   var TXT = { "": "Toma el color de la sección; sobre color, fotos y menú cambia solo.",
-    blanco: "Blanco que invierte lo que tiene abajo: se ve sobre cualquier fondo y no calcula colores." };
+    blanco: "Blanco que invierte lo que tiene abajo en los fondos lisos; sobre fotos y menú, vidrio. No calcula colores." };
   modo.addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return;
     if (b.dataset.modo) document.documentElement.setAttribute("data-cursor-modo", b.dataset.modo);
