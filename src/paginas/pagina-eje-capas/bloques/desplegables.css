@@ -81,3 +81,10 @@
   .pq-desplegable__p { grid-column: 1; padding-right: 0; }
   .pq-desplegables__lista { --sube: 40px; }
 }
+
+/* Se apila: al abrir y cerrar, el alto cambia en fracciones de píxel y entre el borde de abajo del bloque y el relleno
+   del bloque siguiente queda una rendija por la que asoma el bloque de color que espera detrás. El fondo baja un píxel
+   como sombra: tapa la rendija sin cambiar el alto ni el scroll, y queda debajo del relleno, así no borra el último filete. */
+@media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
+  :root[data-salida="apila"] :is(.pq-bloque--filas + .pq-bloque, .pq-bloque--filas + .pq-bloque ~ .pq-bloque).pq-bloque--desplegables { box-shadow: 0 1px 0 var(--bg); }
+} }
