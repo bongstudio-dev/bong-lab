@@ -28,6 +28,9 @@
 .pq-hf__lista--sobre .pq-hf__item:not([data-activa]) .pq-hf__fila { opacity: .32; }
 .pq-hf__item[data-activa] .pq-hf__t { color: var(--pe-1); }
 .pq-hf__item[data-activa] .pq-hf__fila::before { background: var(--pe-1); }
+/* Con el dedo (la ventana va justo antes de la lista), los hitos que ya pasaron se van del todo en vez de quedar
+   apagados entre la foto y el activo: ya se leyeron y ahí solo hacen ruido. Los que vienen siguen apagados. */
+.pq-hf__ventana:not(.pq-hf__ventana--flota) + .pq-hf__lista--sobre .pq-hf__item:has(~ .pq-hf__item[data-activa]) .pq-hf__fila { opacity: 0; }
 
 /* --- La ventana. Sin JS no se ve. Una foto encima de otra: la activa es la de arriba (z-index que pone el JS). --- */
 .pq-hf__ventana { display: none; overflow: hidden; aspect-ratio: 4 / 3; border-radius: var(--pq-radio-foto); pointer-events: none;
