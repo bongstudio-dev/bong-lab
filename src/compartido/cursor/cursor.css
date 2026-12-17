@@ -19,6 +19,12 @@
   --pf-cur-grande: 2;            /* escala del halo con ícono (arrastrar, ampliar) */
   --pf-cur-retraso: 70;          /* ms que tarda el halo en alcanzar al punto (constante de tiempo) */
   --pf-cur-masa: .5;             /* cuánto se estira el halo al arrastrarlo (0: no se deforma) */
+  /* Vidrio (sobre fotos, en el menú y con ícono) */
+  --pf-cur-vidrio-blur: 6px;     /* desenfoque de lo que queda detrás */
+  --pf-cur-vidrio-sat: 1;        /* saturación de lo que queda detrás (1: igual; menos, más lavado) */
+  --pf-cur-vidrio-luz: 1;        /* brillo de lo que queda detrás (1: igual; más, más lechoso) */
+  --pf-cur-vidrio-tinte: .29;    /* opacidad del relleno tiza */
+  --pf-cur-vidrio-aro: .7;       /* opacidad del aro */
   --pf-cur-curva: cubic-bezier(.2, .8, .2, 1);
   --pf-cur-c: var(--pe-1, var(--azul, #003DA5));
   position: fixed; inset: 0 auto auto 0; z-index: 2147483647; pointer-events: none;
@@ -74,15 +80,17 @@ html:is(.pf-tr-tapa, .pf-tr-fuera, .pf-tr-llega) .pf-cur, html:has(.pf-tr-velo:i
 
 /* Con ícono el halo no se estira (lo decide el script) y va esmerilado, como sobre fotos: el ícono se lee sobre
    cualquier fondo. */
-:is(.pf-cur--arrastrar, .pf-cur--ampliar, .pf-cur--descargar, .pf-cur--externo, .pf-cur--copiar, .pf-cur--info, .pf-cur--foto) .pf-cur__halo i { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
-:is(.pf-cur--arrastrar, .pf-cur--ampliar, .pf-cur--foto) .pf-cur__halo i::before { opacity: calc(var(--pf-cur-halo-alfa) * 1.6); }
+:is(.pf-cur--arrastrar, .pf-cur--ampliar, .pf-cur--descargar, .pf-cur--externo, .pf-cur--copiar, .pf-cur--info, .pf-cur--foto) .pf-cur__halo i {
+  --pf-cur-vidrio: blur(var(--pf-cur-vidrio-blur)) saturate(var(--pf-cur-vidrio-sat)) brightness(var(--pf-cur-vidrio-luz));
+  -webkit-backdrop-filter: var(--pf-cur-vidrio); backdrop-filter: var(--pf-cur-vidrio); }
+:is(.pf-cur--arrastrar, .pf-cur--ampliar, .pf-cur--descargar, .pf-cur--externo, .pf-cur--copiar, .pf-cur--info, .pf-cur--foto) .pf-cur__halo i::before { opacity: var(--pf-cur-vidrio-tinte); }
 
 /* Texto: el punto se vuelve una línea vertical del alto de la letra del campo (--pf-cur-linea) y el halo se va. */
 .pf-cur--texto .pf-cur__halo i { scale: 0; opacity: 0; }
 .pf-cur--texto .pf-cur__punto i { width: 2px; height: var(--pf-cur-linea, 20px); margin: calc(var(--pf-cur-linea, 20px) / -2) 0 0 -1px; border-radius: 1px; }
 
 /* Sobre fotos y vidrio (la barra): tiza, con el aro más marcado. */
-.pf-cur--foto .pf-cur__halo i::after { opacity: .7; }
+.pf-cur--foto .pf-cur__halo i::after { opacity: var(--pf-cur-vidrio-aro); }
 
 /* Oculto: el cursor propio se va (donde la página dibuja el suyo, como el pie). */
 .pf-cur--oculto { opacity: 0; }
