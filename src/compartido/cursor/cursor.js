@@ -11,7 +11,8 @@
 //
 // Color: el de la sección (--pe-1 en las páginas de eje, azul en el resto). Sobre los bloques de color toma el que
 // la página ya define para la selección de texto (--sel-fondo, tiza sobre color); si aun así no contrasta con el
-// fondo pasa a tiza o a tinta. Sobre fotos, video o vidrio (la barra) va en tiza con sombra.
+// fondo pasa a tiza o a tinta. Sobre fotos y video, y siempre en el menú (la barra y su cajón), va de vidrio: tiza
+// con sombra y halo esmerilado.
 //
 // Mapa de lugares: el punto se va hacia el lugar que el mapa marca como más cercano, como un imán.
 (function () {
@@ -186,6 +187,7 @@
   }
   function contraste(a, b) { var la = lum(a), lb = lum(b); return (Math.max(la, lb) + .05) / (Math.min(la, lb) + .05); }
   var MEDIOS = { IMG: 1, VIDEO: 1, CANVAS: 1, PICTURE: 1 };
+  var MENU = ".pf-barra, .pf-nl";
   // Lo que se ve detrás del mouse, de arriba hacia abajo: una foto o un vidrio (devuelve "foto") o el primer fondo lleno.
   function fondo(el) {
     var pila = document.elementsFromPoint ? document.elementsFromPoint(mx, my) : [el];
@@ -207,7 +209,8 @@
     var cs = getComputedStyle(el);
     var tiza = cs.getPropertyValue("--tiza").trim() || "#FFFEEF", tinta = cs.getPropertyValue("--ink").trim() || "#0A1E4A";
     var c = cs.getPropertyValue("--sel-fondo").trim() || cs.getPropertyValue("--pe-1").trim() || cs.getPropertyValue("--azul").trim() || "#003DA5";
-    var bg = fondo(el), foto = bg === "foto" || !!bg.vidrio;
+    // En el menú (la barra y su cajón) va siempre de vidrio, sin el color de la sección.
+    var bg = el.closest(MENU) ? "foto" : fondo(el), foto = bg === "foto" || !!bg.vidrio;
     if (bg === "foto") c = tiza;
     else {
       var pc = rgb(c);
