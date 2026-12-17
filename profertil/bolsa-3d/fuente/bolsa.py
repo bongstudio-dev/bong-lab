@@ -5,10 +5,11 @@ Se corre sin interfaz:
 
 Arma la malla por código (frente, fuelles, dorso y sellos), con un UV pensado
 para que la etiqueta sea una sola imagen intercambiable (lienzo de
-2288 x 3840 px, ver etiqueta.js):
+2816 x 3200 px, ver molde.js):
     u 0-1536 px     frente; el dorso usa el mismo tramo del UV pero con su
                     propio material ("dorso"), así lleva otra imagen sin tocar el frente
-    u 1536-2288 px  fuelle (los dos fuelles repiten la misma franja)
+    u 1536-2176 px  fuelle derecho
+    u 2176-2816 px  fuelle izquierdo (impresión en sentido contrario)
 El arte se reparte por largo de superficie, como un film impreso: a lo ancho
 según el largo de arco de cada fila y a lo alto según el largo de las
 columnas, del sello de arriba a la base (una v por fila, filas derechas). Cada tramo usa el alto entero del
@@ -16,36 +17,40 @@ lienzo, sin relleno ni recorte, y su ancho en px sale de la proporción de la
 superficie, así un cuadrado del arte queda cuadrado sobre la bolsa.
 Con --medir imprime esa proporción y cuánto se aparta cada celda del cuadrado:
     blender -b --factory-startup --python bolsa.py -- ../bolsa.glb --medir
-El sello de arriba lleva la primera fila del arte (el film impreso sigue\nadentro del sello); la tapa del fondo va con su propio material, sin etiqueta.
+La franja de color llega hasta el borde del termosellado; la tapa del fondo va con su propio material, sin etiqueta.
 """
 import bpy, bmesh, math, sys
 
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 SALIDA = argv[0] if argv else "bolsa.glb"
 
-# Medidas en metros, calcadas de las fotos de producto (silueta y etiqueta
-# superpuestas a la foto en la misma cámara).
-W = 0.40      # ancho del frente
-D = 0.193     # ancho del fuelle desplegado
-H = 0.928     # alto del cuerpo
-SELLO = 0.012 # alto del sello de arriba
+# Molde intermedio entre la silueta de catálogo y el marbete. W fija la escala de la escena, no
+# constituye una medida física de la bolsa llena. D y H se calibran con
+# --medir para incluir el arco de la panza y el doblez bajo la base.
+W = 0.309
+D = 0.127
+H = 0.589
+SELLO = 0.012
 NF, NG, NV = 60, 26, 130   # divisiones: frente, fuelle, alto
 
 # Fondo cerrado: el fuelle llega abierto hasta abajo y el film dobla hacia la
 # base en un redondeo de alto FONDO_Z; el frente se mete FONDO_B y los
 # costados FONDO_A. Una tapa plana cierra la base.
-FONDO_Z, FONDO_A, FONDO_B = 0.065, 0.026, 0.071
+FONDO_Z, FONDO_A, FONDO_B = 0.032, 0.015, 0.036
 # Arriba el fuelle se pliega hacia el sello desde ARRIBA_T antes del final.
-ARRIBA_T, ARRIBA_EXP = 0.38, 0.94
+ARRIBA_T, ARRIBA_EXP = 0.35, 0.94
 # Hombro de la bolsa llena: ensancha frente (HOMBRO_A) y fuelle (HOMBRO_B)
 # alrededor de la altura HOMBRO_T.
 HOMBRO_A, HOMBRO_B, HOMBRO_T, HOMBRO_S = 0.06, 0.015, 0.49, 0.20
 
-# Lienzo de la etiqueta en px (ver etiqueta.js). Cada tramo ocupa el lienzo
+# Lienzo de la etiqueta en px (ver molde.js). Cada tramo ocupa el lienzo
 # entero de alto; el ancho de cada uno sale de la proporción de su superficie,
 # así un cuadrado del arte queda cuadrado sobre la bolsa.
-FRENTE_PX, FUELLE_PX, ALTO_PX = 1536, 752, 3840
-U_FRENTE = FRENTE_PX / (FRENTE_PX + FUELLE_PX)
+FRENTE_PX, FUELLE_PX, ALTO_PX = 1536, 640, 3200
+ANCHO_PX = FRENTE_PX + 2 * FUELLE_PX
+U_FRENTE = FRENTE_PX / ANCHO_PX
+U_DER = (FRENTE_PX + FUELLE_PX) / ANCHO_PX
+V_SELLO = SELLO / W * FRENTE_PX / ALTO_PX
 MEDIR = "--medir" in argv
 
 def suave(x):
@@ -89,24 +94,24 @@ def pliegues_cara(s, t, ancho, lado):
     """Frente (lado 0) y dorso (lado 1). s va de una arista a la otra."""
     x, z = s * ancho, t * H
     borde = math.sin(math.pi * s) ** 0.6
-    d = 0.0026 * ondas(x, z, 0.9 + 2.3 * lado)
+    d = 0.0032 * ondas(x, z, 0.9 + 2.3 * lado)
     # tensiones que bajan en diagonal desde las puntas del sello
     d += arruga(x, z, 0.02, H - 0.01, 0.11, H - 0.17, 0.0040, 0.011)
     d += arruga(x, z, ancho - 0.02, H - 0.01, ancho - 0.12, H - 0.15, 0.0034, 0.011)
     # alguna arruga larga y suave en el cuerpo
     if lado == 0:
-        d += arruga(x, z, 0.06, 0.30, 0.20, 0.17, 0.0030, 0.016)
-        d += arruga(x, z, 0.28, 0.62, 0.36, 0.42, -0.0026, 0.016)
+        d += arruga(x, z, 0.046, 0.30, 0.155, 0.17, 0.0043, 0.016)
+        d += arruga(x, z, 0.215, H * 0.68, 0.277, H * 0.45, -0.0026, 0.016)
     else:
-        d += arruga(x, z, 0.30, 0.28, 0.16, 0.12, 0.0030, 0.016)
+        d += arruga(x, z, 0.241, 0.28, 0.123, 0.12, 0.0030, 0.016)
     # el borde de abajo ondula donde el film dobla hacia la base
     abajo = math.exp(-z / 0.035)
     d += 0.0040 * abajo * math.sin(2 * math.pi * x / 0.066 + 1.3 * lado)
     d *= borde
     # esquinas de abajo pellizcadas: un filo corto que sube desde la esquina
     for e0, sg in ((0.0, 1), (ancho, -1)):
-        d += arruga(x, z, e0, 0.004, e0 + sg * 0.05, 0.075, 0.0038, 0.007) * min(1.0, abs(x - e0) / 0.012)
-    return d
+        d += arruga(x, z, e0, 0.004, e0 + sg * 0.05, 0.075, 0.0045, 0.007) * min(1.0, abs(x - e0) / 0.012)
+    return d * suave((1 - t) / 0.038)
 
 def pliegues_fuelle(s, t, lado):
     """s = 0 en la arista del frente, 1 en la del dorso."""
@@ -114,15 +119,15 @@ def pliegues_fuelle(s, t, lado):
     borde = math.sin(math.pi * s) ** 0.6
     d = 0.0022 * ondas(x, z, 2.1 + 1.9 * lado)
     # arriba el fuelle se pliega hacia el sello: un filo desde cada punta del sello
-    d += arruga(x, z, 0.004, H - 0.004, 0.085, H - 0.21, 0.0050, 0.009)
-    d += arruga(x, z, D - 0.004, H - 0.004, D - 0.08, H - 0.19, 0.0040, 0.009)
+    d += arruga(x, z, 0.004, H - 0.004, D * 0.44, H - 0.145, 0.0050, 0.009)
+    d += arruga(x, z, D - 0.004, H - 0.004, D * 0.59, H - 0.13, 0.0040, 0.009)
     # pliegue marcado que cruza el fuelle cerca de la base, con su valle debajo
-    zc = 0.050 + 0.016 * (s - 0.5) * (1 if lado == 0 else -1)
-    d += 0.0065 * cresta(z - zc, 0.006) - 0.0040 * cresta(z - zc + 0.014, 0.008)
+    zc = 0.043 + 0.016 * (s - 0.5) * (1 if lado == 0 else -1)
+    d += 0.0056 * cresta(z - zc, 0.006) - 0.0032 * cresta(z - zc + 0.014, 0.008)
     # un segundo quiebre corto y en diagonal más abajo
-    d += arruga(x, z, 0.03, 0.012, 0.13, 0.030, 0.0045, 0.006)
+    d += arruga(x, z, 0.02, 0.012, D * 0.68, 0.030, 0.0045, 0.006)
     d *= borde
-    return d
+    return d * suave((1 - t) / 0.038)
 
 def seccion(t):
     g = apertura(t)
@@ -136,9 +141,9 @@ def seccion(t):
     hundir = math.sqrt(max(0.0, (D / 2) ** 2 - b ** 2)) * almohada
     f = fondo(t)
     a -= FONDO_A * f
-    b = max(b - FONDO_B * f, 0.004)
-    panza = (0.012 + 0.016 * g) * almohada * (1 - f)   # comba del frente
-    gpanza = 0.006 * g * (1 - f)
+    b = max(b - FONDO_B * f, 0.0012)
+    panza = (0.007 + 0.010 * g) * almohada * (1 - f)   # comba del frente
+    gpanza = 0.004 * g * (1 - f)
     pts = []  # (x, y, u)
     # frente: y = -b (mira a -Y), x de -a a +a
     for i in range(NF):
@@ -154,7 +159,7 @@ def seccion(t):
         s = i / NG
         x = a + gpanza * math.sin(math.pi * s) - hundir * pliegue(s) + pliegues_fuelle(s, t, 0)
         y = -b + 2 * b * s
-        pts.append((x, y, U_FRENTE + s * (1 - U_FRENTE)))
+        pts.append((x, y, U_FRENTE + s * (U_DER - U_FRENTE)))
     # dorso: y = +b, x de +a a -a
     for i in range(NF):
         s = i / NF
@@ -166,7 +171,7 @@ def seccion(t):
         s = i / NG
         x = -a - gpanza * math.sin(math.pi * s) + hundir * pliegue(s) - pliegues_fuelle(1 - s, t, 1)
         y = b - 2 * b * s
-        pts.append((x, y, U_FRENTE + s * (1 - U_FRENTE)))
+        pts.append((x, y, U_DER + s * (1 - U_DER)))
     return pts
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -195,8 +200,8 @@ N = len(filas[0])
 NR = len(alturas)
 
 # Tramos de cada fila: (primer índice, cantidad, u inicial, u final)
-TRAMOS = ((0, NF, 0.0, U_FRENTE), (NF, NG, U_FRENTE, 1.0),
-          (NF + NG, NF, 0.0, U_FRENTE), (2 * NF + NG, NG, U_FRENTE, 1.0))
+TRAMOS = ((0, NF, 0.0, U_FRENTE), (NF, NG, U_FRENTE, U_DER),
+          (NF + NG, NF, 0.0, U_FRENTE), (2 * NF + NG, NG, U_DER, 1.0))
 def tramo_de(i):
     for k, (i0, n, _, _) in enumerate(TRAMOS):
         if i0 <= i < i0 + n:
@@ -241,7 +246,8 @@ def uv_de(j, i, k, m):
     u: largo de arco dentro del tramo; v: largo desde el sello (por fila)."""
     i0, n, u0, u1 = TRAMOS[k]
     uu = u0 + (u1 - u0) * s_fila[j][k][m]
-    return (uu, v_fila[k][j])
+    # Reservar al sello su parte del alto impreso, sin pinzar el pie.
+    return (uu, v_fila[k][j] * (1 - V_SELLO))
 
 for j in range(NR - 1):
     for i in range(N):
@@ -259,13 +265,13 @@ for j in range(NR - 1):
             cara.material_index = 2
 if MEDIR:
     # Proporción de la superficie de cada tramo y lienzo que le corresponde.
-    LARGO = [mediana([desde_arriba[0][TRAMOS[k][0] + m] for m in range(TRAMOS[k][1])]) for k in range(4)]
+    LARGO = [SELLO + mediana([desde_arriba[0][TRAMOS[k][0] + m] for m in range(TRAMOS[k][1])]) for k in range(4)]
     for k, nombre in enumerate(("frente", "fuelle der", "dorso", "fuelle izq")):
         an = mediana(anchos[k])
         print("%s: ancho %.4f m, largo %.4f m -> %d px de ancho para %d de alto (%.2f px/mm)" % (
             nombre, an, LARGO[k], round(ALTO_PX * an / LARGO[k]), ALTO_PX, ALTO_PX / LARGO[k] / 1000))
     # Celda sobre la bolsa: ancho / alto de un cuadrado del lienzo, cara por cara.
-    TOT = FRENTE_PX + FUELLE_PX
+    TOT = ANCHO_PX
     def stats(zona):
         for k, nombre in enumerate(("frente", "fuelle der", "dorso", "fuelle izq")):
             i0, n, u0, u1 = TRAMOS[k]
@@ -320,19 +326,19 @@ def sello(z0, z1, a):
         for i in range(nx + 1):
             x = -a + 2 * a * i / nx
             # estrías del termosellado
-            e = 0.0006 * math.sin((z - z0) / 0.0035 * 2 * math.pi)
+            e = 0.00018 * math.sin((z - z0) / 0.0035 * 2 * math.pi)
             fila.append((bm.verts.new((x, -g - e, z)), bm.verts.new((x, g + e, z))))
         vs.append(fila)
     for j in range(nz):
         for i in range(nx):
             for lado in (0, 1):
                 q = (vs[j][i][lado], vs[j][i + 1][lado], vs[j + 1][i + 1][lado], vs[j + 1][i][lado])
-                f = bm.faces.new(q if lado else q[::-1])
+                f = bm.faces.new(q[::-1] if lado else q)
                 f.material_index = lado  # la cara de atrás del sello sigue el dorso
-                # el film impreso sigue dentro del sello: toma la primera fila del arte
+                # El termosellado ocupa el comienzo del film.
                 for lp in f.loops:
                     s = (lp.vert.co.x + a) / (2 * a)
-                    lp[uvl].uv = ((s if lado == 0 else 1 - s) * U_FRENTE, 1 - 0.5 / ALTO_PX)  # v de Blender: 1 es arriba
+                    lp[uvl].uv = ((s if lado == 0 else 1 - s) * U_FRENTE, 1 - V_SELLO * (z1 - lp.vert.co.z) / (z1 - z0))
     bm.normal_update()
     me = bpy.data.meshes.new("sello")
     bm.to_mesh(me); bm.free()
@@ -342,8 +348,8 @@ def sello(z0, z1, a):
         p.use_smooth = True
     return me
 
-a_sello = W / 2 * 0.995
-for nombre, z0, z1 in (("sello_arriba", H - 0.0015, H + SELLO),):
+a_sello = W / 2
+for nombre, z0, z1 in (("sello_arriba", H, H + SELLO),):
     o = bpy.data.objects.new(nombre, sello(z0, z1, a_sello))
     o.parent = ob
     bpy.context.scene.collection.objects.link(o)

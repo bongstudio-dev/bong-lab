@@ -5,16 +5,16 @@
 import Marco from "./Marco.astro";
 import Tarjeta from "./Tarjeta.astro";
 import Tecnologia from "./Tecnologia.astro";
-import { sitio, vistas, catalogo, plano, foto, nutrientes, bolsa3d, esBolsa, type Producto } from "../../lib/productos";
+import { sitio, vistas, catalogo, plano, foto, nutrientes, bolsa3d, esBolsa, imagenProducto, type Producto } from "../../lib/productos";
 import { MSDS, BIB } from "../../lib/datos.mjs";
 
 interface Props { producto: Producto }
 const { producto } = Astro.props;
 const p = producto.data;
 const tec = p.tecnologia;
-const imagen = p.imagen || p.logo;
+const imagen = imagenProducto(producto);
 const esFoto = imagen?.endsWith(".jpg");
-// Bolsa 3D en lugar de la foto de la bolsa: todo lo pesado se pide desde el <head> para que esté listo cuando se dibuja.
+// Bolsa 3D en lugar del render: todo lo pesado se pide desde el <head> para que esté listo cuando se dibuja.
 const bolsa = bolsa3d(producto);
 const THREE_CDN = "https://cdn.jsdelivr.net/npm/three@0.170.0/";
 const bolsa3dArchivos = bolsa && {
@@ -118,7 +118,7 @@ const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-
         {esBolsa(producto) && <figcaption>*Imagen ilustrativa</figcaption>}
       </figure>
       {bolsa3dArchivos && <script is:inline>
-        // Con la bolsa 3D en camino la foto no se muestra: la bolsa entra con su animación. Si tarda o falla, vuelve la foto.
+        // Con la bolsa 3D en camino el render no se muestra: la bolsa entra con su animación. Si tarda o falla, vuelve el render.
         document.currentScript.previousElementSibling.classList.add("pr-ficha-cab__arte--espera");
       </script>}
     </div>
@@ -188,7 +188,7 @@ const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-
   </section>}
 
   <Fragment slot="fin">{bolsa3dArchivos && <script type="module" is:inline>
-    // Bolsa 3D: se monta sobre la foto y la reemplaza cuando el primer cuadro está dibujado. Sin WebGL queda la foto.
+    // Bolsa 3D: se monta sobre el render y lo reemplaza cuando el primer cuadro está dibujado. Sin WebGL queda el render.
     const figura = document.querySelector("[data-bolsa3d]");
     if (figura) {
       const a = JSON.parse(figura.dataset.bolsa3d);

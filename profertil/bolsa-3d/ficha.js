@@ -1,7 +1,6 @@
 // Bolsa 3D en la ficha de producto.
-// Se dibuja encima de la foto de la bolsa con la misma cámara que la foto (ángulo, lente y encuadre),
-// así que cuando el primer cuadro está listo la foto se cambia por la bolsa sin que nada se mueva.
-// Mientras tanto se ve la foto. Se gira entera arrastrando de costado (al soltar sigue girando con el envión y se
+// El render de reposo y el visor comparten cámara, iluminación y encuadre.
+// Mientras tanto se ve la imagen. Se gira entera arrastrando de costado (al soltar sigue girando con el envión y se
 // frena sola); un ícono abajo a la izquierda avisa que se puede girar. Después de REPOSO segundos sin tocarla vuelve
 // sola de frente, por el camino más corto. Quieta de frente, se mece despacio unos grados (solo mientras se ve en
 // pantalla y sin movimiento reducido). Al bajar por la página gira hacia el frente, siguiendo el scroll con un poco de
@@ -13,12 +12,13 @@
 //
 // Uso: import { montar } from ".../bolsa-3d/ficha.js"; montar(figura, { glb, piel, dorso, sombra, relieve, estudio });
 //   figura: el <figure> que contiene la <img> de la bolsa.
-//   glb: bolsa-horneada.glb (con el UV de la sombra); piel: etiqueta liviana (web/<id>.webp, 1144 x 1920, proporción 2288:3840).
-//   dorso: arte de la cara de atrás (web/dorso-<id>.webp, 768 x 1920, proporción 1536:3840: solo la cara, los fuelles
+//   glb: bolsa-horneada.glb (con el UV de la sombra); piel: etiqueta liviana (web/<id>.webp, 1408 x 1600, proporción 2816:3200).
+//   dorso: arte de la cara de atrás (web/dorso-<id>.webp, 768 x 1600, proporción 1536:3200: solo la cara, los fuelles
 //   salen de la piel). Se baja después del primer cuadro, porque la bolsa entra de frente; hasta que llega, el dorso
 //   repite el frente.
 //   sombra: sombra.webp; relieve: relieve.webp; estudio: estudio.hdr (ver fuente/sombra.py, relieve.py y estudio.py).
 
+import { sombrearFuelles, ANCHO, FRENTE } from "./molde.js";
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/+esm";
 import { GLTFLoader } from "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js/+esm";
 import { DRACOLoader } from "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/DRACOLoader.js/+esm";
@@ -27,9 +27,9 @@ import { RGBELoader } from "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/
 
 export const DRACO = "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/";
 
-// Cámara calcada de la foto de producto (600 x 457 px): giro 31.96°, cámara a 0.523 m de alto y 1.406 m
-// del eje, distancia focal de 554 px, mira 2.33° hacia abajo, centro óptico corrido (-7.4, -1.2) px.
-const FOTO = { w: 600, h: 457, giro: 31.959, alto: 0.5233, dist: 1.4057, focal: 554.0951, baja: 2.3331, ox: -7.3875, oy: -1.2485 };
+// Mismo encuadre para los renders del catálogo y la escena interactiva.
+// El centro se toma sobre el eje de giro, a mitad de altura del envase.
+const FOTO = { w: 600, h: 457, giro: 34, alto: 0.339, dist: 0.955, focal: 575, baja: 2.3, ox: 1, oy: -6 };
 // Giro a mano: grados por cada ancho de figura arrastrado; envión al soltar (se frena con esa constante de tiempo, en
 // segundos) y tope de velocidad (grados por segundo).
 const ARRASTRE = 180, ENVION = { frena: 0.45, tope: 720 };
@@ -37,21 +37,21 @@ const ARRASTRE = 180, ENVION = { frena: 0.45, tope: 720 };
 const REPOSO = 4, VUELTA = 0.42;
 // Vaivén en reposo: amplitud (grados), un ida y vuelta cada PERIODO segundos, arranca ESPERA segundos después de volver.
 const VAIVEN = 7, PERIODO = 7, ESPERA = 2.5;
-// Proporción del arte del dorso: el lienzo de la etiqueta mide 2288 de ancho y la cara 1536 (ver etiqueta.js).
-const DORSO_U = 2288 / 1536;
+// Proporción del arte del dorso: el lienzo de la etiqueta mide 2816 de ancho y la cara 1536 (ver molde.js).
+const DORSO_U = ANCHO / FRENTE;
 // Entrada: la bolsa llega más grande y girada, y se asienta en su lugar (escala y giro con la misma curva).
-const ENTRADA = { segundos: 1.6, escala: 1.22, giro: 45 };
-const CENTRO_Y = 0.47; // mitad del alto de la bolsa: la escala de la entrada se hace alrededor de ese punto
+const ENTRADA = { segundos: 1.6, escala: 1.08, giro: 29 };
+const CENTRO_Y = 0.3005; // mitad del alto de la bolsa: la escala de la entrada se hace alrededor de ese punto
 // Scroll: la bolsa gira GIRO grados (negativo = hacia el frente, de cara a la cámara) en los primeros RECORRIDO px,
 // o antes si la figura sale de pantalla antes (termina cuando bajó el 60 % de la figura). Lo sigue con un retardo de
 // INERCIA segundos.
-const SCROLL = { recorrido: 400, giro: -25, inercia: 0.14 };
+const SCROLL = { recorrido: 400, giro: -30, inercia: 0.14 };
 // Terminación: cuánto marca el relieve, cuántas veces se repite sobre la etiqueta (tejas de unos 15 cm), cuánto oscurece la
 // sombra y cuánta luz da el estudio. ESPERA_TERMINACION: cuánto se espera a la terminación antes de mostrar la bolsa sin ella.
-const TERMINACION = { relieve: 0.15, repetir: [4, 6], sombra: 1.2, estudio: 1.1 };
+const TERMINACION = { relieve: 0.15, repetir: [3.78, 4.30], sombra: 1.2, estudio: 1.1 };
 const ESPERA_TERMINACION = 150;
 
-export async function montar(figura, { glb, piel, dorso, sombra, relieve, estudio }) {
+export async function montar(figura, { glb, piel, dorso, sombra, relieve, estudio, captura = false }) {
   const foto = figura.querySelector("img");
   if (!foto) return;
 
@@ -77,7 +77,7 @@ export async function montar(figura, { glb, piel, dorso, sombra, relieve, estudi
   recorte.position.set(2.2, 1.4, -1.8);
   escena.add(recorte);
 
-  // Cámara de la foto, en coordenadas de three (y arriba, la bolsa mira a +z).
+  // Cámara de la imagen, en coordenadas de three (y arriba, la bolsa mira a +z).
   const g = THREE.MathUtils.degToRad(FOTO.giro), b = THREE.MathUtils.degToRad(FOTO.baja);
   const camara = new THREE.PerspectiveCamera(2 * Math.atan(FOTO.h / 2 / FOTO.focal) * 180 / Math.PI, FOTO.w / FOTO.h, 0.05, 20);
   camara.position.set(-FOTO.dist * Math.sin(g), FOTO.alto, FOTO.dist * Math.cos(g));
@@ -98,14 +98,22 @@ export async function montar(figura, { glb, piel, dorso, sombra, relieve, estudi
   textura.flipY = false;
   textura.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   textura.needsUpdate = true;
-  // Material sin barniz: con la terminación se ve como el film de la foto y le cuesta menos al teléfono.
+  // Material sin barniz: con la terminación se ve como el film de la imagen y le cuesta menos al teléfono.
   const etiqueta = new THREE.MeshStandardMaterial({ map: textura, roughness: 0.36 });
   // El dorso arranca con el arte del frente y lo cambia cuando llega el suyo (ver ponerDorso).
   const atras = new THREE.MeshStandardMaterial({ map: textura, roughness: 0.36 });
   const tapa = new THREE.MeshStandardMaterial({ color: 0xeceeef, roughness: 0.5 });
   const bolsa = gltf.scene;
   const MATERIALES = { etiqueta, dorso: atras };
-  bolsa.traverse(o => { if (o.isMesh) o.material = MATERIALES[o.material.name] || tapa; });
+  bolsa.traverse(o => {
+    if (!o.isMesh) return;
+    const nombre = o.material.name;
+    o.material = MATERIALES[nombre] || tapa;
+    if (nombre === "etiqueta") {
+      sombrearFuelles(o.geometry, THREE);
+      etiqueta.vertexColors = true;
+    }
+  });
   let texDorso = null, mapaDorso = null;
   function ponerDorso(bm) {
     mapaDorso = bm;
@@ -113,7 +121,7 @@ export async function montar(figura, { glb, piel, dorso, sombra, relieve, estudi
     texDorso.colorSpace = THREE.SRGBColorSpace;
     texDorso.flipY = false;
     texDorso.anisotropy = textura.anisotropy;
-    // El UV del dorso va de 0 a 1536/2288: se estira para que la imagen de la cara lo llene.
+    // El UV del dorso va de 0 a 1536/2816: se estira para que la imagen de la cara lo llene.
     texDorso.repeat.set(DORSO_U, 1);
     texDorso.needsUpdate = true;
     atras.map = texDorso;
@@ -146,8 +154,8 @@ export async function montar(figura, { glb, piel, dorso, sombra, relieve, estudi
     pm.dispose(); hdr.dispose();
   }
 
-  // El lienzo tapa la figura entera; la foto ocupa un rectángulo adentro (object-fit: contain con padding).
-  // La cámara se corre para que ese rectángulo coincida con el encuadre de la foto.
+  // El lienzo tapa la figura entera; la imagen ocupa un rectángulo adentro (object-fit: contain con padding).
+  // La cámara se corre para que ese rectángulo coincida con el encuadre de la imagen.
   function medir() {
     const W = figura.clientWidth, H = figura.clientHeight;
     if (!W || !H) return;
@@ -281,10 +289,16 @@ export async function montar(figura, { glb, piel, dorso, sombra, relieve, estudi
   lienzo.addEventListener("pointercancel", soltar);
 
   // Si la terminación está por llegar se la espera un instante; si no, la bolsa sale sin ella y se suma después.
-  terminar(await Promise.race([terminacion, new Promise(r => setTimeout(r, ESPERA_TERMINACION, null))]));
+  // En las capturas del catálogo siempre usar la misma terminación.
+  if (captura) {
+    terminar(await terminacion);
+    if (!terminada) throw new Error("Falta la iluminación del render");
+  } else {
+    terminar(await Promise.race([terminacion, new Promise(r => setTimeout(r, ESPERA_TERMINACION, null))]));
+  }
   if (!terminada) terminacion.then(t => { terminar(t); if (terminada) pedir(); });
 
-  // Primer cuadro: se sube todo a la GPU y se dibuja con el lienzo todavía oculto; recién entonces se cambia la foto.
+  // Primer cuadro: se sube todo a la GPU y se dibuja con el lienzo todavía oculto; recién entonces se cambia la imagen.
   figura.appendChild(lienzo);
   figura.appendChild(senal);
   medir();
@@ -292,6 +306,11 @@ export async function montar(figura, { glb, piel, dorso, sombra, relieve, estudi
   cancelAnimationFrame(cuadro); cuadro = 0;
   // El dibujo y el cambio de clase van en el mismo paso: el navegador los muestra juntos en el próximo cuadro.
   // El primer cuadro ya es el comienzo de la entrada.
+  // Si el render ya apareció por demora de red, respetar su pose al tomar el relevo.
+  if (!figura.classList.contains("pr-ficha-cab__arte--espera")) {
+    entrada = 1;
+    lienzo.style.animation = "none";
+  }
   entradaDesde = performance.now();
   desp = metaScroll();
   bolsa.rotation.y = (entrada < 1 ? entrar(0) : 0) + desp;

@@ -91,3 +91,9 @@ export function bolsa3d({ id, data }: Producto) {
   // Las Proterra S usan la foto de la Proterra base; su bolsa es la de la S.
   return etiqueta === "proterra" && id.startsWith("proterra-s") ? "proterra-s" : etiqueta;
 }
+
+// Una única imagen de reposo para la tarjeta, la ficha y la vista sin WebGL.
+export function imagenProducto(producto: Producto) {
+  const bolsa = bolsa3d(producto);
+  return bolsa ? `bolsa-3d/renders/${bolsa}.webp` : producto.data.imagen || producto.data.logo;
+}
