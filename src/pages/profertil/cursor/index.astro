@@ -1,0 +1,322 @@
+---
+// Probador del cursor del sitio: /profertil/cursor/. Una zona por variante y por fondo, con los ajustes del cursor
+// en vivo y el CSS de lo que se cambió listo para copiar. El cursor es el mismo de todas las páginas (lo suma el
+// middleware); acá solo se arman los lugares donde aparece cada variante.
+import { firma } from "../../../lib/firma.mjs";
+const F = firma({ nombre: "Cursor · probador", que: "Las variantes del cursor del sitio y sus ajustes en vivo", contexto: "Profertil" });
+const raiz = "../";
+---
+<!DOCTYPE html>
+<Fragment set:html={F} />
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cursor · probador · Profertil</title>
+<meta name="color-scheme" content="only light">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href={raiz + "componentes/fuentes/familjen.css"}>
+<link rel="stylesheet" href={raiz + "componentes/tokens.css"}>
+<link rel="stylesheet" href={raiz + "componentes/base.css"}>
+<style is:inline>
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-body); }
+  .pf-cv { display: grid; grid-template-columns: 300px minmax(0, 1fr); min-height: 100vh; }
+
+  /* Panel de ajustes */
+  .pf-cv-panel { position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto; box-sizing: border-box; padding: 32px 24px;
+    border-right: 1px solid var(--line); background: var(--card); display: flex; flex-direction: column; gap: 24px; }
+  .pf-cv-panel h1 { margin: 0; font: 600 32px/1 var(--f-display); letter-spacing: -.01em; }
+  .pf-cv-panel p { margin: 0; color: var(--ink-2); font-size: 14px; line-height: 1.45; }
+  .pf-cv-grupo { display: flex; flex-direction: column; gap: 14px; }
+  .pf-cv-grupo h2 { margin: 0; font: 500 12px/1 var(--f-body); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+  .pf-cv-ajuste { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; align-items: baseline; font-size: 14px; }
+  .pf-cv-ajuste output { font-variant-numeric: tabular-nums; color: var(--ink-2); font-size: 13px; }
+  .pf-cv-ajuste input { grid-column: 1 / -1; width: 100%; margin: 0; accent-color: var(--azul); }
+  .pf-cv-colores { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pf-cv-colores button { width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: var(--c); }
+  .pf-cv-colores button[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .pf-cv-css { margin: 0; padding: 12px 14px; border-radius: 10px; background: var(--ink); color: var(--tiza); font: 400 12px/1.55 ui-monospace, Menlo, monospace; white-space: pre-wrap; min-height: 3em; }
+  .pf-cv-fila { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pf-cv-fps { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; }
+  .pf-cv-fps b { font: 600 22px/1 var(--f-display); font-variant-numeric: tabular-nums; }
+
+  /* Zonas */
+  .pf-cv-zonas { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; padding: 32px; align-content: start; }
+  .pf-cv-zona { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; min-height: 240px; padding: 20px;
+    border-radius: var(--radio-media, 16px); background: var(--card); overflow: hidden; box-sizing: border-box; }
+  .pf-cv-zona--ancha { grid-column: 1 / -1; }
+  .pf-cv-zona h3 { margin: 0; font: 600 22px/1.1 var(--f-display); }
+  .pf-cv-zona p { margin: 6px 0 0; color: var(--ink-2); font-size: 14px; line-height: 1.4; max-width: 34ch; }
+  .pf-cv-zona--color { background: var(--pe-1); color: var(--tiza); --sel-fondo: var(--tiza); --sel-tinta: var(--pe-1); }
+  .pf-cv-zona--color p { color: color-mix(in srgb, var(--tiza) 80%, transparent); }
+  .pf-cv-zona--foto { color: var(--tiza); background: var(--ink) center / cover no-repeat; }
+  .pf-cv-zona--foto p { color: color-mix(in srgb, var(--tiza) 85%, transparent); }
+  .pf-cv-zona--foto > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
+  .pf-cv-zona--foto > :not(img) { position: relative; z-index: 1; }
+  .pf-cv-vidrio { padding: 16px; border-radius: 14px; background: var(--glass); color: var(--ink); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+  .pf-cv-vidrio p { color: var(--ink-2); }
+  .pf-cv-links { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+  .pf-cv-links a:not(.pf-boton) { color: inherit; font-size: 15px; }
+
+  .pf-cv-tira { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; user-select: none; -webkit-user-select: none; margin: 0 -20px; padding: 0 20px; }
+  .pf-cv-tira::-webkit-scrollbar { display: none; }
+  .pf-cv-tira img { flex: none; width: 180px; height: 120px; object-fit: cover; border-radius: 10px; pointer-events: none; }
+  .pf-cv-ampliar { display: block; width: 100%; height: 150px; padding: 0; border: 0; border-radius: 10px; overflow: hidden; }
+  .pf-cv-ampliar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .pf-cv-ods { display: flex; gap: 10px; }
+  .pf-cv-ods span { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 8px; background: var(--c); color: var(--tiza); font: 600 20px/1 var(--f-display); }
+  .pf-cv-campo { display: flex; flex-direction: column; gap: 10px; }
+  .pf-cv-campo input, .pf-cv-campo textarea { box-sizing: border-box; width: 100%; padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--radio-control, 12px);
+    background: var(--bg); color: var(--ink); font: 400 16px/1.4 var(--f-body); }
+  .pf-cv-campo textarea { min-height: 72px; resize: vertical; font-size: 14px; }
+
+  /* Imán: el mismo marcado que el mapa de lugares (las clases que el cursor busca), dibujado acá. */
+  .pf-cv-mapa { position: relative; height: 170px; border-radius: 10px; background: color-mix(in srgb, var(--pe-1) 8%, var(--bg)); }
+  .pf-cv-mapa svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .pf-cv-mapa .pq-mapa__centro { fill: var(--bg); stroke: var(--pe-1); stroke-width: 3; transition: fill .2s ease; }
+  .pf-cv-mapa .pq-mapa--encima .pq-mapa__centro { fill: color-mix(in srgb, var(--pe-1) 45%, var(--bg)); }
+
+  .pf-cv-lienzo { width: 100%; height: 150px; display: block; border-radius: 10px; background: var(--ink); }
+  .pf-cv-clic { display: grid; place-items: center; min-height: 150px; border: 1px dashed color-mix(in srgb, var(--ink) 25%, transparent); border-radius: 10px; color: var(--ink-3); font-size: 14px; }
+  .pf-cv-aviso { font-size: 13px; color: var(--ink-3); }
+  @media (max-width: 760px) { .pf-cv { grid-template-columns: 1fr; } .pf-cv-panel { position: static; height: auto; border-right: 0; } .pf-cv-zonas { padding: 16px; } }
+</style>
+</head>
+<body>
+<div class="pf-cv">
+  <aside class="pf-cv-panel">
+    <div>
+      <h1>Cursor</h1>
+      <p>Una zona por variante y por fondo. Pasá el mouse, hacé clic y ajustá: los cambios se ven al instante y abajo queda el CSS de lo que cambió.</p>
+    </div>
+    <div class="pf-cv-grupo">
+      <h2>Color de la sección</h2>
+      <div class="pf-cv-colores" id="pf-cv-colores">
+        <button type="button" style="--c: var(--azul)" data-c="var(--azul)" aria-label="Azul" aria-pressed="true"></button>
+        <button type="button" style="--c: var(--verde)" data-c="var(--verde)" aria-label="Verde"></button>
+        <button type="button" style="--c: var(--verde-claro)" data-c="var(--verde-claro)" aria-label="Verde claro"></button>
+        <button type="button" style="--c: var(--celeste)" data-c="var(--celeste)" aria-label="Celeste"></button>
+        <button type="button" style="--c: var(--naranja)" data-c="var(--naranja)" aria-label="Naranja"></button>
+        <button type="button" style="--c: var(--amarillo)" data-c="var(--amarillo)" aria-label="Amarillo"></button>
+        <button type="button" style="--c: var(--terra)" data-c="var(--terra)" aria-label="Terra"></button>
+      </div>
+    </div>
+    <div class="pf-cv-grupo" id="pf-cv-ajustes">
+      <h2>Ajustes</h2>
+    </div>
+    <div class="pf-cv-grupo">
+      <h2>CSS de lo que cambió</h2>
+      <pre class="pf-cv-css" id="pf-cv-css">Sin cambios.</pre>
+      <div class="pf-cv-fila">
+        <button type="button" class="pf-boton" id="pf-cv-copiar">Copiar CSS</button>
+        <button type="button" class="pf-boton" id="pf-cv-reset">Volver a lo publicado</button>
+      </div>
+    </div>
+    <div class="pf-cv-grupo">
+      <h2>Rendimiento</h2>
+      <div class="pf-cv-fps"><span>Cuadros por segundo al mover</span><b id="pf-cv-fps">-</b></div>
+      <span class="pf-cv-aviso">Se mide mientras el mouse se mueve; quieto, el cursor no trabaja.</span>
+    </div>
+  </aside>
+
+  <main class="pf-cv-zonas">
+    <section class="pf-cv-zona">
+      <div><h3>Reposo</h3><p>Fondo claro y texto corrido: el punto del color de la sección y su halo.</p></div>
+      <p>Sobre un texto común el cursor no cambia. Movelo rápido para ver cómo el punto arrastra al halo.</p>
+    </section>
+
+    <section class="pf-cv-zona">
+      <div><h3>Tocar</h3><p>Links, botones y pastillas: el halo crece con aro y el punto se achica.</p></div>
+      <div class="pf-cv-links">
+        <a href="#" class="pf-boton">Botón</a>
+        <button type="button" class="pf-pastilla">Pastilla</button>
+        <a href="#">Un link</a>
+      </div>
+    </section>
+
+    <section class="pf-cv-zona pf-cv-zona--color">
+      <div><h3>Sobre color</h3><p>En los bloques del color de la sección pasa a tiza, como la selección de texto.</p></div>
+      <div class="pf-cv-links"><a href="#">Un link</a><a href="#">Otro link</a></div>
+    </section>
+
+    <section class="pf-cv-zona pf-cv-zona--foto">
+      <img src={raiz + "sala-de-prensa/fotos/planta-ingeniero-white/16-mini.webp"} alt="">
+      <div><h3>Sobre foto</h3><p>Tiza con sombra y halo esmerilado.</p></div>
+      <div class="pf-cv-links"><a href="#">Un link sobre la foto</a></div>
+    </section>
+
+    <section class="pf-cv-zona pf-cv-zona--foto">
+      <img src={raiz + "componentes/media/pie-campo.jpg"} alt="">
+      <div class="pf-cv-vidrio" data-cursor-fondo="vidrio">
+        <h3>Menú y vidrio</h3><p>En la barra y su cajón va siempre de vidrio, sin el color de la sección.</p>
+        <div class="pf-cv-links" style="margin-top: 12px"><a href="#">Empresa</a><a href="#">Comercial</a><a href="#">Novedades</a></div>
+      </div>
+    </section>
+
+    <section class="pf-cv-zona">
+      <div><h3>Arrastrar</h3><p>Carruseles, sliders y la bolsa 3D. Agarrá y tirá: al apretar el halo se cierra.</p></div>
+      <div class="pf-cv-tira" id="pf-cv-tira" data-cursor="arrastrar">
+        <img src={raiz + "sala-de-prensa/fotos/planta-ingeniero-white/09-mini.webp"} alt=""><img src={raiz + "portada-eje/media/empresa/fila-produccion-chica.webp"} alt="">
+        <img src={raiz + "sala-de-prensa/fotos/planta-ingeniero-white/04-mini.webp"} alt=""><img src={raiz + "productos/fondo-paisaje.jpg"} alt="">
+      </div>
+    </section>
+
+    <section class="pf-cv-zona">
+      <div><h3>Ampliar</h3><p>Fotos que se abren grandes (Sala de prensa).</p></div>
+      <button type="button" class="pf-cv-ampliar" data-cursor="ampliar" aria-label="Ampliar foto"><img src={raiz + "sala-de-prensa/fotos/planta-ingeniero-white/09-mini.webp"} alt=""></button>
+    </section>
+
+    <section class="pf-cv-zona">
+      <div><h3>Descargar y externo</h3><p>Archivos (Biblioteca, Hojas de seguridad, logos) y links a otro sitio. Se detectan solos.</p></div>
+      <div class="pf-cv-links">
+        <a href={raiz + "productos/fondo-paisaje.jpg"} download class="pf-boton">Descargar archivo</a>
+        <a href="https://www.profertil.com.ar/" target="_blank" rel="noopener" class="pf-boton">Sitio externo</a>
+      </div>
+    </section>
+
+    <section class="pf-cv-zona">
+      <div><h3>Copiar</h3><p>Mails y teléfonos. Al hacer clic el ícono pasa a un tilde.</p></div>
+      <div class="pf-cv-links"><button type="button" class="pf-boton pf-copiar" id="pf-cv-copia" data-copia="prensa@profertil.com.ar">prensa@profertil.com.ar</button></div>
+    </section>
+
+    <section class="pf-cv-zona">
+      <div><h3>Info</h3><p>Íconos que muestran su nombre al pasar, como los de ODS.</p></div>
+      <div class="pf-cv-ods" data-cursor="info">
+        <span style="--c: #4C9F38" title="Salud y bienestar">3</span><span style="--c: #BF8B2E" title="Producción y consumo responsables">12</span><span style="--c: #56C02B" title="Vida de ecosistemas terrestres">15</span>
+      </div>
+    </section>
+
+    <section class="pf-cv-zona">
+      <div><h3>Texto</h3><p>En los campos el punto se vuelve una línea del alto de la letra.</p></div>
+      <div class="pf-cv-campo"><input type="search" placeholder="Buscá en todo el sitio"><textarea placeholder="Mensaje"></textarea></div>
+    </section>
+
+    <section class="pf-cv-zona">
+      <div><h3>Imán</h3><p>Como en el mapa de lugares: cerca de un punto, el cursor se va hacia él.</p></div>
+      <div class="pf-cv-mapa" id="pf-cv-mapa">
+        <svg aria-hidden="true">
+          <g class="pq-mapa__punto"><circle class="pq-mapa__centro" cx="20%" cy="35%" r="8" /></g>
+          <g class="pq-mapa__punto"><circle class="pq-mapa__centro" cx="46%" cy="70%" r="8" /></g>
+          <g class="pq-mapa__punto"><circle class="pq-mapa__centro" cx="55%" cy="62%" r="8" /></g>
+          <g class="pq-mapa__punto"><circle class="pq-mapa__centro" cx="80%" cy="30%" r="8" /></g>
+        </svg>
+      </div>
+    </section>
+
+    <section class="pf-cv-zona">
+      <div><h3>Oculto</h3><p>Donde la página dibuja su propio cursor (la banda del pie) el del sitio se va.</p></div>
+      <canvas class="pf-cv-lienzo" id="pf-cv-lienzo" data-cursor="oculto"></canvas>
+    </section>
+
+    <section class="pf-cv-zona">
+      <div><h3>Clic</h3><p>En cualquier lado: el punto se aprieta y se abre en una onda.</p></div>
+      <div class="pf-cv-clic">Hacé clic acá</div>
+    </section>
+  </main>
+</div>
+
+<script is:inline>
+(function () {
+  var cur = function () { return document.querySelector(".pf-cur"); };
+  // Los ajustes del cursor: variable, nombre, mínimo, máximo, paso, unidad.
+  var AJUSTES = [
+    ["--pf-cur-punto", "Punto", 4, 20, 1, "px"],
+    ["--pf-cur-halo", "Halo", 16, 64, 1, "px"],
+    ["--pf-cur-halo-alfa", "Opacidad del halo", 0, .5, .01, ""],
+    ["--pf-cur-crece", "Halo al tocar", 1, 3, .05, ""],
+    ["--pf-cur-achica", "Punto al tocar", 0, 1.2, .05, ""],
+    ["--pf-cur-grande", "Halo con ícono", 1, 3, .05, ""],
+    ["--pf-cur-retraso", "Retraso del halo", 0, 250, 5, "ms"]
+  ];
+  var caja = document.getElementById("pf-cv-ajustes"), css = document.getElementById("pf-cv-css"), base = {};
+
+  function armar() {
+    var c = cur(); if (!c) return setTimeout(armar, 50);
+    var cs = getComputedStyle(c);
+    AJUSTES.forEach(function (a) {
+      var v = parseFloat(cs.getPropertyValue(a[0])); base[a[0]] = v;
+      var l = document.createElement("label"); l.className = "pf-cv-ajuste";
+      l.innerHTML = "<span>" + a[1] + "</span><output>" + v + a[5] + "</output>" +
+        '<input type="range" min="' + a[2] + '" max="' + a[3] + '" step="' + a[4] + '" value="' + v + '">';
+      var inp = l.querySelector("input"), out = l.querySelector("output");
+      inp.addEventListener("input", function () {
+        out.textContent = inp.value + a[5];
+        c.style.setProperty(a[0], inp.value + (a[5] === "px" ? "px" : ""));
+        dispatchEvent(new Event("pf-cur-medir")); escribir();
+      });
+      caja.appendChild(l);
+    });
+  }
+  function escribir() {
+    var c = cur(), lineas = [];
+    AJUSTES.forEach(function (a) {
+      var v = parseFloat(c.style.getPropertyValue(a[0]));
+      if (!isNaN(v) && v !== base[a[0]]) lineas.push("  " + a[0] + ": " + v + (a[5] === "px" ? "px" : "") + ";");
+    });
+    css.textContent = lineas.length ? "/* src/compartido/cursor/cursor.css */\n.pf-cur {\n" + lineas.join("\n") + "\n}" : "Sin cambios.";
+  }
+  document.getElementById("pf-cv-copiar").addEventListener("click", function () { navigator.clipboard && navigator.clipboard.writeText(css.textContent); });
+  document.getElementById("pf-cv-reset").addEventListener("click", function () {
+    var c = cur();
+    [].forEach.call(caja.querySelectorAll(".pf-cv-ajuste"), function (l, i) {
+      var a = AJUSTES[i]; c.style.removeProperty(a[0]); l.querySelector("input").value = base[a[0]]; l.querySelector("output").textContent = base[a[0]] + a[5];
+    });
+    dispatchEvent(new Event("pf-cur-medir")); escribir();
+  });
+  armar();
+
+  // Color de la sección: el --pe-1 de la página, como en las páginas de eje.
+  var colores = document.getElementById("pf-cv-colores");
+  colores.addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    document.documentElement.style.setProperty("--pe-1", b.dataset.c);
+    [].forEach.call(colores.children, function (o) { o.setAttribute("aria-pressed", o === b); });
+    dispatchEvent(new Event("pf-cur-medir"));
+  });
+  document.documentElement.style.setProperty("--pe-1", "var(--azul)");
+
+  // Links de muestra: no navegan.
+  document.addEventListener("click", function (e) { var a = e.target.closest('a[href="#"]'); if (a) e.preventDefault(); });
+  document.getElementById("pf-cv-copia").addEventListener("click", function (e) { navigator.clipboard && navigator.clipboard.writeText(e.currentTarget.dataset.copia); });
+
+  // Arrastrar: la tira se mueve con el mouse apretado.
+  var tira = document.getElementById("pf-cv-tira"), x0 = null, s0 = 0;
+  tira.addEventListener("pointerdown", function (e) { x0 = e.clientX; s0 = tira.scrollLeft; tira.setPointerCapture(e.pointerId); });
+  tira.addEventListener("pointermove", function (e) { if (x0 !== null) tira.scrollLeft = s0 - (e.clientX - x0); });
+  tira.addEventListener("pointerup", function () { x0 = null; });
+
+  // Imán: el punto más cercano al mouse (dentro de 48 px) queda marcado, con las mismas clases que usa el mapa.
+  var mapa = document.getElementById("pf-cv-mapa"), puntos = [].slice.call(mapa.querySelectorAll(".pq-mapa__punto"));
+  mapa.addEventListener("pointermove", function (e) {
+    var mejor = null, dm = 48;
+    puntos.forEach(function (p) { var r = p.getBoundingClientRect(), d = Math.hypot(r.left + r.width / 2 - e.clientX, r.top + r.height / 2 - e.clientY); if (d < dm) { dm = d; mejor = p; } });
+    puntos.forEach(function (p) { p.classList.toggle("pq-mapa--encima", p === mejor); });
+    mapa.classList.toggle("pq-mapa__mapa--apunta", !!mejor);
+    mapa.classList.add("pq-mapa__mapa");
+  });
+  mapa.addEventListener("pointerleave", function () { puntos.forEach(function (p) { p.classList.remove("pq-mapa--encima"); }); mapa.classList.remove("pq-mapa__mapa--apunta"); });
+
+  // Oculto: un lienzo que dibuja su propia bolita donde está el mouse.
+  var lz = document.getElementById("pf-cv-lienzo"), cx = lz.getContext("2d");
+  function tam() { lz.width = lz.clientWidth * devicePixelRatio; lz.height = lz.clientHeight * devicePixelRatio; }
+  tam(); addEventListener("resize", tam);
+  lz.addEventListener("pointermove", function (e) {
+    var r = lz.getBoundingClientRect(); cx.clearRect(0, 0, lz.width, lz.height);
+    cx.fillStyle = "rgba(255, 254, 239, .85)"; cx.beginPath(); cx.arc((e.clientX - r.left) * devicePixelRatio, (e.clientY - r.top) * devicePixelRatio, 18 * devicePixelRatio, 0, 6.2832); cx.fill();
+  });
+  lz.addEventListener("pointerleave", function () { cx.clearRect(0, 0, lz.width, lz.height); });
+
+  // Cuadros por segundo mientras el mouse se mueve.
+  var fps = document.getElementById("pf-cv-fps"), cuadros = 0, desde = 0, mov = 0;
+  addEventListener("pointermove", function () { mov = performance.now(); }, { passive: true });
+  (function f(t) {
+    if (t - mov < 200) { if (!desde) desde = t; cuadros++; if (t - desde >= 1000) { fps.textContent = Math.round(cuadros * 1000 / (t - desde)); cuadros = 0; desde = t; } }
+    else { cuadros = 0; desde = 0; }
+    requestAnimationFrame(f);
+  })(0);
+})();
+</script>
+</body>
+</html>
