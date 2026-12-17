@@ -113,11 +113,10 @@
 }
 /* Celular: una columna; el indicador a todo el ancho, solo con números, y el texto encima. */
 @media (max-width: 760px) {
-  .pq-pila { --pad: 20px; --queda: 45svh; }
+  .pq-pila { --pad: var(--pq-m); --queda: 45svh; }
   .pq-pila__lista { grid-template-columns: minmax(0, 1fr); }
   .pq-pila__txt-in { grid-column: 1; padding-right: 0; }
   .pq-pila__txt { padding-inline: var(--pad); }
-  .pq-pila__p { font-size: 15px; }
   .pq-pila__card[data-texto="izquierda"] .pq-pila__txt-in { grid-column: 1; padding-left: 0; }
   .pq-pila__foto img { object-position: var(--foto-m, var(--foto, 50% 50%)); }
   /* Ajuste de una página (e.pila): el texto arriba, debajo del indicador. */

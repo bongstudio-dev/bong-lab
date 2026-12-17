@@ -33,7 +33,7 @@
   .pq-bloque--filas:has(> .pq-pantallas) { --fo-filtro: .54; --fo-forma: 60px; }
   .pq-pantalla__txt { padding: 0 20px; gap: 14px; }
   .pq-pantalla__t { font-size: clamp(34px, 9.7vw, 64px); }
-  .pq-pantalla__p { font-size: 17px; line-height: 1.4; }
+  .pq-pantalla__p { font-size: var(--pq-t-texto); line-height: 1.4; }
 }
 /* En pantallas muy bajas o con movimiento reducido, cada foto va con su página. */
 @media (max-height: 479px), (prefers-reduced-motion: reduce) {

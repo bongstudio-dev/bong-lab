@@ -18,7 +18,7 @@
 /* Chip: el ícono del servicio en un círculo. */
 .pq-cards__chip { display: inline-grid; place-items: center; flex: none; box-sizing: border-box; width: max(36px, calc(40 * var(--u))); height: max(36px, calc(40 * var(--u)));
   padding: max(9px, calc(10 * var(--u))); border-radius: 50%; background: color-mix(in srgb, var(--tiza) 16%, transparent); color: var(--tiza); }
-.pq-cards__chip--vidrio { background: rgb(255 255 255 / .2); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); color: #fff; }
+.pq-cards__chip--vidrio { background: rgb(255 255 255 / .2); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); color: var(--color-blanco); }
 
 /* ============ 1. horizontal-rail ============
    Pista (.pq-rail) alta: su alto es el recorrido de la tira más una pantalla, así la velocidad es pareja sin importar
@@ -44,7 +44,7 @@
 .pq-rail__tira { height: 100%; display: flex; gap: calc(24 * var(--u)); list-style: none; margin: 0; padding: 0 var(--pq-m); width: max-content; box-sizing: border-box; }
 .pq-rail__card { flex: none; width: var(--ancho-card); min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; row-gap: calc(24 * var(--u));
   scroll-snap-align: start; scroll-margin-left: var(--pq-m); }
-.pq-rail__foto { position: relative; margin: 0; min-height: 0; overflow: hidden; border-radius: var(--pq-radio); background: color-mix(in srgb, #000 20%, var(--pe-1)); }
+.pq-rail__foto { position: relative; margin: 0; min-height: 0; overflow: hidden; border-radius: var(--pq-radio); background: color-mix(in srgb, var(--color-negro) 20%, var(--pe-1)); }
 .pq-rail__foto img { position: absolute; top: 0; left: 0; width: 116%; }
 .pq-rail__txt { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: calc(20 * var(--u)); align-items: start; padding-right: calc(24 * var(--u)); }
 .pq-rail__txt > :not(.pq-rail__meta) { grid-column: 2; }
@@ -66,18 +66,17 @@
 } }
 @media (max-width: 1024px) { .pq-rail { --ancho-card: 62vw; } }
 @media (max-width: 760px) {
-  .pq-rail { --ancho-card: 80vw; --pad: 20px; }
+  .pq-rail { --ancho-card: 80vw; --pad: var(--pq-m); }
   .pq-rail__escena { row-gap: 20px; padding-top: 16px; }
   .pq-rail__cab { flex-direction: column; align-items: stretch; gap: 14px; }
   .pq-rail__titulo { grid-auto-flow: column; justify-content: space-between; align-items: end; }
   .pq-rail__indicador { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
   .pq-rail__tramo-nombre { display: none; }
-  .pq-rail__tira { gap: 12px; }
+  .pq-rail__tira { gap: var(--pq-g); }
   .pq-rail__card { row-gap: 16px; }
   .pq-rail__txt { grid-template-columns: minmax(0, 1fr); padding-right: 4px; }
   .pq-rail__txt > :not(.pq-rail__meta) { grid-column: 1; }
   .pq-rail__meta { grid-row: auto; display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
-  .pq-cards .pq-cards__p { font-size: 15px; }
 }
 
 /* ============ 2. wiper ============
@@ -89,7 +88,7 @@
 .pq-wiper__escena { box-sizing: border-box; height: var(--alto); padding: 0 var(--pq-m); }
 .pq-wiper__pila { position: relative; height: 100%; list-style: none; margin: 0; padding: 0; }
 .pq-wiper__card { position: absolute; top: 0; bottom: 0; right: 0; left: calc(var(--i) * var(--tab)); overflow: hidden; border-radius: var(--pq-radio);
-  color: #fff; background: color-mix(in srgb, #000 25%, var(--pe-1));
+  color: var(--color-blanco); background: color-mix(in srgb, var(--color-negro) 25%, var(--pe-1));
   /* Su tramo de entrada y el de la siguiente (cuando la tapan). */
   --desde: calc((var(--i) - 1 + var(--quieto)) * 100% / (var(--n) - 1)); --hasta: calc((var(--i) - var(--quieto)) * 100% / (var(--n) - 1));
   --tapa-desde: calc((var(--i) + var(--quieto)) * 100% / (var(--n) - 1)); --tapa-hasta: calc((var(--i) + 1 - var(--quieto)) * 100% / (var(--n) - 1)); }
@@ -109,7 +108,7 @@
   font: 500 var(--pq-t-rotulo)/1 var(--f-body); letter-spacing: var(--pq-tracking-rotulo); text-transform: uppercase; white-space: nowrap; opacity: 0; }
 /* El filo: una línea de luz pegada al borde del barrido. */
 .pq-wiper__filo { display: none; position: absolute; z-index: 4; inset: 0; pointer-events: none; opacity: 0; }
-.pq-wiper__filo::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 2px; background: #fff;
+.pq-wiper__filo::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 2px; background: var(--color-blanco);
   box-shadow: 0 0 14px 3px rgb(255 255 255 / .5), 0 0 40px 8px rgb(255 255 255 / .12); }
 
 /* Sin línea de tiempo: una debajo de la otra, sin pestañas. */
@@ -154,10 +153,10 @@
     animation-range: contain calc(var(--hasta) - 12%) contain calc(var(--hasta) + 4%), contain var(--tapa-desde) contain calc(var(--tapa-desde) + 10%); }
 } }
 @media (max-width: 760px) {
-  .pq-wiper { --tab: 40px; --pad: 20px; }
+  .pq-wiper { --tab: 40px; --pad: var(--pq-m); }
   .pq-wiper__pestana { padding-block: 20px; font-size: 11px; }
   .pq-wiper__t { font-size: 34px; }
-  .pq-wiper .pq-cards__p { font-size: 15px; }
+  .pq-wiper .pq-cards__p { font-size: var(--pq-t-dato); }
   .pq-wiper__meta { margin-bottom: 16px; }
 }
 
@@ -187,7 +186,6 @@
   .pq-pliegue__cab { position: static; max-width: none; }
 }
 @media (max-width: 760px) {
-  .pq-pliegue { --top: calc(var(--arriba) + 12px); }
   .pq-pliegue__lista { gap: 48px; }
   .pq-pliegue__fila { grid-template-columns: minmax(0, 1fr); gap: 24px; padding-bottom: 8px; }
   .pq-pliegue__foto { height: min(280px, 36svh); border-radius: 10px; }
@@ -214,7 +212,7 @@
 .pq-indice__cards { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: calc(16 * var(--u)); }
 .pq-indice__card { position: relative; box-sizing: border-box; height: min(calc(420 * var(--u)), calc(100svh - var(--top) - var(--pq-m))); padding: var(--u24);
   display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; border-radius: var(--pq-radio); color: var(--tiza);
-  background: color-mix(in srgb, #000 20%, var(--pe-1)); scroll-margin-top: var(--top); }
+  background: color-mix(in srgb, var(--color-negro) 20%, var(--pe-1)); scroll-margin-top: var(--top); }
 .pq-indice__foto { position: absolute; inset: 0; margin: 0; }
 .pq-indice__foto::after { content: ""; position: absolute; inset: 0; mix-blend-mode: overlay; background: color-mix(in srgb, var(--pe-1) 20%, transparent); }
 .pq-indice__vidrio { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: calc(16 * var(--u)); padding: var(--u24);
@@ -226,7 +224,6 @@
   border-radius: max(8px, calc(10 * var(--u))); background: color-mix(in srgb, var(--tiza) 16%, transparent); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
 .pq-indice__ico svg { width: 100%; height: 100%; }
 @media (max-width: 760px) {
-  .pq-indice { --top: calc(var(--arriba) + 12px); }
   .pq-indice__titular { margin-bottom: 40px; }
   .pq-indice__grilla { grid-template-columns: minmax(0, 1fr); }
   .pq-indice__lista { display: none; }
