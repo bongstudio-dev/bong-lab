@@ -157,3 +157,9 @@
   .pq-fo__enviar { flex: 1; justify-content: center; }
   :is(.pq-fo__campos, .pq-fo__pie) { --sube: 40px; }
 }
+
+/* El enlace de la etiqueta de aceptar (los términos): el enlace de texto de la plantilla, subrayado en el color del eje
+   (el mismo de la guía de los ODS). Abre en otra pestaña; el clic no cambia el interruptor. */
+.pq-fo__enlace { color: var(--pe-1); text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 1px; }
+@media (hover: hover) { .pq-fo__enlace:hover { color: color-mix(in srgb, var(--pe-1) 72%, var(--ink)); } }
+.pq-fo__enlace:focus-visible { outline: 2px solid var(--pe-1); outline-offset: 4px; border-radius: 4px; }

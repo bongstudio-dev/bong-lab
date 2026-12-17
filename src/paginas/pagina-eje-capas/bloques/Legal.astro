@@ -1,0 +1,29 @@
+---
+// Bloque "legal": un texto largo para leer de corrido (términos, políticas). En escritorio, la página partida como el
+// formulario: a la izquierda el titular y la bajada, fijos mientras se baja; a la derecha el texto. En tablet y celular,
+// uno debajo del otro.
+//   b.titulo   el titular; b.corte, opcional: la palabra después de la que corta el renglón en escritorio. b.h1: es el título de la página (cuando la página no lleva hero ni apertura).
+//   b.bajada   [párrafos] debajo del titular.
+//   b.texto    [{ h2 } | { h3 } | { p }]. Los títulos bajan de nivel solos debajo del titular. Los párrafos admiten
+//              **negrita**, [texto](enlace) y saltos de línea (\n).
+import Revela from "../piezas/Revela.astro";
+const { b } = Astro.props;
+const base = b.h1 ? 1 : 2;
+const T = "h" + base, H2 = "h" + (base + 1), H3 = "h" + (base + 2);
+const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const marcas = (s) => esc(s)
+  .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+  .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>')
+  .replace(/\n/g, "<br>");
+---
+<div class="pq-legal pq-grilla">
+  <div class="pq-legal__lado">
+    <Revela as={T} class="pq-legal__t" id={b.id + "-t"} texto={b.titulo} corte={b.corte} />
+    {b.bajada && b.bajada.map((x) => <Revela class="pq-legal__bajada" texto={x} />)}
+  </div>
+  <div class="pq-legal__texto">
+    {b.texto.map((x) => x.h2 ? <H2 class="pq-legal__h2">{x.h2}</H2>
+      : x.h3 ? <H3 class="pq-legal__h3">{x.h3}</H3>
+      : <p set:html={marcas(x.p)} />)}
+  </div>
+</div>

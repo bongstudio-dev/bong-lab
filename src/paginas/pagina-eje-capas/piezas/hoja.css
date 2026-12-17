@@ -1,3 +1,7 @@
 /* --- La hoja (Hoja.astro): sube --pq-hoja-sube sobre el hero, con el radio de superficie arriba --- */
 .pq-panel { position: relative; z-index: 2; margin-top: calc(var(--pq-hoja-sube) * -1); padding-bottom: var(--pq-aire-hoja-fin); border-radius: var(--pq-radio) var(--pq-radio) 0 0; background: var(--bg); outline: none; }
 .pq-marca { position: absolute; top: 0; left: 0; width: 1px; height: 1px; }
+/* --- Banner (Banner.astro): la cabecera de las páginas sin foto. Una franja del color del eje, del alto de la barra más
+   un aire chico; la hoja sube encima con su radio, como sobre el hero. --- */
+.pq-banner { height: calc(var(--pf-barra-h, 76px) + var(--pq-e-10) + var(--pq-hoja-sube)); background: var(--pe-1); }
+.pq-panel--sin-hero { margin-top: calc(var(--pq-hoja-sube) * -1); padding-top: var(--pq-e-10); }

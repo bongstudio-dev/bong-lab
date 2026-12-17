@@ -39,6 +39,7 @@ import Hero from "./piezas/Hero.astro";
 import Hoja from "./piezas/Hoja.astro";
 import Apertura from "./piezas/Apertura.astro";
 import Cierre from "./bloques/Cierre.astro";
+import Banner from "./piezas/Banner.astro";
 import { seccionDe } from "./paginas.mjs";
 import { BLOQUES, bloqueDe } from "./bloques.mjs";
 import tokens from "./sistema/tokens.css?raw";
@@ -52,8 +53,11 @@ import seccionCss from "./piezas/seccion.css?raw";
 import marcoCss from "./piezas/marco.css?raw";
 import cierreCss from "./bloques/cierre.css?raw";
 
-interface Props { p: (typeof PAGINAS_EJE)[number]; e: { hero: string; heroChica?: string; fotos?: Record<string, string>; hitos?: Record<string, string>; cortes?: Record<string, string>; sin?: string[]; formas?: Record<string, string>; valores?: { titulo: string; linea: string; fotos: Record<string, string> } } }
-const { p, e } = Astro.props;
+interface Props { p: (typeof PAGINAS_EJE)[number]; raiz?: "../" | "../../"; e: { hero?: string; heroChica?: string; fotos?: Record<string, string>; hitos?: Record<string, string>; cortes?: Record<string, string>; sin?: string[]; formas?: Record<string, string>; valores?: { titulo: string; linea: string; fotos: Record<string, string> } } }
+const { p, e, raiz = "../../" } = Astro.props;
+// Sin foto, la página no lleva hero ni apertura: va una franja corta del color del eje y el primer bloque abre la
+// página con su titular (b.h1), como Términos y condiciones. raiz: lo que hay de la página a /profertil/ (las páginas de eje están dos niveles abajo).
+const sinHero = !e.hero;
 const [c1, c2, tema] = COLORES[p.eje];
 const seccion = seccionDe(MENU, p.eje) || { id: undefined, nombre: p.nombre, items: [] };
 
@@ -67,9 +71,9 @@ const css = [tokens, base, revelaCss, heroCss, hojaCss, aperturaCss, seccionCss,
 const url = new URL(Astro.url.pathname, Astro.site);
 ---
 <Pagina firma={{ nombre: "PROFERTIL · " + p.nombre.toUpperCase(), que: "Página interna del eje " + seccion.nombre + ".", contexto: "Prototipo de la plantilla E (capas) de páginas internas para la web de Profertil." }} transicion="biblioteca" css={css} entrada>
-  <Cabeza slot="head" titulo={p.titulo + " · Profertil"} descripcion={p.bajada} raiz="../../" temaColor={tema} alcance={{ seccion: seccion.id || p.eje, nombre: seccion.nombre }}>
+  <Cabeza slot="head" titulo={p.titulo + " · Profertil"} descripcion={p.bajada} raiz={raiz} temaColor={tema} alcance={{ seccion: seccion.id || p.eje, nombre: seccion.nombre }}>
     <link rel="canonical" href={url} />
-    <link rel="preload" as="image" href={sitio(e.hero)} fetchpriority="high" media="(min-width: 761px)" />
+    {e.hero && <link rel="preload" as="image" href={sitio(e.hero)} fetchpriority="high" media="(min-width: 761px)" />}
     {e.heroChica && <link rel="preload" as="image" href={sitio(e.heroChica)} fetchpriority="high" media="(max-width: 760px)" />}
     <link rel="stylesheet" href={sitio("portada-eje/vendor/lenis-1.3.27.css")} />
     <script is:inline src={sitio("portada-eje/vendor/lenis-1.3.27.min.js")}></script>
@@ -109,10 +113,10 @@ const url = new URL(Astro.url.pathname, Astro.site);
   <a class="pf-saltar" href="#pq-panel">Ir al contenido</a>
   <Barra actual={seccion.id} busca={{ etiqueta: "Buscar en el sitio", placeholder: "Buscá en Profertil" }} />
 
-  <Hero titulo={p.titulo} foto={e.hero} fotoChica={e.heroChica} />
+  {sinHero ? <Banner /> : <Hero titulo={p.titulo} foto={e.hero} fotoChica={e.heroChica} />}
 
-  <Hoja>
-    <Apertura titulo={p.titulo} frase={p.bajada} nota={p.nota} logos={p.logos} />
+  <Hoja sinHero={sinHero}>
+    {!sinHero && <Apertura titulo={p.titulo} frase={p.bajada} nota={p.nota} logos={p.logos} />}
     {bloques.map(({ b, Bloque }) => (
       <section class={"pq-bloque pq-bloque--" + b.tipo} id={b.id} aria-labelledby={b.id + "-t"}>
         <Bloque b={b} e={e} />
@@ -160,9 +164,10 @@ const url = new URL(Astro.url.pathname, Astro.site);
       addEventListener("resize", function () { medir(false); });
       if (document.fonts) document.fonts.ready.then(function () { medir(true); });
 
-      // La barra toma el azul cuando la hoja llega a ella.
+      // La barra toma el azul cuando la hoja llega a ella. Sin hero la hoja ya está arriba: azul desde el principio.
       var marca = document.querySelector(".pq-marca");
-      if ("IntersectionObserver" in window) new IntersectionObserver(function (en) {
+      if (!document.querySelector(".pq-hero")) barra.classList.add("pf-barra--solida");
+      else if ("IntersectionObserver" in window) new IntersectionObserver(function (en) {
         var x = en[en.length - 1];
         barra.classList.toggle("pf-barra--solida", !x.isIntersecting && x.boundingClientRect.top < innerHeight / 2);
       }, { rootMargin: "-" + barra.offsetHeight + "px 0px 0px 0px" }).observe(marca);
@@ -192,7 +197,7 @@ const url = new URL(Astro.url.pathname, Astro.site);
       if (window.Lenis && !matchMedia("(prefers-reduced-motion: reduce)").matches) window.pqLenis = new Lenis({ autoRaf: true, anchors: true });
 
       var hero = document.querySelector(".pq-hero");
-      hero.addEventListener("animationend", function (ev) { if (ev.animationName === "pq-aleja") hero.classList.add("pq-hero--quieta"); });
+      if (hero) hero.addEventListener("animationend", function (ev) { if (ev.animationName === "pq-aleja") hero.classList.add("pq-hero--quieta"); });
 
       // Valores con fotos: el valor que toca el mouse queda activo (su foto se abre en el renglón) hasta entrar en otro
       // o salir de la lista. No se usa :hover porque al abrirse la foto el texto se corre y el valor podría salirse del mouse.

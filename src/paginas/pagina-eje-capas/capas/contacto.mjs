@@ -10,5 +10,6 @@ export const CAPAS_CONTACTO = {
     fotos: { "Qué vas a conocer": [M + "visitas-06.webp", M + "visitas-04.webp", M + "visitas-02.webp", M + "visitas-05.webp", PL + "18.webp"] },
   },
   "contacto-directo": { hero: PL + "04.webp" },
-  "solicitar-interferencias": { hero: PL + "03.webp" },
+  // Sin hero: lleva el banner y el formulario abre la página.
+  "solicitar-interferencias": {},
 };

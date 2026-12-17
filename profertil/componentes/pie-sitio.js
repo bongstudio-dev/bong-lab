@@ -12,7 +12,9 @@ window.PIE_SITIO = {
     "Finanzas": "inversores/",
     "Biblioteca virtual": "biblioteca/",
     "Fichas y hojas de seguridad": "hojas-de-seguridad/",
-    "Proveedores": "proveedores/"
+    "Proveedores": "proveedores/",
+    "Escribinos": "contacto/contacto-directo/",
+    "Solicitar interferencias": "contacto/solicitar-interferencias/"
   },
   // El estado con los valores de fábrica del componente en todo lo que no se define acá.
   completo: function (pieza) {

@@ -5,11 +5,12 @@
 //   titulo   el titular de la sección; id, el del bloque (el titular lleva id + "-t", al que apunta la sección).
 //   grande   el titular va grande y centrado, de a palabras: para los bloques que abren un tramo de la página.
 //   style    variables del bloque (--total...).
+//   h1       el titular es el título de la página (páginas sin hero ni apertura, como Solicitar interferencias).
 import Revela from "./Revela.astro";
-interface Props { clase: string; titulo: string; id: string; grande?: boolean; style?: string }
-const { clase, titulo, id, grande, style } = Astro.props;
+interface Props { clase: string; titulo: string; id: string; grande?: boolean; style?: string; h1?: boolean }
+const { clase, titulo, id, grande, style, h1 } = Astro.props;
 ---
 <div class={clase + " pq-grilla pq-seccion"} style={style}>
-  <Revela as="h2" class={"pq-titulo pq-fijo" + (grande ? " pq-titulo--grande pq-rv--palabras" : "")} id={id + "-t"} texto={titulo} />
+  <Revela as={h1 ? "h1" : "h2"} class={"pq-titulo pq-fijo" + (grande ? " pq-titulo--grande pq-rv--palabras" : "")} id={id + "-t"} texto={titulo} />
   <slot />
 </div>

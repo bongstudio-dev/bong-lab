@@ -10,16 +10,19 @@
 //   b.linea     la línea que explica (opcional).
 //   b.boton     el texto del botón (opcional; si no, el de la variante).
 //   b.gracias   el mensaje que reemplaza al formulario al enviar.
+//   b.h1        el titular es el título de la página (páginas sin hero ni apertura).
 //
 // Controles del sistema: caja rellena con un tinte del color del eje y foco con borde de 2 en ese color, opciones de dos o
 // tres valores con el Selector (cápsula con indicador marfil que se desliza), aceptar términos con el Interruptor
 // (UI/Toggle) y el botón UI/Botón L en el color del eje. Sin sombras ni brillos.
 import Seccion from "../piezas/Seccion.astro";
 import Revela from "../piezas/Revela.astro";
+import { sitio } from "../../../lib/productos";
 const { b } = Astro.props;
 
 // Un campo: { id, t: etiqueta, tipo: texto|mail|tel|numero|area|opciones|acepto, opcional?, auto?, ayuda?, ej?, opciones?,
-// min?, max?, dni?, toda? }. Todos son obligatorios salvo los que dicen opcional. Van de a dos por fila; toda: true ocupa
+// min?, max?, dni?, toda?, enlace? }. enlace { t, r: ruta desde /profertil/ } va al final de la etiqueta de aceptar: el
+// documento que se acepta, en otra pestaña para no perder lo escrito. Todos son obligatorios salvo los que dicen opcional. Van de a dos por fila; toda: true ocupa
 // la fila entera (el mensaje y aceptar la ocupan siempre). ej es el texto de ejemplo dentro de la caja.
 // Un texto suelto en la lista abre un grupo: es el subtítulo que va arriba de sus campos.
 const MAIL = { id: "mail", t: "Mail", tipo: "mail", auto: "email", ej: "nombre@correo.com" };
@@ -51,16 +54,17 @@ const CAMPOS = {
     { id: "localidad", t: "Localidad", tipo: "texto", auto: "address-level2", opcional: true, ej: "Ciudad o pueblo" },
     "Tu mensaje",
     { id: "mensaje", t: "Mensaje", tipo: "area", ej: "Contanos tu consulta, sugerencia o reclamo" },
-    { id: "terminos", t: "Acepto los términos y condiciones", tipo: "acepto" }],
+    { id: "terminos", t: "Acepto los", enlace: { t: "términos y condiciones", r: "terminos-y-condiciones/" }, tipo: "acepto" }],
   interferencias: [
     "Tus datos",
-    { id: "nombre", t: "Nombre", tipo: "texto", auto: "name", ej: "Nombre y apellido" },
+    { id: "nombre", t: "Nombre y apellido", tipo: "texto", auto: "name", ej: "Nombre y apellido" },
     MAIL,
-    { ...TEL, toda: true },
-    "La obra",
-    { id: "asunto", t: "Asunto", tipo: "texto", ej: "Qué vas a hacer" },
-    { id: "ubicacion", t: "Ubicación", tipo: "texto", ej: "Dirección o coordenadas" },
-    { id: "mensaje", t: "Mensaje", tipo: "area", ej: "Fechas, profundidad de la excavación y todo lo que sirva" }],
+    { ...TEL, opcional: true, toda: true },
+    "La solicitud",
+    { id: "asunto", t: "Asunto", tipo: "texto", ej: "Qué obra vas a hacer" },
+    { id: "ubicacion", t: "Ubicación", tipo: "texto", opcional: true, ej: "Dirección o coordenadas" },
+    { id: "mensaje", t: "Descripción de la solicitud", tipo: "area", ej: "Fechas, tipo de trabajo, profundidad de la excavación y todo lo que sirva" },
+    { id: "terminos", t: "Acepto los", enlace: { t: "términos y condiciones", r: "terminos-y-condiciones/" }, tipo: "acepto" }],
 };
 const BOTON = { turno: "Pedir turno", inscripcion: "Enviar", contacto: "Enviar mensaje", interferencias: "Enviar" };
 // b.campos solo pisa si trae campos armados (objetos o subtítulos); una lista de nombres es la del contenido y vale la de la variante.
@@ -75,7 +79,7 @@ const idDe = (c) => b.id + "-" + c.id;
 const describe = (c) => (c.ayuda ? idDe(c) + "-ayuda " : "") + idDe(c) + "-error";
 const ancho = (c) => (c.toda || c.tipo === "area" || c.tipo === "acepto" ? " pq-fo__campo--toda" : "");
 ---
-<Seccion clase="pq-formulario" titulo={b.titulo} id={b.id}>
+<Seccion clase="pq-formulario" titulo={b.titulo} id={b.id} h1={b.h1}>
   {b.linea && <Revela class="pq-formulario__linea" texto={b.linea} />}
   <form class="pq-fo" method="post" aria-labelledby={b.id + "-t"} data-gracias={b.gracias}>
     <ul class="pq-fo__campos">
@@ -99,7 +103,7 @@ const ancho = (c) => (c.toda || c.tipo === "area" || c.tipo === "acepto" ? " pq-
             <label class="pq-fo__caja pq-fo__acepto">
               <input type="checkbox" id={idDe(c)} name={c.id} required aria-describedby={describe(c)} />
               <span class="pq-fo__toggle" aria-hidden="true"></span>
-              <span>{c.t}</span>
+              <span>{c.t}{c.enlace && <> <a class="pq-fo__enlace" href={sitio(c.enlace.r)} target="_blank" rel="noopener">{c.enlace.t}<span class="pf-oculto"> (se abre en otra pestaña)</span></a></>}</span>
             </label>
           ) : (
             <label class="pq-fo__caja" for={idDe(c)}>

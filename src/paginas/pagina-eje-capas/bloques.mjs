@@ -41,6 +41,7 @@ import { BLOQUES_EMPLEO } from "./registro/empleo.mjs";
 import { BLOQUES_FORMULARIO } from "./registro/formulario.mjs";
 import { BLOQUES_PILA } from "./registro/pila.mjs";
 import { BLOQUES_PROGRAMAS } from "./registro/programas.mjs";
+import { BLOQUES_LEGAL } from "./registro/legal.mjs";
 
 export const BLOQUES = [
   { tipo: "filas", componente: Filas, css: filas },
@@ -58,7 +59,7 @@ export const BLOQUES = [
   // Bloques y variantes nuevos de cada tanda, en su propio archivo de registro/. Van antes que los genéricos de su tipo
   // si traen variante (bloqueDe toma el primero que coincide): por eso se suman con unshift abajo.
 ];
-BLOQUES.unshift(...BLOQUES_PILA, ...BLOQUES_FORMULARIO, ...BLOQUES_COMERCIAL, ...BLOQUES_SOSTENIBILIDAD, ...BLOQUES_EMPLEO, ...BLOQUES_PROGRAMAS);
+BLOQUES.unshift(...BLOQUES_PILA, ...BLOQUES_FORMULARIO, ...BLOQUES_COMERCIAL, ...BLOQUES_SOSTENIBILIDAD, ...BLOQUES_EMPLEO, ...BLOQUES_PROGRAMAS, ...BLOQUES_LEGAL);
 
 // Los que traen las páginas que vienen y todavía no tienen diseño en esta plantilla. Mientras estén acá, una página
 // que los use no se arma (el build avisa cuál falta).

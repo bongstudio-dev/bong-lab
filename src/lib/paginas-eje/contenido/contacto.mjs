@@ -18,13 +18,13 @@ export const PAGINAS_CONTACTO = [
     cierre: { frase: "Para reportar una falta ética tenés una línea externa, anónima y confidencial.", boton: "Ver Compliance", r: "empresa/compliance/" },
   },
   {
-    // La bajada es un texto sugerido: la confirma Profertil.
+    // Página sin hero (banner): el formulario abre la página con su titular. La línea es un texto sugerido: la confirma Profertil.
     id: "solicitar-interferencias", eje: "contacto", nombre: "Solicitar interferencias", forma: "casco", foto: PL + "03.webp",
     titulo: "Solicitar interferencias",
     bajada: "Si vas a hacer una obra o una excavación cerca de nuestras instalaciones, pedinos las interferencias antes de empezar.",
     bloques: [
-      { tipo: "formulario", id: "solicitud", titulo: "Hacé tu solicitud", variante: "interferencias",
-        linea: "Completá el formulario con la ubicación y tu mensaje.",
+      { tipo: "formulario", id: "solicitud", titulo: "Solicitar interferencias", h1: true, variante: "interferencias",
+        linea: "Si vas a hacer una obra o una excavación cerca de nuestras instalaciones, pedinos las interferencias antes de empezar. Contanos qué vas a hacer y dónde, y te respondemos con lo que hay en la zona.",
         gracias: "Recibimos tu solicitud. Te vamos a contactar." },
     ],
     cierre: null,
