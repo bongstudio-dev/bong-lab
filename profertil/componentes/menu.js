@@ -356,7 +356,7 @@
       crecio = false;
       eje = null;
       var sm = escritorio.matches && id ? seccion(id) : null;
-      raiz.classList.remove("pf-nl-cerrando", "pf-nl-hacia-busca", "pf-nl-solo", "pf-nl-cierra-res");
+      raiz.classList.remove("pf-nl-cerrando", "pf-nl-hacia-busca", "pf-nl-a-busca", "pf-nl-solo", "pf-nl-cierra-res");
       // Desde la lupa la caja se arma distinta (pieza menu): va antes de medirla.
       raiz.classList.toggle("pf-nl-desde-lupa", !!desde);
       // Desde la lupa, la cruz espera afuera hasta que la caja tiene lugar (se suelta en el primer cuadro, abajo): si no,
@@ -468,7 +468,7 @@
         barra.removeAttribute("data-lenis-prevent");
       };
       raiz.classList.add("pf-nl-cerrando");
-      var espera = desdeTiro === true || origen || raiz.classList.contains("pf-nl-hacia-busca") || matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : ESPERA;
+      var espera = desdeTiro === true || origen || raiz.classList.contains("pf-nl-hacia-busca") || raiz.classList.contains("pf-nl-a-busca") || matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : ESPERA;
       if (espera) setTimeout(caja, espera); else caja();
       clearTimeout(cierre);
       cierre = setTimeout(function () {
@@ -821,7 +821,7 @@
        tocar la lupa con el menú abierto lo cierra (en el celular, la caja se mete en el campo) y abrir el menú cierra
        el buscador. */
     var buscando = function () { return !!busca && busca.classList.contains("pf-abierto"); };
-    var haciaFin;
+    var haciaFin, aBuscaFin;
     // La caja termina donde va a quedar el campo abierto: se mide con el campo ya estirado, sin transición, y se vuelve.
     function haciaBusca() {
       var t = busca.style.transition;
@@ -841,6 +841,13 @@
       lupa.addEventListener("click", function () {
         if (!abierto) return;
         if (!escritorio.matches && q) haciaBusca();
+        // Escritorio: el menú se va rápido y apagándose (pieza menu, .pf-nl-a-busca), sin esperar a los textos, para
+        // que mande la entrada del buscador y la caja no le pase por encima.
+        if (escritorio.matches) {
+          raiz.classList.add("pf-nl-a-busca");
+          clearTimeout(aBuscaFin);
+          aBuscaFin = setTimeout(function () { if (!abierto) raiz.classList.remove("pf-nl-a-busca"); }, T);
+        }
         cerrarMenu();
       }, true);
       // Después del buscador (burbujea hasta la barra): el foco en el mismo toque, para que el iPhone saque el teclado.
