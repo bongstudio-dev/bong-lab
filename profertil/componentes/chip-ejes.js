@@ -40,18 +40,18 @@
   var css = document.createElement("style");
   css.textContent =
     ".pf-ejes { --eje: #003DA5; position: fixed; z-index: 55; left: 50%; bottom: max(16px, calc(env(safe-area-inset-bottom, 0px) + 8px));" +
-    "  display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 999px; color: var(--eje);" +
+    "  display: flex; align-items: center; gap: 0; padding: 3px; border-radius: 999px; color: var(--eje);" +
     "  background: var(--glass, rgba(255, 254, 239, .78)); border: 1px solid rgb(10 30 74 / .1);" +
     "  backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4);" +
     "  box-shadow: var(--sombra-flotante, 0 24px 60px -24px rgba(10, 30, 74, .5));" +
-    "  font: 500 var(--texto-chico, 15px)/1.2 var(--f-body, system-ui, sans-serif); -webkit-font-smoothing: antialiased;" +
+    "  font: 500 14px/1.2 var(--f-body, system-ui, sans-serif); -webkit-font-smoothing: antialiased;" +
     "  transform: translate(-50%, 0); transition: transform 420ms cubic-bezier(.2, .8, .2, 1), opacity 260ms ease; }" +
     ".pf-ejes--fuera { transform: translate(-50%, calc(100% + 32px)); opacity: 0; pointer-events: none; }" +
     ".pf-ejes a, .pf-ejes span { color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }" +
-    ".pf-ejes__flecha { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 999px; transition: background 200ms ease, scale 200ms ease; }" +
-    ".pf-ejes__flecha svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }" +
-    ".pf-ejes__eje { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px 0 10px; border-radius: 999px; white-space: nowrap; transition: background 200ms ease; }" +
-    ".pf-ejes__eje svg { width: 20px; height: 20px; flex: none; }" +
+    ".pf-ejes__flecha { display: grid; place-items: center; width: 34px; height: 34px; flex: none; border-radius: 999px; transition: background 200ms ease, scale 200ms ease; }" +
+    ".pf-ejes__flecha svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }" +
+    ".pf-ejes__eje { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 10px 0 8px; border-radius: 999px; white-space: nowrap; transition: background 200ms ease; }" +
+    ".pf-ejes__eje svg { width: 17px; height: 17px; flex: none; }" +
     ".pf-ejes__flecha:active, a.pf-ejes__eje:active { background: color-mix(in srgb, var(--eje) 12%, transparent); scale: .94; }" +
     "@media (hover: hover) and (pointer: fine) { .pf-ejes__flecha:hover, a.pf-ejes__eje:hover { background: color-mix(in srgb, var(--eje) 10%, transparent); } }" +
     ".pf-ejes :focus-visible { outline: 2px solid var(--eje); outline-offset: 1px; }" +

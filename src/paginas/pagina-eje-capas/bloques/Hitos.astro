@@ -123,8 +123,11 @@ const dos = (n) => String(n).padStart(2, "0");
         requestAnimationFrame(function () { pendiente = false; activar(bajoElCursor()); });
       }, { passive: true });
 
-      // --- Con el dedo: el hito activo es el primero que se ve entero debajo de la foto fija (se mide la foto en cada
-      // scroll, una vez por cuadro). Antes de llegar a la lista queda el primero; al final, el último.
+      // --- Con el dedo: el hito activo es el que está pasando por debajo de la foto fija: sigue activo mientras se mete
+      // debajo y cede recién cuando le queda poco a la vista (QUEDA px), así el que se va no deja un hueco vacío entre
+      // la foto y el siguiente. Se mide la foto en cada scroll, una vez por cuadro. Antes de llegar a la lista queda el
+      // primero; al final, el último.
+      var QUEDA = 96;
       var tactilOn = false, pideT = false;
       function elegirTactil() {
         pideT = false;
@@ -132,7 +135,7 @@ const dos = (n) => String(n).padStart(2, "0");
         // Se mide el lugar de cada hito sin la animación que lo sube al entrar (offsetTop no la cuenta).
         var linea = ventana.getBoundingClientRect().bottom - 8, k = items.length - 1;
         var base = lista.getBoundingClientRect().top - lista.offsetTop;
-        for (var n = 0; n < items.length; n++) if (base + items[n].offsetTop >= linea) { k = n; break; }
+        for (var n = 0; n < items.length; n++) if (base + items[n].offsetTop + items[n].offsetHeight - QUEDA >= linea) { k = n; break; }
         activar(k);
       }
       addEventListener("scroll", function () {
