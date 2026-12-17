@@ -21,15 +21,14 @@
           { n: "Producción", d: "El proceso, la planta de Ingeniero White y su capacidad.", f: PL + "14.webp", r: "empresa/produccion/" },
           { n: "Ubicación y logística", d: "Plantas, puertos y cómo llega el producto.", f: TN + "01.webp", r: "empresa/ubicacion-y-logistica/" },
           { n: "Personas, Cultura y Tecnología", d: "Cómo trabajamos y quiénes lo hacen posible.", f: PL + "07.webp", r: "empresa/personas-cultura-y-tecnologia/" },
-          { n: "Compliance", d: "Integridad, ética y canales de denuncia.", f: BA + "03.webp", r: "empresa/compliance/", h: [{ n: "Código de conducta ética para terceros", r: "biblioteca/proveedores-codigo-de-conducta-etica/" }] }
+          { n: "Compliance", d: "Integridad, ética y canales de denuncia.", f: BA + "03.webp", r: "empresa/compliance/" }
         ] },
-      { id: "comercial", nombre: "Comercial", bajada: "Nuestros productos, cómo se usan y con quién hablar en cada zona.", breve: "Productos, servicios y clientes.", foto: CA + "04.webp", r: "productos/",
+      { id: "comercial", nombre: "Comercial", bajada: "Nuestros productos, cómo se usan y con quién hablar en cada zona.", breve: "Productos, servicios y atención por zona.", foto: CA + "04.webp", r: "productos/",
         items: [
           { n: "Productos", d: "El catálogo para el agro y la industria, por línea y por cultivo.", f: UR + "03.webp", r: "productos/", h: [{ n: "Agro", r: "productos/" }, { n: "Industrial", r: "productos/#industrial" }] },
           { n: "Servicios", d: "Acompañamiento técnico para usar mejor cada producto.", f: CA + "05.webp", r: "comercial/servicios/" },
           { n: "Hojas de seguridad (MSDS)", d: "La ficha de datos de seguridad de cada producto.", f: PL + "16.webp", r: "hojas-de-seguridad/" },
-          { n: "Clientes", d: "El portal, la gestión de transportistas y la atención por zona.", f: VI + "19.webp", r: "portada-eje/comercial/#clientes",
-            h: [{ n: "Portal de clientes", e: "https://profertilprd.cpp.cfapps.eu10.hana.ondemand.com/site/PortalClientes" }, { n: "Gestión de transportistas", e: "https://logistica.profertil.com.ar/logistica/pages/login.php" }, { n: "Atención regional", r: "comercial/atencion-regional/" }] },
+          { n: "Atención regional", d: "Con quién hablar en cada zona.", f: VI + "19.webp", r: "comercial/atencion-regional/" },
           { n: "Innovación y desarrollo", d: "Ensayos, publicaciones técnicas y herramientas para el campo.", f: VI + "16.webp", r: "comercial/innovacion-y-desarrollo/",
             h: [{ n: "Red de ensayos", e: "https://fauno.ai/ensayos/?company=Profertil" }, { n: "Biblioteca Virtual", r: "biblioteca/" }, { n: "AgroHub", r: "comercial/agrohub/" }] }
         ] },
@@ -44,15 +43,13 @@
       { id: "empleo", nombre: "Empleo y Formación", bajada: "Trabajar en Profertil, con becas, beneficios y búsquedas abiertas.", breve: "Becas, beneficios y búsquedas.", foto: PL + "06.webp",
         items: [
           { n: "Becas", d: "Programas para estudiar y hacer las primeras prácticas.", f: N + "educar-para-transformar.webp", r: "empleo-y-formacion/becas/", h: [{ n: "Educar para Transformar" }, { n: "Experiencia UP" }] },
-          { n: "Beneficios empleados", d: "Lo que suma trabajar en Profertil.", f: PL + "08.webp", r: "portada-eje/empleo-y-formacion/#beneficios" },
           { n: "Portal de empleo", d: "Las búsquedas abiertas y cómo postularte.", f: PL + "19.webp", e: "https://profertil.hiringroom.com/jobs" }
         ] },
       { id: "finanzas", nombre: "Finanzas", bajada: "Los balances, el gobierno societario y los títulos de deuda de la compañía.", breve: "Balances, gobierno y deuda.", foto: BA + "04.webp", r: "inversores/",
         items: [
           { n: "Situación financiera", d: "Balances anuales y trimestrales.", f: PL + "09.webp", r: "inversores/#situacion-financiera" },
           { n: "Gobierno societario", d: "Estatuto y documentos de la sociedad.", f: BA + "04.webp", r: "inversores/#gobierno-societario" },
-          { n: "Títulos de deuda", d: "Emisiones y calificaciones.", f: PL + "05.webp", r: "inversores/#titulos-de-deuda" },
-          { n: "Memoria y balances", d: "Las memorias de cada ejercicio.", f: CA + "01.webp" }
+          { n: "Títulos de deuda", d: "Emisiones y calificaciones.", f: PL + "05.webp", r: "inversores/#titulos-de-deuda" }
         ] },
       { id: "proveedores", nombre: "Proveedores", bajada: "Cómo registrarte, la documentación y los accesos para trabajar con nosotros.", breve: "Registro, documentación y accesos.", foto: TN + "02.webp", r: "proveedores/",
         items: [

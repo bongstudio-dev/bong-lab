@@ -61,7 +61,6 @@ export const PORTADAS = [
     ],
     clara: { variante: "enlaces", ancla: "clientes", titulo: "Si ya sos cliente", linea: "Los accesos para tu gestión de todos los días.", items: [
       { i: "cuenta", t: "Portal de clientes", p: "Entrá a tu cuenta y seguí tus operaciones.", e: "https://profertilprd.cpp.cfapps.eu10.hana.ondemand.com/site/PortalClientes" },
-      { i: "camion", t: "Gestión de transportistas", p: "Para coordinar los retiros en nuestras plantas.", e: "https://logistica.profertil.com.ar/logistica/pages/login.php" },
       { i: "atencion", t: "Atención regional", p: "Encontrá a quién llamar según dónde producís.", r: "comercial/atencion-regional/" },
     ] },
     cierre: { frase: "Cada campo pide algo distinto. Encontrá tu producto, el servicio que lo acompaña y lo que aprendimos ensayando.", columnas: [
@@ -125,7 +124,6 @@ export const PORTADAS = [
       { forma: "grafico", foto: "situacion", t: "Situación financiera", r: "inversores/#situacion-financiera" },
       { forma: "escudo", foto: "gobierno", t: "Gobierno societario", r: "inversores/#gobierno-societario" },
       { forma: "barras", foto: "deuda", t: "Títulos de deuda", r: "inversores/#titulos-de-deuda" },
-      { forma: "capas", foto: "memoria", t: "Memoria y balances" },
     ] },
   },
   {
@@ -140,7 +138,7 @@ export const PORTADAS = [
     ] },
     secciones: { titulo: "Cómo se empieza", linea: "Del alta al ingreso a planta, en cuatro pasos." },
     filas: [
-      { foto: "alta", t: "Completás tu alta", p: "Descargás la planilla de información, la completás con los datos de tu empresa y se la mandás a Compras. Con eso empezamos a conocernos." },
+      { foto: "alta", t: "Completás tu alta", p: "Completás el formulario online con los datos de tu empresa y le llega directo a Compras. Con eso empezamos a conocernos." },
       { foto: "condiciones", t: "Conocés las condiciones", p: "Antes de empezar te pedimos que leas tres documentos. Son el código de conducta para terceros, las condiciones generales de compras y los lineamientos de seguridad de la información." },
       { foto: "ariba", t: "Cotizás en Ariba", p: "Las licitaciones pasan por Ariba. Ahí recibís la invitación, presentás tu propuesta y seguís cada etapa desde la misma plataforma." },
       { foto: "ingreso", t: "Entrás a planta con todo en regla", p: "La documentación de tu personal y de tu empresa se carga en Certronic. Con los papeles al día, el ingreso es más ágil y más seguro para todos." },
