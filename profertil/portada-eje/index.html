@@ -125,6 +125,11 @@
   --par-1-texto: var(--tiza); --par-2-texto: var(--tiza);
   --par-tinta: var(--naranja); --par-resalte: var(--terra); --par-boton: var(--terra);
 }
+/* Selección de texto (la regla está en base.css): sobre crema, un bloque del color del eje con el texto en tiza; sobre
+   el color, al revés: el bloque del color del texto de esa superficie y el texto del color del fondo. */
+:root { --sel-fondo: var(--par-tinta); }
+.pe-hero, .pe-secciones { --sel-fondo: var(--par-1-texto); --sel-tinta: var(--par-1); }
+.pe-cierre { --sel-fondo: var(--par-1-texto); --sel-tinta: var(--par-2); }
 
 /* ── Página ─────────────────────────────────────────────────────────────────
    --u es un píxel del diseño de 1440: las composiciones con Formas y las filas escalan con el ancho. */
