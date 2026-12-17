@@ -14,6 +14,9 @@
 // fondo pasa a tiza o a tinta. Sobre fotos y video, y siempre en el menú (la barra y su cajón), va de vidrio: tiza
 // con sombra y halo esmerilado. Cualquier otra zona lo pide con data-cursor-fondo="vidrio".
 //
+// Modo blanco (data-cursor-modo="blanco" en <html>): blanco con fusión por diferencia sobre cualquier fondo; no
+// se calcula color.
+//
 // Mapa de lugares: el punto se va hacia el lugar que el mapa marca como más cercano, como un imán.
 (function () {
   if (!window.matchMedia || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
@@ -51,12 +54,15 @@
   raiz.innerHTML = '<div class="pf-cur__halo"><b><i>' + svgs + '</i></b></div><div class="pf-cur__punto"><i></i></div>';
   var halo = raiz.firstChild, punto = raiz.lastChild;
 
-  var med = {};
+  var med = {}, blanco = false;
   function num(cs, nombre, defecto) { var v = parseFloat(cs.getPropertyValue(nombre)); return isNaN(v) ? defecto : v; }
   function medir() {
     var cs = getComputedStyle(raiz);
     med = { retraso: num(cs, "--pf-cur-retraso", 70), punto: num(cs, "--pf-cur-punto", 10), halo: num(cs, "--pf-cur-halo", 34),
-      crece: num(cs, "--pf-cur-crece", 1.75), achica: num(cs, "--pf-cur-achica", .7), grande: num(cs, "--pf-cur-grande", 2) };
+      crece: num(cs, "--pf-cur-crece", 1.75), achica: num(cs, "--pf-cur-achica", .7), grande: num(cs, "--pf-cur-grande", 2),
+      masa: num(cs, "--pf-cur-masa", .5) };
+    blanco = document.documentElement.getAttribute("data-cursor-modo") === "blanco";
+    raiz.classList.toggle("pf-cur--blanco", blanco);
   }
   function montar() {
     document.body.appendChild(raiz);
@@ -122,7 +128,7 @@
 
     punto.style.translate = px + "px " + py + "px";
     halo.style.translate = hx + "px " + hy + "px";
-    var est = quieto.matches || !max ? 1 : 1 + .16 * d / max;
+    var est = quieto.matches || !max || !med.masa ? 1 : 1 + .16 * med.masa * d / max;
     halo.style.setProperty("--pf-cur-est", est.toFixed(3));
     if (d > .5) halo.style.setProperty("--pf-cur-ang", (Math.atan2(dy, dx) * 180 / Math.PI).toFixed(1) + "deg");
 
@@ -208,6 +214,8 @@
     return rgb(getComputedStyle(document.body).backgroundColor) || { r: 255, g: 254, b: 239, a: 1 };
   }
   function pintar(el) {
+    // Modo blanco: el color lo resuelve la fusión, no hay nada que calcular.
+    if (blanco) { if (fotoAct) { fotoAct = false; raiz.classList.remove("pf-cur--foto"); } return; }
     var cs = getComputedStyle(el);
     var tiza = cs.getPropertyValue("--tiza").trim() || "#FFFEEF", tinta = cs.getPropertyValue("--ink").trim() || "#0A1E4A";
     var c = cs.getPropertyValue("--sel-fondo").trim() || cs.getPropertyValue("--pe-1").trim() || cs.getPropertyValue("--azul").trim() || "#003DA5";

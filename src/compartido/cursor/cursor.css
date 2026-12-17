@@ -18,6 +18,7 @@
   --pf-cur-achica: .7;           /* escala del punto sobre algo tocable */
   --pf-cur-grande: 2;            /* escala del halo con ícono (arrastrar, ampliar) */
   --pf-cur-retraso: 70;          /* ms que tarda el halo en alcanzar al punto (constante de tiempo) */
+  --pf-cur-masa: .5;             /* cuánto se estira el halo al arrastrarlo (0: no se deforma) */
   --pf-cur-sombra: 0 0 0 1px rgb(10 30 74 / .22), 0 1px 5px rgb(10 30 74 / .35);
   --pf-cur-curva: cubic-bezier(.2, .8, .2, 1);
   --pf-cur-c: var(--pe-1, var(--azul, #003DA5));
@@ -91,6 +92,12 @@ html:is(.pf-tr-tapa, .pf-tr-fuera, .pf-tr-llega) .pf-cur, html:has(.pf-tr-velo:i
 /* Clic: el punto se aprieta y suelta una onda que se abre desde su lugar. */
 .pf-cur--apretado:not(.pf-cur--arrastrar, .pf-cur--ampliar, .pf-cur--descargar, .pf-cur--externo, .pf-cur--copiar, .pf-cur--info, .pf-cur--texto) .pf-cur__punto i { scale: 1.35; transition-duration: .12s; }
 .pf-cur__onda i { position: absolute; display: block; border-radius: 50%; border: solid currentColor; translate: -50% -50%; box-sizing: border-box; }
+
+/* Modo blanco (data-cursor-modo="blanco" en <html>): blanco con fusión por diferencia, se ve sobre cualquier fondo
+   porque invierte lo que tiene abajo. Sin cálculo de color, sin esmerilado ni sombras. */
+.pf-cur--blanco { color: #fff !important; mix-blend-mode: difference; }
+.pf-cur--blanco .pf-cur__halo i { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.pf-cur--blanco :is(.pf-cur__punto i, .pf-cur__halo i::after) { box-shadow: none !important; }
 
 @media (prefers-reduced-motion: reduce) {
   .pf-cur__halo b { scale: 1; }

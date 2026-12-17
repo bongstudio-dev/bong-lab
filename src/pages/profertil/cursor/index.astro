@@ -37,6 +37,9 @@ const raiz = "../";
   .pf-cv-colores { display: flex; flex-wrap: wrap; gap: 8px; }
   .pf-cv-colores button { width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: var(--c); }
   .pf-cv-colores button[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .pf-cv-modo { display: flex; padding: 3px; border-radius: 999px; background: var(--line); }
+  .pf-cv-modo button { flex: 1; padding: 8px 10px; border: 0; border-radius: 999px; background: transparent; color: var(--ink-2); font: 400 14px/1.2 var(--f-body); }
+  .pf-cv-modo button[aria-pressed="true"] { background: var(--tiza); color: var(--azul); font-weight: 500; }
   .pf-cv-css { margin: 0; padding: 12px 14px; border-radius: 10px; background: var(--ink); color: var(--tiza); font: 400 12px/1.55 ui-monospace, Menlo, monospace; white-space: pre-wrap; min-height: 3em; }
   .pf-cv-fila { display: flex; gap: 8px; flex-wrap: wrap; }
   .pf-cv-fps { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; }
@@ -90,6 +93,14 @@ const raiz = "../";
     <div>
       <h1>Cursor</h1>
       <p>Una zona por variante y por fondo. Pasá el mouse, hacé clic y ajustá: los cambios se ven al instante y abajo queda el CSS de lo que cambió.</p>
+    </div>
+    <div class="pf-cv-grupo">
+      <h2>Modo</h2>
+      <div class="pf-cv-modo" id="pf-cv-modo" role="group" aria-label="Modo del cursor">
+        <button type="button" data-modo="" aria-pressed="true">Color</button>
+        <button type="button" data-modo="blanco" aria-pressed="false">Blanco</button>
+      </div>
+      <p id="pf-cv-modo-txt">Toma el color de la sección; sobre color, fotos y menú cambia solo.</p>
     </div>
     <div class="pf-cv-grupo">
       <h2>Color de la sección</h2>
@@ -228,7 +239,8 @@ const raiz = "../";
     ["--pf-cur-crece", "Halo al tocar", 1, 3, .05, ""],
     ["--pf-cur-achica", "Punto al tocar", 0, 1.2, .05, ""],
     ["--pf-cur-grande", "Halo con ícono", 1, 3, .05, ""],
-    ["--pf-cur-retraso", "Retraso del halo", 0, 250, 5, "ms"]
+    ["--pf-cur-retraso", "Retraso del halo", 0, 250, 5, "ms"],
+    ["--pf-cur-masa", "Masa (cuánto se deforma el halo)", 0, 2, .05, ""]
   ];
   var caja = document.getElementById("pf-cv-ajustes"), css = document.getElementById("pf-cv-css"), base = {};
 
@@ -255,7 +267,9 @@ const raiz = "../";
       var v = parseFloat(c.style.getPropertyValue(a[0]));
       if (!isNaN(v) && v !== base[a[0]]) lineas.push("  " + a[0] + ": " + v + (a[5] === "px" ? "px" : "") + ";");
     });
-    css.textContent = lineas.length ? "/* src/compartido/cursor/cursor.css */\n.pf-cur {\n" + lineas.join("\n") + "\n}" : "Sin cambios.";
+    var t = lineas.length ? "/* src/compartido/cursor/cursor.css */\n.pf-cur {\n" + lineas.join("\n") + "\n}" : "";
+    if (document.documentElement.getAttribute("data-cursor-modo") === "blanco") t += (t ? "\n\n" : "") + "/* Modo blanco con fusión en todo el sitio */";
+    css.textContent = t || "Sin cambios.";
   }
   document.getElementById("pf-cv-copiar").addEventListener("click", function () { navigator.clipboard && navigator.clipboard.writeText(css.textContent); });
   document.getElementById("pf-cv-reset").addEventListener("click", function () {
@@ -266,6 +280,19 @@ const raiz = "../";
     dispatchEvent(new Event("pf-cur-medir")); escribir();
   });
   armar();
+
+  // Modo: color (por sección) o blanco con fusión. Se marca en <html> y el cursor lo relee.
+  var modo = document.getElementById("pf-cv-modo"), modoTxt = document.getElementById("pf-cv-modo-txt");
+  var TXT = { "": "Toma el color de la sección; sobre color, fotos y menú cambia solo.",
+    blanco: "Blanco que invierte lo que tiene abajo: se ve sobre cualquier fondo y no calcula colores." };
+  modo.addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.modo) document.documentElement.setAttribute("data-cursor-modo", b.dataset.modo);
+    else document.documentElement.removeAttribute("data-cursor-modo");
+    [].forEach.call(modo.children, function (o) { o.setAttribute("aria-pressed", o === b); });
+    modoTxt.textContent = TXT[b.dataset.modo];
+    dispatchEvent(new Event("pf-cur-medir")); escribir();
+  });
 
   // Color de la sección: el --pe-1 de la página, como en las páginas de eje.
   var colores = document.getElementById("pf-cv-colores");
