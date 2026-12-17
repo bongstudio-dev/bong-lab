@@ -124,6 +124,16 @@ html { scrollbar-gutter: stable; scroll-padding-block: 96px 96px; }
   .pf-f-gr .pf-f-row { gap: 8px; }
 }
 
+/* --- Pista de scroll del campo (la suma campo.js). Aparece en las fichas sin solapas; con solapas la oculta base.css.
+   Va abajo y al centro de la cabecera, fuera del flujo, para no sumarle alto. */
+.pf-campo-seguir {
+  position: absolute; left: 50%; bottom: 24px; translate: -50% 0;
+  width: 44px; height: 44px; border-radius: 50%; background: var(--pf-papel, #fff); color: var(--ink, #111);
+  display: grid; place-items: center; transition: opacity 300ms ease;
+}
+.pf-campo-seguir svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.pf-campo-bajo .pf-campo-seguir { opacity: 0; }
+
 /* --- Ficha: cabecera con el producto a la derecha. */
 .pr-ficha-cab { display: grid; gap: 20px; width: 100%; }
 .pr-ficha-cab__txt { display: grid; gap: 16px; justify-items: start; align-content: center; }
