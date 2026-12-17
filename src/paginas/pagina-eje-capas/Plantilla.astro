@@ -53,7 +53,7 @@ import seccionCss from "./piezas/seccion.css?raw";
 import marcoCss from "./piezas/marco.css?raw";
 import cierreCss from "./bloques/cierre.css?raw";
 
-interface Props { p: (typeof PAGINAS_EJE)[number]; raiz?: "../" | "../../"; e: { hero?: string; heroChica?: string; fotos?: Record<string, string>; hitos?: Record<string, string>; cortes?: Record<string, string>; sin?: string[]; formas?: Record<string, string>; valores?: { titulo: string; linea: string; fotos: Record<string, string> } } }
+interface Props { p: (typeof PAGINAS_EJE)[number]; raiz?: "../" | "../../"; e: { hero?: string; heroChica?: string; fotos?: Record<string, string>; hitos?: Record<string, string>; cortes?: Record<string, string>; sin?: string[]; campo?: { color?: string; forma: string; tema?: string[] }; formas?: Record<string, string>; valores?: { titulo: string; linea: string; fotos: Record<string, string> } } }
 const { p, e, raiz = "../../" } = Astro.props;
 // Sin foto, la página no lleva hero ni apertura: va una franja corta del color del eje y el primer bloque abre la
 // página con su titular (b.h1), como Términos y condiciones. raiz: lo que hay de la página a /profertil/ (las páginas de eje están dos niveles abajo).
@@ -70,7 +70,7 @@ const css = [tokens, base, revelaCss, heroCss, hojaCss, aperturaCss, seccionCss,
   `\n:root { --pe-1: ${c1}; --pe-2: ${c2}; }`;
 const url = new URL(Astro.url.pathname, Astro.site);
 ---
-<Pagina firma={{ nombre: "PROFERTIL · " + p.nombre.toUpperCase(), que: "Página interna del eje " + seccion.nombre + ".", contexto: "Prototipo de la plantilla E (capas) de páginas internas para la web de Profertil." }} transicion="biblioteca" css={css} entrada>
+<Pagina firma={{ nombre: "PROFERTIL · " + p.nombre.toUpperCase(), que: "Página interna del eje " + seccion.nombre + ".", contexto: "Prototipo de la plantilla E (capas) de páginas internas para la web de Profertil." }} transicion="biblioteca" css={css} entrada campo={sinHero && e.campo ? "js" : undefined}>
   <Cabeza slot="head" titulo={p.titulo + " · Profertil"} descripcion={p.bajada} raiz={raiz} temaColor={tema} alcance={{ seccion: seccion.id || p.eje, nombre: seccion.nombre }}>
     <link rel="canonical" href={url} />
     {e.hero && <link rel="preload" as="image" href={sitio(e.hero)} fetchpriority="high" media="(min-width: 761px)" />}
@@ -113,7 +113,7 @@ const url = new URL(Astro.url.pathname, Astro.site);
   <a class="pf-saltar" href="#pq-panel">Ir al contenido</a>
   <Barra actual={seccion.id} busca={{ etiqueta: "Buscar en el sitio", placeholder: "Buscá en Profertil" }} />
 
-  {sinHero ? <Banner /> : <Hero titulo={p.titulo} foto={e.hero} fotoChica={e.heroChica} />}
+  {sinHero ? <Banner campo={e.campo} /> : <Hero titulo={p.titulo} foto={e.hero} fotoChica={e.heroChica} />}
 
   <Hoja sinHero={sinHero}>
     {!sinHero && <Apertura titulo={p.titulo} frase={p.bajada} nota={p.nota} logos={p.logos} />}

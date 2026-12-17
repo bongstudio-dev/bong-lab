@@ -1,0 +1,97 @@
+---
+// Bloque "sitemap": el mapa del sitio como la vista Sitemap del mapa de arquitectura, sobre la hoja. Arriba el titular y la
+// bajada; abajo el inicio, de él bajan las secciones en columnas unidas por líneas y debajo de
+// cada una sus páginas. Aparte, en una tira, lo que no está en el menú (prensa, contacto y lo legal del pie).
+// En tablet y celular las secciones van una debajo de la otra. Sin conteo de páginas: cada tarjeta lleva solo su nombre.
+//   b.titulo, b.corte, b.h1, b.bajada   como en el bloque legal (usa su titular y su bajada).
+// Se arma solo con el menú del sitio (componentes/menu-sitio.js): cada sección lleva a su portada, un ítem con página es
+// un link y uno externo abre en otra pestaña. Lista lo que tiene dirección: páginas y anclas a la sección de una página
+// (Finanzas, Proveedores); las secciones sin link no van (ver ramas). Productos se completa con el catálogo: las fichas
+// de Agro (con las líneas Proterra y sus fichas), las de Industrial y los catálogos por cultivo. Cada sección y cada página
+// con páginas adentro se pliega con su flecha (todas empiezan abiertas).
+import Revela from "../piezas/Revela.astro";
+import { MENU } from "../../../lib/sistema.mjs";
+import { PORTADAS } from "../../../lib/portadas-eje/contenido.mjs";
+import { sitio, ficha, catalogo, vistas } from "../../../lib/productos";
+const { b } = Astro.props;
+const T = b.h1 ? "h1" : "h2";
+
+type Nodo = { n: string; url: string; ext?: boolean; h: Nodo[] };
+const portada: Record<string, string> = { sostenibilidad: "portada-eje/" };
+for (const p of PORTADAS) portada[p.seccion] = "portada-eje/" + p.id + "/";
+// Lo que tiene dirección: una página, un ancla a la sección de una página o un link afuera. Un ítem sin link es una
+// sección de su página y no va (sus hijos con dirección, si los hay, suben). Tampoco el que repite la página de su padre.
+const pagina = (x: any, padre?: string) => !!x.e || (!!x.r && x.r !== padre);
+const ramas = (items: any[] = [], padre?: string): Nodo[] => items.flatMap((x) => pagina(x, padre)
+  ? [{ n: x.n.replace(/ \(.+\)$/, ""), url: x.e || sitio(x.r), ext: !!x.e, h: x.e ? [] : ramas(x.h, x.r) }]
+  : ramas(x.h, padre));
+const pag = (n: string, r: string): Nodo => ({ n, url: sitio(r), h: [] });
+const secciones: Nodo[] = MENU.secciones.map((s: any) => { const r = portada[s.id] ?? s.r ?? ""; return { n: s.nombre, url: sitio(r), h: ramas(s.items, r) }; });
+
+// Productos: el catálogo completo, sin las fichas de archivo. En Agro, las fichas sueltas y después cada línea con las suyas.
+const vigentes = (await catalogo()).filter((p) => !p.data.archivada);
+const fichaN = (p: (typeof vigentes)[number]): Nodo => ({ n: p.data.nombre, url: ficha(p.id), h: [] });
+const lineas = vistas.filter((v) => v.tipo === "linea");
+const agro = vigentes.filter((p) => p.data.categoria === "Agro");
+const arbolProductos: Nodo[] = [
+  { n: "Agro", url: sitio("productos/"), h: [
+    ...agro.filter((p) => !lineas.some((l) => l.nombre === p.data.familia)).map(fichaN),
+    ...lineas.map((l) => ({ n: l.nombre, url: sitio(l.ruta + "/"), h: agro.filter((p) => p.data.familia === l.nombre).map(fichaN) })),
+  ] },
+  { n: "Industrial", url: sitio("productos/#industrial"), h: vigentes.filter((p) => p.data.categoria === "Industrial").map(fichaN) },
+  { n: "Por cultivo", url: "", h: vistas.filter((v) => v.tipo === "cultivo").map((v) => ({ n: v.nombre, url: sitio(v.ruta + "/"), h: [] })) },
+];
+for (const s of secciones) for (const x of s.h) if (x.url === sitio("productos/")) x.h = arbolProductos;
+const otras: Nodo[] = [
+  ...ramas(MENU.utilidad.filter((x: any) => !/contacto/.test(x.r || ""))),
+  pag("Contacto directo", "contacto/contacto-directo/"),
+  pag("Solicitar interferencias", "contacto/solicitar-interferencias/"),
+  pag("Términos y condiciones y Política de privacidad", "terminos-y-condiciones/"),
+  pag("Mapa del sitio", "mapa-del-sitio/"),
+];
+
+const aqui = sitio("mapa-del-sitio/");
+let k = 0;
+const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+const FLECHA = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>';
+const EXT = '<svg class="pq-sm__ext" viewBox="0 0 16 16" role="img" aria-label="(abre en otra pestaña)"><path d="M6 4h6v6M12 4l-8 8"/></svg>';
+// El nombre de una tarjeta o fila: link, o link externo que abre en otra pestaña. Sin dirección (un grupo), solo el nombre.
+const nombre = (x: Nodo, clase: string, adentro: string) => !x.url ? `<span class="${clase}">${adentro}</span>` :
+  `<a class="${clase}" href="${x.url}"${x.ext ? ' target="_blank" rel="noopener"' : ""}${x.url === aqui ? ' aria-current="page"' : ""}>${adentro}${x.ext ? EXT : ""}</a>`;
+const pliega = (x: Nodo, id: string) => `<button class="pq-sm__pliega" type="button" aria-expanded="true" aria-controls="${id}" aria-label="Plegar o desplegar ${esc(x.n)}">${FLECHA}</button>`;
+const fila = (x: Nodo): string => {
+  const id = b.id + "-p" + (++k), hay = x.h.length > 0;
+  return `<li><div class="pq-sm__fw">${nombre(x, "pq-sm__fila", `<span>${esc(x.n)}</span>`)}${hay ? pliega(x, id) : ""}</div>` +
+    (hay ? `<ul class="pq-sm__filas" id="${id}">${x.h.map(fila).join("")}</ul>` : "") + `</li>`;
+};
+const tarjeta = (x: Nodo, meta = "", id = "") => `<div class="pq-sm__cw">` +
+  nombre(x, "pq-sm__card", `<span class="pq-sm__tit">${esc(x.n)}</span>${meta ? `<span class="pq-sm__meta">${meta}</span>` : ""}`) +
+  (id ? pliega(x, id) : "") + `</div>`;
+const columna = (x: Nodo) => {
+  const id = b.id + "-p" + (++k);
+  return `<div class="pq-sm__col">${tarjeta(x, "", x.h.length ? id : "")}` +
+    (x.h.length ? `<ul class="pq-sm__filas" id="${id}">${x.h.map(fila).join("")}</ul>` : "") + `</div>`;
+};
+const html =
+  `<section class="pq-sm__piso"><div class="pq-sm__raiz">${tarjeta({ n: "Inicio", url: sitio(""), h: [] }, "profertil.com.ar")}</div>` +
+  `<div class="pq-sm__cols" style="--k:${secciones.length}">${secciones.map(columna).join("")}</div></section>` +
+  `<section class="pq-sm__piso"><p class="pq-sm__et">Prensa, contacto y legales</p><div class="pq-sm__tira">${otras.map((x) => tarjeta(x)).join("")}</div></section>`;
+---
+<div class="pq-sm pq-grilla">
+  <div class="pq-sm__cab">
+    <Revela as={T} class="pq-legal__t" id={b.id + "-t"} texto={b.titulo} corte={b.corte} />
+    {b.bajada && b.bajada.map((x) => <Revela class="pq-legal__bajada" texto={x} />)}
+  </div>
+  <nav class="pq-sm__pant" aria-labelledby={b.id + "-t"} set:html={html} />
+</div>
+<script is:inline>
+  // Plegar y desplegar: la flecha cambia aria-expanded y esconde lo que controla.
+  document.querySelectorAll(".pq-sm__pant").forEach(function (p) {
+    p.addEventListener("click", function (e) {
+      var c = e.target.closest(".pq-sm__pliega"); if (!c) return;
+      var abre = c.getAttribute("aria-expanded") !== "true";
+      c.setAttribute("aria-expanded", abre);
+      document.getElementById(c.getAttribute("aria-controls")).hidden = !abre;
+    });
+  });
+</script>

@@ -121,9 +121,9 @@ export const PORTADAS = [
       { foto: "deuda", t: "Cada emisión, documentada", p: "En mayo de 2026 emitimos la Clase III de obligaciones negociables por 70 millones de dólares, con una demanda de 99,5 millones. Cada clase tiene publicados su suplemento, sus avisos y su calificación." },
     ],
     cierre: { frase: "Los números se entienden mejor con los documentos a mano. Entrá a los balances, al gobierno societario y a los títulos.", columnas: [
-      { forma: "grafico", foto: "situacion", t: "Situación financiera", r: "inversores/#situacion-financiera" },
-      { forma: "escudo", foto: "gobierno", t: "Gobierno societario", r: "inversores/#gobierno-societario" },
-      { forma: "barras", foto: "deuda", t: "Títulos de deuda", r: "inversores/#titulos-de-deuda" },
+      { forma: "grafico", foto: "situacion", t: "Situación financiera", r: "finanzas/#situacion-financiera" },
+      { forma: "escudo", foto: "gobierno", t: "Gobierno societario", r: "finanzas/#gobierno-societario" },
+      { forma: "barras", foto: "deuda", t: "Títulos de deuda", r: "finanzas/#titulos-de-deuda" },
     ] },
   },
   {

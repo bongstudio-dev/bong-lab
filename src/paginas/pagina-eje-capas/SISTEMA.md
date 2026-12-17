@@ -135,6 +135,8 @@ escala.
   celular), el recorrido de una animación (filas que se apilan) o el relleno de una tarjeta.
 - `--pq-aire-hoja-fin`: al final de la hoja, antes del pie (160). Si la página termina con el cierre, no va.
 - `--pq-hoja-sube`: cuánto sube la hoja sobre el hero (80).
+- Mapa del sitio (bloque `sitemap`, como la vista Sitemap del mapa de arquitectura, sobre la hoja): `--pq-radio-fila` (13) para tarjetas y pastillas, `--pq-pliega` (24) para la flecha que pliega una sección, `--pq-dur-rapido` (.2 s) para los cambios chicos al señalar, `--pq-eje-velo-1`, `-2` y `-3` (el color del eje al 6, 11 y 18 %) para pastillas, secciones y el estado al señalar, y `--pq-eje-linea` para las líneas que unen el inicio con las secciones.
+- `--pq-banner-alto`: alto del banner con campo de las páginas sin foto, sin contar lo que sube la hoja (`max(280px, 42svh)`, más bajo que el hero). El campo es el de la Sala de prensa y la Biblioteca (`src/compartido/campo/campo.js`); cada página elige su Forma y su tema en `campo` (capas o `e`). Sin `campo`, el banner queda como franja corta lisa.
 - `--pq-e-1` a `--pq-e-10`: los espacios adentro de un componente (gap, márgenes, rellenos). 4, 8, 12, 16, 20, 24,
   32, 40, 48 y 56 a 1440, medidos en `--u`: valen eso en celular y crecen por encima de 1440. En celular, el componente
   que aprieta elige un paso más chico en su `@media`; no se escribe un número suelto. Los bordes de foco

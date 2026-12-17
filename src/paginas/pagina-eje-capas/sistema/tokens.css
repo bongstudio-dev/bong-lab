@@ -29,6 +29,9 @@
   --pq-aire-hoja-fin: calc(160 * var(--u));
   /* Cuánto sube la hoja sobre el hero. */
   --pq-hoja-sube: calc(80 * var(--u));
+  /* Alto del banner con campo de Formas (páginas sin foto), sin contar lo que sube la hoja: más bajo que el hero (55svh),
+     con piso para que en una pantalla baja el campo se llegue a ver debajo de la barra. */
+  --pq-banner-alto: max(280px, 42svh);
 
   /* --- Espacios ---
      Adentro de un componente (gap, márgenes, rellenos): nueve pasos, en px a 1440 y crecen con --u. Un componente que
@@ -86,12 +89,21 @@
      Superficies (la hoja, el bloque azul) con el radio de tarjeta del sitio; fotos con el de media. Fijos: no escalan. */
   --pq-radio: var(--radio-tarjeta, 26px);
   --pq-radio-foto: var(--radio-media, 19px);
+  --pq-radio-fila: 13px;                           /* filas chicas que se marcan al pasar (las páginas del mapa del sitio) */
+  /* La flecha que pliega una sección o una página con páginas adentro (mapa del sitio). */
+  --pq-pliega: calc(24 * var(--u));
 
   /* --- Color --- El color del eje llega en --pe-1 (títulos, superficies) y --pe-2 (acentos). */
   --titulo: var(--pe-1);
   --barra: var(--pe-1);
   --pq-filete: color-mix(in srgb, var(--ink) 18%, var(--bg));
   --pq-apagado: var(--ink-3);
+  /* Velos del color del eje sobre la hoja, para tarjetas y pastillas (1 las páginas, 2 las secciones, 3 al señalar),
+     y el de las líneas que las unen (el mapa del sitio). */
+  --pq-eje-velo-1: color-mix(in srgb, var(--pe-1) 6%, transparent);
+  --pq-eje-velo-2: color-mix(in srgb, var(--pe-1) 11%, transparent);
+  --pq-eje-velo-3: color-mix(in srgb, var(--pe-1) 18%, transparent);
+  --pq-eje-linea: color-mix(in srgb, var(--pe-1) 32%, transparent);
   /* Velo sobre las fotos a sangre con texto blanco encima (las tarjetas de la pila): negro parejo al 20%. La variante
      degradado (negro de abajo hacia arriba, para fotos muy claras) se prueba con ?velo=degradado. */
   --pq-velo: rgb(0 0 0 / .2);
@@ -113,6 +125,7 @@
   --pq-curva-columna: cubic-bezier(.39, .575, .565, 1); /* tarjetas que suben atadas al scroll */
   --pq-curva-pega: cubic-bezier(.3, 0, .15, 1);    /* títulos fijos que acompañan a la barra */
   --pq-dur-pega: .4s;
+  --pq-dur-rapido: .2s;                            /* cambios chicos al señalar: fondo de una fila, giro de una flecha */
   --pq-dur-aleja: 1.8s;                             /* la foto del hero al entrar */
 }
 

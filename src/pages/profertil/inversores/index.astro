@@ -1,56 +1,17 @@
 ---
-// Finanzas: Situación financiera, Gobierno societario y Títulos de deuda en una sola página con la plantilla de la
-// Biblioteca. Las tres secciones son solapas que salen del borde de la hoja (la pieza "solapas" de base.css) y cambian
-// la lista sin cambiar de página. Cada una con sus filtros: Tipo y Año (balances); ninguno (gobierno: sin dock ni ancla); Tipo, Calificadora,
-// Emisión y Año (deuda). Orden fijo en las tres. Vistas compacta y lista, sin miniaturas. La página del documento y los PDF son los de la Biblioteca.
-import Lista from "../../../componentes/Lista.astro";
-import { FINANCIERA, GOBIERNO, DEUDA, DEUDA_GRUPOS } from "../../../lib/datos.mjs";
-const ANIOS = [...new Set(FINANCIERA.map((d) => d.y))].sort().reverse();
-const SECCIONES = [
-  { id: "situacion-financiera", nombre: "Situación financiera", docs: FINANCIERA,
-    grupos: [
-      { id: "tipo", nombre: "Tipo", sin: false, opciones: [{ id: "anual", nombre: "Anual" }, { id: "trimestral", nombre: "Trimestral" }, { id: "memoria", nombre: "Memoria" }] },
-      { id: "anio", nombre: "Año", sin: false, opciones: ANIOS.map((y) => ({ id: y, nombre: y })) },
-    ],
-    todo: "Todos los balances", uno: "balance", varios: "balances", orden: "o", desc: true },
-  { id: "gobierno-societario", nombre: "Gobierno societario", docs: GOBIERNO, grupos: [],
-    todo: "Gobierno societario", uno: "documento", varios: "documentos", orden: "o" },
-  { id: "titulos-de-deuda", nombre: "Títulos de deuda", docs: DEUDA, grupos: DEUDA_GRUPOS.map((g) => ({ ...g, sin: false })),
-    todo: "Todos los títulos de deuda", uno: "documento", varios: "documentos", orden: "o" },
-];
-const CSS = `
-/* Finanzas: orden fijo, sin selector de orden. La fila es el ícono, el documento y la
-   descarga: el rótulo de la etiqueta y el año sobran (todo es de Finanzas y el título ya dice la fecha o la clase). */
-.pf-orden { display: none; }
-.pf-docs[data-vista="lista"] .pf-doc { grid-template-columns: 34px minmax(0, 1fr) 36px; }
-.pf-docs[data-vista="lista"] .pf-etiqueta__rotulo, .pf-docs[data-vista="lista"] .pf-doc__y { display: none; }
-.pf-docs[data-vista="compacta"] .pf-doc { grid-template-columns: 22px minmax(0, 1fr) 30px; }
-.pf-docs[data-vista="compacta"] .pf-doc__y { display: none; }
-@media (max-width: 640px) {
-  .pf-docs[data-vista="lista"] .pf-doc { grid-template-columns: 30px minmax(0, 1fr) 36px; row-gap: 0; }
-  .pf-docs[data-vista="lista"] .pf-doc .pf-etiqueta, .pf-docs[data-vista="lista"] .pf-doc__t, .pf-docs[data-vista="lista"] .pf-doc__d { grid-row: 1; }
-  .pf-docs[data-vista="lista"] .pf-doc .pf-etiqueta { grid-column: 1; }
-  .pf-docs[data-vista="lista"] .pf-doc__t { grid-column: 2; }
-  .pf-docs[data-vista="lista"] .pf-doc__d { grid-column: 3; align-self: center; }
-}
-`;
+// Dirección anterior: Finanzas vive ahora en finanzas/, con el resto del # (filtros y búsqueda).
 ---
-<Lista
-  titulo="Finanzas Profertil"
-  descripcion="Maqueta de Finanzas de profertil.com.ar sobre el concepto web del manual de marca: balances, gobierno societario y títulos de deuda reales en una sola página, con filtros, buscador y visor de PDF."
-  firma={{ nombre: "PROFERTIL · FINANZAS", que: "Maqueta de Finanzas: los balances, el gobierno societario y los títulos de deuda reales del sitio actual.", contexto: "Prototipo de la página de Finanzas para la web de Profertil." }}
-  alcance={{ seccion: "inversores", nombre: "Finanzas", en: "Finanzas" }}
-  seccion="finanzas"
-  saltar="Ir a los documentos"
-  busca={{ etiqueta: "Buscar un documento", placeholder: "Buscá: balance 2025, Moody's, estatuto…" }}
-  h1="Finanzas"
-  bajada="Consultá la información financiera de Profertil, su gobierno societario y sus títulos de deuda."
-  vaciar="Ver todos los documentos"
-  docs={[]}
-  grupos={[]}
-  pag={{ base: "../biblioteca/", titulo: "Finanzas Profertil", secciones: SECCIONES,
-    campo: { color: "azul", forma: "grafico", tema: ["grafico", "barras"] } }}
-  vistas={["lista"]}
-  acciones={[{ href: "mailto:inversoresprofertil@profertil.com.ar", texto: "Contacto de Finanzas", icono: "mail" }]}
-  css={CSS}
-/>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Finanzas Profertil</title>
+<meta name="robots" content="noindex">
+<script is:inline>
+  location.replace("../finanzas/" + location.hash);
+</script>
+</head>
+<body>
+<p><a href="../finanzas/">Finanzas</a></p>
+</body>
+</html>

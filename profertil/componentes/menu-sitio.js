@@ -45,11 +45,11 @@
           { n: "Becas", d: "Programas para estudiar y hacer las primeras prácticas.", f: N + "educar-para-transformar.webp", r: "empleo-y-formacion/becas/", h: [{ n: "Educar para Transformar" }, { n: "Experiencia UP" }] },
           { n: "Portal de empleo", d: "Las búsquedas abiertas y cómo postularte.", f: PL + "19.webp", e: "https://profertil.hiringroom.com/jobs" }
         ] },
-      { id: "finanzas", nombre: "Finanzas", bajada: "Los balances, el gobierno societario y los títulos de deuda de la compañía.", breve: "Balances, gobierno y deuda.", foto: BA + "04.webp", r: "inversores/",
+      { id: "finanzas", nombre: "Finanzas", bajada: "Los balances, el gobierno societario y los títulos de deuda de la compañía.", breve: "Balances, gobierno y deuda.", foto: BA + "04.webp", r: "finanzas/",
         items: [
-          { n: "Situación financiera", d: "Balances anuales y trimestrales.", f: PL + "09.webp", r: "inversores/#situacion-financiera" },
-          { n: "Gobierno societario", d: "Estatuto y documentos de la sociedad.", f: BA + "04.webp", r: "inversores/#gobierno-societario" },
-          { n: "Títulos de deuda", d: "Emisiones y calificaciones.", f: PL + "05.webp", r: "inversores/#titulos-de-deuda" }
+          { n: "Situación financiera", d: "Balances anuales y trimestrales.", f: PL + "09.webp", r: "finanzas/#situacion-financiera" },
+          { n: "Gobierno societario", d: "Estatuto y documentos de la sociedad.", f: BA + "04.webp", r: "finanzas/#gobierno-societario" },
+          { n: "Títulos de deuda", d: "Emisiones y calificaciones.", f: PL + "05.webp", r: "finanzas/#titulos-de-deuda" }
         ] },
       { id: "proveedores", nombre: "Proveedores", bajada: "Cómo registrarte, la documentación y los accesos para trabajar con nosotros.", breve: "Registro, documentación y accesos.", foto: TN + "02.webp", r: "proveedores/",
         items: [

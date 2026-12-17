@@ -61,3 +61,15 @@ export const TERMINOS = {
   ],
   cierre: null,
 };
+
+// Mapa del sitio: la misma página sin hero, con el árbol del sitio en lugar del texto legal. El árbol se arma solo con
+// el menú del sitio (componentes/menu-sitio.js) y los links del pie: ver el bloque sitemap (bloques/Sitemap.astro).
+export const MAPA_DEL_SITIO = {
+  id: "mapa-del-sitio", eje: "contacto", nombre: "Mapa del sitio",
+  titulo: "Mapa del sitio",
+  bajada: "Todas las secciones y páginas del sitio de Profertil, en un solo lugar.",
+  bloques: [
+    { tipo: "sitemap", id: "mapa", titulo: "Mapa del sitio", h1: true,
+      bajada: ["Todas las secciones y páginas del sitio, en un solo lugar. Tocá la flecha de una sección para plegarla."] },
+  ],
+};

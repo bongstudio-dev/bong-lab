@@ -37,7 +37,7 @@ npm run build
   mayúscula (lo mismo en el visor y en el buscador). Los enlaces van al visor y a los PDF de la Biblioteca; el visor
   vuelve a esta lista. `window.PF_CAMPO` amarillo con la Forma casco, la de su badge.
   En `lista.js`, `PAG` (vacío en la Biblioteca) trae la base del visor, cómo se nombran los documentos y el campo.
-- **Finanzas** (`../../inversores/`): una página con tres secciones que se cambian con un selector en la fila de
+- **Finanzas** (`../../finanzas/`): una página con tres secciones que se cambian con un selector en la fila de
   herramientas, junto al de vistas, sin cambiar de página (`PAG.secciones` en `lista.js`: cada sección trae sus
   documentos, sus grupos, cómo se nombran y su orden; al cambiar se conservan la vista y la búsqueda, no los filtros).
   En la dirección, la sección va sola al principio (`#titulos-de-deuda&calificadora=fix`); una búsqueda que llega sin

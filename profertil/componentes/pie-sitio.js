@@ -9,12 +9,15 @@ window.PIE_SITIO = {
     "Por cultivo": "productos/",
     "Noticias": "novedades/",
     "Sala de prensa": "sala-de-prensa/",
-    "Finanzas": "inversores/",
+    "Finanzas": "finanzas/",
     "Biblioteca virtual": "biblioteca/",
     "Fichas y hojas de seguridad": "hojas-de-seguridad/",
     "Proveedores": "proveedores/",
     "Escribinos": "contacto/contacto-directo/",
-    "Solicitar interferencias": "contacto/solicitar-interferencias/"
+    "Solicitar interferencias": "contacto/solicitar-interferencias/",
+    "Privacidad": "terminos-y-condiciones/",
+    "Términos de uso": "terminos-y-condiciones/",
+    "Mapa del sitio": "mapa-del-sitio/"
   },
   // El estado con los valores de fábrica del componente en todo lo que no se define acá.
   completo: function (pieza) {
