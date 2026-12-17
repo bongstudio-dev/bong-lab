@@ -54,8 +54,8 @@
 :root[data-valores^="fotos"] .pq-valores__linea { display: none; }
 :root[data-valores^="fotos"] :is(.pq-valores__rotulo, .pq-valores__lema) { display: block; grid-column: 1 / -1; justify-self: center; text-align: center; color: var(--pe-1);
   --rv-desde: var(--pq-rv-desde-palabras); --rv-paso: 3svh; --rv-largo: var(--pq-rv-largo-palabras); }
-:root[data-valores^="fotos"] .pq-valores__rotulo { margin: 0 0 calc(10 * var(--u)); font: 600 var(--pq-t-titular)/1 var(--f-display); letter-spacing: var(--pq-tracking-titular); }
-:root[data-valores^="fotos"] .pq-valores__lema { max-width: 20em; margin: 0 0 calc(56 * var(--u));
+:root[data-valores^="fotos"] .pq-valores__rotulo { margin: 0 0 var(--pq-titulo-bajada); font: 600 var(--pq-t-titular)/1 var(--f-display); letter-spacing: var(--pq-tracking-titular); }
+:root[data-valores^="fotos"] .pq-valores__lema { max-width: 20em; margin: 0 0 var(--pq-e-10);
   font: 400 var(--pq-t-frase-2)/var(--pq-interlinea-frase) var(--f-body); letter-spacing: var(--pq-tracking-frase); color: var(--ink); text-wrap: balance; }
 :root[data-valores^="fotos"] .pq-valores__lista { grid-column: 1 / -1; text-align: center; text-wrap: balance; }
 :root[data-valores^="fotos"] .pq-valor { display: inline; transition: opacity .4s var(--ease); }
@@ -177,7 +177,7 @@
      (.pq-grilla > *) no alcanza: sin esto la lista sigue en las columnas 2 a 4 y la grilla arma cuatro columnas. */
   .pq-valores__fijo > * { grid-column: 1 !important; }
   .pq-valores__linea { margin-bottom: var(--pq-e-6); }
-  :root[data-valores="filas"] .pq-valor, :root[data-valores="numeros"] .pq-valor { padding-block: 14px; }
+  :root[data-valores="filas"] .pq-valor, :root[data-valores="numeros"] .pq-valor { padding-block: var(--pq-e-4); }
   /* El titular fijo ya lleva su filete: la primera fila no repite el suyo. */
   :root[data-valores="filas"] .pq-valor:first-child, :root[data-valores="numeros"] .pq-valor:first-child { border-top: 0; }
   :root[data-valores="enciende"] .pq-valores { --valor: 32px; }
@@ -199,7 +199,7 @@
      (pq-foto-fila: sobra arriba y abajo, y recorre una fracción). */
   :root[data-valores="fotos-scroll"] .pq-valor__foto img { --sobra: 15%; --viaje: 11.5%; top: 50%; width: 100%;
     height: calc(var(--foto-h) * 1.3); margin-top: calc(var(--foto-h) * -.65); animation-name: pq-vf-foto, pq-foto-fila; }
-  :root[data-valores^="fotos"] .pq-valores__rotulo { margin-bottom: var(--pq-e-2); }
+  :root[data-valores^="fotos"] .pq-valores__rotulo { margin-bottom: var(--pq-titulo-bajada); }
   :root[data-valores^="fotos"] .pq-valores__lema { margin-bottom: var(--pq-e-7); }
   /* Fijo, el bloque va arriba (no centrado en la pantalla) y con alto fijo: la foto que se abre no cambia el alto de
      la sección (si no, el recorrido se movería mientras se abre). Todo entra en una pantalla de 667. */

@@ -56,7 +56,7 @@
   @media (max-width: 760px) { :root[data-salida="apila"] .pq-bloque--filas + .pq-bloque { margin-top: 30svh; } }
 } }
 @media (prefers-reduced-motion: no-preference) { .pq-fila__txt { position: sticky; top: calc(var(--pf-barra-h, 76px) + calc(40 * var(--u))); } }
-.pq-fila__t { margin: 0 0 var(--pq-e-3); font: 600 var(--pq-t-titular)/1 var(--f-display); letter-spacing: var(--pq-tracking-titular); }
+.pq-fila__t { margin: 0 0 var(--pq-titulo-bajada); font: 600 var(--pq-t-titular)/1 var(--f-display); letter-spacing: var(--pq-tracking-titular); }
 .pq-fila__p { margin: 0; max-width: 20em; font: 400 var(--pq-t-frase)/var(--pq-interlinea-frase) var(--f-body); letter-spacing: var(--pq-tracking-frase); text-wrap: pretty; }
 
 /* Foto fija (lo de siempre; ?texto-fijo, la variante con el texto fijo): la foto queda fija mientras el texto pasa a su

@@ -65,7 +65,7 @@
 /* El filete va en la pieza que sube con el scroll (la cabeza), no en la fila quieta. */
 .pq-mapa__cabeza { margin: 0; border-top: 1px solid var(--pq-filete); }
 .pq-mapa__fin { border-top: 1px solid var(--pq-filete); }
-.pq-mapa__boton { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); row-gap: calc(6 * var(--u)); width: 100%;
+.pq-mapa__boton { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); row-gap: var(--pq-e-2); width: 100%;
   padding: calc(18 * var(--u)) calc(var(--signo) + 16 * var(--u)) calc(18 * var(--u)) 0; border: 0; background: none; color: inherit;
   font: inherit; text-align: left; cursor: pointer; }
 .pq-mapa__s { font: 600 var(--pq-t-rotulo)/1.25 var(--f-body); letter-spacing: var(--pq-tracking-rotulo); text-transform: uppercase; color: var(--pq-apagado);
@@ -85,7 +85,7 @@
 /* Abrir y cerrar: la fila de la grilla va de 0fr a 1fr (anda en todos los navegadores y no mide nada). Sin JS, abiertos. */
 .pq-mapa__cuerpo { display: grid; grid-template-rows: 1fr; transition: grid-template-rows var(--pq-dur-pega) var(--pq-curva-pega), visibility var(--pq-dur-pega) allow-discrete; }
 .pq-mapa[data-js] .pq-mapa__lugar:not([data-abierto]) .pq-mapa__cuerpo { grid-template-rows: 0fr; visibility: hidden; }
-.pq-mapa__datos { display: grid; row-gap: calc(6 * var(--u)); min-height: 0; overflow: hidden; }
+.pq-mapa__datos { display: grid; row-gap: var(--pq-e-2); min-height: 0; overflow: hidden; }
 .pq-mapa__datos > :last-child { margin-bottom: calc(22 * var(--u)); }
 .pq-mapa__datos :is(p, a) { margin: 0; font: 400 var(--pq-t-dato)/1.35 var(--f-body); text-wrap: pretty; }
 .pq-mapa__c { color: var(--ink); }
@@ -125,7 +125,7 @@
    entran juntos con holgura y escalan con la pantalla. */
 @media (min-width: 1025px) {
   .pq-mapa__lista { --pq-t-rotulo: calc(12 * var(--u)); --pq-t-titular: calc(16 * var(--u)); --pq-t-dato: calc(14 * var(--u)); --signo: calc(14 * var(--u)); }
-  .pq-mapa__boton { padding-block: calc(14 * var(--u)); row-gap: var(--pq-e-1); }
+  .pq-mapa__boton { padding-block: var(--pq-e-4); row-gap: var(--pq-e-1); }
   .pq-mapa__datos { row-gap: var(--pq-e-1); }
   .pq-mapa__datos > :last-child { margin-bottom: var(--pq-e-4); }
 }
@@ -156,7 +156,7 @@
   .pq-mapa__lista--vuelta .pq-mapa__cuerpo { transition: none; }
   /* El titular fijo ya lleva su filete: la primera fila no repite el suyo. */
   .pq-mapa:not([data-js]) .pq-mapa__lugar:first-child .pq-mapa__cabeza, .pq-mapa__lugar[data-orden="0"] .pq-mapa__cabeza { border-top: 0; }
-  .pq-mapa__boton { padding-block: 14px; row-gap: var(--pq-e-1); }
+  .pq-mapa__boton { padding-block: var(--pq-e-4); row-gap: var(--pq-e-1); }
   .pq-mapa__rotulo { translate: 14px -50%; }
   .pq-mapa__rotulo--izq { translate: calc(-100% - 14px) -50%; }
   .pq-mapa__rotulo.pq-mapa__rotulo--abajo { translate: -50% 16px; }

@@ -15,7 +15,7 @@
 /* Logos de la nota: chicos y en color. Enlazados, al pasar el mouse asoma una flechita arriba a la derecha que avisa
    que el enlace sale del sitio. Entran después de la nota. */
 .pq-logos { grid-column: var(--pq-col-frase); display: flex; flex-wrap: wrap; align-items: center; gap: var(--pq-e-8);
-  margin: calc(28 * var(--u)) 0 0; padding: 0; list-style: none; }
+  margin: var(--pq-e-6) 0 0; padding: 0; list-style: none; }
 .pq-logos img { display: block; height: max(24px, calc(30 * var(--u))); width: auto; }
 .pq-logo { position: relative; display: block; padding: 6px 14px 6px 0; margin: -6px -14px -6px 0; border-radius: var(--radio-control, 6px); }
 .pq-logo__ir { position: absolute; top: 0; right: 0; width: 12px; height: 12px; fill: none; stroke: var(--ink); stroke-width: 1.5;

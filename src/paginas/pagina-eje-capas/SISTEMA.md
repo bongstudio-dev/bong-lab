@@ -125,10 +125,14 @@ escala.
 - `--pq-aire-apertura` y `--pq-aire-apertura-fin`: arriba y abajo de la apertura (44 y 172; 40 y 96 en celular).
 - `--pq-aire-hoja-fin`: al final de la hoja, antes del pie (160). Si la página termina con el cierre, no va.
 - `--pq-hoja-sube`: cuánto sube la hoja sobre el hero (80).
-- `--pq-e-1` a `--pq-e-9`: los espacios adentro de un componente (gap, márgenes, rellenos). 4, 8, 12, 16, 20, 24,
-  32, 40 y 48 a 1440, medidos en `--u`: valen eso en celular y crecen por encima de 1440. En celular, el componente
+- `--pq-e-1` a `--pq-e-10`: los espacios adentro de un componente (gap, márgenes, rellenos). 4, 8, 12, 16, 20, 24,
+  32, 40, 48 y 56 a 1440, medidos en `--u`: valen eso en celular y crecen por encima de 1440. En celular, el componente
   que aprieta elige un paso más chico en su `@media`; no se escribe un número suelto. Los bordes de foco
-  (`outline-offset`) y los filetes quedan en px fijos.
+  (`outline-offset`) y los filetes quedan en px fijos. Por rol: título de una pieza a su bajada `--pq-titulo-bajada` (`--pq-e-2`; el interlineado suma unos 4 px a la vista, y
+  los títulos grandes, como los de las pantallas o los hitos en escritorio, llevan más); fila con
+  filete `--pq-e-6` arriba y abajo; entre grupos de un bloque `--pq-e-10`; entre piezas chicas (ícono y texto, barras
+  del indicador) `--pq-e-2`; filas de listas en celular `--pq-e-4`. El interior de los controles (campos, botones,
+  chips) y las correcciones ópticas de 2 o 3 px no usan la escala.
 - `--pq-primera`: el alto de la primera pantalla de la hoja (aire + nombre y bajada + el mismo aire). Lo mide
   `Apertura.astro`; no se escribe a mano. `--pq-hero-min` (40 svh) es el piso de la foto.
 

@@ -3,7 +3,7 @@
    flecha que avanza al pasar el mouse. La columna 2 queda vacía a propósito: todo se lee en un solo eje y el titular,
    solo y con aire alrededor, gana peso por singularidad (ver SISTEMA.md, "Enroque de columnas"). Planos: el titular queda fijo y cada fila sube entera, atada al scroll y escalonada, más
    lenta que la página. --- */
-.pq-contactos { row-gap: calc(56 * var(--u)); }
+.pq-contactos { row-gap: var(--pq-e-10); }
 /* La línea y los datos van del tamaño de los textos de lectura (--pq-t-texto), no de frase: con todo en tamaño de frase
    la sección no tenía jerarquía. */
 .pq-contactos__linea { grid-column: var(--pq-col-frase); margin: 0; max-width: 24em; font: 400 var(--pq-t-texto)/1.33 var(--f-body);
@@ -18,7 +18,7 @@
 @media (min-width: 1025px) { .pq-contactos:not(.pq-zonas) > .pq-contactos__lista { grid-column: var(--pq-col-frase); } }
 .pq-contacto__grupo { border-top: 1px solid var(--pq-filete); }
 .pq-contacto:last-child .pq-contacto__grupo { border-bottom: 1px solid var(--pq-filete); }
-.pq-contacto__grupo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--pq-g); align-items: baseline; padding-block: calc(28 * var(--u)); }
+.pq-contacto__grupo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--pq-g); align-items: baseline; padding-block: var(--pq-e-6); }
 .pq-contacto__s { font: 600 var(--pq-t-rotulo)/1 var(--f-body); letter-spacing: var(--pq-tracking-rotulo); text-transform: uppercase; color: var(--pe-1); }
 .pq-contacto__datos { grid-column: 2 / 4; display: grid; row-gap: var(--pq-e-2); }
 .pq-contacto__t { display: inline-flex; align-items: baseline; gap: var(--pq-e-4); justify-self: start; max-width: 100%;

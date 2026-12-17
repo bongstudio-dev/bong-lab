@@ -41,6 +41,9 @@
   --pq-e-7: calc(32 * var(--u));
   --pq-e-8: calc(40 * var(--u));
   --pq-e-9: calc(48 * var(--u));
+  --pq-e-10: calc(56 * var(--u));         /* entre grupos dentro de un bloque */
+  /* Del título de una pieza a su bajada. El interlineado de los dos ya suma unos 4 px a la vista: con --pq-e-2 se lee a 12. */
+  --pq-titulo-bajada: var(--pq-e-2);
 
   /* --- Barra y topes ---
      --pq-barra-vista: el alto de la barra que se ve (0 cuando se esconde, ?esconde). --pq-tope: donde se pegan los
