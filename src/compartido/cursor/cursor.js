@@ -217,6 +217,14 @@
       if (MEDIOS[n.tagName] && !(n.closest && n.closest(".pf-pie__revela"))) return "foto";
       var cs = getComputedStyle(n);
       if (cs.backgroundImage !== "none" && /url\(/.test(cs.backgroundImage)) return "foto";
+      // Botones y links que se pintan en el hover con una capa propia (el azul que baja en el botón base): esa capa,
+      // y no el fondo del elemento, es lo que queda detrás del cursor.
+      if (n.matches(TOCA)) for (var q = 0; q < 2; q++) {
+        var ps = getComputedStyle(n, q ? "::after" : "::before");
+        if (ps.content === "none" || ps.content === "normal") continue;
+        var pp = rgb(ps.backgroundColor);
+        if (pp && pp.a > .6 && parseFloat(ps.opacity) > .6) return pp;
+      }
       var p = rgb(cs.backgroundColor);
       // Vidrio (la barra): manda su color, aunque sea translúcido; si es casi transparente, es como una foto.
       if (cs.backdropFilter && cs.backdropFilter !== "none" || cs.webkitBackdropFilter && cs.webkitBackdropFilter !== "none")
