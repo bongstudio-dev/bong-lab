@@ -169,7 +169,9 @@ html { scrollbar-gutter: stable; scroll-padding-block: 96px 96px; }
   .pf-bh:has(.pr-ficha-cab) { padding: 12px 12px 12px 40px; }
   .pr-ficha-cab__txt { padding-block: 24px; }
   .pr-ficha-cab__arte { aspect-ratio: 5 / 4; }
-  .pr-ficha-cab__arte[data-bolsa3d] img { height: 104.8%; top: -1.5%; }
+  /* La cámara mide el alto de la imagen. En tarjetas se mantiene el zoom al pasar el cursor. */
+  .pr-ficha-cab__arte[data-bolsa3d] img { height: calc(104.8% * .97); }
+  .pr-tarjeta[data-bolsa] .pr-tarjeta__arte img { transform: scale(.97); }
 }
 
 /* --- Ficha: paneles de las solapas. */
