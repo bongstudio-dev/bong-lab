@@ -123,6 +123,10 @@ escala.
 
 - `--pq-aire`: entre bloques, una idea por pantalla. 13,9 vw (200 a 1440) con piso de 96; 96 en celular.
 - `--pq-aire-apertura` y `--pq-aire-apertura-fin`: arriba y abajo de la apertura (44 y 172; 40 y 96 en celular).
+- `--pq-aire-arriba`: el aire de arriba de cada bloque (`base.css`). Vale `--pq-aire` y el cierre lo cambia por
+  `--pq-aire-cierre`. El margen y todo lo que tiene que medir lo mismo (el relleno de fondo de Se apila, en `filas.css` y
+  `solapes.css`) leen esta variable: un bloque con otro aire cambia la variable, nunca el margen solo, o el relleno
+  queda más alto que el margen y tapa el final del bloque de arriba.
 - `--pq-aire-cierre`: antes del cierre ("Seguí explorando"), menos que entre bloques: un noveno del ancho (160 a 1440) con piso de 96;
   96 en celular. Lo pone el margen del cierre o, si el bloque de arriba lleva su aire adentro (formulario, documentos
   después de reconocimientos), su relleno de abajo. Después del slider sigue la mitad del aire. El bloque que queda
@@ -358,6 +362,9 @@ Para sumar uno:
 Lo que tiene que cumplir:
 
 - Todos sus textos con `<Revela>`; sus fotos con `<Marco>`.
+- Tamaños, espacios, radios y colores con tokens (`tokens.css`): espacios internos con `--pq-e-*` según el rol (ver
+  Aire), sin números sueltos. Si el bloque deja aire propio abajo, lo resetea cuando va antes del cierre
+  (`.pq-bloque:has(+ .pq-cierre)`).
 - Dos planos como mínimo, atados al scroll por CSS.
 - Columnas con `--pq-col-*`: si el bloque tiene titular, va con `<Seccion>` y el contenido en `--pq-col-contenido`.
 - Un comportamiento definido en celular (una columna) y con movimiento reducido (todo a la vista).
