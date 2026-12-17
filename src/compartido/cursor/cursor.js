@@ -175,7 +175,7 @@
     }
     if (v === "texto") {
       var fs = parseFloat(getComputedStyle(el).fontSize) || 16;
-      raiz.style.setProperty("--pf-cur-linea", Math.round(fs * 1.25) + "px");
+      raiz.style.setProperty("--pf-cur-linea", Math.round(fs * 1.4) + "px");
     }
     // El imán: solo sobre el mapa y con un lugar marcado como el más cercano.
     var mapa = el.closest(".pq-mapa__mapa--apunta");
