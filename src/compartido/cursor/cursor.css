@@ -1,0 +1,76 @@
+/* Cursor del sitio: el punto del mapa de ubicaciones hecho puntero.
+   Un punto del color de la sección que va pegado al mouse y un halo translúcido que lo sigue con un poco de retraso.
+   Sobre algo que se puede tocar el halo crece y el punto se achica; al hacer clic el punto se abre en una onda.
+   Solo con mouse (hover y puntero fino): en pantallas táctiles no existe y queda el cursor de siempre.
+   Los valores de ajuste van en .pf-cur; el retraso del halo lo lee el script de --pf-cur-retraso. */
+
+@media (hover: hover) and (pointer: fine) {
+  html.pf-con-cursor, html.pf-con-cursor * { cursor: none !important; }
+  /* Donde se escribe o se selecciona texto vuelve la barra de texto del sistema (el cursor propio se oculta ahí). */
+  html.pf-con-cursor :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"], [type="reset"], [type="color"], [type="file"]), textarea, [contenteditable=""], [contenteditable="true"], .textLayer span) { cursor: text !important; }
+}
+
+.pf-cur {
+  --pf-cur-punto: 10px;          /* diámetro del punto */
+  --pf-cur-halo: 34px;           /* diámetro del halo en reposo */
+  --pf-cur-halo-alfa: .18;       /* opacidad del halo */
+  --pf-cur-crece: 1.75;          /* cuánto crece el halo sobre algo tocable */
+  --pf-cur-achica: .5;           /* cuánto se achica el punto sobre algo tocable */
+  --pf-cur-retraso: 90;          /* ms que tarda el halo en alcanzar al punto (constante de tiempo) */
+  --pf-cur-curva: cubic-bezier(.2, .8, .2, 1);
+  --pf-cur-c: var(--pe-1, var(--azul, #003DA5));
+  position: fixed; inset: 0 auto auto 0; z-index: 2147483647; pointer-events: none;
+  color: var(--pf-cur-c); opacity: 0; transition: opacity .2s ease, color .25s ease;
+}
+.pf-cur--visible { opacity: 1; }
+.pf-cur--fuera { opacity: 0; transition-duration: .12s; }
+
+/* Cada pieza se ubica con translate (lo escribe el script) y cambia de tamaño con scale (lo cambia el CSS):
+   así el movimiento y los estados no se pisan. */
+.pf-cur__punto, .pf-cur__halo, .pf-cur__onda { position: absolute; left: 0; top: 0; will-change: translate; }
+.pf-cur__punto i, .pf-cur__halo i { position: absolute; display: block; border-radius: 50%; }
+.pf-cur__punto i { width: var(--pf-cur-punto); height: var(--pf-cur-punto); margin: calc(var(--pf-cur-punto) / -2);
+  background: currentColor; transition: scale .28s var(--pf-cur-curva), opacity .2s ease; }
+.pf-cur__halo i { width: var(--pf-cur-halo); height: var(--pf-cur-halo); margin: calc(var(--pf-cur-halo) / -2);
+  transition: scale .38s var(--pf-cur-curva), opacity .25s ease; }
+/* El relleno va en un pseudo con su opacidad, así los íconos del halo quedan enteros. */
+.pf-cur__halo i::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: currentColor; opacity: var(--pf-cur-halo-alfa); }
+/* El estiramiento por velocidad va aparte del scale de los estados: el script escribe --pf-cur-est y --pf-cur-ang. */
+.pf-cur__halo { rotate: var(--pf-cur-ang, 0deg); }
+.pf-cur__halo b { position: absolute; display: block; scale: var(--pf-cur-est, 1) calc(2 - var(--pf-cur-est, 1)); }
+
+/* Íconos dentro del halo (arrastrar, ampliar): giran al revés que el halo para quedar derechos. */
+.pf-cur__icono { position: absolute; inset: 0; margin: auto; width: 60%; height: 60%; overflow: visible; opacity: 0; scale: .6;
+  rotate: calc(-1 * var(--pf-cur-ang, 0deg)); transition: opacity .2s ease, scale .3s var(--pf-cur-curva);
+  fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Sobre algo que se toca: el halo crece y el punto se achica. */
+.pf-cur--toca .pf-cur__halo i { scale: var(--pf-cur-crece); }
+.pf-cur--toca .pf-cur__punto i { scale: var(--pf-cur-achica); }
+
+/* Arrastrar (carruseles, sliders, la bolsa 3D): halo grande con las dos flechas y sin punto; al agarrar se cierra. */
+.pf-cur--arrastrar .pf-cur__halo i { scale: 2; }
+.pf-cur--arrastrar .pf-cur__punto i { scale: 0; }
+.pf-cur--arrastrar .pf-cur__icono--arrastrar { opacity: 1; scale: 1; }
+.pf-cur--arrastrar.pf-cur--apretado .pf-cur__halo i { scale: 1.5; }
+
+/* Ampliar (fotos que se abren grandes): halo grande con un más. */
+.pf-cur--ampliar .pf-cur__halo i { scale: 2; }
+.pf-cur--ampliar .pf-cur__punto i { scale: 0; }
+.pf-cur--ampliar .pf-cur__icono--ampliar { opacity: 1; scale: 1; }
+
+/* Con ícono el halo no se estira (el ícono se deformaría) y va esmerilado: casi siempre está sobre una foto. */
+:is(.pf-cur--arrastrar, .pf-cur--ampliar) .pf-cur__halo b { scale: 1; }
+:is(.pf-cur--arrastrar, .pf-cur--ampliar) .pf-cur__halo i { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+:is(.pf-cur--arrastrar, .pf-cur--ampliar) .pf-cur__halo i::before { opacity: calc(var(--pf-cur-halo-alfa) * 1.6); }
+
+/* Texto y oculto: el cursor propio se va (en texto queda la barra del sistema). */
+.pf-cur--texto, .pf-cur--oculto { opacity: 0; }
+
+/* Clic: el punto se aprieta y suelta una onda que se abre desde su lugar. */
+.pf-cur--apretado:not(.pf-cur--arrastrar) .pf-cur__punto i { scale: 1.35; transition-duration: .12s; }
+.pf-cur__onda i { position: absolute; display: block; border-radius: 50%; border: solid currentColor; translate: -50% -50%; box-sizing: border-box; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pf-cur__halo b { scale: 1; }
+}

@@ -31,8 +31,17 @@ export function cortar(html) {
   return html.slice(0, ini) + cuerpo;
 }
 
+// El cursor del sitio (src/compartido/cursor) va en todas las páginas, en línea al final del <head>: no hay que sumarlo
+// en cada una. Se lee en cada página para que en local un cambio se vea al recargar.
+function cursor(html) {
+  const i = html.indexOf("</head>"); if (i < 0) return html;
+  const css = leer("src", "compartido", "cursor", "cursor.css"), js = leer("src", "compartido", "cursor", "cursor.js");
+  return html.slice(0, i) + `<style id="pf-cur-css">\n${css}</style>\n<script>\n${js}</script>\n` + html.slice(i);
+}
+
 export async function onRequest(contexto, next) {
   const r = await next();
-  if (!(r.headers.get("content-type") || "").includes("text/html") || APARTE.test(contexto.url.pathname)) return r;
-  return new Response(cortar(await r.text()), { status: r.status, headers: r.headers });
+  if (!(r.headers.get("content-type") || "").includes("text/html")) return r;
+  const html = cursor(await r.text());
+  return new Response(APARTE.test(contexto.url.pathname) ? html : cortar(html), { status: r.status, headers: r.headers });
 }
