@@ -1,110 +1,173 @@
 // Cursor del sitio (ver cursor.css). Lo arma este script al cargar la página; el HTML no lleva nada.
 //
-// Movimiento: el punto va donde está el mouse en cada cuadro; el halo lo persigue con una constante de tiempo
-// (--pf-cur-retraso) y se estira un poco en la dirección en que va, como si el punto lo arrastrara.
+// Movimiento: el punto va donde está el mouse; el halo lo persigue con una constante de tiempo (--pf-cur-retraso),
+// se estira un poco hacia donde va y nunca deja que el punto le salga del borde: si se queda atrás, el punto lo
+// arrastra. Cuando todo está quieto el bucle se apaga; lo despierta el próximo movimiento.
 //
-// Variantes: se deciden por el elemento que está bajo el mouse. Primero manda data-cursor="..." en el elemento o en
-// un padre (toca, arrastrar, ampliar, texto, oculto, normal); si no hay, la lista VARIANTES de abajo, que reúne las
-// piezas del sitio que ya tenían un cursor propio (grab, zoom-in, text). Una variante nueva: su clase pf-cur--<nombre>
-// en cursor.css y su selector acá.
+// Variantes: se deciden por lo que está bajo el mouse. Primero manda data-cursor="..." en el elemento o en un padre
+// (toca, arrastrar, ampliar, descargar, externo, copiar, info, texto, oculto, normal); si no hay, la lista VARIANTES
+// de abajo y después los links (descarga o sitio externo). Una variante nueva: su clase pf-cur--<nombre> en
+// cursor.css, su ícono en ICONOS si lleva y su selector acá.
 //
 // Color: el de la sección (--pe-1 en las páginas de eje, azul en el resto). Sobre los bloques de color toma el que
-// la página ya define para la selección de texto (--sel-fondo, tiza sobre color). Si aun así queda sin contraste con
-// el fondo, pasa a tiza o a tinta.
+// la página ya define para la selección de texto (--sel-fondo, tiza sobre color); si aun así no contrasta con el
+// fondo pasa a tiza o a tinta. Sobre fotos, video o vidrio (la barra) va en tiza con sombra.
+//
+// Mapa de lugares: el punto se va hacia el lugar que el mapa marca como más cercano, como un imán.
 (function () {
   if (!window.matchMedia || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
   if (document.querySelector(".pf-cur")) return;
   var quieto = matchMedia("(prefers-reduced-motion: reduce)");
 
   var VARIANTES = [
-    ["texto", "input:not([type=checkbox],[type=radio],[type=range],[type=button],[type=submit],[type=reset],[type=color],[type=file]), textarea, [contenteditable=''], [contenteditable=true], .textLayer span"],
-    ["oculto", "iframe, video[controls]"],
+    ["oculto", "iframe, video[controls], .pf-pie__revela"],
+    ["texto", "input:not([type=checkbox],[type=radio],[type=range],[type=button],[type=submit],[type=reset],[type=color],[type=file],[type=image]), textarea, [contenteditable=''], [contenteditable=true], .textLayer span"],
     ["arrastrar", ".pq-carrusel__tira, .pq-sl__ventana, .pr-bolsa3d, #pf-dest"],
     ["ampliar", ".pf-fo__b"],
-    ["toca", "a[href], button:not(:disabled), summary, label, select, [role=button], [role=tab], [role=link], [tabindex]:not([tabindex='-1']), .pf-doc, .pf-ct-cab, .pq-zonas[data-js] [data-zona], .pq-mapa__mapa--apunta"]
+    ["copiar", ".pf-copiar, .pf-v-copiar, button[aria-label^='Copiar']"],
+    ["info", ".pq-fila__ods-i"]
   ];
-  var NOMBRES = ["toca", "arrastrar", "ampliar", "texto", "oculto"];
+  var TOCA = "a[href], button:not(:disabled), summary, label, select, [role=button], [role=tab], [role=link], [tabindex]:not([tabindex='-1']), .pf-doc, .pf-ct-cab, .pq-zonas[data-js] [data-zona], .pq-mapa__mapa--apunta";
+  var ICONOS = {
+    arrastrar: '<path d="M-4.5 -4 L-8.5 0 L-4.5 4 M4.5 -4 L8.5 0 L4.5 4"/>',
+    ampliar: '<path d="M0 -5.5 V5.5 M-5.5 0 H5.5"/>',
+    descargar: '<path d="M0 -6 V4.5 M-4 0.5 L0 4.5 L4 0.5 M-5.5 7 H5.5"/>',
+    externo: '<path d="M-4.5 4.5 L4.5 -4.5 M-2.5 -4.5 H4.5 V2.5"/>',
+    copiar: '<path d="M-2.5 -5.5 H5.5 V2.5 M-5.5 -2.5 H2.5 V5.5 H-5.5 Z"/>',
+    copiado: '<path d="M-5.5 0.5 L-1.5 4.5 L5.5 -3.5"/>',
+    info: '<path d="M0 -1 V5.5"/><circle cx="0" cy="-5" r=".4"/>'
+  };
+  // Escala del halo y del punto en cada variante, para saber cuánto lugar tiene el punto adentro (lo demás sale del CSS).
+  var CON_ICONO = { arrastrar: 1, ampliar: 1, descargar: 1, externo: 1, copiar: 1, info: 1 };
+  var NOMBRES = ["toca", "arrastrar", "ampliar", "descargar", "externo", "copiar", "info", "texto", "oculto"];
 
   // --- Piezas ---
   var raiz = document.createElement("div");
   raiz.className = "pf-cur";
   raiz.setAttribute("aria-hidden", "true");
-  raiz.innerHTML =
-    '<div class="pf-cur__halo"><b><i>' +
-      '<svg class="pf-cur__icono pf-cur__icono--arrastrar" viewBox="-12 -12 24 24"><path d="M-4.5 -4 L-8.5 0 L-4.5 4 M4.5 -4 L8.5 0 L4.5 4"/></svg>' +
-      '<svg class="pf-cur__icono pf-cur__icono--ampliar" viewBox="-12 -12 24 24"><path d="M0 -5.5 V5.5 M-5.5 0 H5.5"/></svg>' +
-    "</i></b></div>" +
-    '<div class="pf-cur__punto"><i></i></div>';
+  var svgs = "";
+  for (var k in ICONOS) svgs += '<svg class="pf-cur__icono pf-cur__icono--' + k + '" viewBox="-12 -12 24 24">' + ICONOS[k] + "</svg>";
+  raiz.innerHTML = '<div class="pf-cur__halo"><b><i>' + svgs + '</i></b></div><div class="pf-cur__punto"><i></i></div>';
   var halo = raiz.firstChild, punto = raiz.lastChild;
 
+  var med = {};
+  function num(cs, nombre, defecto) { var v = parseFloat(cs.getPropertyValue(nombre)); return isNaN(v) ? defecto : v; }
+  function medir() {
+    var cs = getComputedStyle(raiz);
+    med = { retraso: num(cs, "--pf-cur-retraso", 70), punto: num(cs, "--pf-cur-punto", 10), halo: num(cs, "--pf-cur-halo", 34),
+      crece: num(cs, "--pf-cur-crece", 1.75), achica: num(cs, "--pf-cur-achica", .7), grande: num(cs, "--pf-cur-grande", 2) };
+  }
   function montar() {
     document.body.appendChild(raiz);
     document.documentElement.classList.add("pf-con-cursor");
+    medir();
   }
   if (document.body) montar(); else document.addEventListener("DOMContentLoaded", montar);
 
-  function num(nombre, defecto) {
-    var v = parseFloat(getComputedStyle(raiz).getPropertyValue(nombre));
-    return isNaN(v) ? defecto : v;
-  }
-
   // --- Posición ---
-  var x = -100, y = -100, hx = x, hy = y, visto = false, ultimo = 0, cambio = true, mirado = 0;
-  var retraso = 90;
+  var mx = -100, my = -100;   // el mouse
+  var px = mx, py = my;       // el punto (con el imán puede no estar sobre el mouse)
+  var hx = mx, hy = my;       // el halo
+  var visto = false, corriendo = false, ultimo = 0, mirado = 0, pendiente = true;
+  var iman = null;            // el centro del lugar marcado del mapa, si el mouse está sobre el mapa
+
+  function despertar() { if (!corriendo) { corriendo = true; ultimo = 0; requestAnimationFrame(cuadro); } }
 
   addEventListener("pointermove", function (e) {
     if (e.pointerType && e.pointerType !== "mouse") { raiz.classList.remove("pf-cur--visible"); return; }
-    x = e.clientX; y = e.clientY;
-    if (!visto) { visto = true; hx = x; hy = y; retraso = num("--pf-cur-retraso", 90); mirar(e.target); }
+    mx = e.clientX; my = e.clientY;
+    if (!visto) { visto = true; px = hx = mx; py = hy = my; mirar(e.target); }
     raiz.classList.add("pf-cur--visible");
     raiz.classList.remove("pf-cur--fuera");
-    cambio = true;
+    pendiente = true;
+    despertar();
   }, { passive: true });
 
   // El mouse se va de la ventana (o entra en un iframe): el cursor se apaga.
   document.addEventListener("mouseout", function (e) { if (!e.relatedTarget) raiz.classList.add("pf-cur--fuera"); });
   addEventListener("blur", function () { raiz.classList.add("pf-cur--fuera"); });
 
+  // Cuánto puede alejarse el punto del centro del halo sin salirse (con las escalas de la variante actual).
+  function holgura() {
+    var eh = variante === "toca" ? med.crece : CON_ICONO[variante] ? med.grande : 1;
+    var ep = variante === "toca" ? med.achica : 1;
+    return Math.max(0, (med.halo * eh - med.punto * ep) / 2 - 1.5);
+  }
+
   function cuadro(t) {
     var dt = ultimo ? Math.min(64, t - ultimo) : 16;
     ultimo = t;
-    if (visto) {
-      punto.style.translate = x + "px " + y + "px";
-      var k = quieto.matches ? 1 : 1 - Math.exp(-dt / Math.max(1, retraso));
-      var dx = x - hx, dy = y - hy;
-      hx += dx * k; hy += dy * k;
-      if (Math.abs(dx) < .05 && Math.abs(dy) < .05) { hx = x; hy = y; }
-      halo.style.translate = hx + "px " + hy + "px";
-      // Estiramiento: cuanto más lejos quedó el halo, más se alarga hacia el punto (tope 18%).
-      var d = Math.hypot(x - hx, y - hy);
-      var est = quieto.matches ? 1 : 1 + Math.min(.18, d / 260);
-      halo.style.setProperty("--pf-cur-est", est.toFixed(3));
-      if (d > .5) halo.style.setProperty("--pf-cur-ang", (Math.atan2(y - hy, x - hx) * 180 / Math.PI).toFixed(1) + "deg");
-      // Lo que está bajo el mouse puede cambiar sin que entre a otro elemento (scroll, el mapa marca el lugar
-      // más cercano, un carrusel que empieza a arrastrar): se vuelve a mirar cada 90 ms mientras algo se mueve.
-      if (cambio && t - mirado > 90) { mirado = t; cambio = false; mirar(document.elementFromPoint(x, y)); }
+    // Lo que está bajo el mouse puede cambiar sin que entre a otro elemento (scroll, el mapa marca otro lugar, un
+    // carrusel empieza a arrastrar): se vuelve a mirar cada 90 ms mientras algo se mueve.
+    if (pendiente && t - mirado > 90) { mirado = t; pendiente = false; mirar(document.elementFromPoint(mx, my)); }
+
+    // El punto: sobre el mouse, o tirado hacia el lugar del mapa.
+    var tx = mx, ty = my;
+    if (iman) {
+      var r = iman.getBoundingClientRect();
+      tx = mx + (r.left + r.width / 2 - mx) * .85; ty = my + (r.top + r.height / 2 - my) * .85;
     }
+    var kp = iman && !quieto.matches ? 1 - Math.exp(-dt / 45) : 1;
+    px += (tx - px) * kp; py += (ty - py) * kp;
+
+    // El halo: persigue al punto y, si se queda atrás más que la holgura, el punto lo arrastra.
+    var k = quieto.matches ? 1 : 1 - Math.exp(-dt / Math.max(1, med.retraso));
+    hx += (px - hx) * k; hy += (py - hy) * k;
+    var dx = px - hx, dy = py - hy, d = Math.hypot(dx, dy), max = holgura();
+    if (d > max) { hx = px - dx / d * max; hy = py - dy / d * max; d = max; }
+    if (d < .05 && Math.abs(tx - px) < .05 && Math.abs(ty - py) < .05) { hx = px = tx; hy = py = ty; d = 0; }
+
+    punto.style.translate = px + "px " + py + "px";
+    halo.style.translate = hx + "px " + hy + "px";
+    var est = quieto.matches || !max ? 1 : 1 + .16 * d / max;
+    halo.style.setProperty("--pf-cur-est", est.toFixed(3));
+    if (d > .5) halo.style.setProperty("--pf-cur-ang", (Math.atan2(dy, dx) * 180 / Math.PI).toFixed(1) + "deg");
+
+    // Quieto del todo: se apaga hasta el próximo movimiento.
+    if (d === 0 && !pendiente && !iman) { corriendo = false; return; }
     requestAnimationFrame(cuadro);
   }
-  requestAnimationFrame(cuadro);
 
-  addEventListener("pointerover", function (e) { if (e.pointerType === "mouse") mirar(e.target); }, { passive: true });
-  addEventListener("scroll", function () { cambio = true; }, { passive: true, capture: true });
+  addEventListener("pointerover", function (e) { if (e.pointerType === "mouse") { mirar(e.target); despertar(); } }, { passive: true });
+  addEventListener("scroll", function () { pendiente = true; if (visto) despertar(); }, { passive: true, capture: true });
 
   // --- Variante y color según lo que hay bajo el mouse ---
-  var actual = null, variante = "", colorAct = "";
+  var actual = null, variante = "", colorAct = "", fotoAct = false;
+  function cual(el) {
+    var marcado = el.closest("[data-cursor]");
+    if (marcado) return marcado.getAttribute("data-cursor");
+    for (var i = 0; i < VARIANTES.length; i++) if (el.closest(VARIANTES[i][1])) return VARIANTES[i][0];
+    var a = el.closest("a[href]");
+    if (a) {
+      if (a.hasAttribute("download") || /\.(pdf|zip|docx?|xlsx?|pptx?)([?#]|$)/i.test(a.getAttribute("href"))) return "descargar";
+      if (/^https?:/i.test(a.href) && a.host !== location.host) return "externo";
+    }
+    return el.closest(TOCA) ? "toca" : "normal";
+  }
   function mirar(el) {
     if (!el || el.nodeType !== 1) return;
-    var v = "normal";
-    var marcado = el.closest("[data-cursor]");
-    if (marcado) v = marcado.getAttribute("data-cursor");
-    else for (var i = 0; i < VARIANTES.length; i++) if (el.closest(VARIANTES[i][1])) { v = VARIANTES[i][0]; break; }
+    var v = cual(el);
     if (v !== variante) {
       variante = v;
       NOMBRES.forEach(function (n) { raiz.classList.toggle("pf-cur--" + n, n === v); });
+      if (v !== "copiar") raiz.classList.remove("pf-cur--copiado");
     }
-    if (el !== actual) { actual = el; pintar(el); }
+    if (v === "texto") {
+      var fs = parseFloat(getComputedStyle(el).fontSize) || 16;
+      raiz.style.setProperty("--pf-cur-linea", Math.round(fs * 1.25) + "px");
+    }
+    // El imán: solo sobre el mapa y con un lugar marcado como el más cercano.
+    var mapa = el.closest(".pq-mapa__mapa--apunta");
+    var marca = mapa && mapa.querySelector(".pq-mapa__punto.pq-mapa--encima .pq-mapa__centro");
+    iman = marca || null;
+    if (el !== actual || iman) {
+      actual = el; pintar(el);
+      // El hover de la propia pieza puede cambiarle el fondo con una transición: se vuelve a mirar cuando termina.
+      clearTimeout(repinta);
+      repinta = setTimeout(function () { if (actual === el) pintar(el); }, 320);
+    }
   }
+  var repinta = 0;
 
   // Colores: un canvas de 1 px pasa cualquier color de CSS (hex, oklch, color-mix) a RGB.
   var lienzo = document.createElement("canvas"); lienzo.width = lienzo.height = 1;
@@ -122,22 +185,35 @@
     return .2126 * f(c.r) + .7152 * f(c.g) + .0722 * f(c.b);
   }
   function contraste(a, b) { var la = lum(a), lb = lum(b); return (Math.max(la, lb) + .05) / (Math.min(la, lb) + .05); }
+  var MEDIOS = { IMG: 1, VIDEO: 1, CANVAS: 1, PICTURE: 1 };
+  // Lo que se ve detrás del mouse, de arriba hacia abajo: una foto o un vidrio (devuelve "foto") o el primer fondo lleno.
   function fondo(el) {
-    for (var n = el; n && n.nodeType === 1; n = n.parentElement) {
-      var c = getComputedStyle(n).backgroundColor;
-      var p = rgb(c);
+    var pila = document.elementsFromPoint ? document.elementsFromPoint(mx, my) : [el];
+    for (var i = 0; i < pila.length; i++) {
+      var n = pila[i];
+      if (n === raiz || raiz.contains(n)) continue;
+      if (MEDIOS[n.tagName] && !(n.closest && n.closest(".pf-pie__revela"))) return "foto";
+      var cs = getComputedStyle(n);
+      if (cs.backgroundImage !== "none" && /url\(/.test(cs.backgroundImage)) return "foto";
+      var p = rgb(cs.backgroundColor);
+      // Vidrio (la barra): manda su color, aunque sea translúcido; si es casi transparente, es como una foto.
+      if (cs.backdropFilter && cs.backdropFilter !== "none" || cs.webkitBackdropFilter && cs.webkitBackdropFilter !== "none")
+        return p && p.a > .2 ? { r: p.r, g: p.g, b: p.b, a: 1, vidrio: true } : "foto";
       if (p && p.a > .6) return p;
     }
     return rgb(getComputedStyle(document.body).backgroundColor) || { r: 255, g: 254, b: 239, a: 1 };
   }
   function pintar(el) {
     var cs = getComputedStyle(el);
+    var tiza = cs.getPropertyValue("--tiza").trim() || "#FFFEEF", tinta = cs.getPropertyValue("--ink").trim() || "#0A1E4A";
     var c = cs.getPropertyValue("--sel-fondo").trim() || cs.getPropertyValue("--pe-1").trim() || cs.getPropertyValue("--azul").trim() || "#003DA5";
-    var pc = rgb(c), bg = fondo(el);
-    if (pc && bg && contraste(pc, bg) < 2.2) {
-      var tiza = cs.getPropertyValue("--tiza").trim() || "#FFFEEF", tinta = cs.getPropertyValue("--ink").trim() || "#0A1E4A";
-      c = contraste(rgb(tiza), bg) >= contraste(rgb(tinta), bg) ? tiza : tinta;
+    var bg = fondo(el), foto = bg === "foto" || !!bg.vidrio;
+    if (bg === "foto") c = tiza;
+    else {
+      var pc = rgb(c);
+      if (pc && bg && contraste(pc, bg) < 2.2) c = contraste(rgb(tiza), bg) >= contraste(rgb(tinta), bg) ? tiza : tinta;
     }
+    if (foto !== fotoAct) { fotoAct = foto; raiz.classList.toggle("pf-cur--foto", foto); }
     if (c !== colorAct) { colorAct = c; raiz.style.setProperty("--pf-cur-c", c); }
   }
 
@@ -145,15 +221,20 @@
   addEventListener("pointerdown", function (e) {
     if (e.pointerType !== "mouse" || e.button !== 0) return;
     raiz.classList.add("pf-cur--apretado");
-    cambio = true;
+    pendiente = true; despertar();
+    if (variante === "copiar") {
+      raiz.classList.add("pf-cur--copiado");
+      clearTimeout(raiz._copiado);
+      raiz._copiado = setTimeout(function () { raiz.classList.remove("pf-cur--copiado"); }, 1400);
+    }
     if (variante === "texto" || variante === "oculto" || variante === "arrastrar") return;
     var onda = document.createElement("div");
     onda.className = "pf-cur__onda";
-    onda.style.translate = e.clientX + "px " + e.clientY + "px";
+    onda.style.translate = px + "px " + py + "px";
     var anillo = document.createElement("i");
     onda.appendChild(anillo);
     raiz.appendChild(onda);
-    var p = num("--pf-cur-punto", 10), fin = p * 7;
+    var p = med.punto, fin = p * 7;
     // Se abre rápido y frena (la forma) mientras se apaga parejo (la opacidad): así se ve la onda entera.
     var dur = quieto.matches ? 300 : 650;
     anillo.animate([
@@ -163,7 +244,7 @@
     var anim = anillo.animate([{ opacity: 1 }, { opacity: .85, offset: .3 }, { opacity: 0 }], { duration: dur, easing: "ease-in", fill: "forwards" });
     anim.onfinish = function () { onda.remove(); };
   });
-  function soltar() { raiz.classList.remove("pf-cur--apretado"); cambio = true; }
+  function soltar() { raiz.classList.remove("pf-cur--apretado"); pendiente = true; despertar(); }
   addEventListener("pointerup", soltar);
   addEventListener("pointercancel", soltar);
 })();
