@@ -1,11 +1,11 @@
 ---
 // Tarjeta de producto: la foto del producto arriba, el grado, el nombre y la bajada. Toda la tarjeta es el enlace a la ficha.
 // Los data-* son los que lee el filtro del catálogo (catalogo.js).
-import { ficha, sitio, plano, nutrientes, forma, grado, esBolsa, type Producto } from "../../lib/productos";
+import { ficha, sitio, plano, nutrientes, forma, grado, esBolsa, imagenProducto, type Producto } from "../../lib/productos";
 interface Props { producto: Producto; quieta?: boolean }
 const { producto } = Astro.props;
 const p = producto.data;
-const imagen = p.imagen || p.logo;
+const imagen = imagenProducto(producto);
 const esFoto = imagen?.endsWith(".jpg");
 const g = grado(producto);
 const nut = nutrientes(producto);

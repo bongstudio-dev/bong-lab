@@ -3,7 +3,7 @@
     blender -b --factory-startup --python relieve.py -- relieve.png 512
     cwebp -q 85 -m 6 -resize 256 256 relieve.png -o ../relieve.webp
 
-En la ficha se repite 4 x 6 veces sobre la etiqueta (tejas de unos 15 cm) con normalScale 0.15.
+En la ficha se repite 3,78 x 4,30 veces sobre la etiqueta (tejas de unos 15 cm) con normalScale 0.15.
 
 Dos capas de ruido filtrado por frecuencia (FFT, asi el borde empalma solo):
 arrugas largas, casi verticales, como el film estirado por el peso; y un granulado fino del plastico.

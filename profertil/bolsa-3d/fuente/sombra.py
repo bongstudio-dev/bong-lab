@@ -6,7 +6,7 @@
 El UV de la etiqueta se repite en dorso y fuelles, así que la sombra va a un UV propio ("Horneado",
 TEXCOORD_1 en el GLB: en three.js, aoMap con channel = 1). Un piso entra en el horneado para oscurecer
 la base donde apoya, pero no se exporta. La malla se guarda con 11 bits para los UV y 13 para las
-posiciones: a la resolución de la piel web (1144 px) la etiqueta se corre medio píxel como mucho.
+posiciones: a la resolución de la piel web (1408 px) la etiqueta se corre medio píxel como mucho.
 Argumentos opcionales después de la salida de la sombra: lado en px, bits de UV, nivel de Draco, bits de posición.
 """
 import bpy, sys
