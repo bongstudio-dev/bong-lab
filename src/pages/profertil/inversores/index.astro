@@ -9,7 +9,7 @@ const ANIOS = [...new Set(FINANCIERA.map((d) => d.y))].sort().reverse();
 const SECCIONES = [
   { id: "situacion-financiera", nombre: "Situación financiera", docs: FINANCIERA,
     grupos: [
-      { id: "tipo", nombre: "Tipo", sin: false, opciones: [{ id: "anual", nombre: "Anual" }, { id: "trimestral", nombre: "Trimestral" }] },
+      { id: "tipo", nombre: "Tipo", sin: false, opciones: [{ id: "anual", nombre: "Anual" }, { id: "trimestral", nombre: "Trimestral" }, { id: "memoria", nombre: "Memoria" }] },
       { id: "anio", nombre: "Año", sin: false, opciones: ANIOS.map((y) => ({ id: y, nombre: y })) },
     ],
     todo: "Todos los balances", uno: "balance", varios: "balances", orden: "o", desc: true },

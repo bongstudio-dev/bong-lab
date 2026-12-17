@@ -47,6 +47,13 @@ def links(trozo):
 
 # --- Situación financiera --------------------------------------------------------------------------------------
 MESES = {"marzo": 3, "junio": 6, "septiembre": 9, "diciembre": 12}
+# Las memorias anuales viven en páginas sueltas del sitio actual (memoria-y-balance-descargas-2022 y -2023), sin link
+# desde los menús. En el sitio nuevo se suman a Situación financiera; los balances de esas páginas ya están en la lista.
+# La de 2021 no tiene PDF: es una página web, así que no entra.
+MEMORIAS = [
+    ("2023", "https://www.profertil.com.ar/wp-content/uploads/2025/04/1.1.-Memoria-2023-_-ESP.pdf"),
+    ("2022", "https://www.profertil.com.ar/wp-content/uploads/2023/07/1.1-Memoria-2022-esp.pdf"),
+]
 
 
 def financiera(inversores):
@@ -80,6 +87,9 @@ def financiera(inversores):
         dia, mes, anio = m.group(1), m.group(2).lower(), m.group(3)
         fecha = "%s-%02d-%02d" % (anio, MESES[mes], int(dia))
         agregar(href, "trimestral", anio, fecha, "Balance trimestral al %s de %s de %s" % (int(dia), mes, anio))
+    for anio, href in MEMORIAS:
+        docs.append({"id": "memoria-" + anio, "u": href, "l": href.split("/")[-1].lower(), "t": "Memoria anual " + anio,
+                     "c": "inversores", "y": anio, "o": anio + "-12-31", "e": {"tipo": ["memoria"], "anio": [anio]}})
     docs.sort(key=lambda d: d["o"], reverse=True)
     vistos, unicos = set(), []
     for d in docs:
