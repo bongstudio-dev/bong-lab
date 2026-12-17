@@ -125,6 +125,8 @@ const url = new URL(Astro.url.pathname, Astro.site);
     {seccion.id && <Cierre p={p} e={e} />}
   </Hoja>
   <Pie />
+  <!-- Chip de ejes: fijo abajo, para pasar de un eje a otro (profertil/componentes/chip-ejes.js). -->
+  <script is:inline src={sitio("componentes/chip-ejes.js")} data-eje={seccion.id || p.eje}></script>
 
   <script is:inline>
     // En el iPhone (Safari y Chrome) la foto del hero saltaba de a ratos al bajar: la capa que la mueve con el scroll
