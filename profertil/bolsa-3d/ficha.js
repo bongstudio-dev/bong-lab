@@ -156,6 +156,7 @@ export async function montar(figura, { glb, piel, dorso, sombra, relieve, estudi
 
   // El lienzo tapa la figura entera; la imagen se ajusta según el recorte definido en productos.css.
   // La cámara se corre para que ese rectángulo coincida con el encuadre de la imagen.
+  let escalaEntrada = ENTRADA.escala;
   function medir() {
     const W = figura.clientWidth, H = figura.clientHeight;
     if (!W || !H) return;
@@ -165,6 +166,9 @@ export async function montar(figura, { glb, piel, dorso, sombra, relieve, estudi
     const s = (cs.objectFit === "cover" ? Math.max : Math.min)(cw / FOTO.w, ch / FOTO.h);
     const rw = FOTO.w * s, rh = FOTO.h * s;
     const rx = foto.offsetLeft + pl + (cw - rw) / 2, ry = foto.offsetTop + pt + (ch - rh) / 2;
+    // Al girar, la esquina del sello se acerca a la cámara. Limitamos el aumento
+    // inicial según el alto que ya ocupa la imagen para que no se corte.
+    escalaEntrada = Math.min(ENTRADA.escala, 1.06 * H / rh);
     const caja = figura.getBoundingClientRect();
     recorrido = THREE.MathUtils.clamp(caja.top + scrollY + 0.6 * H, 120, SCROLL.recorrido);
     renderer.setSize(W, H, false);
@@ -186,7 +190,7 @@ export async function montar(figura, { glb, piel, dorso, sombra, relieve, estudi
     : THREE.MathUtils.degToRad(SCROLL.giro) * THREE.MathUtils.clamp(scrollY / recorrido, 0, 1);
   function entrar(p) {
     const e = 1 - Math.pow(1 - p, 3);
-    const k = 1 + (ENTRADA.escala - 1) * (1 - e);
+    const k = 1 + (escalaEntrada - 1) * (1 - e);
     bolsa.scale.setScalar(k);
     bolsa.position.y = CENTRO_Y * (1 - k);
     return THREE.MathUtils.degToRad(ENTRADA.giro) * (1 - e);
