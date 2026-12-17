@@ -260,9 +260,9 @@
     var cs = getComputedStyle(el);
     var tiza = cs.getPropertyValue("--tiza").trim() || "#FFFEEF", tinta = cs.getPropertyValue("--ink").trim() || "#0A1E4A";
     var c = cs.getPropertyValue("--sel-fondo").trim() || cs.getPropertyValue("--pe-1").trim() || cs.getPropertyValue("--azul").trim() || "#003DA5";
-    // En el menú (la barra y su cajón) va siempre de vidrio, sin el color de la sección. Arrastrar y ampliar casi
-    // siempre están sobre una foto: van de vidrio siempre.
-    var bg = el.closest(MENU) || variante === "arrastrar" || variante === "ampliar" ? "foto" : fondo(el), foto = bg === "foto" || !!bg.vidrio;
+    // En el menú (la barra y su cajón) va siempre de vidrio, sin el color de la sección. Con ícono también: suele
+    // estar sobre fotos o piezas de color (botones, cuadrados de los ODS), y en tiza el ícono se lee en todas.
+    var bg = el.closest(MENU) || CON_ICONO[variante] ? "foto" : fondo(el), foto = bg === "foto" || !!bg.vidrio;
     if (bg === "foto") c = tiza;
     else {
       var pc = rgb(c);
