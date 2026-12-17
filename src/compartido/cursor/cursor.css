@@ -2,7 +2,7 @@
    Un punto del color de la sección que va pegado al mouse y un halo translúcido que lo sigue con un poco de retraso,
    sin dejarlo salir: el punto siempre queda adentro del halo. Sobre algo que se puede tocar el halo crece y suma un
    aro; al hacer clic el punto se abre en una onda. En campos de texto el punto se vuelve una línea vertical.
-   Sobre fotos y vidrio va en tiza, con una sombra que lo separa del fondo y el halo esmerilado.
+   Sobre fotos y vidrio va en tiza con el halo esmerilado.
    Solo con mouse (hover y puntero fino): en pantallas táctiles no existe y queda el cursor de siempre.
    Los valores de ajuste van en .pf-cur; el script lee de acá --pf-cur-retraso, los tamaños y las escalas. */
 
@@ -19,7 +19,6 @@
   --pf-cur-grande: 2;            /* escala del halo con ícono (arrastrar, ampliar) */
   --pf-cur-retraso: 70;          /* ms que tarda el halo en alcanzar al punto (constante de tiempo) */
   --pf-cur-masa: .5;             /* cuánto se estira el halo al arrastrarlo (0: no se deforma) */
-  --pf-cur-sombra: 0 0 0 1px rgb(10 30 74 / .22), 0 1px 5px rgb(10 30 74 / .35);
   --pf-cur-curva: cubic-bezier(.2, .8, .2, 1);
   --pf-cur-c: var(--pe-1, var(--azul, #003DA5));
   position: fixed; inset: 0 auto auto 0; z-index: 2147483647; pointer-events: none;
@@ -82,9 +81,8 @@ html:is(.pf-tr-tapa, .pf-tr-fuera, .pf-tr-llega) .pf-cur, html:has(.pf-tr-velo:i
 .pf-cur--texto .pf-cur__halo i { scale: 0; opacity: 0; }
 .pf-cur--texto .pf-cur__punto i { width: 2px; height: var(--pf-cur-linea, 20px); margin: calc(var(--pf-cur-linea, 20px) / -2) 0 0 -1px; border-radius: 1px; }
 
-/* Sobre fotos y vidrio (la barra): tiza con sombra; el aro también lleva sombra. */
-.pf-cur--foto .pf-cur__punto i { box-shadow: var(--pf-cur-sombra); }
-.pf-cur--foto .pf-cur__halo i::after { opacity: .7; box-shadow: var(--pf-cur-sombra); }
+/* Sobre fotos y vidrio (la barra): tiza, con el aro más marcado. */
+.pf-cur--foto .pf-cur__halo i::after { opacity: .7; }
 
 /* Oculto: el cursor propio se va (donde la página dibuja el suyo, como el pie). */
 .pf-cur--oculto { opacity: 0; }
@@ -97,5 +95,4 @@ html:is(.pf-tr-tapa, .pf-tr-fuera, .pf-tr-llega) .pf-cur, html:has(.pf-tr-velo:i
    invierte lo que tiene abajo. Sobre fotos, video y el menú el script le saca esta clase y va de vidrio. */
 .pf-cur--blanco { color: #fff !important; mix-blend-mode: difference; }
 .pf-cur--blanco .pf-cur__halo i { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
-.pf-cur--blanco :is(.pf-cur__punto i, .pf-cur__halo i::after) { box-shadow: none !important; }
 

@@ -12,7 +12,7 @@
 // Color: el de la sección (--pe-1 en las páginas de eje, azul en el resto). Sobre los bloques de color toma el que
 // la página ya define para la selección de texto (--sel-fondo, tiza sobre color); si aun así no contrasta con el
 // fondo pasa a tiza o a tinta. Sobre fotos y video, y siempre en el menú (la barra y su cajón), va de vidrio: tiza
-// con sombra y halo esmerilado. Cualquier otra zona lo pide con data-cursor-fondo="vidrio".
+// con halo esmerilado. Cualquier otra zona lo pide con data-cursor-fondo="vidrio".
 //
 // Modo blanco (data-cursor-modo="blanco" en <html>): blanco con fusión por diferencia en los fondos lisos; sobre
 // fotos, video y el menú, vidrio como en el modo color. No se calcula contraste.
@@ -209,8 +209,20 @@
   var MEDIOS = { IMG: 1, VIDEO: 1, CANVAS: 1, PICTURE: 1 };
   var MENU = ".pf-barra, .pf-nl, [data-cursor-fondo=vidrio]";
   // Lo que se ve detrás del mouse, de arriba hacia abajo: una foto o un vidrio (devuelve "foto") o el primer fondo lleno.
+  function fotoAdentro(n) {
+    var m = n.querySelectorAll("img, video, picture, canvas");
+    if (!m.length || m.length > 40) return false;
+    for (var i = 0; i < m.length; i++) {
+      var r = m[i].getBoundingClientRect();
+      if (mx >= r.left && mx <= r.right && my >= r.top && my <= r.bottom && !m[i].closest(".pf-pie__revela")) return true;
+    }
+    return false;
+  }
   function fondo(el) {
     var pila = document.elementsFromPoint ? document.elementsFromPoint(mx, my) : [el];
+    // Las fotos que no reciben el mouse (las de un carrusel que se arrastra) no aparecen en la pila: se buscan adentro
+    // del elemento de arriba de todo.
+    if (pila[0] && fotoAdentro(pila[0])) return "foto";
     for (var i = 0; i < pila.length; i++) {
       var n = pila[i];
       if (n === raiz || raiz.contains(n)) continue;
@@ -237,7 +249,7 @@
     // Modo blanco: en fondos lisos el color lo resuelve la fusión; sobre fotos, video y el menú la fusión da casi el
     // mismo tono que hay abajo y el cursor desaparece, así que ahí pasa a vidrio. Solo se mira si hay foto, sin contraste.
     if (blanco) {
-      var b = el.closest(MENU) ? "foto" : fondo(el), fb = b === "foto" || !!b.vidrio;
+      var b = el.closest(MENU) || variante === "arrastrar" || variante === "ampliar" ? "foto" : fondo(el), fb = b === "foto" || !!b.vidrio;
       raiz.classList.toggle("pf-cur--blanco", !fb);
       if (fb !== fotoAct) { fotoAct = fb; raiz.classList.toggle("pf-cur--foto", fb); }
       var t = getComputedStyle(el).getPropertyValue("--tiza").trim() || "#FFFEEF";
@@ -247,8 +259,9 @@
     var cs = getComputedStyle(el);
     var tiza = cs.getPropertyValue("--tiza").trim() || "#FFFEEF", tinta = cs.getPropertyValue("--ink").trim() || "#0A1E4A";
     var c = cs.getPropertyValue("--sel-fondo").trim() || cs.getPropertyValue("--pe-1").trim() || cs.getPropertyValue("--azul").trim() || "#003DA5";
-    // En el menú (la barra y su cajón) va siempre de vidrio, sin el color de la sección.
-    var bg = el.closest(MENU) ? "foto" : fondo(el), foto = bg === "foto" || !!bg.vidrio;
+    // En el menú (la barra y su cajón) va siempre de vidrio, sin el color de la sección. Arrastrar y ampliar casi
+    // siempre están sobre una foto: van de vidrio siempre.
+    var bg = el.closest(MENU) || variante === "arrastrar" || variante === "ampliar" ? "foto" : fondo(el), foto = bg === "foto" || !!bg.vidrio;
     if (bg === "foto") c = tiza;
     else {
       var pc = rgb(c);
