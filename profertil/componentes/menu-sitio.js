@@ -21,7 +21,7 @@
           { n: "Producción", d: "El proceso, la planta de Ingeniero White y su capacidad.", f: PL + "14.webp", r: "empresa/produccion/" },
           { n: "Ubicación y logística", d: "Plantas, puertos y cómo llega el producto.", f: TN + "01.webp", r: "empresa/ubicacion-y-logistica/" },
           { n: "Personas, Cultura y Tecnología", d: "Cómo trabajamos y quiénes lo hacen posible.", f: PL + "07.webp", r: "empresa/personas-cultura-y-tecnologia/" },
-          { n: "Compliance", d: "Integridad, ética y canales de denuncia.", f: BA + "03.webp", r: "empresa/compliance/", h: [{ n: "Código de conducta ética para terceros", r: "biblioteca/proveedores-codigo-de-conducta-etica/" }] }
+          { n: "Compliance", d: "Integridad, ética y canales de denuncia.", f: BA + "03.webp", r: "empresa/compliance/" }
         ] },
       { id: "comercial", nombre: "Comercial", bajada: "Nuestros productos, cómo se usan y con quién hablar en cada zona.", breve: "Productos, servicios y atención por zona.", foto: CA + "04.webp", r: "productos/",
         items: [
