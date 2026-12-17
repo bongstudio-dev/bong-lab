@@ -72,9 +72,9 @@ html:is(.pf-tr-tapa, .pf-tr-fuera, .pf-tr-llega) .pf-cur, html:has(.pf-tr-velo:i
 .pf-cur__icono--info circle { stroke-width: 2.4; }
 .pf-cur--arrastrar.pf-cur--apretado .pf-cur__halo i { scale: 1.5; }
 
-/* Con ícono el halo no se estira (lo decide el script). Arrastrar y ampliar van esmerilados: casi siempre están
-   sobre una foto. */
-:is(.pf-cur--arrastrar, .pf-cur--ampliar, .pf-cur--foto) .pf-cur__halo i { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+/* Con ícono el halo no se estira (lo decide el script) y va esmerilado, como sobre fotos: el ícono se lee sobre
+   cualquier fondo. */
+:is(.pf-cur--arrastrar, .pf-cur--ampliar, .pf-cur--descargar, .pf-cur--externo, .pf-cur--copiar, .pf-cur--info, .pf-cur--foto) .pf-cur__halo i { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 :is(.pf-cur--arrastrar, .pf-cur--ampliar, .pf-cur--foto) .pf-cur__halo i::before { opacity: calc(var(--pf-cur-halo-alfa) * 1.6); }
 
 /* Texto: el punto se vuelve una línea vertical del alto de la letra del campo (--pf-cur-linea) y el halo se va. */

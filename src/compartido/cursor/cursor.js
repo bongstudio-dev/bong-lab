@@ -249,7 +249,8 @@
     // Modo blanco: en fondos lisos el color lo resuelve la fusión; sobre fotos, video y el menú la fusión da casi el
     // mismo tono que hay abajo y el cursor desaparece, así que ahí pasa a vidrio. Solo se mira si hay foto, sin contraste.
     if (blanco) {
-      var b = el.closest(MENU) || variante === "arrastrar" || variante === "ampliar" ? "foto" : fondo(el), fb = b === "foto" || !!b.vidrio;
+      // Con ícono también va de vidrio: invertido, el ícono se leería mal sobre un botón de color.
+      var b = el.closest(MENU) || CON_ICONO[variante] ? "foto" : fondo(el), fb = b === "foto" || !!b.vidrio;
       raiz.classList.toggle("pf-cur--blanco", !fb);
       if (fb !== fotoAct) { fotoAct = fb; raiz.classList.toggle("pf-cur--foto", fb); }
       var t = getComputedStyle(el).getPropertyValue("--tiza").trim() || "#FFFEEF";
