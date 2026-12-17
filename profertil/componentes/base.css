@@ -720,6 +720,21 @@ button.pf-barra__menu-mobile { border: 0; font: inherit; cursor: pointer; }
 }
 .pf-nl-hacia-busca .pf-nl { transition: left var(--pf-nl-t-cierra) var(--pf-nl-c-cierra), top var(--pf-nl-t-cierra) var(--pf-nl-c-cierra); }
 .pf-nl-hacia-busca:not(.pf-nl-abierto) .pf-nl-v { background-color: var(--tiza); border-color: var(--color-blanco); backdrop-filter: none; -webkit-backdrop-filter: none; }
+/* Escritorio: el menú se cierra porque se abrió el buscador. Se va rápido y apagándose, sin la espera de los textos,
+   para que mande la entrada del buscador y la caja no le pase por encima al campo. */
+.pf-nl-a-busca { --pf-nl-t-cierra: 260ms; --pf-nl-baja: 160ms; --pf-nl-paso-sale: 0ms; }
+.pf-nl-a-busca:not(.pf-nl-abierto) .pf-nl-v { opacity: 0;
+  transition: width var(--pf-nl-t-cierra) var(--pf-nl-c-cierra), height var(--pf-nl-t-cierra) var(--pf-nl-c-cierra), border-radius var(--pf-nl-t-cierra) var(--pf-nl-c-cierra),
+    background-color var(--pf-nl-t-cierra) var(--pf-nl-c-cierra), border-color var(--pf-nl-t-cierra) var(--pf-nl-c-cierra), transform var(--pf-nl-t-cierra) var(--pf-nl-c-cierra),
+    opacity 180ms cubic-bezier(.4, 0, 1, 1), visibility 0s linear var(--pf-nl-t-cierra); }
+/* Escritorio: con el buscador abierto, el dock de ejes sube y se va, como Menú en el celular, y al cerrarlo vuelve
+   bajando. Si el menú se cierra para abrir el buscador, el dock no vuelve a prenderse: sigue arriba, apagado. */
+@media (min-width: 981px) {
+  :root .pf-barra .pf-barra__nav.pf-buscando .pf-barra__menu { translate: 0 -24px; opacity: 0; pointer-events: none;
+    transition: translate 320ms cubic-bezier(.5, 0, .75, 0), opacity 240ms ease; }
+  :root:not(.pf-nl-abierto, .pf-nl-cerrando) .pf-barra__nav:not(.pf-buscando) .pf-barra__menu {
+    transition: translate 520ms var(--pf-nl-sube-c) 120ms, opacity 300ms ease 120ms; }
+}
 .pf-nl-abierto .pf-nl-velo { opacity: 1; visibility: visible; transition: opacity var(--pf-nl-t) var(--pf-nl-c), visibility 0s; }
 
 /* ---------- La caja ---------- */
