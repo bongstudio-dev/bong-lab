@@ -169,7 +169,8 @@ escena.add(piso);
 const camara = new THREE.PerspectiveCamera(28, 1, 0.05, 20);
 camara.position.set(0, 0.415, 1.72);
 const orbita = new OrbitControls(camara, renderer.domElement);
-orbita.target.set(0, 0.301, 0);
+// Compensa la perspectiva para centrar el envase entre el encabezado y los controles.
+orbita.target.set(0, url.has("captura") ? 0.301 : 0.297, 0);
 orbita.enableDamping = true;
 orbita.enablePan = false;
 orbita.minDistance = 0.88;
@@ -348,7 +349,7 @@ function medir() {
   renderer.setSize(w, h, false);
   camara.aspect = w / h;
   // En pantallas angostas la cámara se aleja para que entre la bolsa entera
-  camara.fov = Math.max(captura ? 28 : 24, 2 * Math.atan(0.125 / camara.aspect) * 180 / Math.PI);
+  camara.fov = Math.max(captura ? 28 : 23, 2 * Math.atan((captura ? 0.125 : 0.112) / camara.aspect) * 180 / Math.PI);
   camara.updateProjectionMatrix();
   moverInd();
 }

@@ -135,6 +135,10 @@ html { scrollbar-gutter: stable; scroll-padding-block: 96px 96px; }
 .pr-archivo { font-size: var(--texto-chico) !important; }
 .pr-ficha-cab__arte { position: relative; margin: 0; aspect-ratio: 4 / 3; border-radius: var(--radio-media); overflow: hidden; background: color-mix(in srgb, var(--pr-comp) 9%, var(--card)); }
 .pr-ficha-cab__arte img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 5% 6% 2%; }
+/* El render ya tiene margen transparente (5 % arriba y 7 % abajo). El mismo encuadre
+   guía la cámara de ficha.js. El 2 % extra queda fuera del recorte inferior. */
+.pr-tarjeta[data-bolsa] .pr-tarjeta__arte img,
+.pr-ficha-cab__arte[data-bolsa3d] img { height: 102%; object-fit: cover; padding: 0; }
 /* Pie de las fotos de bolsa. No frena el giro de la bolsa 3D. */
 .pr-ficha-cab__arte figcaption { position: absolute; z-index: 1; right: 18px; bottom: 14px; color: var(--ink-2); font-size: var(--texto-mini); line-height: 1.2; pointer-events: none; }
 @media (max-width: 640px) { .pr-ficha-cab__arte figcaption { right: 14px; bottom: 9px; } }
@@ -253,7 +257,6 @@ html { scrollbar-gutter: stable; scroll-padding-block: 96px 96px; }
   .pr-ficha-cab__arte { order: -1; aspect-ratio: 16 / 10; }
   /* Con la bolsa 3D la ventana es cuadrada y la foto llena el alto: la bolsa se ve más grande (los costados vacíos de la foto quedan afuera). */
   .pr-ficha-cab__arte[data-bolsa3d] { aspect-ratio: 1 / 1; }
-  .pr-ficha-cab__arte[data-bolsa3d] img { object-fit: cover; padding: 4% 0 2%; }
   .pf-bh:has(.pr-ficha-cab) { padding: 8px 8px 24px; }
   .pr-ficha-cab__txt { padding-inline: 12px; }
   .pr-paneles { padding-top: 20px; }
