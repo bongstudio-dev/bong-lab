@@ -8,8 +8,9 @@
    la sección no tenía jerarquía. */
 .pq-contactos__linea { grid-column: var(--pq-col-frase); margin: 0; max-width: 24em; font: 400 var(--pq-t-texto)/1.33 var(--f-body);
   letter-spacing: var(--pq-tracking-frase); color: var(--ink); text-wrap: pretty; }
-/* El titular queda fijo a la altura de la línea; la lista arranca en la fila siguiente. */
-.pq-contactos > .pq-fijo { grid-row: 1 / span 2; }
+/* El titular queda fijo a la altura de la línea; la lista arranca en la fila siguiente. Sin línea, una sola fila: si no,
+   queda una fila vacía y su separación suma aire abajo del bloque. */
+.pq-contactos:has(> .pq-contactos__linea) > .pq-fijo { grid-row: 1 / span 2; }
 /* Los filetes van en la pieza que sube con el scroll (no en la fila quieta): así se mueven con el texto y el texto
    nunca pasa por encima de una línea. */
 .pq-contactos__lista { grid-column: var(--pq-col-contenido); list-style: none; margin: 0; padding: 0; }

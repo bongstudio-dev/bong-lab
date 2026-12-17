@@ -9,6 +9,8 @@
 .pq-hf__lista { grid-column: var(--pq-col-contenido); list-style: none; margin: 0; padding: 0; }
 .pq-hf__fila { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--pq-g); align-items: baseline;
   padding-block: var(--pq-e-6) calc(44 * var(--u)); transition: opacity .35s var(--pq-curva-entra); }
+/* Antes del cierre, el último hito no deja aire abajo (el aire lo pone el cierre). En celular no: ahí el filete va abajo. */
+@media (min-width: 761px) { .pq-bloque:has(+ .pq-cierre) .pq-hf__item:last-child .pq-hf__fila { padding-bottom: 0; } }
 .pq-hf__fila::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--pq-filete); transform-origin: 0 50%;
   transition: background-color .35s var(--pq-curva-entra); }
 .pq-hf__n { grid-column: 1; font: 600 var(--pq-t-cifra-chica)/1 var(--f-display); letter-spacing: var(--pq-tracking-display); color: var(--pe-1);

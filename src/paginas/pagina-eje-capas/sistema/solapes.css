@@ -9,5 +9,5 @@
 /* El relleno entre bloques de Se apila cubre solo el margen. Si se pasa, borra
    el último filete del acordeón o el borde inferior del último certificado. */
 :root[data-salida="apila"] .pq-bloque--filas + .pq-bloque ~ .pq-bloque::before {
-  height: var(--pq-aire);
+  height: var(--pq-aire-arriba);
 }

@@ -9,6 +9,8 @@
 .pq-pasos__lista { grid-column: var(--pq-col-contenido); list-style: none; margin: 0; padding: 0; }
 .pq-paso { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--pq-g); align-items: start;
   min-height: 34svh; padding-block: var(--paso-aire); box-sizing: border-box; }
+/* Antes del cierre, el último paso mide lo que su texto: no lleva tramo de riel y el aire lo pone el cierre. */
+.pq-bloque:has(+ .pq-cierre) .pq-paso:last-child { min-height: 0; padding-bottom: 0; }
 /* El tramo del riel: del centro del punto de este paso al del siguiente (el último no lleva). */
 .pq-paso:not(:last-child)::before, .pq-paso:not(:last-child)::after { content: ""; position: absolute; left: var(--riel-x); top: calc(var(--punto-y) + var(--punto) / 2);
   bottom: calc((var(--punto-y) + var(--punto) / 2) * -1); width: 1px; translate: -50% 0; background: var(--pq-filete); }

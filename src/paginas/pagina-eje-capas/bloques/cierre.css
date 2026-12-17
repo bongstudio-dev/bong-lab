@@ -5,7 +5,7 @@
 /* El cierre termina la página: sin alto mínimo ni aire del panel abajo, el pie llega justo después de los botones. */
 .pq-panel:has(> .pq-cierre:last-child) { padding-bottom: 0; }
 .pq-cierre__t { padding-inline: var(--pq-m); }
-.pe-cf__lista { position: relative; margin-top: var(--pq-e-9); display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); color: var(--pe-1); }
+.pe-cf__lista { position: relative; margin-top: var(--pq-e-5); display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); color: var(--pe-1); }
 .pe-cf__item { --cf-aire: clamp(48px, 7svh, 80px); display: flex; overflow: clip; color: inherit; text-decoration: none; text-align: center; -webkit-tap-highlight-color: transparent; }
 .pe-cf__grupo { position: relative; flex: 1; min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
   gap: clamp(24px, 3.4svh, 40px); padding: var(--cf-aire) max(16px, 2.4vw) clamp(72px, 10svh, 120px); }
@@ -38,6 +38,9 @@
 /* Grilla de 3 × 2 (seis enlaces: las hijas de la página y las del eje). Cada fila sube escalonada por columna; el filete
    vertical no abre la fila y un filete horizontal separa las dos filas. */
 @media (min-width: 761px) {
+  /* Abajo de la fila de columnas, el mismo aire que arriba. El pie se monta sobre la hoja (--pq-radio) y tapa parte de
+     ese aire: así queda pegado a las tarjetas sin pisar los botones. La grilla tiene el suyo (abajo). */
+  .pe-cf__lista:not(.pe-cf__lista--grilla) { margin-bottom: var(--pq-e-5); }
   /* Más compacta que la fila de columnas: las seis entran juntas en la pantalla con el titular. */
   .pe-cf__lista--grilla { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: var(--pq-e-7); padding-inline: 9vw; }
   .pq-cierre:has(.pe-cf__lista--grilla) { --cf-alto: 19svh; }

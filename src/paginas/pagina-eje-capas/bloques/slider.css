@@ -5,7 +5,7 @@
    alto entero y se ve menos de arriba. El alto cambia en cascada, --desfase por lugar desde la activa. Sin recortes
    animados, sin una tira más ancha que la pantalla. */
 .pq-bloque--slider { background: none; color: var(--ink); padding-bottom: 0; }
-.pq-bloque--slider + .pq-cierre { margin-top: calc(var(--pq-aire) / 2); }
+.pq-bloque--slider + .pq-cierre { --pq-aire-arriba: calc(var(--pq-aire) / 2); }
 .pq-sl { --gap: calc(16 * var(--u)); --ancho: calc((100vw - 2 * var(--pq-m) - 2 * var(--gap)) / 3.2); --alto: var(--ancho);
   --radio: var(--pq-radio); --pad: min(24 * var(--u), var(--ancho) * .06); --pad-vidrio: var(--pad);
   --dur: .5s; --desfase: 130ms; --baja: 0;

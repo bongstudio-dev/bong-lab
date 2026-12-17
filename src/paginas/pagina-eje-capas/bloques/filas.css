@@ -50,7 +50,7 @@
   :root[data-salida="apila"] .pq-bloque--filas + .pq-bloque ~ .pq-bloque { position: relative; z-index: 1; background: var(--bg); }
   /* El aire entre bloques es margen (transparente): se rellena con el fondo para que el azul tampoco asome por ahí. */
   :root[data-salida="apila"] .pq-bloque--filas + .pq-bloque ~ .pq-bloque::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%;
-    height: calc(var(--pq-aire) + 2px); background: var(--bg); pointer-events: none; }
+    height: var(--pq-aire-arriba); background: var(--bg); pointer-events: none; }
   /* En celular el último texto queda pegado al borde de abajo: con 30svh de aire antes de la sección siguiente, el azul
      se frena más arriba y el texto se lee antes de que lo tapen. Ese aire es del color de la sección que sube. */
   @media (max-width: 760px) { :root[data-salida="apila"] .pq-bloque--filas + .pq-bloque { margin-top: 30svh; } }

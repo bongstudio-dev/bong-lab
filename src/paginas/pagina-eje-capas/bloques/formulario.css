@@ -13,6 +13,7 @@
    con su fondo, no margen): así el botón hace su recorrido adentro, sin que lo recorte la sección ni lo tape la siguiente
    (con Se apila, la siguiente rellena con su fondo el margen de arriba para que no asome lo de atrás, y tapaba el botón). */
 .pq-bloque--formulario { padding-bottom: var(--pq-aire); }
+.pq-bloque--formulario:has(+ .pq-cierre) { padding-bottom: var(--pq-aire-cierre); }
 :root:root .pq-panel .pq-bloque--formulario + .pq-bloque.pq-bloque { margin-top: 0; }
 :root:root .pq-panel .pq-bloque--formulario + .pq-bloque.pq-bloque::before { content: none; }
 

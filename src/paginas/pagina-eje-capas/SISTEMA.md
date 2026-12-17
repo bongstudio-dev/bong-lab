@@ -123,6 +123,12 @@ escala.
 
 - `--pq-aire`: entre bloques, una idea por pantalla. 13,9 vw (200 a 1440) con piso de 96; 96 en celular.
 - `--pq-aire-apertura` y `--pq-aire-apertura-fin`: arriba y abajo de la apertura (44 y 172; 40 y 96 en celular).
+- `--pq-aire-cierre`: antes del cierre ("Seguí explorando"), menos que entre bloques: un noveno del ancho (160 a 1440) con piso de 96;
+  96 en celular. Lo pone el margen del cierre o, si el bloque de arriba lleva su aire adentro (formulario, documentos
+  después de reconocimientos), su relleno de abajo. Después del slider sigue la mitad del aire. El bloque que queda
+  justo antes del cierre no suma aire propio abajo: cada componente lo resetea con `.pq-bloque:has(+ .pq-cierre)` en su
+  CSS (simple, hitos en escritorio, pasos). No se resetea lo que sostiene algo: un filete de abajo (contactos, hitos en
+  celular), el recorrido de una animación (filas que se apilan) o el relleno de una tarjeta.
 - `--pq-aire-hoja-fin`: al final de la hoja, antes del pie (160). Si la página termina con el cierre, no va.
 - `--pq-hoja-sube`: cuánto sube la hoja sobre el hero (80).
 - `--pq-e-1` a `--pq-e-10`: los espacios adentro de un componente (gap, márgenes, rellenos). 4, 8, 12, 16, 20, 24,
