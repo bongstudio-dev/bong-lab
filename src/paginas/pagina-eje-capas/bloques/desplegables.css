@@ -43,7 +43,7 @@
    El tema se centra con el ícono y el signo (sin número no hay línea de base que compartir). */
 @media (min-width: 761px) {
   .pq-desplegable__d:has(.pq-desplegable__i) :is(.pq-desplegable__s, .pq-desplegable__cuerpo) {
-    grid-template-columns: calc(36 * var(--u)) minmax(0, 1fr); column-gap: calc(32 * var(--u)); }
+    grid-template-columns: calc(36 * var(--u)) minmax(0, 1fr); column-gap: var(--pq-e-7); }
   .pq-desplegable__d:has(.pq-desplegable__i) .pq-desplegable__s { align-items: center; }
   .pq-desplegable__d:has(.pq-desplegable__i) :is(.pq-desplegable__t, .pq-desplegable__p) { grid-column: 2; }
 }
@@ -65,16 +65,16 @@
 .pq-desplegables__lista--usada :is(.pq-desplegable__d, .pq-desplegable__fin, .pq-rv__p) { animation: none; }
 
 @media (max-width: 1024px) {
-  .pq-desplegables { row-gap: 8px; }
+  .pq-desplegables { row-gap: var(--pq-e-2); }
   .pq-desplegables__lista { grid-column: var(--pq-col-toda); }
 }
 /* Celular: el número sobre el tema y el texto en la columna. */
 @media (max-width: 760px) {
   /* El titular fijo ya lleva su filete: la primera fila no repite el suyo. */
   .pq-desplegable:first-child .pq-desplegable__d { border-top: 0; }
-  .pq-desplegables { --signo: 18px; --aire: 20px; --aire-tema: 10px; --aire-fin: 24px; row-gap: 16px; }
-  .pq-desplegable__s { grid-template-columns: minmax(0, 1fr); row-gap: 8px; }
-  .pq-desplegable__t { grid-column: 1; grid-row: 2; padding-right: 40px; }
+  .pq-desplegables { --signo: 18px; --aire: 20px; --aire-tema: 10px; --aire-fin: 24px; row-gap: var(--pq-e-4); }
+  .pq-desplegable__s { grid-template-columns: minmax(0, 1fr); row-gap: var(--pq-e-2); }
+  .pq-desplegable__t { grid-column: 1; grid-row: 2; padding-right: var(--pq-e-8); }
   .pq-desplegable__i { align-self: start; width: 28px; height: 28px; }
   .pq-desplegable__signo { grid-row: 2; }
   .pq-desplegable__cuerpo { grid-template-columns: minmax(0, 1fr); }

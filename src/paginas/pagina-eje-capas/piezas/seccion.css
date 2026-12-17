@@ -18,7 +18,7 @@
    sigue pasa por debajo. Se pega en --pq-barra-vista (el alto de la barra, o 0 cuando se esconde con ?esconde), así
    entre la barra y el título nunca queda un hueco. */
 @media (max-width: 1024px) {
-  .pq-fijo { grid-column: var(--pq-col-toda); z-index: 3; margin-inline: calc(var(--pq-m) * -1); padding: 16px var(--pq-m); background: var(--bg); }
+  .pq-fijo { grid-column: var(--pq-col-toda); z-index: 3; margin-inline: calc(var(--pq-m) * -1); padding: var(--pq-e-4) var(--pq-m); background: var(--bg); }
   @media (prefers-reduced-motion: no-preference) {
     .pq-fijo { position: sticky; top: var(--pq-barra-vista); transition: top var(--pq-dur-pega) var(--pq-curva-pega); }
   }

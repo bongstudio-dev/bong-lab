@@ -32,7 +32,7 @@
 /* El texto abajo a la derecha, en las columnas 3 y 4, al ras del indicador. */
 .pq-pila__txt { position: relative; z-index: 2; grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; padding: 0 0 var(--pad); }
 .pq-pila__txt-in { grid-column: var(--pq-col-frase); padding-right: var(--pad); }
-.pq-pila__t { margin: 0 0 calc(12 * var(--u)); font: 600 var(--pq-t-titular-seccion)/1 var(--f-display); letter-spacing: var(--pq-tracking-titular); text-wrap: balance; }
+.pq-pila__t { margin: 0 0 var(--pq-e-3); font: 600 var(--pq-t-titular-seccion)/1 var(--f-display); letter-spacing: var(--pq-tracking-titular); text-wrap: balance; }
 .pq-pila__p { margin: 0; max-width: 30em; font: 400 var(--pq-t-dato)/1.4 var(--f-body); letter-spacing: var(--pq-tracking-frase); text-wrap: pretty; }
 /* Ajuste de una página (e.pila): el texto abajo a la izquierda, en las columnas 1 y 2. */
 .pq-pila__card[data-texto="izquierda"] .pq-pila__txt-in { grid-column: 1 / 3; padding-left: var(--pad); padding-right: 0; }
@@ -47,7 +47,7 @@
 .pq-pila__tramo { position: relative; display: block; height: var(--pie); overflow: hidden; border-radius: var(--radio-control);
   background: color-mix(in srgb, var(--tiza) 26%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
   color: var(--tiza); text-decoration: none; }
-.pq-pila__tramo-t { position: relative; box-sizing: border-box; height: 100%; display: flex; align-items: center; justify-content: center; gap: calc(6 * var(--u)); padding-inline: calc(12 * var(--u));
+.pq-pila__tramo-t { position: relative; box-sizing: border-box; height: 100%; display: flex; align-items: center; justify-content: center; gap: calc(6 * var(--u)); padding-inline: var(--pq-e-3);
   white-space: nowrap; font: 500 var(--pq-t-interfaz)/1 var(--f-body); }
 .pq-pila__tramo-i { display: inline-grid; flex: none; width: calc(12 * var(--u)); height: calc(12 * var(--u)); }
 .pq-pila__tramo-i svg { width: 100%; height: 100%; }
@@ -121,7 +121,7 @@
   .pq-pila__foto img { object-position: var(--foto-m, var(--foto, 50% 50%)); }
   /* Ajuste de una página (e.pila): el texto arriba, debajo del indicador. */
   .pq-pila__card[data-texto-celular="arriba"] { align-content: start; }
-  .pq-pila__card[data-texto-celular="arriba"] .pq-pila__txt { padding-top: calc(var(--pad) + var(--pie) + 24px); padding-bottom: 0; }
+  .pq-pila__card[data-texto-celular="arriba"] .pq-pila__txt { padding-top: calc(var(--pad) + var(--pie) + var(--pq-e-6)); padding-bottom: 0; }
   .pq-pila__indicador { grid-column: 1; grid-template-columns: repeat(var(--total), minmax(0, 1fr)); gap: 6px; }
   .pq-pila__tramo-nombre { display: none; }
   .pq-pila__tramo-i { width: 16px; height: 16px; }

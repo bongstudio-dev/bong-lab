@@ -4,7 +4,7 @@
    no en el li quieto, así se mueve con su texto. --- */
 .pq-simple__lista { grid-column: var(--pq-col-contenido); list-style: none; margin: 0; padding: 0; }
 .pq-simple__fila { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--pq-g); align-items: baseline;
-  padding-block: calc(24 * var(--u)) calc(48 * var(--u)); }
+  padding-block: var(--pq-e-6) var(--pq-e-9); }
 .pq-simple__fila::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--pe-1); transform-origin: 0 50%; }
 .pq-simple__n { grid-column: 1; font: 600 var(--pq-t-rotulo)/1 var(--f-body); letter-spacing: var(--pq-tracking-rotulo); color: var(--pe-1);
   font-variant-numeric: tabular-nums; }
@@ -23,16 +23,16 @@
 } }
 
 @media (max-width: 1024px) {
-  .pq-simple { row-gap: 8px; }
+  .pq-simple { row-gap: var(--pq-e-2); }
   .pq-simple__lista { grid-column: var(--pq-col-toda); }
 }
 /* Celular: el número en una columna angosta y el texto en la ancha. El filete va abajo de cada punto: el titular fijo
    ya lleva el suyo (regla de filetes en celular, SISTEMA.md). */
 @media (max-width: 760px) {
-  .pq-simple { row-gap: 16px; }
+  .pq-simple { row-gap: var(--pq-e-4); }
   /* Lugar para el último filete: si la sección recorta (overflow: clip) y su borde cae en medio píxel, se perdía. */
   .pq-simple__lista { padding-bottom: 2px; }
-  .pq-simple__fila { grid-template-columns: 40px minmax(0, 1fr); padding-block: 20px 24px; }
+  .pq-simple__fila { grid-template-columns: 40px minmax(0, 1fr); padding-block: var(--pq-e-5) var(--pq-e-6); }
   .pq-simple__fila::before { top: auto; bottom: 0; }
   .pq-simple__t { grid-column: 2; }
   @media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {

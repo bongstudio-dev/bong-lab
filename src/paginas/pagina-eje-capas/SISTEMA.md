@@ -125,6 +125,10 @@ escala.
 - `--pq-aire-apertura` y `--pq-aire-apertura-fin`: arriba y abajo de la apertura (44 y 172; 40 y 96 en celular).
 - `--pq-aire-hoja-fin`: al final de la hoja, antes del pie (160). Si la página termina con el cierre, no va.
 - `--pq-hoja-sube`: cuánto sube la hoja sobre el hero (80).
+- `--pq-e-1` a `--pq-e-9`: los espacios adentro de un componente (gap, márgenes, rellenos). 4, 8, 12, 16, 20, 24,
+  32, 40 y 48 a 1440, medidos en `--u`: valen eso en celular y crecen por encima de 1440. En celular, el componente
+  que aprieta elige un paso más chico en su `@media`; no se escribe un número suelto. Los bordes de foco
+  (`outline-offset`) y los filetes quedan en px fijos.
 - `--pq-primera`: el alto de la primera pantalla de la hoja (aire + nombre y bajada + el mismo aire). Lo mide
   `Apertura.astro`; no se escribe a mano. `--pq-hero-min` (40 svh) es el piso de la foto.
 

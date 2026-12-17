@@ -4,14 +4,14 @@
 #reconocimientos .pq-fila__txt { isolation: isolate; background: var(--bg); }
 .pq-reconocimiento__logo { --alto-logo: calc(120 * var(--u)); display: block; align-self: flex-start;
   width: calc(232 * var(--u)); height: auto; max-height: var(--alto-logo); object-fit: contain; object-position: left;
-  margin-bottom: calc(32 * var(--u)); }
+  margin-bottom: var(--pq-e-7); }
 .pq-reconocimiento__logo[data-fondo="papel"] { mix-blend-mode: darken; }
 /* SCS lleva blanco dentro del sello. Se recorta solo el margen exterior de la pieza original. */
 .pq-reconocimiento__logo[data-fondo="sello"] { width: auto; height: var(--alto-logo);
   clip-path: inset(1.3% 1.875% round 6.6% / 4.5%); }
 
 @media (max-width: 760px) {
-  .pq-reconocimiento__logo { --alto-logo: 100px; width: 183px; margin-bottom: 24px; }
+  .pq-reconocimiento__logo { --alto-logo: 100px; width: 183px; margin-bottom: var(--pq-e-6); }
   .pq-reconocimiento__logo[data-fondo="sello"] { width: auto; }
 }
 
@@ -73,13 +73,13 @@
     } }
   }
   @media (max-width: 900px) {
-    .pq-filas { gap: 40px; }
+    .pq-filas { gap: var(--pq-e-8); }
     .pq-fila { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
     /* La foto queda por encima del fondo del texto que rellena su esquina recortada. */
     .pq-fila__foto { --r: 9.86vw; z-index: 1; flex: none; height: 60svh; border-radius: 0; clip-path: inset(0 round var(--r) 0 var(--r) 0); animation: none; }
     .pq-fila:nth-child(even) .pq-fila__foto { clip-path: inset(0 round 0 var(--r) 0 var(--r)); }
     .pq-fila__foto img { --sobra: 14%; --viaje: 10.94%; animation-range: cover 0% cover 100svh; }
-    .pq-fila__txt { flex: 1 0 auto; gap: 20px; padding: calc(9.86vw + 32px) 5.128vw 40px; margin-top: -9.86vw; }
+    .pq-fila__txt { flex: 1 0 auto; gap: var(--pq-e-5); padding: calc(9.86vw + var(--pq-e-7)) 5.128vw var(--pq-e-8); margin-top: -9.86vw; }
     .pq-fila__p, .pq-fila__t { --rv-desde: 0px; --rv-largo: 12svh; --rv-paso: 1svh; }
     @media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
       .pq-filas { grid-auto-rows: 1fr; gap: 40svh; timeline-scope: --segunda, --tercera, --cuarta; }

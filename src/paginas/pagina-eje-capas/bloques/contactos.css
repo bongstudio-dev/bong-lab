@@ -20,8 +20,8 @@
 .pq-contacto:last-child .pq-contacto__grupo { border-bottom: 1px solid var(--pq-filete); }
 .pq-contacto__grupo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--pq-g); align-items: baseline; padding-block: calc(28 * var(--u)); }
 .pq-contacto__s { font: 600 var(--pq-t-rotulo)/1 var(--f-body); letter-spacing: var(--pq-tracking-rotulo); text-transform: uppercase; color: var(--pe-1); }
-.pq-contacto__datos { grid-column: 2 / 4; display: grid; row-gap: calc(8 * var(--u)); }
-.pq-contacto__t { display: inline-flex; align-items: baseline; gap: calc(16 * var(--u)); justify-self: start; max-width: 100%;
+.pq-contacto__datos { grid-column: 2 / 4; display: grid; row-gap: var(--pq-e-2); }
+.pq-contacto__t { display: inline-flex; align-items: baseline; gap: var(--pq-e-4); justify-self: start; max-width: 100%;
   font: 500 var(--pq-t-texto)/1.1 var(--f-display); letter-spacing: var(--pq-tracking-titular); color: var(--pe-1); text-decoration: none; overflow-wrap: anywhere;
   transition: color var(--pq-dur-pega) var(--pq-curva-pega); }
 .pq-contacto__t svg { flex: none; width: .62em; height: .62em; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
@@ -42,7 +42,7 @@
 } }
 
 @media (max-width: 1024px) {
-  .pq-contactos { row-gap: 32px; }
+  .pq-contactos { row-gap: var(--pq-e-7); }
   .pq-contactos > .pq-fijo { grid-row: auto; }
   .pq-contactos__linea { grid-column: var(--pq-col-contenido); }
   .pq-contactos__lista { grid-column: var(--pq-col-toda); }
@@ -51,8 +51,8 @@
 @media (max-width: 760px) {
   /* El titular fijo ya lleva su filete: la primera fila no repite el suyo. */
   .pq-contacto:first-child .pq-contacto__grupo { border-top: 0; }
-  .pq-contactos { row-gap: 24px; }
-  .pq-contacto__grupo { grid-template-columns: minmax(0, 1fr); row-gap: 10px; padding-block: 20px; }
+  .pq-contactos { row-gap: var(--pq-e-6); }
+  .pq-contacto__grupo { grid-template-columns: minmax(0, 1fr); row-gap: 10px; padding-block: var(--pq-e-5); }
   .pq-contacto__datos { grid-column: 1; }
   .pq-contacto__t { gap: 10px; }
   .pq-contactos__lista { --sube: 40px; }

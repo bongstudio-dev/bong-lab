@@ -31,6 +31,6 @@
 } }
 
 @media (max-width: 760px) {
-  .pq-bloque--filas-segunda { padding-block: var(--pq-m) 40px; }
+  .pq-bloque--filas-segunda { padding-block: var(--pq-m) var(--pq-e-8); }
   :root[data-salida="apila"] .pq-bloque--filas-segunda + .pq-bloque { overflow: clip; }
 }

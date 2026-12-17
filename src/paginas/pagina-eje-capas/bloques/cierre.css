@@ -5,7 +5,7 @@
 /* El cierre termina la página: sin alto mínimo ni aire del panel abajo, el pie llega justo después de los botones. */
 .pq-panel:has(> .pq-cierre:last-child) { padding-bottom: 0; }
 .pq-cierre__t { padding-inline: var(--pq-m); }
-.pe-cf__lista { position: relative; margin-top: calc(48 * var(--u)); display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); color: var(--pe-1); }
+.pe-cf__lista { position: relative; margin-top: var(--pq-e-9); display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); color: var(--pe-1); }
 .pe-cf__item { --cf-aire: clamp(48px, 7svh, 80px); display: flex; overflow: clip; color: inherit; text-decoration: none; text-align: center; -webkit-tap-highlight-color: transparent; }
 .pe-cf__grupo { position: relative; flex: 1; min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
   gap: clamp(24px, 3.4svh, 40px); padding: var(--cf-aire) max(16px, 2.4vw) clamp(72px, 10svh, 120px); }
@@ -39,7 +39,7 @@
    vertical no abre la fila y un filete horizontal separa las dos filas. */
 @media (min-width: 761px) {
   /* Más compacta que la fila de columnas: las seis entran juntas en la pantalla con el titular. */
-  .pe-cf__lista--grilla { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: calc(32 * var(--u)); padding-inline: 9vw; }
+  .pe-cf__lista--grilla { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: var(--pq-e-7); padding-inline: 9vw; }
   .pq-cierre:has(.pe-cf__lista--grilla) { --cf-alto: 19svh; }
   .pe-cf__lista--grilla .pe-cf__item { --cf-aire: clamp(20px, 3svh, 32px); }
   .pe-cf__lista--grilla .pe-cf__grupo { gap: clamp(12px, 1.8svh, 20px); padding-bottom: clamp(24px, 3.6svh, 40px); }
@@ -87,15 +87,15 @@
   .pq-cierre { --cf-alto: 32svh; --cf-ancho: 64vw; padding-bottom: calc(56px + var(--pq-radio)); }
   /* El titular queda fijo debajo de la barra con el fondo de la página, como los de las otras secciones, con su filete
      (seccion.css). El mazo se pega debajo de él (su cuerpo + 16 arriba y abajo). */
-  .pq-cierre__t { position: relative; z-index: 3; padding: 16px var(--pq-m); background: var(--bg); }
+  .pq-cierre__t { position: relative; z-index: 3; padding: var(--pq-e-4) var(--pq-m); background: var(--bg); }
   @media (prefers-reduced-motion: no-preference) and (min-height: 480px) {
     .pq-cierre__t { position: sticky; top: var(--pq-barra-vista); transition: top var(--pq-dur-pega) var(--pq-curva-pega); }
   }
-  .pe-cf__lista { --cf-tope: calc(var(--pq-barra-vista) + 32px + var(--pq-t-titular-seccion)); --cf-canto: 12px; --cf-tarjeta: 58svh; grid-auto-flow: row; min-height: 0; margin-top: 8px; }
+  .pe-cf__lista { --cf-tope: calc(var(--pq-barra-vista) + 32px + var(--pq-t-titular-seccion)); --cf-canto: 12px; --cf-tarjeta: 58svh; grid-auto-flow: row; min-height: 0; margin-top: var(--pq-e-2); }
   .pe-cf__item { min-height: var(--cf-tarjeta); background: var(--bg); }
   /* El filete de arriba de cada tarjeta va dentro de los márgenes, del mismo largo y tono que el del titular. */
   .pe-cf__item + .pe-cf__item { background: linear-gradient(var(--pq-filete) 0 0) top center / calc(100% - 2 * var(--pq-m)) 1px no-repeat, var(--bg); }
-  .pe-cf__grupo { gap: 16px; padding: 20px; justify-content: center; }
+  .pe-cf__grupo { gap: var(--pq-e-4); padding: var(--pq-e-5); justify-content: center; }
   .pe-cf__item + .pe-cf__item .pe-cf__grupo::before { content: none; }
   @media (min-height: 480px) and (prefers-reduced-motion: no-preference) {
     .pe-cf__item { position: sticky; top: calc(var(--cf-tope) + var(--n) * var(--cf-canto)); margin-bottom: calc((var(--cf-total, 4) - 1 - var(--n)) * var(--cf-canto)); }

@@ -3,7 +3,7 @@
    pase entera por debajo del título, sin mover el texto de la primera pantalla. */
 @media (max-width: 760px) {
   .pq-apertura > .pq-apertura__t { margin-bottom: 0; }
-  :root[data-titulo="hoja"] .pq-apertura > .pq-frase { margin-top: 8px; }
+  :root[data-titulo="hoja"] .pq-apertura > .pq-frase { margin-top: var(--pq-e-2); }
 }
 
 /* El relleno entre bloques de Se apila cubre solo el margen. Si se pasa, borra

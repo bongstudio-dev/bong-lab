@@ -18,7 +18,7 @@
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) { .pq-fila__foto img { animation-name: pq-foto-fila; } }
 }
-.pq-fila__txt { grid-column: 3 / 5; padding-top: calc(8 * var(--u)); padding-right: calc(60 * var(--u)); }
+.pq-fila__txt { grid-column: 3 / 5; padding-top: var(--pq-e-2); padding-right: calc(60 * var(--u)); }
 /* Las cards alternan: en las pares el texto va a la izquierda y la foto a la derecha. Entre foto y texto, la misma
    calle que la foto tiene hacia los bordes del azul (--pq-m): el medianil más lo que falta. Solo en escritorio. */
 @media (min-width: 761px) {
@@ -56,7 +56,7 @@
   @media (max-width: 760px) { :root[data-salida="apila"] .pq-bloque--filas + .pq-bloque { margin-top: 30svh; } }
 } }
 @media (prefers-reduced-motion: no-preference) { .pq-fila__txt { position: sticky; top: calc(var(--pf-barra-h, 76px) + calc(40 * var(--u))); } }
-.pq-fila__t { margin: 0 0 calc(12 * var(--u)); font: 600 var(--pq-t-titular)/1 var(--f-display); letter-spacing: var(--pq-tracking-titular); }
+.pq-fila__t { margin: 0 0 var(--pq-e-3); font: 600 var(--pq-t-titular)/1 var(--f-display); letter-spacing: var(--pq-tracking-titular); }
 .pq-fila__p { margin: 0; max-width: 20em; font: 400 var(--pq-t-frase)/var(--pq-interlinea-frase) var(--f-body); letter-spacing: var(--pq-tracking-frase); text-wrap: pretty; }
 
 /* Foto fija (lo de siempre; ?texto-fijo, la variante con el texto fijo): la foto queda fija mientras el texto pasa a su
@@ -88,9 +88,9 @@
 
 @media (max-width: 760px) {
   /* El azul alrededor de las fotos es el margen de la página (--pq-m), arriba y a los costados. */
-  .pq-bloque--filas { border-radius: var(--pq-azul-r); padding-block: var(--pq-m) 40px; }
-  .pq-filas { row-gap: 48px; }
-  .pq-fila { row-gap: 24px; }
+  .pq-bloque--filas { border-radius: var(--pq-azul-r); padding-block: var(--pq-m) var(--pq-e-8); }
+  .pq-filas { row-gap: var(--pq-e-9); }
+  .pq-fila { row-gap: var(--pq-e-6); }
   .pq-fila__foto { aspect-ratio: 4 / 4.4; }
   /* Entrada de las fotos en celular: la misma que en escritorio, más corta, atada al scroll de su card. */
   @media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {

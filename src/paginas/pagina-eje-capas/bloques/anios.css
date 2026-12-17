@@ -9,7 +9,7 @@
 .pq-hitos { --alto: calc(115 * var(--u)); --canto: calc(10 * var(--u)); --apagado: var(--pq-apagado); }
 .pq-hitos__lista { grid-column: var(--pq-col-contenido); list-style: none; margin: 0; padding: 0; }
 .pq-hito { position: relative; display: grid; grid-template-columns: 24.5% minmax(0, 1fr); align-items: center; box-sizing: border-box; min-height: var(--alto);
-  padding-block: calc(24 * var(--u)); background: var(--bg); border-top: 1px solid var(--pq-filete); }
+  padding-block: var(--pq-e-6); background: var(--bg); border-top: 1px solid var(--pq-filete); }
 .pq-hito:last-child { border-bottom: 1px solid var(--pq-filete); }
 .pq-hito__n { font: 600 var(--pq-t-cifra)/.906 var(--f-display); letter-spacing: var(--pq-tracking-display); color: var(--pe-1); font-variant-numeric: tabular-nums; }
 .pq-hito__p { margin: 0; max-width: 30em; font: 400 var(--pq-t-texto)/1.33 var(--f-body); color: var(--ink); text-wrap: pretty; }
@@ -40,7 +40,7 @@
 .pq-hito__tipo, .pq-hito__i, .pq-hito__foto { display: none; }
 
 @media (max-width: 1024px) {
-  .pq-hitos { row-gap: 8px; --pq-tope: calc(var(--pq-barra-vista) + 32px + var(--pq-t-titular-seccion)); }
+  .pq-hitos { row-gap: var(--pq-e-2); --pq-tope: calc(var(--pq-barra-vista) + 32px + var(--pq-t-titular-seccion)); }
   @media (prefers-reduced-motion: no-preference) { .pq-hito { transition: top var(--pq-dur-pega) var(--pq-curva-pega); } }
   .pq-hitos__lista { grid-column: var(--pq-col-toda); }
 }
@@ -49,7 +49,7 @@
   :root[data-salida="apila"] .pq-bloque--filas + .pq-bloque > .pq-hitos { --pq-borde: calc(var(--pq-radio) - var(--pq-m)); }
 } }
 @media (max-width: 760px) {
-  .pq-hito { grid-template-columns: minmax(0, 1fr); row-gap: 8px; padding-block: 20px; }
+  .pq-hito { grid-template-columns: minmax(0, 1fr); row-gap: var(--pq-e-2); padding-block: var(--pq-e-5); }
   .pq-hitos { --alto: 150px; --canto: 8px; }
 }
 
@@ -57,7 +57,7 @@
 :root[data-historia="linea"] .pq-hitos { --alto: 64svh; --canto: calc(var(--pq-t-cifra-chica) + 40 * var(--u)); row-gap: 0;
   --pq-tope: calc(var(--pq-barra-vista) + 40 * var(--u) + var(--pq-t-titular-seccion)); }
 :root[data-historia="linea"] .pq-hitos > .pq-fijo { grid-column: var(--pq-col-toda); z-index: 3; margin-inline: calc(var(--pq-m) * -1);
-  padding: calc(20 * var(--u)) var(--pq-m); background: var(--bg); }
+  padding: var(--pq-e-5) var(--pq-m); background: var(--bg); }
 :root[data-historia="linea"] .pq-hitos__lista { grid-column: var(--pq-col-toda); }
 /* Cada año mide lo mismo para que la pila funcione, pero en el último queda fondo vacío debajo del texto. La sección
    siguiente sube sobre ese fondo y conserva su aire de siempre desde el texto. El fondo vacío es el alto del año menos
@@ -83,14 +83,14 @@
 :root[data-historia="linea"] .pq-hito__tipo, :root[data-historia="linea"] .pq-hito__i, :root[data-historia="linea"] .pq-hito__foto { display: block; }
 :root[data-historia="linea"] .pq-hito__tipo { grid-area: 1 / 1; align-self: center; font: 600 var(--pq-t-rotulo)/1 var(--f-body); letter-spacing: var(--pq-tracking-rotulo); text-transform: uppercase; color: var(--pe-1); }
 :root[data-historia="linea"] .pq-hito__n { grid-area: 1 / 2; align-self: center; font-size: var(--pq-t-cifra-chica); line-height: 1; letter-spacing: var(--pq-tracking-titular); }
-:root[data-historia="linea"] .pq-hito__i { grid-area: 2 / 1; width: max(48px, 4.44vw); margin-top: calc(32 * var(--u)); color: var(--pe-1); }
+:root[data-historia="linea"] .pq-hito__i { grid-area: 2 / 1; width: max(48px, 4.44vw); margin-top: var(--pq-e-7); color: var(--pe-1); }
 :root[data-historia="linea"] .pq-hito__i svg { display: block; width: 100%; height: auto; }
-:root[data-historia="linea"] .pq-hito__p { grid-area: 2 / 2 / 3 / 4; margin-top: calc(32 * var(--u)); max-width: 20em; font-size: var(--pq-t-frase-2); line-height: var(--pq-interlinea-frase); letter-spacing: var(--pq-tracking-frase); }
+:root[data-historia="linea"] .pq-hito__p { grid-area: 2 / 2 / 3 / 4; margin-top: var(--pq-e-7); max-width: 20em; font-size: var(--pq-t-frase-2); line-height: var(--pq-interlinea-frase); letter-spacing: var(--pq-tracking-frase); }
 /* La foto de cada año va en la última columna, en el cuerpo del año, arrancando a la altura del texto: apaisada, con el
    ancho de la columna y una fracción (--hito-foto) del alto del año menos la cabecera y los dos márgenes. La tapa el
    año siguiente al apilarse. */
 :root[data-historia="linea"] .pq-hitos { --hito-foto: .5; }
-:root[data-historia="linea"] .pq-hito__foto { grid-area: 2 / 4; align-self: start; justify-self: end; margin-top: calc(32 * var(--u));
+:root[data-historia="linea"] .pq-hito__foto { grid-area: 2 / 4; align-self: start; justify-self: end; margin-top: var(--pq-e-7);
   width: 100%; height: calc((var(--alto) - var(--canto) - 2 * 32 * var(--u)) * var(--hito-foto)); border-radius: var(--pq-radio-foto); }
 /* Al entrar, la foto crece desde el centro hasta su tamaño, atada al scroll de su marco. */
 @keyframes pq-hito-crece { from { scale: .6; } }
@@ -118,14 +118,14 @@
 }
 @media (max-width: 760px) {
   :root[data-historia="linea"] .pq-hitos { --alto: 46svh; --canto: 60px; --pq-tope: calc(var(--pq-barra-vista) + 32px + var(--pq-t-titular-seccion)); }
-  :root[data-historia="linea"] .pq-hitos > .pq-fijo { padding: 16px var(--pq-m); }
+  :root[data-historia="linea"] .pq-hitos > .pq-fijo { padding: var(--pq-e-4) var(--pq-m); }
   /* En celular, dos columnas: tipo e ícono en una angosta, año y texto en la ancha (1/3 y 2/3: con cuatro columnas la
      primera mide 75 px y "Certificación" pide 99). */
   :root[data-historia="linea"] .pq-hito { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); grid-template-rows: var(--canto) 1fr; column-gap: var(--pq-g); }
   :root[data-historia="linea"] .pq-hito__tipo { grid-area: 1 / 1; font-size: 12px; }
   :root[data-historia="linea"] .pq-hito__n { grid-area: 1 / 2; }
-  :root[data-historia="linea"] .pq-hito__i { grid-area: 2 / 1; width: 44px; margin-top: 20px; }
-  :root[data-historia="linea"] .pq-hito__p { grid-area: 2 / 2; margin-top: 20px; }
+  :root[data-historia="linea"] .pq-hito__i { grid-area: 2 / 1; width: 44px; margin-top: var(--pq-e-5); }
+  :root[data-historia="linea"] .pq-hito__p { grid-area: 2 / 2; margin-top: var(--pq-e-5); }
   /* En celular los años van sin foto (con loading="lazy" y oculta, tampoco se baja). */
   :root[data-historia="linea"] .pq-hito__foto { display: none; }
 }

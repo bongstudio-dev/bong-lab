@@ -1,6 +1,6 @@
 /* --- Filas con enlaces (FilasEnlaces.astro): lo de Filas más el botón de las cards que llevan a algún lado. El botón es
    la píldora tiza del sistema con el texto del color del eje; llega después del texto, subiendo atado al scroll. --- */
-.pq-fila__boton { align-self: flex-start; margin-top: calc(40 * var(--u)); color: var(--pe-1); }
+.pq-fila__boton { align-self: flex-start; margin-top: var(--pq-e-8); color: var(--pe-1); }
 .pq-fila__boton:focus-visible { outline: 2px solid var(--tiza); outline-offset: 4px; }
 
 @keyframes pq-boton-sube { from { translate: 0 calc(40 * var(--u)); opacity: 0; } }
@@ -10,6 +10,6 @@
 } }
 
 @media (max-width: 760px) {
-  .pq-fila__boton { --alto: var(--btn-m); margin-top: 24px; }
+  .pq-fila__boton { --alto: var(--btn-m); margin-top: var(--pq-e-6); }
   @keyframes pq-boton-sube { from { translate: 0 24px; opacity: 0; } }
 }

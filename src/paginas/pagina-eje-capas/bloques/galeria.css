@@ -2,7 +2,7 @@
    de su línea. El carrusel trae su propio CSS (registro/carrusel.mjs); acá solo va dónde se ubica y lo que toma del
    sistema: el radio de las fotos (--pq-radio-foto) y la pastilla que sigue al cursor en el color del eje.
    Planos: el titular queda fijo mientras el carrusel sube atado al scroll; adentro, el paralaje propio del carrusel. --- */
-.pq-galeria { row-gap: calc(48 * var(--u)); }
+.pq-galeria { row-gap: var(--pq-e-9); }
 .pq-galeria__linea { grid-column: var(--pq-col-frase); margin: 0; max-width: 20em; font: 400 var(--pq-t-frase-2)/var(--pq-interlinea-frase) var(--f-body);
   letter-spacing: var(--pq-tracking-frase); color: var(--ink); text-wrap: pretty; }
 /* A sangre de la hoja: sale de los márgenes de la grilla. El carrusel recorta lo suyo (la hoja no recorta nada). */
@@ -24,7 +24,7 @@
   .pq-galeria__linea { grid-column: var(--pq-col-toda); }
 }
 @media (max-width: 760px) {
-  .pq-galeria { row-gap: 24px; }
+  .pq-galeria { row-gap: var(--pq-e-6); }
   /* En celular la grilla es una columna y todo va en ella (base.css): el carrusel sale igual a los bordes. */
   .pq-galeria__fotos { margin-inline: calc(var(--pq-m) * -1) !important; }
   @media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {

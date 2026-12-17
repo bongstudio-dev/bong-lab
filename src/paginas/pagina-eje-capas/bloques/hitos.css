@@ -3,7 +3,7 @@
    sigue al cursor y con el dedo va pegada abajo de la pantalla.
    Planos: el titular queda fijo, cada fila sube atada al scroll mientras su filete se dibuja, y la ventana va en un
    plano propio, encima de todo. --- */
-.pq-hf { row-gap: calc(48 * var(--u)); }
+.pq-hf { row-gap: var(--pq-e-9); }
 .pq-hf__linea { grid-column: var(--pq-col-frase); margin: 0; max-width: 20em; font: 400 var(--pq-t-frase-2)/var(--pq-interlinea-frase) var(--f-body);
   letter-spacing: var(--pq-tracking-frase); color: var(--ink); text-wrap: pretty; }
 .pq-hf__lista { grid-column: var(--pq-col-contenido); list-style: none; margin: 0; padding: 0; }
@@ -18,7 +18,7 @@
 .pq-hf__txt { grid-column: 2 / 4; }
 .pq-hf__t { margin: 0; font: 600 var(--pq-t-frase)/1.05 var(--f-display); letter-spacing: var(--pq-tracking-titular); color: var(--ink); text-wrap: balance;
   transition: color .35s var(--pq-curva-entra); }
-.pq-hf__p { --rv-desde: var(--pq-rv-segundo); margin: calc(16 * var(--u)) 0 0; max-width: 30em; font: 400 var(--pq-t-nota)/1.4 var(--f-body);
+.pq-hf__p { --rv-desde: var(--pq-rv-segundo); margin: var(--pq-e-4) 0 0; max-width: 30em; font: 400 var(--pq-t-nota)/1.4 var(--f-body);
   color: color-mix(in srgb, var(--ink) 72%, var(--bg)); text-wrap: pretty; }
 
 /* El hito activo (bajo el cursor, o a mitad de pantalla con el dedo) se enciende en el color del eje y las demás filas
@@ -61,22 +61,22 @@
 } }
 
 @media (max-width: 1024px) {
-  .pq-hf { row-gap: 8px; }
+  .pq-hf { row-gap: var(--pq-e-2); }
   .pq-hf__linea, .pq-hf__lista, .pq-hf[data-js] .pq-hf__ventana:not(.pq-hf__ventana--flota) { grid-column: var(--pq-col-toda); }
-  .pq-hf__linea { margin-bottom: 24px; }
+  .pq-hf__linea { margin-bottom: var(--pq-e-6); }
 }
 /* Celular: el año en una columna angosta y el hito en la ancha. El filete va abajo de cada hito: el titular fijo ya
    lleva el suyo (regla de filetes en celular, SISTEMA.md). */
 @media (max-width: 760px) {
-  .pq-hf { row-gap: 16px; }
+  .pq-hf { row-gap: var(--pq-e-4); }
   .pq-hf__lista { padding-bottom: 2px; }
-  .pq-hf__fila { grid-template-columns: 64px minmax(0, 1fr); padding-block: 20px 28px; }
+  .pq-hf__fila { grid-template-columns: 64px minmax(0, 1fr); padding-block: var(--pq-e-5) 28px; }
   .pq-hf__fila::before { top: auto; bottom: 0; }
   .pq-hf__n { font-size: var(--pq-t-frase-2); }
   .pq-hf__n--orden { font-size: var(--pq-t-rotulo); }
   .pq-hf__txt { grid-column: 2; }
   .pq-hf__t { font-size: var(--pq-t-frase-2); }
-  .pq-hf__p { margin-top: 8px; font-size: var(--pq-t-dato); }
+  .pq-hf__p { margin-top: var(--pq-e-2); font-size: var(--pq-t-dato); }
   @media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
     .pq-hf__lista { --sube: 48px; }
     .pq-hf__fila::before { animation-range: contain 0% contain 40%; }

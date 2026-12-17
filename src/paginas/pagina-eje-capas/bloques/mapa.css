@@ -31,7 +31,7 @@
 
 /* El nombre al lado del punto: una pastilla del color del eje con el texto en tiza (como las cards del bloque azul), así
    se lee sobre cualquier provincia y no la cortan los límites. */
-.pq-mapa__rotulo { position: absolute; z-index: 1; translate: calc(18 * var(--u)) -50%; padding: calc(5 * var(--u)) calc(9 * var(--u)) calc(4 * var(--u));
+.pq-mapa__rotulo { position: absolute; z-index: 1; translate: calc(18 * var(--u)) -50%; padding: calc(5 * var(--u)) calc(9 * var(--u)) var(--pq-e-1);
   border-radius: calc(5 * var(--u)); background: var(--pe-1); white-space: nowrap; pointer-events: none;
   font: 600 var(--pq-t-rotulo)/1.2 var(--f-body); letter-spacing: var(--pq-tracking-rotulo); text-transform: uppercase; color: var(--tiza);
   opacity: 0; transition: opacity var(--pq-dur-pega) var(--pq-curva-pega); }
@@ -125,21 +125,21 @@
    entran juntos con holgura y escalan con la pantalla. */
 @media (min-width: 1025px) {
   .pq-mapa__lista { --pq-t-rotulo: calc(12 * var(--u)); --pq-t-titular: calc(16 * var(--u)); --pq-t-dato: calc(14 * var(--u)); --signo: calc(14 * var(--u)); }
-  .pq-mapa__boton { padding-block: calc(14 * var(--u)); row-gap: calc(4 * var(--u)); }
-  .pq-mapa__datos { row-gap: calc(4 * var(--u)); }
-  .pq-mapa__datos > :last-child { margin-bottom: calc(16 * var(--u)); }
+  .pq-mapa__boton { padding-block: calc(14 * var(--u)); row-gap: var(--pq-e-1); }
+  .pq-mapa__datos { row-gap: var(--pq-e-1); }
+  .pq-mapa__datos > :last-child { margin-bottom: var(--pq-e-4); }
 }
 
 /* Tablet: el mapa en la 1 y la 2, la lista en la 3 y la 4 (el titular va arriba, a todo el ancho). */
 @media (max-width: 1024px) {
-  .pq-mapa { row-gap: 8px; --signo: 16px; }
+  .pq-mapa { row-gap: var(--pq-e-2); --signo: 16px; }
   .pq-mapa__mapa { grid-column: 1 / 3; width: min(100%, calc((100svh - var(--pq-tope) - 48px - var(--pasos)) * 1000 / 1150)); }
   .pq-mapa__lista { grid-column: 3 / 5; top: calc(var(--pq-barra-vista) + 32px + var(--pq-t-titular)); }
   .pq-mapa__prov { stroke-width: 2; }
 }
 /* Celular: el mapa arriba, más bajo, y la lista debajo, sin quedar fija. Los puntos más grandes para el dedo. */
 @media (max-width: 760px) {
-  .pq-mapa { row-gap: 16px; }
+  .pq-mapa { row-gap: var(--pq-e-4); }
   .pq-mapa__mapa { grid-column: var(--pq-col-toda); width: min(100%, calc(56svh * 1000 / 1150)); --pie: 0px; }
   /* Las flechas a los costados del mapa, a media altura. */
   .pq-mapa__paso { top: 50%; bottom: auto; translate: 0 -50%; }
@@ -156,7 +156,7 @@
   .pq-mapa__lista--vuelta .pq-mapa__cuerpo { transition: none; }
   /* El titular fijo ya lleva su filete: la primera fila no repite el suyo. */
   .pq-mapa:not([data-js]) .pq-mapa__lugar:first-child .pq-mapa__cabeza, .pq-mapa__lugar[data-orden="0"] .pq-mapa__cabeza { border-top: 0; }
-  .pq-mapa__boton { padding-block: 14px; row-gap: 4px; }
+  .pq-mapa__boton { padding-block: 14px; row-gap: var(--pq-e-1); }
   .pq-mapa__rotulo { translate: 14px -50%; }
   .pq-mapa__rotulo--izq { translate: calc(-100% - 14px) -50%; }
   .pq-mapa__rotulo.pq-mapa__rotulo--abajo { translate: -50% 16px; }
