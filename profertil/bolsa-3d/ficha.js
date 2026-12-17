@@ -40,7 +40,7 @@ const VAIVEN = 7, PERIODO = 7, ESPERA = 2.5;
 // Proporción del arte del dorso: el lienzo de la etiqueta mide 2816 de ancho y la cara 1536 (ver molde.js).
 const DORSO_U = ANCHO / FRENTE;
 // Entrada: la bolsa llega más grande y girada, y se asienta en su lugar (escala y giro con la misma curva).
-const ENTRADA = { segundos: 1.6, escala: 1.08, giro: 29 };
+const ENTRADA = { segundos: 1.6, escala: 1.04, giro: 29 };
 const CENTRO_Y = 0.3005; // mitad del alto de la bolsa: la escala de la entrada se hace alrededor de ese punto
 // Scroll: la bolsa gira GIRO grados (negativo = hacia el frente, de cara a la cámara) en los primeros RECORRIDO px,
 // o antes si la figura sale de pantalla antes (termina cuando bajó el 60 % de la figura). Lo sigue con un retardo de
@@ -154,7 +154,7 @@ export async function montar(figura, { glb, piel, dorso, sombra, relieve, estudi
     pm.dispose(); hdr.dispose();
   }
 
-  // El lienzo tapa la figura entera; la imagen ocupa un rectángulo adentro (object-fit: contain con padding).
+  // El lienzo tapa la figura entera; la imagen se ajusta según el recorte definido en productos.css.
   // La cámara se corre para que ese rectángulo coincida con el encuadre de la imagen.
   function medir() {
     const W = figura.clientWidth, H = figura.clientHeight;
