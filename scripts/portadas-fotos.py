@@ -21,7 +21,7 @@ PL, TN, CA, BA, VI = "planta-ingeniero-white/", "terminales-norte/", "profertil-
 E14 = "EBienvenida Educar Para Transformar E.E.S.T. N°1 - Abril 2026 (56).jpg"; E62 = "EIMG_6382.jpg"
 
 FOTOS = {
-  "empresa": dict(hero=("P32", .5, .5, 1), cifras=("S181", .5, .5, 1),
+  "empresa": dict(hero=(os.path.join(ORIG, "Fotos/Planta/planta-portada-empresa.jpg"), .5, .5, 1), cifras=("S181", .5, .5, 1),
     filas=dict(produccion=("S194", .5, .5, 1), distribucion=("P78", .5, .5, 1), equipo=(PL+"15", .55, .5, 1), integridad=("S79", .5, .5, 1)),
     cierre={"quienes-somos": ("trigo", VI+"01", .42, .5, 1), "produccion": ("industria", "P89", .5, .5, 1.1), "logistica": ("capas", TN+"01", .42, .5, 1.1),
             "personas": ("flor", "S104", .72, .42, 1.15), "compliance": ("escudo", "S22", .66, .5, 1)}),
