@@ -31,8 +31,11 @@ export function cortar(html) {
   return html.slice(0, ini) + cuerpo;
 }
 
-// El cursor del sitio (src/compartido/cursor) va en todas las páginas, en línea al final del <head>: no hay que sumarlo
-// en cada una. Se lee en cada página para que en local un cambio se vea al recargar.
+// El cursor del sitio (src/compartido/cursor) se suma en línea al final del <head>: no hay que sumarlo en cada página.
+// Se lee en cada página para que en local un cambio se vea al recargar. Por ahora es un experimento y va solo en su
+// probador; para llevarlo a todo el sitio, CURSOR_EN_TODO_EL_SITIO = true (ver src/compartido/cursor/VARIANTES.md).
+const CURSOR_EN_TODO_EL_SITIO = false;
+const CURSOR_SOLO = /\/profertil\/cursor\//;
 function cursor(html) {
   const i = html.indexOf("</head>"); if (i < 0) return html;
   const css = leer("src", "compartido", "cursor", "cursor.css"), js = leer("src", "compartido", "cursor", "cursor.js");
@@ -42,6 +45,7 @@ function cursor(html) {
 export async function onRequest(contexto, next) {
   const r = await next();
   if (!(r.headers.get("content-type") || "").includes("text/html")) return r;
-  const html = cursor(await r.text());
+  const crudo = await r.text();
+  const html = CURSOR_EN_TODO_EL_SITIO || CURSOR_SOLO.test(contexto.url.pathname) ? cursor(crudo) : crudo;
   return new Response(APARTE.test(contexto.url.pathname) ? html : cortar(html), { status: r.status, headers: r.headers });
 }
