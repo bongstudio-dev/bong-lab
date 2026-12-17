@@ -14,7 +14,7 @@
 .pq-cifra__n { grid-column: 1 / 3; font: 600 var(--pq-t-cifra-grande)/.86 var(--f-display); letter-spacing: var(--pq-tracking-display);
   color: var(--pe-1); font-variant-numeric: tabular-nums; white-space: nowrap; text-box: trim-both cap alphabetic; }
 .pq-cifra__txt { grid-column: 3; }
-.pq-cifra__t { margin: 0; max-width: 14em; font: 400 var(--pq-t-texto)/1.25 var(--f-body); color: var(--ink); text-wrap: balance; }
+.pq-cifra__t { margin: 0; max-width: 14em; font: 400 var(--pq-t-dato)/1.4 var(--f-body); color: var(--ink); text-wrap: balance; }
 .pq-cifra__fuente { margin: calc(8 * var(--u)) 0 0; font: 400 var(--pq-t-cargo)/1.4 var(--f-body); color: var(--ink-2); }
 /* El texto llega después del número. */
 .pq-cifra__t { --rv-desde: var(--pq-rv-segundo); }

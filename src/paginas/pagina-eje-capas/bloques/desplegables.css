@@ -1,55 +1,57 @@
 /* --- Desplegables (Desplegables.astro): titular fijo y una fila por tema en las columnas de contenido, sobre un
    filete. Cerrada: el número en la columna 2, el tema en la 3 y la 4 y un signo más que gira a cruz al abrir. Abierta:
    el texto en las columnas de la frase. Planos: el titular queda fijo y cada fila sube entera, atada al scroll y
-   escalonada. Abrir y cerrar es una transición de alto a auto (interpolate-size), sin medir nada; donde el navegador no
-   la tiene (Safari), la hace el JS de la plantilla con el mismo tiempo y la misma curva. --- */
-.pq-desplegables { --signo: calc(22 * var(--u)); }
+   escalonada. Abrir y cerrar lo anima el script del componente (Desplegables.astro): el alto de la caja del texto, igual
+   en todas las páginas y navegadores. --- */
+/* El aire de cada fila no cambia al abrir: arriba del tema --aire; abajo, --aire-tema hasta el texto y el resto en la
+   fila (padding del details, fuera de lo que se despliega). Cerrada suman --aire; abierta, el texto queda a --aire-tema
+   del tema y nada salta. --aire-fin es el aire debajo del texto abierto. */
+.pq-desplegables { --signo: calc(22 * var(--u)); --aire: calc(26 * var(--u)); --aire-tema: calc(10 * var(--u)); --aire-fin: calc(36 * var(--u)); }
 /* Los filetes van en la pieza que sube con el scroll (no en la fila quieta): así se mueven con el texto y el texto
    nunca pasa por encima de una línea. */
 .pq-desplegables__lista { grid-column: var(--pq-col-contenido); list-style: none; margin: 0; padding: 0; }
-.pq-desplegable__d { border-top: 1px solid var(--pq-filete); }
+.pq-desplegable__d { border-top: 1px solid var(--pq-filete); padding-bottom: calc(var(--aire) - var(--aire-tema)); }
 .pq-desplegable__fin { border-top: 1px solid var(--pq-filete); }
 .pq-desplegable__s { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--pq-g); align-items: baseline;
-  padding-block: calc(26 * var(--u)); cursor: pointer; list-style: none; color: var(--ink); }
+  padding-block: var(--aire) var(--aire-tema); cursor: pointer; list-style: none; color: var(--ink); }
 .pq-desplegable__s::-webkit-details-marker { display: none; }
 .pq-desplegable__n { font: 600 var(--pq-t-rotulo)/1 var(--f-body); letter-spacing: var(--pq-tracking-rotulo); color: var(--pq-apagado); font-variant-numeric: tabular-nums; }
 /* El ícono, en lugar del número: alineado con el primer renglón del tema. */
 .pq-desplegable__i { align-self: center; display: block; width: calc(36 * var(--u)); height: calc(36 * var(--u)); color: var(--pe-1); }
 .pq-desplegable__i svg { display: block; width: 100%; height: 100%; }
-.pq-desplegable__t { grid-column: 2 / 4; padding-right: calc(var(--signo) + 32 * var(--u)); font: 500 var(--pq-t-frase-2)/1.12 var(--f-display);
+.pq-desplegable__t { grid-column: 2 / 4; grid-row: 1; padding-right: calc(var(--signo) + 32 * var(--u)); font: 500 var(--pq-t-texto)/1.15 var(--f-display);
   letter-spacing: var(--pq-tracking-titular); color: var(--pe-1); text-wrap: balance; }
-/* El signo: dos trazos; al abrir, gira y queda una cruz. */
-.pq-desplegable__s { position: relative; }
-.pq-desplegable__signo { position: absolute; right: 0; top: 50%; width: var(--signo); height: var(--signo); translate: 0 -50%; color: var(--pe-1);
+/* El signo: dos trazos; al abrir, gira y queda una cruz. Va en la última columna, a la altura del tema (el tema le
+   deja lugar con su padding). */
+.pq-desplegable__signo { grid-column: -2 / -1; grid-row: 1; justify-self: end; align-self: center; width: var(--signo); height: var(--signo); color: var(--pe-1);
   transition: rotate var(--pq-dur-pega) var(--pq-curva-pega); }
 /* Los dos trazos son un solo dibujo con el mismo grosor (non-scaling-stroke): dos rectángulos de 1,5 px caían en
    medios píxeles distintos y uno se veía más grueso que el otro. */
 .pq-desplegable__signo { overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
 .pq-desplegable__signo path { vector-effect: non-scaling-stroke; }
-/* data-cierra: el JS de Safari cierra con animación y el [open] sigue puesto hasta el final; el signo vuelve al empezar. */
+/* data-cierra: al cerrar, el [open] sigue puesto hasta el final de la animación; el signo vuelve al empezar. */
 .pq-desplegable__d[open]:not([data-cierra]) .pq-desplegable__signo { rotate: 45deg; }
-/* Al pasar el mouse, el color del eje se oscurece (como en las portadas de eje), sin subrayado. Solo con mouse: en el
+/* Al pasar el mouse, el tema pasa al segundo color del eje (el de los acentos), sin subrayado. Solo con mouse: en el
    iPhone el toque deja el estado pegado. */
 .pq-desplegable__s :is(.pq-desplegable__t, .pq-desplegable__i, .pq-desplegable__signo) { transition: color var(--pq-dur-pega) var(--pq-curva-pega), rotate var(--pq-dur-pega) var(--pq-curva-pega); }
-@media (hover: hover) { .pq-desplegable__s:hover :is(.pq-desplegable__t, .pq-desplegable__i, .pq-desplegable__signo) { color: color-mix(in srgb, var(--pe-1) 72%, var(--ink)); } }
+@media (hover: hover) { .pq-desplegable__s:hover :is(.pq-desplegable__t, .pq-desplegable__i, .pq-desplegable__signo) { color: var(--pe-2); } }
 .pq-desplegable__s:focus-visible { outline: 2px solid var(--pe-1); outline-offset: 4px; border-radius: 4px; }
-.pq-desplegable__cuerpo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--pq-g); padding-bottom: calc(36 * var(--u)); }
-.pq-desplegable__p { grid-column: 2 / 4; margin: 0; max-width: 26em; padding-right: calc(var(--signo) + 32 * var(--u)); font: 400 var(--pq-t-texto)/1.35 var(--f-body); color: var(--ink); text-wrap: pretty; }
-/* Con ícono: el tema va pegado al ícono, no en la columna de la grilla, y el texto de adentro arranca donde el tema. */
+.pq-desplegable__cuerpo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--pq-g); }
+/* El aire de abajo va en el texto y no en la caja: la caja es lo que se anima, recortada, y con padding no llega a 0. */
+.pq-desplegable__p { grid-column: 2 / 4; margin: 0 0 calc(var(--aire-fin) - var(--aire) + var(--aire-tema)); max-width: 26em; padding-right: calc(var(--signo) + 32 * var(--u)); font: 400 var(--pq-t-dato)/1.4 var(--f-body); color: var(--ink); text-wrap: pretty; }
+/* Con ícono: el tema va pegado al ícono, no en la columna de la grilla, y el texto de adentro arranca donde el tema.
+   El tema se centra con el ícono y el signo (sin número no hay línea de base que compartir). */
 @media (min-width: 761px) {
   .pq-desplegable__d:has(.pq-desplegable__i) :is(.pq-desplegable__s, .pq-desplegable__cuerpo) {
     grid-template-columns: calc(36 * var(--u)) minmax(0, 1fr); column-gap: calc(32 * var(--u)); }
+  .pq-desplegable__d:has(.pq-desplegable__i) .pq-desplegable__s { align-items: center; }
   .pq-desplegable__d:has(.pq-desplegable__i) :is(.pq-desplegable__t, .pq-desplegable__p) { grid-column: 2; }
 }
 /* Al abrir, el texto ya está en pantalla: aparece entero. */
 .pq-desplegable__p { --rv-desde: 0svh; --rv-paso: 0svh; --rv-largo: 1svh; }
 
-/* Abrir y cerrar con transición de alto (solo donde hay interpolate-size y ::details-content). */
-@media (prefers-reduced-motion: no-preference) { @supports (interpolate-size: allow-keywords) {
-  .pq-desplegables__lista { interpolate-size: allow-keywords; }
-  .pq-desplegable__d::details-content { block-size: 0; overflow: clip; transition: block-size var(--pq-dur-pega) var(--pq-curva-pega), content-visibility var(--pq-dur-pega) allow-discrete; }
-  .pq-desplegable__d[open]::details-content { block-size: auto; }
-} }
+/* Mientras abre o cierra, la caja del texto recorta lo que todavía no entra. */
+.pq-desplegable__d[data-mueve] .pq-desplegable__cuerpo { overflow: clip; }
 
 @keyframes pq-desplegable-sube { from { translate: 0 var(--sube); } }
 @media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
@@ -59,7 +61,7 @@
     animation-range: cover var(--desde) cover calc(var(--desde) + var(--largo)); }
 } }
 
-/* Desde el primer toque (Safari, ver el JS de la plantilla) las filas quedan a la vista y quietas: ya no se atan al scroll. */
+/* Desde el primer toque (ver el script del componente) las filas quedan a la vista y quietas: ya no se atan al scroll. */
 .pq-desplegables__lista--usada :is(.pq-desplegable__d, .pq-desplegable__fin, .pq-rv__p) { animation: none; }
 
 @media (max-width: 1024px) {
@@ -70,12 +72,12 @@
 @media (max-width: 760px) {
   /* El titular fijo ya lleva su filete: la primera fila no repite el suyo. */
   .pq-desplegable:first-child .pq-desplegable__d { border-top: 0; }
-  .pq-desplegables { --signo: 18px; row-gap: 16px; }
-  .pq-desplegable__s { grid-template-columns: minmax(0, 1fr); row-gap: 8px; padding-block: 20px; }
-  .pq-desplegable__t { grid-column: 1; padding-right: 40px; }
+  .pq-desplegables { --signo: 18px; --aire: 20px; --aire-tema: 10px; --aire-fin: 24px; row-gap: 16px; }
+  .pq-desplegable__s { grid-template-columns: minmax(0, 1fr); row-gap: 8px; }
+  .pq-desplegable__t { grid-column: 1; grid-row: 2; padding-right: 40px; }
   .pq-desplegable__i { align-self: start; width: 28px; height: 28px; }
-  .pq-desplegable__signo { top: auto; bottom: 20px; translate: 0 -25%; }
-  .pq-desplegable__cuerpo { grid-template-columns: minmax(0, 1fr); padding-bottom: 24px; }
+  .pq-desplegable__signo { grid-row: 2; }
+  .pq-desplegable__cuerpo { grid-template-columns: minmax(0, 1fr); }
   .pq-desplegable__p { grid-column: 1; padding-right: 0; }
   .pq-desplegables__lista { --sube: 40px; }
 }

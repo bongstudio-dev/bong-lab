@@ -4,9 +4,6 @@
    La alternancia sigue la de la página: esta card va con la foto a la derecha. ---
    Las keyframes pq-quieto, pq-se-va y pq-se-apila son las de filas.css. */
 .pq-bloque--filas-segunda { --pq-azul-r: var(--pq-radio); padding-block: var(--pq-m); border-radius: var(--pq-azul-r); background: var(--pe-1); color: var(--tiza); }
-/* El alto lo anima el propio details en lugar de su contenido. */
-.pq-desplegable__d[data-altura] { box-sizing: border-box; overflow: clip; }
-.pq-panel:has(.pq-bloque--filas-segunda) .pq-desplegable__d::details-content { transition: none; }
 @media (min-width: 761px) {
   .pq-bloque--filas-segunda { --pq-m: var(--pq-azul-r); }
   .pq-bloque--filas-segunda .pq-fila:nth-child(odd) .pq-fila__foto { grid-column: 3 / 5; grid-row: 1; }
