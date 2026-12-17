@@ -5,6 +5,20 @@ const PL = F + "planta-ingeniero-white/", UR = F + "urea/", VI = F + "vida-para-
 // Fotos de la huerta (sesión Huerta Profertil del sistema de marca) y de los programas comunitarios (cuadernos 2026), recortadas para esta plantilla.
 const M = "pagina-eje-capas/media/";
 const WP = "https://www.profertil.com.ar/wp-content/uploads/";
+// Objetivos de Desarrollo Sostenible: los íconos oficiales en español de Naciones Unidas, los mismos de Certificaciones.
+// d: qué busca cada objetivo, con las palabras de Naciones Unidas (se lee al pasar el mouse por el ícono).
+const ODS = {
+  2: ["Hambre cero", "Poner fin al hambre, lograr la seguridad alimentaria y la mejora de la nutrición y promover la agricultura sostenible."],
+  4: ["Educación de calidad", "Garantizar una educación inclusiva, equitativa y de calidad y promover oportunidades de aprendizaje durante toda la vida para todos."],
+  5: ["Igualdad de género", "Lograr la igualdad entre los géneros y empoderar a todas las mujeres y las niñas."],
+  6: ["Agua limpia y saneamiento", "Garantizar la disponibilidad de agua y su gestión sostenible y el saneamiento para todos."],
+  7: ["Energía asequible y no contaminante", "Garantizar el acceso a una energía asequible, segura, sostenible y moderna para todos."],
+  8: ["Trabajo decente y crecimiento económico", "Promover el crecimiento económico sostenido, inclusivo y sostenible, el empleo pleno y productivo y el trabajo decente para todos."],
+  9: ["Industria, innovación e infraestructura", "Construir infraestructuras resilientes, promover la industrialización inclusiva y sostenible y fomentar la innovación."],
+  12: ["Producción y consumo responsables", "Garantizar modalidades de consumo y producción sostenibles."],
+  13: ["Acción por el clima", "Adoptar medidas urgentes para combatir el cambio climático y sus efectos."],
+  17: ["Alianzas para lograr los objetivos", "Fortalecer los medios de implementación y revitalizar la Alianza Mundial para el Desarrollo Sostenible."] };
+const ods = (...ns) => ns.map((n) => ({ n, t: ODS[n][0], d: ODS[n][1], src: M + "certificaciones-ods-" + String(n).padStart(2, "0") + ".webp" }));
 
 export const PAGINAS_SOSTENIBILIDAD = [
   {
@@ -70,17 +84,14 @@ export const PAGINAS_SOSTENIBILIDAD = [
         { n: "60 mil", t: "personas visitaron la planta desde 2001" },
         { n: "+20", t: "organizaciones pasaron por la Mesa de Proyectos" },
         { n: "+250", t: "docentes hicieron los talleres de huerta" }] },
-      // Variante enlaces: las cards de Visitas a Planta, Club de Huertas y Mesa de Proyectos llevan a su página (r, ruta desde /profertil/).
-      { tipo: "filas", id: "programas", titulo: "Los cuatro programas", variante: "enlaces", items: [
-        { t: "Visitas a Planta", p: "Desde 2001 mostramos las instalaciones de la planta a instituciones educativas, vecinos y organizaciones sociales, priorizando el diálogo y la transparencia. Recibimos a más de 2.000 visitantes por año.", f: M + "comunidad-visitas.webp", r: "sostenibilidad/visitas-a-planta/" },
-        { t: "Club de Huertas", p: "Con los talleres, docentes llevan a las aulas la experiencia de realizar una huerta y motivan a sus estudiantes a hacer la suya en casa. Así, la experiencia de crear alimentos se multiplica por toda la ciudad.", f: M + "comunidad-huertas.webp", r: "sostenibilidad/club-de-huertas/" },
-        { t: "Creciendo en Comunidad", p: "Es un programa de formación de líderes sociales que fortalece organizaciones de Ingeniero White y Bahía Blanca. Genera un espacio de aprendizaje, desarrollo y diálogo en pos del bienestar de la comunidad.", f: M + "comunidad-creciendo.webp" },
-        { t: "Mesa de Proyectos", p: "Nació en 2015. Es un espacio democrático donde organizaciones de Ingeniero White desarrollan proyectos que mejoran la calidad de vida y embellecen el lugar. Cada institución tiene un voto, igual que Profertil.", f: M + "comunidad-mesa.webp", r: "sostenibilidad/mesa-de-proyectos/" }] },
-      { tipo: "simple", id: "lo-que-hicimos", titulo: "Lo que hicimos juntos", items: [
-        { t: "El monumento de acceso a Ingeniero White." },
-        { t: "La puesta en valor del Anfiteatro Tulio Angelozzi." },
-        { t: "Los cestos para separación de residuos." },
-        { t: "Los murales en la Escuela Técnica N° 1." }] },
+      // Variante enlaces: las cards que tienen página propia llevan a ella (r, ruta desde /profertil/). ods: los Objetivos
+      // de Desarrollo Sostenible a los que aporta cada programa, como los publica Profertil.
+      { tipo: "filas", id: "programas", titulo: "Los cinco programas", variante: "enlaces", items: [
+        { t: "Visitas a Planta", p: "Desde 2001 mostramos las instalaciones de la planta a instituciones educativas, vecinos y organizaciones sociales, priorizando el diálogo y la transparencia. Recibimos a más de 2.000 visitantes por año.", f: M + "comunidad-visitas.webp", r: "sostenibilidad/visitas-a-planta/", ods: ods(12, 17) },
+        { t: "Club de Huertas", p: "Con los talleres, docentes llevan a las aulas la experiencia de realizar una huerta y motivan a sus estudiantes a hacer la suya en casa. Así, la experiencia de crear alimentos se multiplica por toda la ciudad.", f: M + "comunidad-huertas.webp", r: "sostenibilidad/club-de-huertas/", ods: ods(2, 4, 13, 17) },
+        { t: "Creciendo en Comunidad", p: "Es un programa de formación de líderes sociales que fortalece organizaciones de Ingeniero White y Bahía Blanca. Genera un espacio de aprendizaje, desarrollo y diálogo en pos del bienestar de la comunidad.", f: M + "comunidad-creciendo.webp", ods: ods(4, 8, 17) },
+        { t: "Mesa de Proyectos", p: "Nació en 2015. Es un espacio democrático donde organizaciones de Ingeniero White desarrollan proyectos que mejoran la calidad de vida y embellecen el lugar. Cada institución tiene un voto, igual que Profertil.", f: M + "comunidad-mesa.webp", r: "sostenibilidad/mesa-de-proyectos/", ods: ods(8, 17) },
+        { t: "Educar para Transformar", p: "Es un programa de becas para estudiantes del último año de la Escuela Técnica N° 1 de Ingeniero White y de la Tecnicatura Universitaria en Operaciones Industriales de la UNS. Estimula la excelencia académica y acompaña el paso de la secundaria a la universidad y al mundo laboral.", f: M + "becas-educar.webp", r: "empleo-y-formacion/becas/", ods: ods(4, 5, 17) }] },
     ],
     cierre: { frase: "Si tenés una consulta, una sugerencia o un reclamo, queremos escucharte.", boton: "Ir a Contacto directo" },
   },

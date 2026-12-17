@@ -184,9 +184,11 @@ Titulares en Familjen Grotesk (`--f-display`), textos en DM Sans (`--f-body`). U
 | `--pq-t-rotulo` | rótulos en mayúscula y numeración | 14 | 13 |
 | `--pq-t-interfaz` | textos de la interfaz (el indicador de posición de la pila) | 10 | 10 |
 | `--pq-t-nombre` / `--pq-t-cargo` | persona | 16 / 14 | 14 / 12 |
+| `--pq-t-legal` | el texto legal y su bajada | 15,5 | 15,5 |
+| `--pq-t-ayuda` / `--pq-t-ayuda-t` | textos de ayuda que se abren al señalar algo (el cartel de los ODS) y su título (también los apartados del texto legal), en Familjen (a igual cuerpo se ve más chica que DM Sans) | 14 / 16 | 14 / 16 |
 
 Tracking: `--pq-tracking-display` (-0,04 em) en tamaños grandes, `--pq-tracking-titular` (-0,03 em) en titulares,
-`--pq-tracking-frase` (-0,01 em) en frases. Interlínea de frase: `--pq-interlinea-frase` (1,18).
+`--pq-tracking-frase` (-0,01 em) en frases. Interlínea de frase: `--pq-interlinea-frase` (1,18). Texto legal: `--pq-interlinea-legal` (1,3), renglones juntos para leerlo en bloque.
 
 ## Velo
 

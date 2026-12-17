@@ -71,12 +71,16 @@
   --pq-t-dato: max(15px, 1.11vw);               /* datos chicos que van juntos: dirección, teléfono, capacidad (mapa) */
   --pq-t-nombre: calc(16 * var(--u));           /* nombre de una persona */
   --pq-t-cargo: calc(14 * var(--u));            /* cargo de una persona */
+  --pq-t-ayuda: 14px;                           /* textos de ayuda que se abren al señalar algo: el cartel de los ODS */
+  --pq-t-ayuda-t: 16px;                         /* su título en Familjen: a igual cuerpo se ve más chica que DM Sans */
+  --pq-t-legal: 15.5px;                         /* textos largos y compactos: el texto legal y su bajada */
   --pq-t-cierre: max(28px, 2.6vw);              /* títulos del cierre en la variante ?cierre-grande */
   --pq-tracking-display: -.04em;
   --pq-tracking-titular: -.03em;
   --pq-tracking-frase: -.01em;
   --pq-tracking-rotulo: .06em;
   --pq-interlinea-frase: 1.18;
+  --pq-interlinea-legal: 1.3;                   /* el texto legal: renglones juntos, se lee en bloque */
 
   /* --- Radios ---
      Superficies (la hoja, el bloque azul) con el radio de tarjeta del sitio; fotos con el de media. Fijos: no escalan. */
