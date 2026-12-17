@@ -45,13 +45,14 @@ html:is(.pf-tr-tapa, .pf-tr-fuera, .pf-tr-llega) .pf-cur, html:has(.pf-tr-velo:i
 .pf-cur__halo i::before, .pf-cur__halo i::after { content: ""; position: absolute; inset: 0; border-radius: inherit; transition: opacity .2s ease; }
 .pf-cur__halo i::before { background: currentColor; opacity: var(--pf-cur-halo-alfa); }
 .pf-cur__halo i::after { border: 1.5px solid currentColor; opacity: 0; }
-/* Estiramiento por velocidad, aparte del scale de los estados: el script escribe --pf-cur-est y --pf-cur-ang. */
-.pf-cur__halo { rotate: var(--pf-cur-ang, 0deg); }
-.pf-cur__halo b { position: absolute; display: block; scale: var(--pf-cur-est, 1) calc(2 - var(--pf-cur-est, 1)); }
+/* Estiramiento por velocidad, aparte del scale de los estados: el script escribe el transform de <b> (gira, estira
+   y vuelve a girar, así el contenido no queda torcido). Sin variables: escribirlas en cada cuadro recalcularía todo
+   lo que hay adentro. */
+.pf-cur__halo b { position: absolute; display: block; }
 
-/* Íconos dentro del halo (arrastrar, ampliar): giran al revés que el halo para quedar derechos. */
+/* Íconos dentro del halo (arrastrar, ampliar, descargar...). */
 .pf-cur__icono { position: absolute; inset: 0; margin: auto; width: 60%; height: 60%; overflow: visible; opacity: 0; scale: .6;
-  rotate: calc(-1 * var(--pf-cur-ang, 0deg)); transition: opacity .2s ease, scale .3s var(--pf-cur-curva);
+  transition: opacity .2s ease, scale .3s var(--pf-cur-curva);
   fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Sobre algo que se toca: el halo crece y se le marca el aro; el punto se achica un poco. */
@@ -72,9 +73,8 @@ html:is(.pf-tr-tapa, .pf-tr-fuera, .pf-tr-llega) .pf-cur, html:has(.pf-tr-velo:i
 .pf-cur__icono--info circle { stroke-width: 2.4; }
 .pf-cur--arrastrar.pf-cur--apretado .pf-cur__halo i { scale: 1.5; }
 
-/* Con ícono el halo no se estira (el ícono se deformaría). Arrastrar y ampliar van esmerilados: casi siempre están
+/* Con ícono el halo no se estira (lo decide el script). Arrastrar y ampliar van esmerilados: casi siempre están
    sobre una foto. */
-:is(.pf-cur--arrastrar, .pf-cur--ampliar, .pf-cur--descargar, .pf-cur--externo, .pf-cur--copiar, .pf-cur--info) .pf-cur__halo b { scale: 1; }
 :is(.pf-cur--arrastrar, .pf-cur--ampliar, .pf-cur--foto) .pf-cur__halo i { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 :is(.pf-cur--arrastrar, .pf-cur--ampliar, .pf-cur--foto) .pf-cur__halo i::before { opacity: calc(var(--pf-cur-halo-alfa) * 1.6); }
 
@@ -99,6 +99,3 @@ html:is(.pf-tr-tapa, .pf-tr-fuera, .pf-tr-llega) .pf-cur, html:has(.pf-tr-velo:i
 .pf-cur--blanco .pf-cur__halo i { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 .pf-cur--blanco :is(.pf-cur__punto i, .pf-cur__halo i::after) { box-shadow: none !important; }
 
-@media (prefers-reduced-motion: reduce) {
-  .pf-cur__halo b { scale: 1; }
-}

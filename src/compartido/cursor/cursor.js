@@ -52,7 +52,8 @@
   var svgs = "";
   for (var k in ICONOS) svgs += '<svg class="pf-cur__icono pf-cur__icono--' + k + '" viewBox="-12 -12 24 24">' + ICONOS[k] + "</svg>";
   raiz.innerHTML = '<div class="pf-cur__halo"><b><i>' + svgs + '</i></b></div><div class="pf-cur__punto"><i></i></div>';
-  var halo = raiz.firstChild, punto = raiz.lastChild;
+  var halo = raiz.firstChild, punto = raiz.lastChild, estira = halo.firstChild;
+  var escrito = { p: "", h: "", b: "" };   // lo último escrito en cada pieza: no se reescribe lo que no cambió
 
   var med = {}, blanco = false;
   function num(cs, nombre, defecto) { var v = parseFloat(cs.getPropertyValue(nombre)); return isNaN(v) ? defecto : v; }
@@ -108,7 +109,7 @@
     ultimo = t;
     // Lo que está bajo el mouse puede cambiar sin que entre a otro elemento (scroll, el mapa marca otro lugar, un
     // carrusel empieza a arrastrar): se vuelve a mirar cada 90 ms mientras algo se mueve.
-    if (pendiente && t - mirado > 90) { mirado = t; pendiente = false; mirar(document.elementFromPoint(mx, my)); }
+    if (pendiente && t - mirado > 90) { mirado = t; pendiente = false; mirar(document.elementFromPoint(mx, my), true); }
 
     // El punto: sobre el mouse, o tirado hacia el lugar del mapa.
     var tx = mx, ty = my;
@@ -126,18 +127,27 @@
     if (d > max) { hx = px - dx / d * max; hy = py - dy / d * max; d = max; }
     if (d < .05 && Math.abs(tx - px) < .05 && Math.abs(ty - py) < .05) { hx = px = tx; hy = py = ty; d = 0; }
 
-    punto.style.translate = px + "px " + py + "px";
-    halo.style.translate = hx + "px " + hy + "px";
-    var est = quieto.matches || !max || !med.masa ? 1 : 1 + .16 * med.masa * d / max;
-    halo.style.setProperty("--pf-cur-est", est.toFixed(3));
-    if (d > .5) halo.style.setProperty("--pf-cur-ang", (Math.atan2(dy, dx) * 180 / Math.PI).toFixed(1) + "deg");
+    var tp = px.toFixed(1) + "px " + py.toFixed(1) + "px", th = hx.toFixed(1) + "px " + hy.toFixed(1) + "px";
+    if (tp !== escrito.p) punto.style.translate = escrito.p = tp;
+    if (th !== escrito.h) halo.style.translate = escrito.h = th;
+    // Estiramiento hacia donde va (con ícono, quieto o masa 0, nada).
+    var est = quieto.matches || !max || !med.masa || CON_ICONO[variante] ? 1 : 1 + .16 * med.masa * d / max;
+    var tf = "none";
+    if (est > 1.002) { var ang = (Math.atan2(dy, dx) * 180 / Math.PI).toFixed(1); tf = "rotate(" + ang + "deg) scale(" + est.toFixed(3) + ", " + (2 - est).toFixed(3) + ") rotate(" + (-ang) + "deg)"; }
+    if (tf !== escrito.b) estira.style.transform = escrito.b = tf;
 
     // Quieto del todo: se apaga hasta el próximo movimiento.
     if (d === 0 && !pendiente && !iman) { corriendo = false; return; }
     requestAnimationFrame(cuadro);
   }
 
-  addEventListener("pointerover", function (e) { if (e.pointerType === "mouse") { mirar(e.target); despertar(); } }, { passive: true });
+  // pointerover llega antes que el pointermove del mismo movimiento: se toma la posición de este evento, si no el fondo
+  // se mediría donde estaba el mouse antes y el cambio (vidrio, color) recién llegaría en la relectura.
+  addEventListener("pointerover", function (e) {
+    if (e.pointerType !== "mouse") return;
+    mx = e.clientX; my = e.clientY;
+    mirar(e.target); despertar();
+  }, { passive: true });
   addEventListener("scroll", function () { pendiente = true; if (visto) despertar(); }, { passive: true, capture: true });
 
   // --- Variante y color según lo que hay bajo el mouse ---
@@ -153,7 +163,9 @@
     }
     return el.closest(TOCA) ? "toca" : "normal";
   }
-  function mirar(el) {
+  // forzar: volver a pintar aunque sea el mismo elemento (dentro de una misma caja puede cambiar lo que hay detrás,
+  // como una foto que no recibe el mouse).
+  function mirar(el, forzar) {
     if (!el || el.nodeType !== 1) return;
     var v = cual(el);
     if (v !== variante) {
@@ -169,11 +181,11 @@
     var mapa = el.closest(".pq-mapa__mapa--apunta");
     var marca = mapa && mapa.querySelector(".pq-mapa__punto.pq-mapa--encima .pq-mapa__centro");
     iman = marca || null;
-    if (el !== actual || iman) {
+    if (el !== actual || iman || forzar) {
+      var nuevo = el !== actual;
       actual = el; pintar(el);
       // El hover de la propia pieza puede cambiarle el fondo con una transición: se vuelve a mirar cuando termina.
-      clearTimeout(repinta);
-      repinta = setTimeout(function () { if (actual === el) pintar(el); }, 320);
+      if (nuevo) { clearTimeout(repinta); repinta = setTimeout(function () { if (actual === el) pintar(el); }, 320); }
     }
   }
   var repinta = 0;
