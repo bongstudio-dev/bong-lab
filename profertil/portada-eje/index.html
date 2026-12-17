@@ -125,6 +125,11 @@
   --par-1-texto: var(--tiza); --par-2-texto: var(--tiza);
   --par-tinta: var(--naranja); --par-resalte: var(--terra); --par-boton: var(--terra);
 }
+/* Selección de texto (la regla está en base.css): sobre crema, un bloque del color del eje con el texto en tiza; sobre
+   el color, al revés: el bloque del color del texto de esa superficie y el texto del color del fondo. */
+:root { --sel-fondo: var(--par-tinta); }
+.pe-hero, .pe-secciones { --sel-fondo: var(--par-1-texto); --sel-tinta: var(--par-1); }
+.pe-cierre { --sel-fondo: var(--par-1-texto); --sel-tinta: var(--par-2); }
 
 /* ── Página ─────────────────────────────────────────────────────────────────
    --u es un píxel del diseño de 1440: las composiciones con Formas y las filas escalan con el ancho. */
@@ -996,21 +1001,21 @@ main + .pf-pie { position: relative; z-index: 3; margin-top: -26px; }
     </div>
     <div class="pe-cf__empalme" aria-hidden="true"><svg class="pe-cf__formas"><path/></svg></div>
     <nav class="pe-cf__lista" aria-label="Más de Sostenibilidad">
-      <a class="pe-cf__item" href="#certificaciones">
+      <a class="pe-cf__item" href="../sostenibilidad/certificaciones/">
         <div class="pe-cf__grupo">
           <div class="pe-cf__escena"><div class="pe-cf__forma" data-forma-cierre="industria"><div class="pe-cf__foto"><img src="media/cierre-certificaciones.webp" alt="" loading="lazy"></div></div></div>
           <h3 class="pe-h2">Certificaciones</h3>
           <span class="pf-boton-color">Ver más<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
         </div>
       </a>
-      <a class="pe-cf__item" href="#cuidado-ambiental">
+      <a class="pe-cf__item" href="../sostenibilidad/cuidado-ambiental/">
         <div class="pe-cf__grupo">
           <div class="pe-cf__escena"><div class="pe-cf__forma" data-forma-cierre="hoja"><div class="pe-cf__foto"><img src="media/cierre-ambiente.webp" alt="" loading="lazy"></div></div></div>
           <h3 class="pe-h2">Cuidado ambiental</h3>
           <span class="pf-boton-color">Ver más<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
         </div>
       </a>
-      <a class="pe-cf__item" href="#comunidad">
+      <a class="pe-cf__item" href="../sostenibilidad/comunidad/">
         <div class="pe-cf__grupo">
           <div class="pe-cf__escena"><div class="pe-cf__forma" data-forma-cierre="plantas"><div class="pe-cf__foto"><img src="media/cierre-comunidad.webp" alt="" loading="lazy"></div></div></div>
           <h3 class="pe-h2">Comunidad</h3>

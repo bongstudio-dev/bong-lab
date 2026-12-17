@@ -21,7 +21,7 @@
 @media (hover: hover) and (pointer: fine) { .pf-boton:not(.pf-boton--principal, .pf-boton--verde, .pf-boton--alerta):hover { border-color: var(--pr-tinta); } }
 .pf-boton--principal { background: var(--pr-tinta); border-color: var(--pr-tinta); }
 :focus-visible { outline-color: var(--pr-comp); }
-::selection { background: color-mix(in srgb, var(--pr-comp) 32%, transparent); }
+html { --sel-fondo: var(--pr-tinta); }
 html { scrollbar-gutter: stable; scroll-padding-block: 96px 96px; }
 
 /* --- Foto de campo: fija detrás de todo, a pantalla completa. La hoja la tapa al bajar. */

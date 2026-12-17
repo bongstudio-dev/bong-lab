@@ -1,0 +1,33 @@
+---
+// Variante de Filas para Certificaciones. Cada reconocimiento conserva su foto y lleva la marca del programa.
+import Revela from "../piezas/Revela.astro";
+import Seccion from "../piezas/Seccion.astro";
+import Marco from "../piezas/Marco.astro";
+import { sitio } from "../../../lib/productos";
+const { b, e } = Astro.props;
+---
+<Seccion clase="pq-reconocimientos__cab" titulo={b.titulo} id={b.id} />
+<ol class="pq-filas">
+  {b.items.map((x) => (
+    <li class="pq-fila pq-grilla">
+      <Marco class="pq-fila__foto" src={e.fotos?.[x.t] || x.f} />
+      <div class="pq-fila__txt">
+        <img class="pq-reconocimiento__logo" data-fondo={x.logo.fondo}
+          src={sitio(x.logo.src)} alt={x.logo.alt} width={x.logo.ancho} height={x.logo.alto} loading="lazy" />
+        <Revela as="h3" class="pq-fila__t" texto={x.t} />
+        <Revela class="pq-fila__p" texto={x.p} />
+      </div>
+    </li>
+  ))}
+</ol>
+<script is:inline>
+  // En estas filas la foto sigue el movimiento de la portada, sin el anclaje de las filas comunes.
+  document.documentElement.dataset.filas = "portada";
+  // En celular la grilla iguala los altos. Si el texto supera una pantalla, se fija por el pie.
+  {
+    const lista = document.querySelector("#reconocimientos .pq-filas");
+    new ResizeObserver(([fila]) => {
+      lista.style.setProperty("--alto-ficha", Math.ceil(fila.contentRect.height) + "px");
+    }).observe(lista.firstElementChild);
+  }
+</script>

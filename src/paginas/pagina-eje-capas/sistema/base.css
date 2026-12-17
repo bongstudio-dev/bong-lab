@@ -13,7 +13,11 @@ body { background: var(--bg); }
 
 /* Cada bloque es una sección con el aire del sistema entre una y otra. */
 .pq-bloque { scroll-margin-top: var(--pf-barra-h, 76px); }
-.pq-bloque + .pq-bloque { margin-top: var(--pq-aire); }
+/* --pq-aire-arriba es el aire de arriba de cada bloque: lo usan el margen y todo lo que tiene que medir lo mismo (el
+   relleno de fondo de Se apila, solapes.css). Un bloque con otro aire cambia la variable, no el margen. */
+.pq-bloque { --pq-aire-arriba: var(--pq-aire); }
+.pq-cierre { --pq-aire-arriba: var(--pq-aire-cierre); }
+.pq-bloque + .pq-bloque { margin-top: var(--pq-aire-arriba); }
 
 /* En celular, una sola columna: todo lo de la grilla va en ella. */
 @media (max-width: 760px) {

@@ -2,6 +2,11 @@
 // las fotos, de la Sala de prensa (rutas desde /profertil/). Cada página lleva su eje (color y menú), su Forma (la ventana
 // del encabezado) y sus bloques en orden. Los tipos de bloque los arma src/paginas/pagina-eje/Plantilla.astro.
 import { PROVEEDORES } from "../datos.mjs";
+// Las páginas de cada eje que se arman con la plantilla E viven en su propio archivo (contenido/<eje>.mjs).
+import { PAGINAS_COMERCIAL } from "./contenido/comercial.mjs";
+import { PAGINAS_SOSTENIBILIDAD } from "./contenido/sostenibilidad.mjs";
+import { PAGINAS_EMPLEO } from "./contenido/empleo.mjs";
+import { PAGINAS_CONTACTO } from "./contenido/contacto.mjs";
 
 const F = "sala-de-prensa/fotos/";
 // Retratos del Equipo de Dirección: provisorios, generados con IA, todos con el mismo fondo de estudio. No son las personas
@@ -15,6 +20,9 @@ import { ordenarPorApellido } from "../orden-apellido.mjs";
 export const COLORES = {
   empresa: ["var(--azul)", "var(--celeste)", "#003DA5"],
   sostenibilidad: ["var(--verde)", "var(--verde-claro)", "#2D8035"],
+  comercial: ["var(--verde)", "var(--verde-claro)", "#2D8035"],
+  "empleo-y-formacion": ["var(--naranja)", "var(--terra)", "#E57F19"],
+  contacto: ["var(--azul)", "var(--celeste)", "#003DA5"],
 };
 
 const conducta = PROVEEDORES.find((d) => d.id === "proveedores-codigo-de-conducta-etica");
@@ -156,7 +164,7 @@ export const PAGINAS_EJE = [
     bloques: [
       { tipo: "filas", id: "recorrido", titulo: "El recorrido", items: [
         { t: "Qué vas a conocer", p: "Recorremos el proceso productivo, el silo y el muelle, te contamos lo que hacemos y respondemos tus preguntas. Vivimos mejor cuando sabemos quién es nuestro vecino. Conocernos nos da tranquilidad y seguridad.", f: PL + "01.webp" }] },
-      { tipo: "lista", id: "como-es", titulo: "Cómo es la visita", items: [
+      { tipo: "lista", id: "como-es", titulo: "Cómo es la visita", variante: "datos", items: [
         { t: "Presencial", p: "En Ingeniero White, de lunes a viernes a las 8.30.", i: "seguridad" },
         { t: "Virtual", p: "Por videoconferencia, en el horario que acordemos.", i: "atencion" },
         { t: "Duración", p: "Una hora y media, aproximadamente.", i: "horario" },
@@ -168,5 +176,10 @@ export const PAGINAS_EJE = [
     cierre: null,
   },
 ];
+
+// Las plantillas anteriores (A a D) se arman solo con las páginas que existían cuando se diseñaron: las nuevas usan
+// bloques que solo tiene la plantilla E.
+export const PAGINAS_ANTERIORES = [...PAGINAS_EJE];
+PAGINAS_EJE.push(...PAGINAS_COMERCIAL, ...PAGINAS_SOSTENIBILIDAD, ...PAGINAS_EMPLEO, ...PAGINAS_CONTACTO);
 
 export const pagina = (id) => PAGINAS_EJE.find((p) => p.id === id);

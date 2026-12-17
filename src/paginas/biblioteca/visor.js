@@ -41,18 +41,18 @@
     aviso: { href: "../../sala-de-prensa/#gacetillas", nombre: "Sala de prensa", titulo: "Sala de prensa Profertil", todos: "Ver todas las gacetillas", mas: "Más avisos a la comunidad",
       alcance: { seccion: "prensa", nombre: "Prensa", en: "la Sala de prensa" } },
     // Estas dos van por la lista del documento (`p`) y no por la categoría: no todo lo de Finanzas es un balance.
-    financiera: { href: "../../inversores/", nombre: "Situación financiera", titulo: "Situación financiera Profertil", todos: "Ver todos los balances", mas: "Más balances",
+    financiera: { href: "../../finanzas/", nombre: "Situación financiera", titulo: "Situación financiera Profertil", todos: "Ver todos los balances", mas: "Más balances",
       alcance: { seccion: "inversores", nombre: "Finanzas", en: "Finanzas" } },
-    gobierno: { href: "../../inversores/#gobierno-societario", nombre: "Gobierno societario", titulo: "Gobierno societario Profertil", todos: "Ver todo Gobierno societario", mas: "Más de Gobierno societario",
+    gobierno: { href: "../../finanzas/#gobierno-societario", nombre: "Gobierno societario", titulo: "Gobierno societario Profertil", todos: "Ver todo Gobierno societario", mas: "Más de Gobierno societario",
       alcance: { seccion: "inversores", nombre: "Finanzas", en: "Finanzas" } },
-    deuda: { href: "../../inversores/#titulos-de-deuda", nombre: "Títulos de deuda", titulo: "Títulos de deuda Profertil", todos: "Ver todos los títulos de deuda", mas: "Más de Títulos de deuda",
+    deuda: { href: "../../finanzas/#titulos-de-deuda", nombre: "Títulos de deuda", titulo: "Títulos de deuda Profertil", todos: "Ver todos los títulos de deuda", mas: "Más de Títulos de deuda",
       alcance: { seccion: "inversores", nombre: "Finanzas", en: "Finanzas" } },
     legajo: { href: "../../proveedores/#legajo-impositivo", nombre: "Legajo impositivo", titulo: "Legajo impositivo Profertil", todos: "Ver todo el legajo", mas: "Más del legajo",
       alcance: { seccion: "proveedores", nombre: "Proveedores", en: "la documentación para proveedores" } },
     proveedores: { href: "../../proveedores/", nombre: "Proveedores", titulo: "Proveedores Profertil", todos: "Ver toda la documentación", mas: "Más para proveedores",
       alcance: { seccion: "proveedores", nombre: "Proveedores", en: "la documentación para proveedores" } }
   };
-  var enBiblioteca = !d.p && !/^(msds|inversores|gacetilla|aviso|impositivo|proveedores)$/.test(d.c);
+  var enBiblioteca = !d.p && !/^(msds|inversores|finanzas|gacetilla|aviso|impositivo|proveedores)$/.test(d.c);
   var suLista = enBiblioteca ? LISTAS.biblioteca : LISTAS[d.p || d.c] || null;
   document.title = d.t + " · " + (suLista ? suLista.titulo : "Profertil");
   // El buscador de la barra sugiere primero la sección del documento abierto (../../buscador/alcance.js lo lee al iniciar).

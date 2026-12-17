@@ -1,0 +1,35 @@
+/* --- Legal (Legal.astro): un texto largo para leer de corrido. En escritorio, la página partida como el formulario: a la
+   izquierda (columnas 1 y 2) el titular y la bajada, fijos mientras se baja; a la derecha (columnas 3 y 4) el texto.
+   Bajada y texto en DM Sans a --pq-t-legal, con renglones juntos (--pq-interlinea-legal); los apartados en Familjen a --pq-t-ayuda-t, que a la vista queda del mismo
+   cuerpo; el título de sección se distingue por el color del eje y el filete. En tablet y celular, uno debajo del otro
+   y nada fijo. --- */
+.pq-legal { row-gap: var(--pq-e-10); }
+.pq-legal__lado, .pq-legal__texto { grid-column: var(--pq-col-toda); }
+.pq-legal__t { margin: 0; font: 600 var(--pq-t-titular-seccion)/1.02 var(--f-display); letter-spacing: var(--pq-tracking-titular);
+  color: var(--pe-1); text-wrap: balance; }
+.pq-legal__bajada { margin: var(--pq-e-6) 0 0; font: 400 var(--pq-t-legal)/var(--pq-interlinea-legal) var(--f-body); color: var(--ink); text-wrap: pretty; }
+.pq-legal__bajada + .pq-legal__bajada { margin-top: var(--pq-e-3); }
+
+.pq-legal__texto { font: 400 var(--pq-t-legal)/var(--pq-interlinea-legal) var(--f-body); color: var(--ink); }
+.pq-legal__texto p { margin: 0 0 var(--pq-e-3); text-wrap: pretty; overflow-wrap: break-word; }
+.pq-legal__texto strong { font-weight: 600; }
+.pq-legal__texto a { color: var(--pe-1); text-decoration: underline; text-underline-offset: var(--pq-e-1); }
+@media (hover: hover) { .pq-legal__texto a:hover { color: color-mix(in srgb, var(--pe-1) 72%, var(--ink)); } }
+.pq-legal__texto a:focus-visible { outline: 2px solid var(--pe-1); outline-offset: var(--pq-e-1); border-radius: var(--pq-e-1); }
+.pq-legal__h2 { margin: var(--pq-e-10) 0 var(--pq-e-5); padding-top: var(--pq-e-6); border-top: 1px solid var(--pq-filete);
+  font: 600 var(--pq-t-titular)/1.15 var(--f-display); letter-spacing: var(--pq-tracking-titular); color: var(--pe-1); }
+.pq-legal__h3 { margin: var(--pq-e-9) 0 var(--pq-e-3); font: 600 var(--pq-t-ayuda-t)/1.25 var(--f-display); letter-spacing: var(--pq-tracking-titular);
+  color: var(--ink); text-wrap: balance; }
+.pq-legal__texto > :first-child { margin-top: 0; }
+
+@media (min-width: 1025px) {
+  .pq-legal { align-items: start; }
+  .pq-legal__lado { grid-column: 1 / 3; grid-row: 1; padding-right: var(--pq-g); }
+  /* La bajada va del ancho del titular: la columna se ajusta al renglón más largo del titular y la bajada no la ensancha. */
+  .pq-legal__lado { width: fit-content; max-width: 100%; }
+  .pq-legal__bajada { contain: inline-size; }
+  .pq-legal__texto { grid-column: var(--pq-col-frase); grid-row: 1; }
+}
+@media (min-width: 1025px) and (min-height: 480px) {
+  .pq-legal__lado { position: sticky; top: var(--pq-tope); }
+}

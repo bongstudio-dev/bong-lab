@@ -4,7 +4,7 @@
     ["Empresa", ["Quiénes somos", "Planta Bahía Blanca", "Sustentabilidad", "Compliance"]],
     ["Productos", ["Catálogo", "Por cultivo", "Fichas y hojas de seguridad", "Distribuidores"]],
     ["Novedades", ["Noticias", "Sala de prensa", "Finanzas", "Biblioteca virtual"]],
-    ["Contacto", ["Escribinos", "Trabajá con nosotros", "Proveedores", "Visitas a planta"]]
+    ["Contacto", ["Escribinos", "Trabajá con nosotros", "Proveedores", "Visitas a planta", "Solicitar interferencias"]]
   ];
   // Fondos de color permitidos (Color y texto del Master) y el texto que va encima.
   var FONDOS = { azul: ["var(--azul)", "var(--tiza)"], verde: ["var(--verde)", "var(--tiza)"], terra: ["var(--terra)", "var(--tiza)"], amarillo: ["var(--amarillo)", "var(--azul)"] };
@@ -1499,7 +1499,7 @@
       var etica = s.etica
         ? '  <div class="pf-pie__etica"><div><b>Línea ética</b><span>Confidencial y anónima. Atiende un tercero independiente.</span></div><a class="pf-pie__pill" href="#">Hacer una denuncia</a></div>\n'
         : '';
-      var legal = '  <div class="pf-pie__legal"><span>© 2026 Profertil S.A. Todos los derechos reservados.</span><nav><a href="#">Privacidad</a><a href="#">Términos de uso</a><a href="#">LinkedIn</a><a href="#">Instagram</a></nav></div>\n';
+      var legal = '  <div class="pf-pie__legal"><span>© 2026 Profertil S.A. Todos los derechos reservados.</span><nav><a href="#">Privacidad</a><a href="#">Términos de uso</a><a href="#">Mapa del sitio</a><a href="#">LinkedIn</a><a href="#">Instagram</a></nav></div>\n';
       var cab = '  <div class="pf-pie__cab"><div><a class="pf-pie__logo" href="#" aria-label="Profertil">' + logo + '</a></div><a class="pf-pie__pill" href="#">Contacto</a></div>\n';
       var h = '<footer class="pf-pie" data-c="footer">\n';
       if (v === "trigo") h += '<div class="pf-pie__trigo" aria-hidden="true">' + formaSVG("trigo") + '</div>\n';

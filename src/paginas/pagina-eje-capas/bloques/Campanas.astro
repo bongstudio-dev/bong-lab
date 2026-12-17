@@ -1,0 +1,30 @@
+---
+// Bloque "lista", variante "campanas": una tarjeta con foto por campaña. Titular fijo y, en las columnas de contenido,
+// las tarjetas de a dos: foto en su marco, nombre, línea y flecha si la campaña lleva a algún lado. Suben con el
+// scroll, de izquierda a derecha, y la foto se desliza en su marco.
+//   b.items   [{ t: nombre, p: línea, f: foto, r?: ruta desde /profertil/, e?: URL externa }].
+import Seccion from "../piezas/Seccion.astro";
+import Revela from "../piezas/Revela.astro";
+import Marco from "../piezas/Marco.astro";
+import { sitio } from "../../../lib/productos";
+const { b } = Astro.props;
+const FLECHA = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>';
+---
+<Seccion clase="pq-campanas" titulo={b.titulo} id={b.id}>
+  <ul class="pq-campanas__items">
+    {b.items.map((x, i) => {
+      const href = x.e || (x.r ? sitio(x.r) : undefined);
+      const Tag = href ? "a" : "div";
+      return (
+        <li class="pq-campana" style={"--n: " + (i % 2)}>
+          <Tag class="pq-campana__grupo" href={href} target={x.e ? "_blank" : undefined} rel={x.e ? "noopener" : undefined}>
+            <Marco class="pq-campana__foto" src={x.f} />
+            <Revela as="h3" class="pq-campana__t" texto={x.t} />
+            <Revela class="pq-campana__p" texto={x.p} />
+            {href && <span class="pq-campana__flecha" set:html={FLECHA} />}
+          </Tag>
+        </li>
+      );
+    })}
+  </ul>
+</Seccion>

@@ -1,0 +1,415 @@
+<!doctype html>
+<!--
+      ##########         #########
+      ###########      #############
+      ############   #################
+      ###########   ###################
+      ##########    ###################
+      ############  ###################
+      #############  #################
+      #############   ###############
+      ############      ###########
+
+                            #####
+      ##     ######     ##########
+      ####   ######   ###########
+      #####  ######  ###########
+      #############  ##########
+      #############  ###################
+      #############  ##################
+      #############   #################
+      #############     #############
+      #############        #######
+
+      NOTA PROFERTIL · CABECERA GENERATIVA
+      Prueba de cabecera para la página de nota: un campo fijo con las 18 Formas
+      del sistema que crecen en grupos, una tarjeta con el título y el texto que
+      sube por encima al hacer scroll.
+
+      Diseño y desarrollo: Bong Studio
+      Estudio de branding. Córdoba, Argentina. Desde 2019.
+
+      CRÉDITOS
+      María Lopez / Brand Designer
+      Marcos Cousseau / Creative Director
+
+      CONTACTO
+      https://bongstudio.ar
+
+      BONG STUDIO · 2026 — Brutally Clear Branding — bongstudio.ar
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Nota · Cabecera generativa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../componentes/fuentes/familjen.css">
+<style>
+  :root {
+    --azul: #003DA5; --celeste: #4086FF; --verde: #2D8035; --verde-claro: #5EB53A;
+    --amarillo: #EABA2C; --naranja: #E57F19; --terra: #8A4818;
+    --negro: #0d0d0d; --gris: #676668; --linea: #e6e6e6; --papel: #ffffff;
+    --campo: var(--verde);
+    --gutter: 16px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--campo); color: var(--negro);
+    font: 400 17px/1.6 "DM Sans", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
+    transition: background-color .5s ease;
+  }
+
+  /* Campo generativo: fijo, detrás de todo. */
+  #campo {
+    position: fixed; inset: 0; width: 100%; height: 100lvh; z-index: 0;
+    display: block; pointer-events: none;
+  }
+
+  /* Barra */
+  .barra {
+    position: sticky; top: 0; z-index: 3; height: 52px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 var(--gutter); padding-top: env(safe-area-inset-top);
+    background: var(--papel); border-bottom: 1px solid var(--linea);
+  }
+  .barra a { display: flex; align-items: center; gap: 10px; color: var(--azul); text-decoration: none;
+    font: 600 15px/1 "Familjen Grotesk", sans-serif; }
+  .barra img { height: 26px; width: auto; }
+  .barra .seccion { font: 500 14px/1 "DM Sans", sans-serif; color: var(--gris); }
+
+  /* Cabecera: ventana transparente sobre el campo, con la tarjeta arriba. */
+  .cabecera {
+    position: relative; z-index: 1;
+    min-height: calc(78svh - 52px);
+    padding: 12px 12px 0;
+  }
+  .tarjeta {
+    background: var(--papel); padding: 20px 18px 22px;
+    border-radius: 24px;
+  }
+  .tarjeta__forma { width: 34px; height: 34px; display: block; margin-bottom: 18px; }
+  .tarjeta__ante {
+    margin: 0 0 8px; font: 500 14px/1.3 "DM Sans", sans-serif; color: var(--gris);
+  }
+  .tarjeta h1 {
+    margin: 0; font: 500 32px/1.04 "Familjen Grotesk", sans-serif; letter-spacing: -0.02em;
+    text-wrap: balance; color: var(--negro);
+  }
+  .tarjeta__datos {
+    display: flex; gap: 8px; align-items: center; margin-top: 18px;
+    font: 500 14px/1 "DM Sans", sans-serif; color: var(--gris);
+  }
+  .chip {
+    display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 99px;
+    background: var(--azul); color: #fff; font-weight: 500; font-size: 13px;
+  }
+
+  /* Pista de scroll */
+  .seguir {
+    position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%);
+    width: 40px; height: 40px; border-radius: 50%; background: var(--papel);
+    display: grid; place-items: center; transition: opacity .3s;
+  }
+  .seguir svg { width: 18px; height: 18px; stroke: var(--negro); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .scrolled .seguir { opacity: 0; }
+
+  /* Cuerpo: opaco, sube por encima del campo. */
+  .nota {
+    position: relative; z-index: 2; background: var(--papel);
+    padding: 28px var(--gutter) 64px;
+    border-radius: 24px 24px 0 0;
+  }
+  .nota__foto {
+    margin: 0 0 28px; border-radius: 16px; overflow: hidden; background: #f1f1f1;
+    aspect-ratio: 16 / 9;
+  }
+  .nota__foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .nota__cuerpo { max-width: 640px; margin: 0 auto; }
+  .nota__cuerpo p { margin: 0 0 1.1em; }
+  .nota__cuerpo h2, .nota__cuerpo h3, .nota__cuerpo h4 {
+    font: 600 22px/1.15 "Familjen Grotesk", sans-serif; letter-spacing: -0.01em;
+    margin: 1.8em 0 .6em; color: var(--azul);
+  }
+  .nota__cuerpo h4 strong, .nota__cuerpo h3 strong { font-weight: inherit; }
+  .nota__cuerpo strong { font-weight: 600; }
+  .nota__cuerpo a { color: var(--azul); }
+  .nota__cuerpo img { max-width: 100%; height: auto; border-radius: 16px; }
+  .nota__cuerpo figure { margin: 1.6em 0; }
+  .nota__cuerpo ul { padding-left: 1.2em; }
+
+  /* Selector de paleta (solo para probar) */
+  .paletas {
+    position: fixed; z-index: 4; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom));
+    display: flex; gap: 6px; padding: 6px; border-radius: 99px; background: var(--papel);
+    border: 1px solid var(--linea);
+  }
+  .paletas button {
+    width: 26px; height: 26px; border-radius: 50%; border: 0; padding: 0; cursor: pointer;
+    background: var(--c); outline: 2px solid transparent; outline-offset: 2px;
+  }
+  .paletas button[aria-pressed="true"] { outline-color: var(--negro); }
+
+  @media (min-width: 720px) {
+    .cabecera { padding: 24px; }
+    .tarjeta { max-width: 560px; padding: 28px; }
+    .tarjeta h1 { font-size: 44px; }
+    .nota { margin: 0 24px; padding: 48px 24px 96px; }
+    .nota__foto { max-width: 900px; margin: 0 auto 40px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="campo" aria-hidden="true"></canvas>
+
+<header class="barra">
+  <a href="../"><img src="../fuente/simbolo-color.svg" alt="Profertil"> Profertil</a>
+  <span class="seccion">Novedades</span>
+</header>
+
+<section class="cabecera">
+  <div class="tarjeta">
+    <svg class="tarjeta__forma" id="forma-tarjeta" viewBox="0 0 100 100" aria-hidden="true"></svg>
+    <p class="tarjeta__ante" id="ante"></p>
+    <h1 id="titulo"></h1>
+    <div class="tarjeta__datos"><span id="fecha"></span><span class="chip" id="minutos"></span></div>
+  </div>
+  <span class="seguir" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span>
+</section>
+
+<main class="nota">
+  <figure class="nota__foto" id="foto"></figure>
+  <article class="nota__cuerpo" id="cuerpo"></article>
+</main>
+
+<div class="paletas" role="group" aria-label="Color del campo"></div>
+
+<script>
+(function () {
+  // ---------- Paletas del sistema: fondo, figura y acento ----------
+  var PALETAS = [
+    { id: "verde",    fondo: "#2D8035", figura: "#5EB53A", acento: "#EABA2C" },
+    { id: "azul",     fondo: "#003DA5", figura: "#4086FF", acento: "#E57F19" },
+    { id: "terra",    fondo: "#8A4818", figura: "#E57F19", acento: "#EABA2C" },
+    { id: "amarillo", fondo: "#EABA2C", figura: "#E57F19", acento: "#003DA5" }
+  ];
+  var FORMAS = ["Barras","C","Capas","Casco","Circulos","Escudo","Estrella","Flor","Grafico",
+    "Hoja","Industria","Lupa","Ondas","Plantas","Sol","Suelo","Trigo","Urea"];
+
+  var params = new URLSearchParams(location.search);
+  var paleta = PALETAS.find(function (p) { return p.id === params.get("p"); }) || PALETAS[0];
+  var NOTA = params.get("n") || "la-urea-granulada-de-profertil-obtiene-la-verificacion-de-su-huella-de-carbono";
+  var reducir = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ---------- Contenido de la nota ----------
+  var MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+  fetch("../notas/" + NOTA + ".json").then(function (r) { return r.json(); }).then(function (n) {
+    document.title = n.t + " · Profertil";
+    document.getElementById("titulo").textContent = n.t;
+    var ante = document.getElementById("ante");
+    if (n.ante) ante.textContent = n.ante; else ante.remove();
+    var f = n.f.split("-");
+    document.getElementById("fecha").textContent = +f[2] + " de " + MESES[+f[1] - 1] + " " + f[0];
+    var tmp = document.createElement("div"); tmp.innerHTML = n.cuerpo;
+    var palabras = tmp.textContent.trim().split(/\s+/).length;
+    document.getElementById("minutos").textContent = Math.max(1, Math.round(palabras / 200)) + " min";
+    var foto = n.imgG || n.img;
+    var fig = document.getElementById("foto");
+    if (foto) { var im = new Image(); im.alt = ""; im.decoding = "async"; im.src = foto; fig.appendChild(im); }
+    else fig.remove();
+    document.getElementById("cuerpo").innerHTML = n.cuerpo;
+  });
+
+  // ---------- Formas: se cargan una vez y se tiñen por color ----------
+  var fuentes = {};      // nombre -> texto svg
+  var cache = {};        // nombre|color -> Image
+  var proporcion = {};   // nombre -> ancho/alto
+  function tenida(nombre, color) {
+    var k = nombre + "|" + color;
+    if (cache[k]) return cache[k];
+    var svg = fuentes[nombre].replace(/fill="#EABA2C"/gi, 'fill="' + color + '"');
+    var im = new Image();
+    im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    cache[k] = im;
+    return im;
+  }
+  var cargadas = Promise.all(FORMAS.map(function (nombre) {
+    return fetch("formas/Profertil_Forma_" + nombre + "_Amarillo.svg").then(function (r) { return r.text(); })
+      .then(function (t) {
+        fuentes[nombre] = t;
+        var vb = t.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/);
+        proporcion[nombre] = vb ? (+vb[1] / +vb[2]) : 1;
+      });
+  }));
+
+  // Forma de la tarjeta: Urea, en el color del acento.
+  function pintarFormaTarjeta() {
+    var t = fuentes.Urea; if (!t) return;
+    var el = document.getElementById("forma-tarjeta");
+    var vb = t.match(/viewBox="([^"]+)"/)[1];
+    el.setAttribute("viewBox", vb);
+    el.innerHTML = t.replace(/^[\s\S]*?<svg[^>]*>|<\/svg>\s*$/g, "").replace(/fill="#EABA2C"/gi, 'fill="' + paleta.figura + '"');
+  }
+
+  // ---------- Campo ----------
+  var cv = document.getElementById("campo");
+  var ctx = cv.getContext("2d");
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  var sembrado = false;
+  var W, H, CELDA, cols, filas, grilla, grupos = [], zona;
+
+  function medir() {
+    W = window.innerWidth; H = Math.max(window.innerHeight, document.documentElement.clientHeight);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    cv.style.height = H + "px";
+    CELDA = W < 720 ? 26 : 34;
+    cols = Math.ceil(W / CELDA) + 1; filas = Math.ceil(H / CELDA) + 1;
+    grilla = new Array(cols * filas).fill(null);
+    grupos = []; sembrado = false;
+    // Zona donde conviene que nazcan: entre la tarjeta y el final de la cabecera.
+    var t = document.querySelector(".tarjeta").getBoundingClientRect();
+    var c = document.querySelector(".cabecera").getBoundingClientRect();
+    zona = { y0: Math.floor((t.bottom + 8) / CELDA), y1: Math.floor(c.bottom / CELDA) };
+    if (zona.y1 - zona.y0 < 4) zona = { y0: 0, y1: filas };
+  }
+
+  function azar(a, b) { return a + Math.random() * (b - a); }
+  function idx(x, y) { return y * cols + x; }
+  var VEC = [[1,0],[-1,0],[0,1],[0,-1]];
+
+  function nuevoGrupo(ahora) {
+    for (var intento = 0; intento < 30; intento++) {
+      var x = Math.floor(azar(1, cols - 1));
+      var y = Math.floor(azar(zona.y0, Math.min(zona.y1, filas - 1)));
+      if (Math.random() < 0.25) y = Math.floor(azar(0, filas - 1)); // alguno escondido detrás de la tarjeta
+      if (grilla[idx(x, y)]) continue;
+      var g = {
+        forma: FORMAS[Math.floor(Math.random() * FORMAS.length)],
+        celdas: [], borde: [[x, y]], meta: Math.floor(azar(8, 26)),
+        estado: "crece", proximo: ahora, ritmo: azar(70, 140), espera: azar(2500, 5000)
+      };
+      grupos.push(g);
+      return;
+    }
+  }
+
+  function paso(g, ahora) {
+    if (ahora < g.proximo) return;
+    g.proximo = ahora + g.ritmo;
+    if (g.estado === "crece") {
+      // Crece por el borde, en una celda libre al azar.
+      while (g.borde.length) {
+        var i = Math.floor(Math.random() * g.borde.length);
+        var p = g.borde.splice(i, 1)[0];
+        var k = idx(p[0], p[1]);
+        if (p[0] < 0 || p[1] < 0 || p[0] >= cols || p[1] >= filas || grilla[k]) continue;
+        var celda = { x: p[0], y: p[1], nace: ahora, muere: 0,
+          forma: g.forma, color: Math.random() < 0.08 ? paleta.acento : paleta.figura };
+        grilla[k] = celda; g.celdas.push(celda);
+        VEC.forEach(function (v) { g.borde.push([p[0] + v[0], p[1] + v[1]]); });
+        break;
+      }
+      if (g.celdas.length >= g.meta || !g.borde.length) { g.estado = "quieto"; g.proximo = ahora + g.espera; }
+    } else if (g.estado === "quieto") {
+      g.estado = "decrece";
+    } else if (g.estado === "decrece") {
+      var c = g.celdas.shift();
+      if (c) { c.muere = ahora; setTimeout(function () { if (grilla[idx(c.x, c.y)] === c) grilla[idx(c.x, c.y)] = null; }, 320); }
+      if (!g.celdas.length) g.estado = "fin";
+    }
+  }
+
+  function suave(t) { return 1 - Math.pow(1 - t, 3); }
+
+  function dibujar(ahora) {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = paleta.fondo;
+    ctx.fillRect(0, 0, W, H);
+    var lado = CELDA * 0.72;
+    for (var k = 0; k < grilla.length; k++) {
+      var c = grilla[k]; if (!c) continue;
+      var s = c.muere ? 1 - suave(Math.min(1, (ahora - c.muere) / 300)) : suave(Math.min(1, (ahora - c.nace) / 260));
+      if (s <= 0) continue;
+      var nombre = c.forma;
+      var im = tenida(nombre, c.color);
+      if (!im.complete) continue;
+      var r = proporcion[nombre], w = r >= 1 ? lado : lado * r, h = r >= 1 ? lado / r : lado;
+      var cx = c.x * CELDA + CELDA / 2, cy = c.y * CELDA + CELDA / 2;
+      ctx.drawImage(im, cx - w * s / 2, cy - h * s / 2, w * s, h * s);
+    }
+  }
+
+  var activo = true, MAX = 7;
+  function cuadro(ahora) {
+    if (!sembrado) { sembrar(); sembrado = true; }
+    if (activo) {
+      while (grupos.length < MAX) nuevoGrupo(ahora + azar(0, 1500));
+      grupos.forEach(function (g) { paso(g, ahora); });
+      grupos = grupos.filter(function (g) { return g.estado !== "fin"; });
+      dibujar(ahora);
+    }
+    if (!reducir) requestAnimationFrame(cuadro);
+  }
+
+  // Estado inicial: ya hay grupos armados, no arranca vacío.
+  function sembrar() {
+    var t = performance.now();
+    for (var i = 0; i < MAX; i++) {
+      nuevoGrupo(t);
+      var g = grupos[grupos.length - 1]; if (!g) continue;
+      var n = Math.floor(g.meta * azar(0.4, 1));
+      for (var j = 0; j < n; j++) { g.proximo = 0; g.estado = "crece"; paso(g, t - 1000); }
+      g.estado = g.celdas.length >= g.meta ? "quieto" : "crece";
+      g.celdas.forEach(function (c) { c.nace = t - 1000; });
+      g.proximo = t + (g.estado === "quieto" ? g.espera * azar(0.3, 1) : azar(0, 2000));
+    }
+  }
+
+  // Ahorro: cuando el texto tapa la cabecera, el campo deja de animar.
+  var cab = document.querySelector(".cabecera");
+  new IntersectionObserver(function (e) { activo = e[0].isIntersecting; }, { threshold: 0 }).observe(cab);
+  addEventListener("scroll", function () { document.body.classList.toggle("scrolled", scrollY > 40); }, { passive: true });
+
+  var ancho = window.innerWidth;
+  addEventListener("resize", function () {
+    if (window.innerWidth === ancho) return; // en celular la barra del navegador cambia el alto: no reiniciar
+    ancho = window.innerWidth; medir();
+  });
+
+  // Selector de paleta
+  var caja = document.querySelector(".paletas");
+  function aplicarPaleta(p) {
+    paleta = p;
+    document.documentElement.style.setProperty("--campo", p.fondo);
+    document.querySelector('meta[name="theme-color"]').content = "#ffffff";
+    caja.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.id === p.id); });
+    grilla.forEach(function (c) { if (c) c.color = Math.random() < 0.08 ? p.acento : p.figura; });
+    pintarFormaTarjeta();
+    var u = new URL(location); u.searchParams.set("p", p.id); history.replaceState(null, "", u);
+    if (reducir) dibujar(performance.now());
+  }
+  PALETAS.forEach(function (p) {
+    var b = document.createElement("button");
+    b.type = "button"; b.dataset.id = p.id; b.style.setProperty("--c", p.fondo);
+    b.setAttribute("aria-label", "Campo " + p.id);
+    b.addEventListener("click", function () { aplicarPaleta(p); });
+    caja.appendChild(b);
+  });
+
+  cargadas.then(function () {
+    FORMAS.forEach(function (n) { PALETAS.forEach(function (p) { tenida(n, p.figura); tenida(n, p.acento); }); });
+    document.fonts.ready.then(function () {
+      medir(); aplicarPaleta(paleta);
+      requestAnimationFrame(cuadro);
+      if (reducir) setTimeout(function () { if (!sembrado) { sembrar(); sembrado = true; } dibujar(performance.now()); }, 300);
+    });
+  });
+})();
+</script>
+</body>
+</html>

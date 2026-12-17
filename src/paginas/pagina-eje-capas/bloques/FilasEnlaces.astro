@@ -1,0 +1,64 @@
+---
+// Bloque "filas", variante "enlaces": el bloque azul de Filas (mismo marcado, mismo CSS, mismo movimiento) con un botón
+// en las cards que llevan a algún lado. El botón es la píldora tiza del sistema (pf-boton-color), la de los llamados sobre
+// color, con la flecha que avanza al pasar el mouse.
+//   b.items   [{ t: título, p: texto, f: foto, e?: URL externa, r?: ruta desde /profertil/, ods?: [{ n, t, src }] }].
+//             e.fotos pisa la foto de una card, por título.
+// ods: los Objetivos de Desarrollo Sostenible de la card, chicos y arriba del título. Al pasar el mouse (o al tocar,
+// en el celular) cada uno muestra qué busca. Íconos oficiales de Naciones Unidas: enteros,
+// cuadrados y sin tocar (ni color, ni radio, ni filtro).
+import Revela from "../piezas/Revela.astro";
+import Marco from "../piezas/Marco.astro";
+import { sitio } from "../../../lib/productos";
+const { b, e } = Astro.props;
+const FLECHA = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>';
+---
+<h2 class="pf-oculto" id={b.id + "-t"}>{b.titulo}</h2>
+<ol class="pq-filas">
+  {b.items.map((x) => {
+    const href = x.e || (x.r ? sitio(x.r) : null);
+    return (
+      <li class="pq-fila pq-grilla">
+        <Marco class="pq-fila__foto" src={(e.fotos && e.fotos[x.t]) || x.f} />
+        <div class="pq-fila__txt">
+          {x.ods && (
+            <ul class="pq-fila__ods" aria-label="Objetivos de Desarrollo Sostenible">
+              {x.ods.map((o, i) => (
+                <li class="pq-fila__ods-i" tabindex="0" style={"--i: " + i}>
+                  <span class="pq-fila__ods-c"><img src={sitio(o.src)} alt={"Objetivo " + o.n + ": " + o.t} width="600" height="600" loading="lazy" /></span>
+                  {o.d && <span class="pq-fila__ods-d" role="tooltip"><b>{o.n}. {o.t}</b><span>{o.d}</span></span>}
+                </li>
+              ))}
+            </ul>
+          )}
+          <Revela as="h3" class="pq-fila__t" texto={x.t} />
+          <Revela class="pq-fila__p" texto={x.p} />
+          {href && (
+            <a class="pf-boton-color pq-fila__boton" href={href} target={x.e ? "_blank" : undefined} rel={x.e ? "noopener" : undefined}
+              aria-label={"Ver más sobre " + x.t + (x.e ? " (se abre en otra pestaña)" : "")}>Ver más<Fragment set:html={FLECHA} /></a>
+          )}
+        </div>
+      </li>
+    );
+  })}
+</ol>
+<script is:inline>
+  // ODS: la primera vez que una fila de íconos queda a la vista, los íconos hacen una vez el gesto del hover (suben y
+  // aparece la raya), en cascada, para que se entienda que se pueden señalar. Una vez por fila; con movimiento reducido, nada.
+  (function () {
+    if (window.pqOdsAviso) return;
+    window.pqOdsAviso = true;
+    if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        var u = e.target, n = u.children.length;
+        u.classList.add("pq-fila__ods--aviso");
+        io.unobserve(u);
+        // Los tiempos del CSS: 500 ms de espera, 110 ms entre íconos, 760 ms cada uno.
+        setTimeout(function () { u.classList.remove("pq-fila__ods--aviso"); }, 500 + (n - 1) * 110 + 760 + 60);
+      });
+    }, { rootMargin: "0px 0px -35% 0px" });
+    document.querySelectorAll(".pq-fila__ods").forEach(function (u) { io.observe(u); });
+  })();
+</script>

@@ -166,7 +166,7 @@
     // El interruptor va solo en las listas con filtros, donde buscar en el lugar filtra lo que se está viendo. Son las
     // de LISTAS (el grupo del índice y su dirección desde /profertil/, las mismas de buscador/indice.json). En las
     // páginas de eje, las notas, el visor y el resto, el campo busca directo en todo el sitio.
-    var LISTAS = { documentos: "biblioteca/", productos: "productos/", hojas: "hojas-de-seguridad/", inversores: "inversores/",
+    var LISTAS = { documentos: "biblioteca/", productos: "productos/", hojas: "hojas-de-seguridad/", inversores: "finanzas/",
       legajo: "proveedores/", proveedores: "proveedores/", prensa: "sala-de-prensa/", notas: "novedades/" };
     function lugar() {
       var sc = document.querySelector('script[src*="buscador/alcance.js"]'), d = sc ? sc.dataset : {}, pa = window.PF_ALCANCE || {};

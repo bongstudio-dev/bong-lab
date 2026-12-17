@@ -1,0 +1,6 @@
+/* --- Etapas (Etapas.astro): el recorrido de Pasos (pasos.css) con el año en el lugar del número. Solo cambia lo que
+   pide un año: que no parta de renglón y, en celular, una columna angosta que entre cuatro cifras. --- */
+.pq-etapa__n { white-space: nowrap; }
+@media (max-width: 760px) {
+  .pq-etapas .pq-paso { grid-template-columns: 96px minmax(0, 1fr); }
+}

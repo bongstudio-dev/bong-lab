@@ -1,0 +1,23 @@
+---
+// Bloque "secuencia", variante "etapas": una historia en bloques cortos. Es el recorrido de Pasos (mismo marcado, mismo
+// CSS y mismo movimiento: el riel que se llena y el punto que se enciende a mitad de pantalla), con el año de cada
+// etapa en el lugar del número.
+//   b.items   [{ n: el año (o "Hoy"), t: nombre de la etapa, p: qué pasó }].
+import Seccion from "../piezas/Seccion.astro";
+import Revela from "../piezas/Revela.astro";
+const { b } = Astro.props;
+---
+<Seccion clase="pq-pasos pq-etapas" titulo={b.titulo} id={b.id} style={"--total: " + b.items.length}>
+  <ol class="pq-pasos__lista">
+    {b.items.map((x, i) => (
+      <li class="pq-paso" style={"--n: " + i}>
+        <span class="pq-paso__punto" aria-hidden="true"></span>
+        <Revela as="span" class="pq-paso__n pq-etapa__n" texto={x.n} />
+        <div class="pq-paso__txt">
+          <Revela as="h3" class="pq-paso__t" texto={x.t} />
+          <Revela class="pq-paso__p" texto={x.p} />
+        </div>
+      </li>
+    ))}
+  </ol>
+</Seccion>

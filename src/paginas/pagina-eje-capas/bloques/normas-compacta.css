@@ -1,0 +1,10 @@
+/* Normas ISO, variante compacta: el mismo armado de normas.css con menos aire entre filas, el pictograma más chico y
+   el nombre más cerca. El texto conserva su tamaño. */
+.pq-normas--compacta .pq-item__grupo { padding-block: var(--pq-e-4); }
+.pq-normas--compacta .pq-normas__nombre { gap: var(--pq-e-4); }
+.pq-normas--compacta .pq-item__i { width: calc(48 * var(--u)); }
+
+@media (max-width: 760px) {
+  .pq-normas--compacta .pq-item__grupo { grid-template-columns: 40px minmax(0, 1fr); gap: var(--pq-e-1) var(--pq-e-3); padding-block: var(--pq-e-4); }
+  .pq-normas--compacta .pq-item__i { width: 100%; }
+}

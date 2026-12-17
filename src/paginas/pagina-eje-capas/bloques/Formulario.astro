@@ -1,0 +1,203 @@
+---
+// Bloque "formulario": una consulta, una inscripción o una visita con turno. A la izquierda, el titular grande y la línea
+// que explica, fijos mientras se baja; a la derecha, el formulario en dos columnas: los campos van en cajas rellenas
+// con la etiqueta chica adentro, arriba, y se ordenan en grupos con un subtítulo. Las filas suben escalonadas con el
+// scroll. Al enviar valida (validación nativa del navegador, con mensajes propios junto a cada campo) y, si está todo
+// bien, cambia el formulario por el mensaje de gracias. No manda nada: el envío real se conecta cuando haya dónde recibirlo.
+//   b.variante  turno | inscripcion | contacto | interferencias: los campos de cada uno están abajo (CAMPOS).
+//   b.campos    opcional: campos propios, con la misma forma que los de CAMPOS (pisan los de la variante). Si es una
+//               lista de nombres (como la anota el contenido), no pisa nada: los campos son los de la variante.
+//   b.linea     la línea que explica (opcional).
+//   b.boton     el texto del botón (opcional; si no, el de la variante).
+//   b.gracias   el mensaje que reemplaza al formulario al enviar.
+//   b.h1        el titular es el título de la página (páginas sin hero ni apertura).
+//
+// Controles del sistema: caja rellena con un tinte del color del eje y foco con borde de 2 en ese color, opciones de dos o
+// tres valores con el Selector (cápsula con indicador marfil que se desliza), aceptar términos con el Interruptor
+// (UI/Toggle) y el botón UI/Botón L en el color del eje. Sin sombras ni brillos.
+import Seccion from "../piezas/Seccion.astro";
+import Revela from "../piezas/Revela.astro";
+import { sitio } from "../../../lib/productos";
+const { b } = Astro.props;
+
+// Un campo: { id, t: etiqueta, tipo: texto|mail|tel|numero|area|opciones|acepto, opcional?, auto?, ayuda?, ej?, opciones?,
+// min?, max?, dni?, toda?, enlace? }. enlace { t, r: ruta desde /profertil/ } va al final de la etiqueta de aceptar: el
+// documento que se acepta, en otra pestaña para no perder lo escrito. Todos son obligatorios salvo los que dicen opcional. Van de a dos por fila; toda: true ocupa
+// la fila entera (el mensaje y aceptar la ocupan siempre). ej es el texto de ejemplo dentro de la caja.
+// Un texto suelto en la lista abre un grupo: es el subtítulo que va arriba de sus campos.
+const MAIL = { id: "mail", t: "Mail", tipo: "mail", auto: "email", ej: "nombre@correo.com" };
+const TEL = { id: "telefono", t: "Teléfono", tipo: "tel", auto: "tel", ej: "Con código de área" };
+const CAMPOS = {
+  turno: [
+    "La visita",
+    { id: "modalidad", t: "Modalidad", tipo: "opciones", opciones: ["Presencial", "Virtual"] },
+    { id: "cantidad", t: "Cantidad de visitantes", tipo: "numero", min: 1, max: 35, ej: "Hasta 35 personas" },
+    "Quién coordina",
+    { id: "coordina", t: "Nombre de quien coordina", tipo: "texto", auto: "name", ej: "Nombre y apellido" },
+    { id: "grupo", t: "Institución o grupo", tipo: "texto", auto: "organization", ej: "Escuela, club, empresa" },
+    TEL, MAIL],
+  inscripcion: [
+    "Quién se inscribe",
+    { id: "nombre", t: "Nombre y apellido", tipo: "texto", auto: "name", ej: "Nombre y apellido" },
+    { id: "dni", t: "DNI", tipo: "texto", dni: true, ej: "Sin puntos" },
+    "La escuela",
+    { id: "escuela", t: "Escuela", tipo: "texto", auto: "organization", ej: "Nombre de la escuela" },
+    { id: "ciudad", t: "Ciudad", tipo: "texto", auto: "address-level2", ej: "Ciudad" },
+    { id: "nivel", t: "Nivel", tipo: "opciones", opciones: ["Inicial", "Primaria"], toda: true },
+    "Contacto",
+    TEL, MAIL],
+  contacto: [
+    "Tus datos",
+    { id: "nombre", t: "Nombre y apellido", tipo: "texto", auto: "name", ej: "Nombre y apellido" },
+    MAIL,
+    { ...TEL, opcional: true },
+    { id: "localidad", t: "Localidad", tipo: "texto", auto: "address-level2", opcional: true, ej: "Ciudad o pueblo" },
+    "Tu mensaje",
+    { id: "mensaje", t: "Mensaje", tipo: "area", ej: "Contanos tu consulta, sugerencia o reclamo" },
+    { id: "terminos", t: "Acepto los", enlace: { t: "términos y condiciones", r: "terminos-y-condiciones/" }, tipo: "acepto" }],
+  interferencias: [
+    "Tus datos",
+    { id: "nombre", t: "Nombre y apellido", tipo: "texto", auto: "name", ej: "Nombre y apellido" },
+    MAIL,
+    { ...TEL, opcional: true, toda: true },
+    "La solicitud",
+    { id: "asunto", t: "Asunto", tipo: "texto", ej: "Qué obra vas a hacer" },
+    { id: "ubicacion", t: "Ubicación", tipo: "texto", opcional: true, ej: "Dirección o coordenadas" },
+    { id: "mensaje", t: "Descripción de la solicitud", tipo: "area", ej: "Fechas, tipo de trabajo, profundidad de la excavación y todo lo que sirva" },
+    { id: "terminos", t: "Acepto los", enlace: { t: "términos y condiciones", r: "terminos-y-condiciones/" }, tipo: "acepto" }],
+};
+const BOTON = { turno: "Pedir turno", inscripcion: "Enviar", contacto: "Enviar mensaje", interferencias: "Enviar" };
+// b.campos solo pisa si trae campos armados (objetos o subtítulos); una lista de nombres es la del contenido y vale la de la variante.
+const propios = Array.isArray(b.campos) && b.campos.length && b.campos.some((x) => typeof x === "object") ? b.campos : null;
+const lista = propios || CAMPOS[b.variante];
+if (!lista) throw new Error(`Formulario "${b.id}": la variante "${b.variante}" no existe (turno, inscripcion, contacto o interferencias).`);
+const boton = b.boton || BOTON[b.variante] || "Enviar";
+const TIPO = { texto: "text", mail: "email", tel: "tel", numero: "number" };
+const FLECHA = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>';
+const idDe = (c) => b.id + "-" + c.id;
+// Lo que describe al control: la ayuda (si hay) y el error.
+const describe = (c) => (c.ayuda ? idDe(c) + "-ayuda " : "") + idDe(c) + "-error";
+const ancho = (c) => (c.toda || c.tipo === "area" || c.tipo === "acepto" ? " pq-fo__campo--toda" : "");
+---
+<Seccion clase="pq-formulario" titulo={b.titulo} id={b.id} h1={b.h1}>
+  {b.linea && <Revela class="pq-formulario__linea" texto={b.linea} />}
+  <form class="pq-fo" method="post" aria-labelledby={b.id + "-t"} data-gracias={b.gracias}>
+    <ul class="pq-fo__campos">
+      {lista.map((c, i) => typeof c === "string" ? (
+        <li class="pq-fo__subtitulo" style={"--n: " + i} aria-hidden="true"><span>{c}</span></li>
+      ) : (
+        <li class={"pq-fo__campo pq-fo__campo--" + c.tipo + ancho(c)} style={"--n: " + i}>
+          {c.tipo === "opciones" ? (
+            <div class="pq-fo__caja" role="radiogroup" aria-labelledby={idDe(c) + "-e"} aria-describedby={describe(c)}>
+              <span class="pq-fo__etiqueta" id={idDe(c) + "-e"}>{c.t}</span>
+              <div class="pq-fo__selector" style={"--total: " + c.opciones.length}>
+                {c.opciones.map((o, k) => (
+                  <label class="pq-fo__opcion">
+                    <input type="radio" name={c.id} value={o} checked={k === 0} />
+                    <span>{o}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+          ) : c.tipo === "acepto" ? (
+            <label class="pq-fo__caja pq-fo__acepto">
+              <input type="checkbox" id={idDe(c)} name={c.id} required aria-describedby={describe(c)} />
+              <span class="pq-fo__toggle" aria-hidden="true"></span>
+              <span>{c.t}{c.enlace && <> <a class="pq-fo__enlace" href={sitio(c.enlace.r)} target="_blank" rel="noopener">{c.enlace.t}<span class="pf-oculto"> (se abre en otra pestaña)</span></a></>}</span>
+            </label>
+          ) : (
+            <label class="pq-fo__caja" for={idDe(c)}>
+              <span class="pq-fo__etiqueta">
+                {c.t}
+                {c.opcional && <span class="pq-fo__opcional">(opcional)</span>}
+              </span>
+              {c.tipo === "area" ? (
+                <textarea id={idDe(c)} name={c.id} rows="4" required={!c.opcional} aria-describedby={describe(c)} placeholder={c.ej}></textarea>
+              ) : (
+                <input id={idDe(c)} name={c.id} type={TIPO[c.tipo]} required={!c.opcional} aria-describedby={describe(c)}
+                  autocomplete={c.auto} min={c.min} max={c.max} placeholder={c.ej}
+                  inputmode={c.tipo === "numero" || c.dni ? "numeric" : undefined}
+                  pattern={c.dni ? "[0-9]{1,2}\\.?[0-9]{3}\\.?[0-9]{3}" : undefined} maxlength={c.dni ? 10 : undefined} data-dni={c.dni ? "" : undefined} />
+              )}
+            </label>
+          )}
+          {c.ayuda && <p class="pq-fo__ayuda" id={idDe(c) + "-ayuda"}>{c.ayuda}</p>}
+          <p class="pq-fo__error" id={idDe(c) + "-error"}></p>
+        </li>
+      ))}
+    </ul>
+    <div class="pq-fo__pie" style={"--n: " + (lista.length - 1)}>
+      <button class="pf-boton pf-boton--principal pq-fo__enviar" type="submit"><Revela as="span" texto={boton} /><Fragment set:html={FLECHA} /></button>
+    </div>
+  </form>
+  <p class="pq-fo__gracias" role="status" tabindex="-1"></p>
+</Seccion>
+
+<script is:inline>
+  // Valida al enviar (no mientras se escribe) y, después de un primer intento, cada campo al salir de él. Los mensajes
+  // van junto a su campo, unidos con aria-describedby, y el campo queda marcado con aria-invalid. Sin JS, valida el
+  // navegador con sus propios mensajes.
+  (function () {
+    if (window.pqFormulario) return;
+    window.pqFormulario = true;
+    function mensaje(el) {
+      var v = el.validity;
+      if (v.valid) return "";
+      if (el.type === "checkbox") return "Para enviar, tenés que aceptarlos.";
+      if (v.valueMissing) return "Completá este dato.";
+      if (v.typeMismatch && el.type === "email") return "Revisá el mail: le falta algo.";
+      if (v.badInput) return "Escribí solo números.";
+      if (v.rangeOverflow) return "El máximo es " + el.max + ".";
+      if (v.rangeUnderflow) return "El mínimo es " + el.min + ".";
+      if (v.patternMismatch && el.hasAttribute("data-dni")) return "Revisá el DNI: son 7 u 8 números.";
+      return "Revisá este dato.";
+    }
+    function marcar(campo) {
+      var el = campo.querySelector("input, textarea"), txt = mensaje(el);
+      campo.querySelector(".pq-fo__error").textContent = txt;
+      campo.classList.toggle("pq-fo__campo--error", !!txt);
+      campo.querySelectorAll("input, textarea").forEach(function (x) { if (txt) x.setAttribute("aria-invalid", "true"); else x.removeAttribute("aria-invalid"); });
+      return !txt;
+    }
+    // Los mensajes de error y el de gracias cambian el alto del bloque: lo que sigue (y las filas del mismo formulario)
+    // deja de estar atado al scroll antes del cambio, como en los desplegables (ver SISTEMA.md).
+    function fijar(form) {
+      form.classList.add("pq-fo--usado");
+      if (window.pqFijarEntradas) window.pqFijarEntradas(form.closest(".pq-formulario"));
+    }
+    // La línea va fija debajo del titular grande: su tope es el del titular más lo que el titular mide (cambia con el ancho).
+    document.querySelectorAll(".pq-formulario").forEach(function (sec) {
+      var t = sec.querySelector(":scope > .pq-fijo"), l = sec.querySelector(":scope > .pq-formulario__linea");
+      if (!t || !l || !window.ResizeObserver) return;
+      var ro = new ResizeObserver(function () {
+        sec.style.setProperty("--fo-titulo-h", t.offsetHeight + "px");
+        sec.style.setProperty("--fo-linea-h", l.offsetHeight + "px");
+        sec.classList.add("pq-formulario--medido");
+      });
+      ro.observe(t); ro.observe(l);
+    });
+    document.querySelectorAll(".pq-fo").forEach(function (form) {
+      var intento = false;
+      form.noValidate = true;
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        if (!intento) fijar(form);
+        intento = true;
+        var primero = null;
+        form.querySelectorAll(".pq-fo__campo").forEach(function (c) { if (!marcar(c) && !primero) primero = c; });
+        if (primero) { primero.querySelector("input, textarea").focus(); return; }
+        var gracias = form.parentNode.querySelector(".pq-fo__gracias");
+        if (window.pqFijarEntradas) window.pqFijarEntradas(form.closest(".pq-formulario"));
+        gracias.textContent = form.dataset.gracias;
+        form.hidden = true;
+        gracias.classList.add("pq-fo__gracias--visible");
+        gracias.focus({ preventScroll: true });
+        // El formulario se fue y la página se acortó: si el mensaje quedó fuera de la pantalla, se lo trae.
+        var r = gracias.getBoundingClientRect();
+        if (r.top < 0 || r.bottom > innerHeight) gracias.scrollIntoView({ block: "center" });
+      });
+      form.addEventListener("change", function (e) { if (intento && e.target.closest(".pq-fo__campo")) marcar(e.target.closest(".pq-fo__campo")); });
+      form.addEventListener("focusout", function (e) { if (intento && e.target.closest(".pq-fo__campo")) marcar(e.target.closest(".pq-fo__campo")); });
+    });
+  })();
+</script>

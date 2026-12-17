@@ -1,0 +1,56 @@
+/* ODS: las columnas 3 y 4 contienen la bajada y los tres niveles. Las descripciones tienen
+   el tamaño de las tarjetas de AgroHub y los íconos conservan su formato cuadrado. */
+.pq-ods { row-gap: var(--pq-e-10); }
+.pq-ods__linea { grid-column: var(--pq-col-frase); margin: 0; max-width: 24em; font: 400 var(--pq-t-texto)/1.33 var(--f-body);
+  letter-spacing: var(--pq-tracking-frase); color: var(--ink); text-wrap: pretty; }
+.pq-ods > .pq-fijo { grid-row: 1 / span 2; }
+.pq-ods__niveles { grid-column: var(--pq-col-frase); list-style: none; margin: 0; padding: 0; }
+.pq-ods__grupo { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); row-gap: var(--pq-g);
+  align-items: start; padding-block: var(--pq-e-6); }
+.pq-ods__grupo::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--pe-1); transform-origin: 0 50%; }
+.pq-ods__t { margin: 0 0 var(--pq-titulo-bajada); font: 600 var(--pq-t-rotulo)/1 var(--f-body); letter-spacing: var(--pq-tracking-rotulo);
+  text-transform: uppercase; color: var(--pe-1); }
+.pq-ods__p { margin: 0; max-width: 34em; font: 400 var(--pq-t-dato)/1.4 var(--f-body); color: var(--ink); text-wrap: pretty; }
+.pq-ods__p { --rv-desde: var(--pq-rv-segundo); }
+.pq-ods__iconos { grid-column: 1; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, calc(84 * var(--u))));
+  gap: calc(var(--pq-g) / 2); }
+/* El ícono no lleva radio, sombra ni borde: Naciones Unidas pide usarlo sin modificar. */
+.pq-ods__icono img { display: block; width: 100%; height: auto; aspect-ratio: 1; }
+.pq-ods__pie { grid-column: var(--pq-col-contenido); display: grid; justify-items: start; row-gap: var(--pq-e-2); max-width: 46em; }
+@media (min-width: 1025px) { .pq-ods__pie { grid-column: var(--pq-col-frase); } }
+.pq-ods__nota { margin: 0; font: 400 var(--pq-t-cargo)/1.4 var(--f-body); color: var(--ink-2); }
+.pq-ods__guia { font: 500 var(--pq-t-cargo)/1.4 var(--f-body); color: var(--pe-1); text-decoration: underline; text-underline-offset: .2em;
+  transition: color var(--pq-dur-pega) var(--pq-curva-pega); }
+@media (hover: hover) { .pq-ods__guia:hover { color: color-mix(in srgb, var(--pe-1) 72%, var(--ink)); } }
+.pq-ods__guia:focus-visible { outline: 2px solid var(--pe-1); outline-offset: 4px; border-radius: 4px; }
+
+@keyframes pq-ods-filete { from { scale: 0 1; } }
+@keyframes pq-ods-sube { from { translate: 0 var(--sube); } }
+@media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
+  .pq-ods__niveles { --sube: calc(96 * var(--u)); --desde: 0svh; --largo: 36svh; --paso-col: 3svh; }
+  .pq-ods__nivel { view-timeline: --pq-ods-nivel block; }
+  .pq-ods__grupo::before { animation: pq-ods-filete var(--pq-curva-entra) both; animation-timeline: --pq-ods-nivel; animation-range: cover 4svh cover 44svh; }
+  .pq-ods__icono { animation: pq-ods-sube var(--pq-curva-columna) both; animation-timeline: --pq-ods-nivel;
+    animation-range: cover calc(var(--desde) + var(--n) * var(--paso-col)) cover calc(var(--desde) + var(--n) * var(--paso-col) + var(--largo)); }
+} }
+
+@media (max-width: 1024px) {
+  .pq-ods { row-gap: var(--pq-e-7); }
+  .pq-ods > .pq-fijo { grid-row: auto; }
+  .pq-ods__linea { grid-column: var(--pq-col-contenido); }
+  .pq-ods__niveles { grid-column: var(--pq-col-toda); }
+  .pq-ods__pie { grid-column: var(--pq-col-toda); }
+}
+/* Celular: el nivel y su línea arriba, los íconos de a tres abajo. El filete va abajo de cada nivel: el titular fijo ya
+   lleva el suyo (regla de filetes en celular, SISTEMA.md). */
+@media (max-width: 760px) {
+  .pq-ods { row-gap: var(--pq-e-6); }
+  .pq-ods__grupo { row-gap: var(--pq-e-5); padding-block: var(--pq-e-6) var(--pq-e-7); }
+  .pq-ods__grupo::before { top: auto; bottom: 0; }
+  @media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
+    .pq-ods__grupo::before { animation-range: contain 0% contain 40%; }
+  } }
+  .pq-ods__iconos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--pq-e-3); }
+  .pq-ods__icono { --n: 0 !important; }
+  .pq-ods__niveles { --sube: 40px; --largo: 24svh; }
+}

@@ -2,24 +2,28 @@
 // Bloque "lista": varias cosas del mismo tipo, una línea cada una. Titular fijo y, en las columnas de contenido, una
 // pieza por columna sobre un filete: ícono, nombre y línea. Si la pieza lleva a algún lado, es un enlace con flecha.
 // Suben con el scroll, de izquierda a derecha.
-//   b.items   [{ t: nombre, p: línea, i?: ícono de src/lib/iconos-portadas, r?: ruta desde /profertil/, e?: URL externa }].
+//   b.items   [{ t: nombre, p: línea, i?: ícono de src/lib/iconos-portadas, f?: foto, r?: ruta desde /profertil/, e?: URL externa }].
+//   Variante "fotos" (lista-fotos.css): una foto chica abre cada pieza en lugar del filete (las campañas de AgroHub).
+//   Variante "datos" (lista.css): de a dos en las columnas 3 y 4 (datos prácticos cortos).
 import fs from "node:fs";
 import path from "node:path";
 import Seccion from "../piezas/Seccion.astro";
 import Revela from "../piezas/Revela.astro";
+import Marco from "../piezas/Marco.astro";
 import { sitio } from "../../../lib/productos";
 const { b } = Astro.props;
 const icono = (n) => fs.readFileSync(path.resolve("src/lib/iconos-portadas", n + ".svg"), "utf8").trim();
 const FLECHA = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>';
 ---
-<Seccion clase="pq-lista" titulo={b.titulo} id={b.id}>
+<Seccion clase={"pq-lista" + (b.variante ? " pq-lista--" + b.variante : "")} titulo={b.titulo} id={b.id}>
   <ul class="pq-lista__items">
     {b.items.map((x, i) => {
       const href = x.e || (x.r ? sitio(x.r) : undefined);
       const Tag = href ? "a" : "div";
       return (
-        <li class="pq-item" style={"--n: " + (i % 3)}>
+        <li class="pq-item" style={"--n: " + (i % (b.variante === "datos" ? 2 : 3))}>
           <Tag class="pq-item__grupo" href={href} target={x.e ? "_blank" : undefined} rel={x.e ? "noopener" : undefined}>
+            {x.f && <Marco class="pq-item__foto" src={x.f} />}
             {x.i && <span class="pq-item__i" set:html={icono(x.i)} />}
             <Revela as="h3" class="pq-item__t" texto={x.t} />
             <Revela class="pq-item__p" texto={x.p} />

@@ -1,0 +1,242 @@
+---
+// Fichas de Atención regional. La variante zonas usa la grilla, el dibujo, los controles y el acordeón
+// de Mapa. Los límites comerciales reemplazan la selección por cercanía a una sede.
+// La variante temas conserva las filas de Contactos para los canales nacionales.
+import Seccion from "../piezas/Seccion.astro";
+import Revela from "../piezas/Revela.astro";
+import ContactosZona from "./ContactosZona.astro";
+import { ANCHO, ALTO, PROVINCIAS } from "../../../lib/mapa-argentina/mapa.mjs";
+import { ZONAS, RECORTES } from "../../../lib/mapa-argentina/zonas.mjs";
+
+const { b } = Astro.props;
+const zonas = b.variante === "zonas";
+const porProvincia = new Map(Object.entries(ZONAS).flatMap(([n, zona]) => (zona.provincias ?? []).map(id => [id, n])));
+const puntos = zonas ? b.items.map(({ numero, n }) => {
+  const { punto: [x, y], izquierda } = ZONAS[numero];
+  return { numero, n, x, y, izquierda };
+}) : [];
+// La forma de cada zona (sus provincias enteras y sus áreas recortadas) sirve para trazar el límite
+// de zona por fuera de la unión, sin las divisiones internas.
+const recortadas = new Set(RECORTES.flatMap(r => r.provincias));
+const formas = Object.entries(ZONAS).map(([n, zona]) => ({
+  n,
+  provincias: zona.provincias ?? [],
+  areas: RECORTES.flatMap(({ areas }, i) => areas[n] ? [{ i, borde: areas[n] }] : []),
+}));
+---
+{zonas ? (
+  <Seccion clase="pq-mapa pq-zonas" titulo={b.titulo} id={b.id}>
+    <div class="pq-mapa__mapa">
+      <svg class="pq-mapa__svg" viewBox={`0 0 ${ANCHO} ${ALTO}`} aria-hidden="true">
+        <defs>
+          {PROVINCIAS.map(p => <path id={b.id + "-linea-" + p.id} d={p.d} pathLength="1" />)}
+          {formas.map(({ n, provincias, areas }) => (
+            <g id={b.id + "-forma-" + n}>
+              {provincias.map(id => <use href={"#" + b.id + "-linea-" + id} />)}
+              {areas.map(({ i, borde }) => (
+                <g clip-path={`url(#${b.id}-recorte-${i})`}><polygon points={borde.join(" ")} pathLength="1" /></g>
+              ))}
+            </g>
+          ))}
+          {RECORTES.map(({ provincias }, i) => (
+            <clipPath id={b.id + "-recorte-" + i}>
+              {provincias.map(id => <use href={"#" + b.id + "-prov-" + id} />)}
+            </clipPath>
+          ))}
+        </defs>
+        <g class="pq-zonas__fondo" aria-hidden="true">
+          {PROVINCIAS.map(p => <use href={"#" + b.id + "-linea-" + p.id} />)}
+        </g>
+        {RECORTES.map(({ areas }, i) => (
+          <g clip-path={`url(#${b.id}-recorte-${i})`}>
+            {Object.entries(areas).map(([n, borde]) => (
+              <polygon class="pq-mapa__prov pq-zonas__area" data-zona={n} points={borde.join(" ")} pathLength="1" />
+            ))}
+          </g>
+        ))}
+        <g class="pq-mapa__provincias">
+          {PROVINCIAS.map(p => (
+            <path class:list={["pq-mapa__prov", { "pq-zonas__recortada": recortadas.has(p.id) }]} id={b.id + "-prov-" + p.id} data-zona={porProvincia.get(p.id)} d={p.d} pathLength="1" />
+          ))}
+        </g>
+        <g class="pq-zonas__lineas" aria-hidden="true">
+          <g class="pq-zonas__divisiones">
+            {PROVINCIAS.map(p => <use href={"#" + b.id + "-linea-" + p.id} />)}
+          </g>
+          {formas.map(({ n }) => <use class="pq-zonas__limite" href={"#" + b.id + "-forma-" + n} />)}
+        </g>
+        <g class="pq-mapa__puntos">
+          {puntos.map(({ x, y, numero }, i) => (
+            <g class="pq-mapa__punto" data-zona={numero} style={"--n: " + i}>
+              <circle class="pq-mapa__centro" cx={x} cy={y} r="9" />
+            </g>
+          ))}
+        </g>
+      </svg>
+      {puntos.map(({ x, y, numero, n, izquierda }) => (
+        <span class:list={["pq-mapa__rotulo", { "pq-mapa__rotulo--izq": izquierda }]}
+          data-zona={numero} aria-hidden="true"
+          style={`left: ${100 * x / ANCHO}%; top: calc((100% - var(--pie)) * ${y / ALTO})`}>
+          <Revela as="span" texto={n} />
+        </span>
+      ))}
+      <button class="pq-mapa__paso pq-mapa__paso--ant" type="button" data-paso="-1" aria-label="Zona anterior">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 12H7M11 8l-4 4 4 4" /></svg>
+      </button>
+      <button class="pq-mapa__paso pq-mapa__paso--sig" type="button" data-paso="1" aria-label="Zona siguiente">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12h10M13 8l4 4-4 4" /></svg>
+      </button>
+    </div>
+    <ol class="pq-mapa__lista">
+      {b.items.map((z, i) => (
+        <li class="pq-mapa__lugar" data-zona={z.numero} style={"--n: " + i} data-abierto={i === 0 ? "" : undefined}>
+          <h3 class="pq-mapa__cabeza">
+            <button class="pq-mapa__boton" type="button" disabled aria-expanded="true" aria-controls={b.id + "-" + z.numero}>
+              <Revela as="span" class="pq-mapa__s" texto={z.n} />
+              <Revela as="span" class="pq-mapa__t" texto={z.t} />
+              <svg class="pq-mapa__signo" viewBox="0 0 22 22" aria-hidden="true"><path d="M0 11H22M11 0V22" /></svg>
+            </button>
+          </h3>
+          <div class="pq-mapa__cuerpo" id={b.id + "-" + z.numero} role="region" aria-label={z.t}>
+            <div class="pq-mapa__datos">
+              <dl class="pq-zona">
+                {z.temas.map(t => (
+                  <div class="pq-zona__tema">
+                    <dt class="pq-zona__r"><Revela as="span" texto={t.t} /></dt>
+                    <dd class="pq-zona__dd"><ContactosZona personas={t.personas} /></dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </div>
+        </li>
+      ))}
+      <li class="pq-mapa__fin" style={"--n: " + b.items.length} aria-hidden="true"></li>
+    </ol>
+  </Seccion>
+) : (
+  <Seccion clase="pq-contactos pq-zonas" titulo={b.titulo} id={b.id}>
+    <ul class="pq-contactos__lista">
+      {b.items.map((t, i) => (
+        <li class="pq-contacto" style={"--n: " + i}>
+          <div class="pq-contacto__grupo">
+            <Revela as="span" class="pq-contacto__s" texto={t.t} />
+            <ContactosZona personas={t.personas} />
+          </div>
+        </li>
+      ))}
+    </ul>
+  </Seccion>
+)}
+
+<script>
+  document.querySelectorAll<HTMLElement>(".pq-mapa.pq-zonas").forEach((sec) => {
+    const mapa = sec.querySelector<HTMLElement>(".pq-mapa__mapa")!;
+    const partes = [...mapa.querySelectorAll<HTMLElement | SVGElement>("[data-zona]")];
+    const lista = sec.querySelector<HTMLElement>(".pq-mapa__lista")!;
+    const filas = [...lista.querySelectorAll<HTMLElement>(".pq-mapa__lugar")];
+    const fin = lista.querySelector(".pq-mapa__fin")!;
+    const celular = matchMedia("(max-width: 760px)");
+    const quieto = matchMedia("(prefers-reduced-motion: reduce)");
+    let ultima = 0;
+
+    function marcar(clase: string, zona?: string) {
+      partes.forEach(p => p.classList.toggle(clase, p.dataset.zona === zona));
+    }
+
+    // En celular, la zona que se elige en el mapa encabeza la vuelta. Mover también el orden
+    // de lectura y de tabulación. La fila elegida conserva el foco porque no se la mueve.
+    function ordenar() {
+      const inicio = celular.matches ? ultima : 0;
+      filas.forEach((_, i) => {
+        const fila = filas[(inicio + i) % filas.length];
+        if (i) lista.insertBefore(fila, fin);
+        fila.dataset.orden = String(i);
+      });
+    }
+
+    function abrir(fila: HTMLElement | null, inicio = false) {
+      if (!inicio) {
+        (window as any).pqFijarEntradas?.(lista);
+        lista.classList.add("pq-mapa__lista--usada");
+      }
+      if (fila) ultima = filas.indexOf(fila);
+      if (celular.matches && fila && fila !== lista.firstElementChild) {
+        lista.classList.add("pq-mapa__lista--vuelta");
+        ordenar();
+        requestAnimationFrame(() => lista.classList.remove("pq-mapa__lista--vuelta"));
+      }
+      filas.forEach(f => {
+        f.toggleAttribute("data-abierto", f === fila);
+        f.querySelector("button")!.setAttribute("aria-expanded", String(f === fila));
+      });
+      marcar("pq-mapa--activo", fila?.dataset.zona);
+    }
+
+    // Al cerrar una ficha larga, el nuevo encabezado puede quedar arriba del área visible.
+    // Si se eligió desde el mapa en celular, dejar el mapa a la vista.
+    function elegir(fila: HTMLElement, desdeMapa: boolean) {
+      const vuelta = celular.matches && desdeMapa;
+      const animar = vuelta && !quieto.matches && fila !== lista.firstElementChild;
+      const antes = animar ? filas.map(f => f.getBoundingClientRect().top) : null;
+      const sube = Number(fila.dataset.orden) <= filas.length / 2;
+      abrir(fila);
+      if (vuelta) {
+        // Como en Mapa, las filas se desplazan por el camino corto. La que pasa de un extremo
+        // al otro aparece en destino en lugar de cruzar la lista.
+        if (antes) {
+          const css = getComputedStyle(sec);
+          const duration = parseFloat(css.getPropertyValue("--pq-dur-pega")) * 1500;
+          const easing = css.getPropertyValue("--pq-curva-pega").trim();
+          filas.forEach((f, i) => {
+            const dy = antes[i] - f.getBoundingClientRect().top;
+            if (sube ? dy > 0 : dy < 0) f.animate([{ translate: `0 ${dy}px` }, { translate: "0 0" }], { duration, easing });
+            else f.animate([{ opacity: 0 }, { opacity: 1 }], { duration, easing, delay: duration / 2, fill: "backwards" });
+          });
+        }
+        return;
+      }
+      const mostrar = () => {
+        if (!fila.hasAttribute("data-abierto")) return;
+        const r = fila.getBoundingClientRect();
+        const tope = parseFloat(getComputedStyle(fila).scrollMarginTop);
+        if (r.top < tope - 2 || r.top > innerHeight - 120)
+          fila.scrollIntoView({ block: "start", behavior: quieto.matches ? "instant" : "smooth" });
+      };
+      const cuerpo = fila.querySelector(".pq-mapa__cuerpo")!;
+      Promise.allSettled(cuerpo.getAnimations().map(a => a.finished)).then(mostrar);
+    }
+
+    ordenar();
+    abrir(filas[0], true);
+    sec.dataset.js = "";
+    celular.addEventListener("change", ordenar);
+    filas.forEach(fila => {
+      const boton = fila.querySelector("button")!;
+      boton.disabled = false;
+      boton.addEventListener("click", () => {
+        if (fila.hasAttribute("data-abierto")) abrir(null);
+        else elegir(fila, false);
+      });
+      fila.addEventListener("pointerenter", e => {
+        if (e.pointerType === "mouse") marcar("pq-mapa--encima", fila.dataset.zona);
+      });
+      fila.addEventListener("pointerleave", () => marcar("pq-mapa--encima"));
+    });
+    mapa.querySelectorAll<HTMLButtonElement>("[data-paso]").forEach(b => {
+      b.addEventListener("click", () => elegir(filas[(ultima + Number(b.dataset.paso) + filas.length) % filas.length], true));
+    });
+
+    // Se toca toda la superficie de cada zona, incluso cuando atraviesa varias provincias.
+    const zonaDe = (e: Event) => (e.target as Element).closest<SVGElement>("[data-zona]")?.dataset.zona;
+    mapa.addEventListener("pointerover", e => {
+      if (e.pointerType === "mouse") marcar("pq-mapa--encima", zonaDe(e));
+    });
+    mapa.addEventListener("pointerleave", () => marcar("pq-mapa--encima"));
+    mapa.addEventListener("click", e => {
+      const zona = zonaDe(e);
+      const fila = filas.find(f => f.dataset.zona === zona);
+      if (fila) elegir(fila, true);
+    });
+  });
+</script>

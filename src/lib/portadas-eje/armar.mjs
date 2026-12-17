@@ -95,6 +95,8 @@ export function armar(original) {
   if (p.clara) {
     const lista = listaApilada({ ...p.clara, id: "t-clara", clase: "pe-clara", claseCab: "pe-cab", claseTitulo: "pe-h2",
       items: p.clara.items.map((x) => ({ icono: icono(x.i), t: x.t, p: x.p, href: x.e || (x.r ? raiz + x.r : ""), externo: !!x.e })) });
+    // ancla: el id de la sección, para llegar directo desde el menú (por ejemplo, Clientes a #clientes).
+    if (p.clara.ancla) lista.html = lista.html.replace("<section ", `<section id="${esc(p.clara.ancla)}" `);
     cambiar("sección clara", /\n  <section class="pe-cf"/, `\n  ${lista.html.replace(/\n/g, "\n  ")}\n\n  <section class="pe-cf"`);
     cambiar("CSS de la sección clara", /<style>\n\/\* ── Pares de color/, `<style>\n/* Lista apilada, de la librería de componentes */\n${lista.css}\n</style>\n<style>\n/* ── Pares de color`);
   }

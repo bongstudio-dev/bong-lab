@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vida para nuestra tierra</title>
+<meta name="description" content="Prueba de hero con video dentro de la Forma y bajada, con la apertura del Master atada al scroll y los animadores de texto.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500&family=DM+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../componentes/fuentes/familjen.css">
+<link rel="stylesheet" href="../componentes/tokens.css">
+<link rel="stylesheet" href="../animadores-texto/animadores.css">
+<script src="../animadores-texto/animadores.js" defer></script>
+<style>
+/* Hero y bajada a la medida del frame del Master (1440 de ancho):
+   cada medida es N * --u, con --u = 1 px del frame.
+   Los valores que se ajustan con el panel viven en :root (--k-*, --f-*, --c-*). */
+*, *::before, *::after { box-sizing: border-box; }
+:root {
+  --k-titulo: 1;      /* tamaño del titular (x) */
+  --k-bajada: 1;      /* tamaño de la bajada (x) */
+  --f-ini: 1;         /* escala de la Forma al cargar */
+  --f-fin: 1.683415;  /* escala de la Forma abierta */
+  --c-ini: 1;         /* escala de las cortinas al cargar */
+  --c-fin: 1;         /* escala de las cortinas abiertas */
+  --c-abre: 1;        /* cuánto se abren las cortinas (x de 221 y 206) */
+  --recorrido: 100;   /* scroll que dura la apertura, en % de pantalla */
+}
+html, body { margin: 0; background: var(--verde); }
+body { font-family: "DM Sans", system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+.pf-lienzo { container-type: inline-size; }
+.pf-escala { --u: calc(100cqw / 1440); position: relative; }
+
+/* Barra sobre el hero, sin fondo ni desenfoque (Web/Barra navegación) */
+.pf-barra { position: fixed; inset: 0 0 auto; z-index: 10; height: 76px; padding: 0 60px;
+  display: flex; align-items: center; justify-content: space-between; }
+.pf-barra__logo { width: 74px; height: 51.82px; display: block; }
+.pf-barra__menu { position: absolute; left: 50%; top: 15px; translate: -50% 0; display: flex; gap: 2px; padding: 7px;
+  border-radius: 22px; background: rgba(255,254,239,.14); border: 1px solid rgba(255,254,239,.22); }
+.pf-barra__menu a { padding: 7px 14px; border-radius: 15px; font: 400 13px/16px "DM Sans", sans-serif;
+  color: rgba(255,254,239,.9); text-decoration: none; white-space: nowrap; }
+.pf-barra__menu a:hover { background: rgba(255,254,239,.14); }
+.pf-barra__lupa { width: 48px; height: 48px; border-radius: 24px; display: grid; place-items: center; cursor: pointer;
+  background: rgba(255,254,239,.16); border: 1px solid rgba(255,254,239,.22); }
+@media (max-width: 1100px) { .pf-barra__menu { display: none; } .pf-barra { padding: 0 20px; } }
+
+/* Hero: entra entero en la pantalla (el visor). La escena de 1440 x 1027 escala
+   para caber a lo ancho y a lo alto, apoyada abajo; en pantallas apaisadas puede
+   recortar hasta 100 de arriba (lo que queda bajo la barra) antes de achicarse.
+   --ox / --oy = dónde cae la escena dentro del hero; la máscara del video los usa. */
+.pf-hero { position: relative; height: 100svh; min-height: 420px; overflow-x: clip; overflow-y: visible;
+  --alto: max(100svh, 420px);
+  --u: min(100cqw / 1440, var(--alto) / 927);
+  --ox: calc((100cqw - 1440 * var(--u)) / 2); --oy: calc(var(--alto) - 1027 * var(--u)); }
+.pf-escena { position: absolute; left: var(--ox); top: var(--oy); width: calc(1440 * var(--u)); height: calc(1027 * var(--u)); }
+/* Las cortinas escalan desde el centro de la Forma (720 / 217,3). */
+.pf-escena--cortinas { transform-origin: calc(720 * var(--u)) calc(217.3145 * var(--u)); scale: var(--c-ini); }
+
+/* Cortinas: cada una es la forma larga del Master (dos uniones en fila con el
+   relleno de arriba, 2386 x 1383). La mitad de adentro cae donde estaba la unión
+   original y la otra sigue hacia afuera, así al abrirse no aparece el fondo. */
+.pf-union { position: absolute; top: calc(-356.29 * var(--u)); width: calc(2386.065 * var(--u)); height: calc(1383.03 * var(--u)); }
+.pf-union img { display: block; width: 100%; height: 100%; }
+/* El verde de la cortina sigue hacia arriba (tapa las puntas redondeadas): en
+   pantallas altas, como el celular, la cortina no llega al borde de arriba. */
+.pf-union::before { content: ""; position: absolute; left: 0; right: 0; bottom: calc(100% - 120 * var(--u)); height: 200svh; background: var(--verde-claro); }
+.pf-union--der { left: calc(318.98 * var(--u)); --desde: calc(221.516 * var(--u) * var(--c-abre)); }
+.pf-union--izq { left: calc(-1332.053 * var(--u)); --desde: calc(-206.517 * var(--u) * var(--c-abre)); }
+
+/* El video vive dentro de la Forma (máscara de 1186,8 x 1284,3, centro 720 / 217,3).
+   La caja del video baja 300 más que el hero: abierta, la Forma pasa sobre la
+   bajada sin cortarse. --fe = escala de la Forma. */
+.pf-video { position: absolute; inset: 0 0 calc(-300 * var(--u)) 0; background: var(--verde-claro);
+  --mw: calc(1186.794 * var(--u)); --mh: calc(1284.337 * var(--u));
+  --cx: calc(var(--ox) + 720 * var(--u)); --cy: calc(var(--oy) + 217.3145 * var(--u));
+  --fe: var(--f-ini);
+  -webkit-mask: url(assets/mascara.svg) no-repeat; mask: url(assets/mascara.svg) no-repeat;
+  -webkit-mask-size: calc(var(--mw) * var(--fe)) calc(var(--mh) * var(--fe)); mask-size: calc(var(--mw) * var(--fe)) calc(var(--mh) * var(--fe));
+  -webkit-mask-position: calc(var(--cx) - var(--mw) * var(--fe) / 2) calc(var(--cy) - var(--mh) * var(--fe) / 2);
+  mask-position: calc(var(--cx) - var(--mw) * var(--fe) / 2) calc(var(--cy) - var(--mh) * var(--fe) / 2); }
+.pf-video video { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.pf-titulo { position: absolute; z-index: 2; margin: 0; left: calc(736.86 * var(--u)); top: calc(313.75 * var(--u));
+  width: calc(674.268 * var(--u) * var(--k-titulo)); translate: -50% 0; text-align: center; color: #fff;
+  font: 600 calc(99.427 * var(--u) * var(--k-titulo))/0.78 "Familjen Grotesk", sans-serif; text-wrap: balance; }
+
+/* Bajada */
+.pf-bajada { position: relative; height: calc(1381 * var(--u)); }
+.pf-bajada p { position: absolute; margin: 0; left: calc(710.06 * var(--u)); top: calc(381.75 * var(--u));
+  width: calc(699.931 * var(--u) * var(--k-bajada)); translate: -50% 0; text-align: center; color: rgba(255,254,239,.9);
+  font: 500 calc(38.905 * var(--u) * var(--k-bajada))/0.94 "Familjen Grotesk", sans-serif; }
+
+/* Mobile (vertical), como la pieza de historia: la Forma se agranda hasta que las
+   puntas verdes entran desde los bordes (las puntas ocupan el 68% del ancho) y
+   queda arriba, con su pie al 62% del alto. El titular baja al verde, alineado a
+   la izquierda, y la bajada sigue en el flujo normal. */
+@media (max-width: 760px) {
+  .pf-barra { height: 64px; }
+  .pf-barra__logo { width: 56px; height: 39.2px; }
+  .pf-barra__lupa { width: 44px; height: 44px; }
+  .pf-hero { --u: calc(100cqw / 1071); --oy: calc(var(--alto) * .62 - 859 * var(--u)); }
+  .pf-escena--texto { left: 0; top: 0; width: 100%; height: 100%; }
+  .pf-titulo { left: 24px; right: 24px; top: auto; bottom: calc(var(--alto) * .1); width: auto; translate: none; text-align: left;
+    font-size: calc(clamp(36px, 11.5cqw, 60px) * var(--k-titulo)); line-height: .9; text-wrap: balance; }
+  .pf-bajada { height: auto; padding: 96px 24px 160px; }
+  .pf-bajada p { position: static; width: auto; translate: none; text-align: left;
+    font-size: calc(clamp(22px, 6.4cqw, 30px) * var(--k-bajada)); line-height: 1.08; }
+}
+
+/* Carga quieta con la Forma cerrada y las cortinas en su lugar. El scroll recorre
+   la animación del Master: la Forma se abre hasta cubrir la pantalla y las cortinas
+   se corren a los costados. El hero queda fijo (sticky) durante el recorrido y
+   después sigue la bajada. Máscara con curva de entrada y salida; las cortinas,
+   lineales, terminan al 72,7% del recorrido (0,38 s de 0,53 s en el Master). */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .pf-recorrido { height: calc(var(--alto, 100svh) + var(--recorrido) * 1svh); --alto: max(100svh, 420px); }
+    .pf-recorrido .pf-hero { position: sticky; top: 0; }
+    .pf-video { animation: pf-abre-mascara cubic-bezier(.5, 0, .5, 1) both; animation-timeline: scroll(root); animation-range: 0 calc(var(--recorrido) * 1svh); }
+    .pf-union { animation: pf-abre-union linear both; animation-timeline: scroll(root); animation-range: 0 calc(var(--recorrido) * .727svh); }
+    .pf-escena--cortinas { animation: pf-escala-cortinas linear both; animation-timeline: scroll(root); animation-range: 0 calc(var(--recorrido) * .727svh); }
+  }
+}
+@keyframes pf-abre-mascara { to {
+  -webkit-mask-size: calc(var(--mw) * var(--f-fin)) calc(var(--mh) * var(--f-fin)); mask-size: calc(var(--mw) * var(--f-fin)) calc(var(--mh) * var(--f-fin));
+  -webkit-mask-position: calc(var(--cx) - var(--mw) * var(--f-fin) / 2) calc(var(--cy) - var(--mh) * var(--f-fin) / 2);
+  mask-position: calc(var(--cx) - var(--mw) * var(--f-fin) / 2) calc(var(--cy) - var(--mh) * var(--f-fin) / 2); } }
+@keyframes pf-abre-union { to { translate: var(--desde) 0; } }
+@keyframes pf-escala-cortinas { from { scale: var(--c-ini); } to { scale: var(--c-fin); } }
+
+/* Panel de ajustes (tweaker). Mismos controles que novedades-tweak. */
+.tw-abrir { position: fixed; right: 16px; bottom: 16px; z-index: 30; height: 40px; padding: 0 16px; border-radius: 20px; cursor: pointer;
+  border: 1px solid rgba(255,254,239,.3); background: rgba(10,30,74,.55); color: var(--tiza); font: 500 14px/1 "DM Sans", sans-serif;
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.tw { position: fixed; right: 16px; bottom: 64px; z-index: 30; width: min(320px, calc(100vw - 32px)); max-height: calc(100svh - 96px); overflow: auto;
+  padding: 18px; border-radius: 20px; background: var(--tiza); border: 1px solid rgba(10,30,74,.12); color: #0A1E4A;
+  font: 400 14px/1.4 "DM Sans", sans-serif; display: grid; gap: 14px; overscroll-behavior: contain; }
+.tw[hidden] { display: none; }
+.tw__rotulo { margin: 4px 0 -4px; font-size: 12px; color: #737D96; }
+.tw__campo { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 10px; }
+.tw__campo output { font-family: "DM Mono", ui-monospace, monospace; font-size: 13px; color: var(--azul); font-variant-numeric: tabular-nums; }
+.tw__campo input { grid-column: 1 / -1; width: 100%; margin: 0; accent-color: var(--azul); }
+.tw__acciones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tw__btn { height: 40px; border: 0; border-radius: 14px; cursor: pointer; font: 500 14px/1 "DM Sans", sans-serif; background: rgba(10,30,74,.08); color: #0A1E4A; }
+.tw__btn:hover { background: rgba(10,30,74,.14); }
+.tw__btn--prim { background: var(--azul); color: #fff; }
+.tw__btn--prim:hover { background: #00348c; }
+.tw__aviso { margin: 0; min-height: 1.2em; font-size: 12px; color: var(--verde); }
+</style>
+</head>
+<body>
+
+<header class="pf-barra">
+  <img class="pf-barra__logo" src="assets/logo-blanco.svg" alt="Profertil">
+  <nav class="pf-barra__menu" aria-label="Principal">
+    <a href="#">Home</a><a href="#">Empresa</a><a href="#">Sostenibilidad</a><a href="#">Productos y Servicios</a><a href="#">Novedades</a><a href="#">Compliance</a>
+  </nav>
+  <button class="pf-barra__lupa" type="button" aria-label="Buscar"><img src="assets/lupa.svg" width="20" height="20" alt=""></button>
+</header>
+
+<main class="pf-lienzo">
+  <div class="pf-escala">
+    <div class="pf-recorrido">
+    <section class="pf-hero" id="pf-hero">
+      <div class="pf-escena pf-escena--cortinas" aria-hidden="true">
+        <div class="pf-union pf-union--der"><img src="assets/cortina.svg" alt=""></div>
+        <div class="pf-union pf-union--izq"><img src="assets/cortina.svg" alt=""></div>
+      </div>
+      <div class="pf-video" aria-hidden="true">
+        <video src="https://www.profertil.com.ar/wp-content/uploads/2020/06/Profertil-FrontWeb-1024x576-24.6.20.mp4" autoplay muted loop playsinline preload="auto"></video>
+      </div>
+      <div class="pf-escena pf-escena--texto">
+        <h1 class="pf-titulo" id="pf-titulo" data-anim="enfoque" data-disparo="carga">Vida para nuestra tierra</h1>
+      </div>
+    </section>
+    </div>
+    <section class="pf-bajada">
+      <p data-anim="persiana">Somos Profertil y con nuestro trabajo damos vida a la tierra para que genere más y mejores alimentos para Argentina y el mundo. Aplicando tecnología de última generación en todos los eslabones de nuestra cadena, producimos y comercializamos fertilizantes que nutren de forma sostenible los cultivos de nuestros campos.</p>
+    </section>
+  </div>
+</main>
+
+<button class="tw-abrir" id="tw-abrir" type="button" aria-expanded="false" aria-controls="tw">Ajustes</button>
+<aside class="tw" id="tw" hidden aria-label="Ajustes de la animación">
+  <div id="tw-campos" style="display:grid;gap:14px"></div>
+  <div class="tw__acciones">
+    <button class="tw__btn" id="tw-reset" type="button">Restablecer</button>
+    <button class="tw__btn tw__btn--prim" id="tw-copiar" type="button">Copiar valores</button>
+  </div>
+  <p class="tw__aviso" id="tw-aviso" aria-live="polite"></p>
+</aside>
+
+<script>
+/* Tweaker: cada control escribe una variable de :root; se guarda en este navegador. */
+(function () {
+  var CAMPOS = [
+    { g: "Texto" },
+    { k: "--k-titulo", n: "Titular, tamaño", min: .5, max: 1.6, paso: .01, v: 1, f: "x" },
+    { k: "--k-bajada", n: "Bajada, tamaño", min: .5, max: 1.6, paso: .01, v: 1, f: "x" },
+    { g: "Forma central" },
+    { k: "--f-ini", n: "Escala al cargar", min: .5, max: 1.8, paso: .01, v: 1, f: "x" },
+    { k: "--f-fin", n: "Escala abierta", min: 1, max: 3, paso: .01, v: 1.683415, f: "x" },
+    { g: "Cortinas" },
+    { k: "--c-ini", n: "Escala al cargar", min: .5, max: 1.8, paso: .01, v: 1, f: "x" },
+    { k: "--c-fin", n: "Escala abiertas", min: .5, max: 2.5, paso: .01, v: 1, f: "x" },
+    { k: "--c-abre", n: "Apertura", min: 0, max: 3, paso: .01, v: 1, f: "x" },
+    { g: "Scroll" },
+    { k: "--recorrido", n: "Recorrido de la apertura", min: 30, max: 250, paso: 5, v: 100, f: "% de pantalla" }
+  ];
+  var CLAVE = "pf-landing-video-ajustes", raiz = document.documentElement, v = {};
+  function $(id) { return document.getElementById(id); }
+  try { v = JSON.parse(localStorage.getItem(CLAVE) || "{}") || {}; } catch (e) {}
+  function txt(c, x) { return (+x).toFixed(c.paso < 1 ? 2 : 0) + (c.f === "x" ? "x" : " " + c.f); }
+  function aplicar(c) {
+    var x = v[c.k] != null ? v[c.k] : c.v;
+    raiz.style.setProperty(c.k, x);
+    var o = $("o" + c.k), i = $("i" + c.k);
+    if (o) o.textContent = txt(c, x);
+    if (i && +i.value !== +x) i.value = x;
+  }
+  function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify(v)); } catch (e) {} }
+  $("tw-campos").innerHTML = CAMPOS.map(function (c) {
+    if (c.g) return '<p class="tw__rotulo">' + c.g + "</p>";
+    return '<div class="tw__campo"><label for="i' + c.k + '">' + c.n + '</label><output id="o' + c.k + '"></output>' +
+      '<input type="range" id="i' + c.k + '" min="' + c.min + '" max="' + c.max + '" step="' + c.paso + '" value="' + c.v + '"></div>';
+  }).join("");
+  CAMPOS.forEach(function (c) {
+    if (c.g) return;
+    aplicar(c);
+    $("i" + c.k).addEventListener("input", function (e) { v[c.k] = +e.target.value; aplicar(c); guardar(); });
+  });
+  $("tw-abrir").addEventListener("click", function () {
+    var abierto = $("tw").hidden; $("tw").hidden = !abierto; this.setAttribute("aria-expanded", abierto);
+  });
+  $("tw-reset").addEventListener("click", function () { v = {}; guardar(); CAMPOS.forEach(function (c) { if (!c.g) aplicar(c); }); $("tw-aviso").textContent = ""; });
+  $("tw-copiar").addEventListener("click", function () {
+    var css = ":root {\n" + CAMPOS.filter(function (c) { return !c.g; }).map(function (c) {
+      return "  " + c.k + ": " + (v[c.k] != null ? v[c.k] : c.v) + ";";
+    }).join("\n") + "\n}";
+    var ok = function () { $("tw-aviso").textContent = "Copiado. Pegalo en el chat y lo dejo fijo."; };
+    if (navigator.clipboard) navigator.clipboard.writeText(css).then(ok, function () { $("tw-aviso").textContent = css; });
+    else $("tw-aviso").textContent = css;
+  });
+})();
+</script>
+</body>
+</html>

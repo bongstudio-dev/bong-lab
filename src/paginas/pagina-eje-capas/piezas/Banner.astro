@@ -1,0 +1,18 @@
+---
+// Banner: la cabecera de las páginas sin foto (Términos y condiciones, Solicitar interferencias). Una franja del color del
+// eje, debajo de la barra; la hoja sube encima con su radio. El titular de la página lo lleva el primer bloque.
+//   campo  opcional: el campo de Formas de la Sala de prensa y la Biblioteca (src/compartido/campo/campo.js), con la
+//          Forma de la página y su tema. Con campo la franja es más alta (--pq-banner-alto) y el campo queda fijo detrás,
+//          como la foto del hero. Sin script queda el color del eje liso. La plantilla carga campo.js (Pagina campo="js").
+import { assets, js } from "../../../lib/sistema.mjs";
+interface Props { campo?: { color?: string; forma: string; tema?: string[] } }
+const { campo } = Astro.props;
+// campo.js saca la "tarjeta" (cab) a su propia sección antes de la hoja (main). Acá la tarjeta va vacía: el titular
+// vive en la hoja, así que el campo ocupa toda la franja.
+const cfg = campo && "window.PF_CAMPO = " + js({ formas: assets().formas, color: campo.color || "azul", forma: campo.forma,
+  tema: campo.tema || [campo.forma], cab: "pq-banner-cab", main: "pq-panel" }) + ";";
+---
+{cfg
+  ? <div class="pq-banner pq-banner--campo" id="pq-banner-cab" aria-hidden="true"></div>
+  : <div class="pq-banner" aria-hidden="true"></div>}
+{cfg && <script is:inline set:html={cfg}></script>}

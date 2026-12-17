@@ -1,0 +1,45 @@
+/* --- Simple (Simple.astro): titular fijo y un punto por fila en las columnas de contenido, sobre un filete del color del
+   eje: el número en la columna 2 y el texto en la 3 y la 4, a la medida de las frases. Planos: el titular queda fijo y
+   cada fila sube atada al scroll mientras su filete se dibuja de izquierda a derecha. El filete va en la fila que sube,
+   no en el li quieto, así se mueve con su texto. --- */
+.pq-simple__lista { grid-column: var(--pq-col-contenido); list-style: none; margin: 0; padding: 0; }
+.pq-simple__fila { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--pq-g); align-items: baseline;
+  padding-block: var(--pq-e-6) var(--pq-e-9); }
+/* Antes del cierre, la última fila no deja aire abajo: el filete va arriba y el aire lo pone el cierre. */
+.pq-bloque:has(+ .pq-cierre) .pq-simple__item:last-child .pq-simple__fila { padding-bottom: 0; }
+.pq-simple__fila::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--pe-1); transform-origin: 0 50%; }
+.pq-simple__n { grid-column: 1; font: 600 var(--pq-t-rotulo)/1 var(--f-body); letter-spacing: var(--pq-tracking-rotulo); color: var(--pe-1);
+  font-variant-numeric: tabular-nums; }
+.pq-simple__t { grid-column: 2 / 4; margin: 0; max-width: 20em; font: 400 var(--pq-t-frase-2)/var(--pq-interlinea-frase) var(--f-body);
+  letter-spacing: var(--pq-tracking-frase); color: var(--ink); text-wrap: pretty; }
+.pq-simple__t { --rv-desde: var(--pq-rv-segundo); }
+
+@keyframes pq-simple-sube { from { translate: 0 var(--sube); } }
+@keyframes pq-simple-filete { from { scale: 0 1; } }
+@media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
+  .pq-simple__lista { --sube: 12svh; }
+  .pq-simple__item { view-timeline: --pq-simple block; }
+  .pq-simple__fila, .pq-simple__fila::before { animation-fill-mode: both; animation-timeline: --pq-simple; animation-range: cover 0% cover 40svh; }
+  .pq-simple__fila { animation-name: pq-simple-sube; animation-timing-function: var(--pq-curva-columna); }
+  .pq-simple__fila::before { animation-name: pq-simple-filete; animation-timing-function: var(--pq-curva-entra); animation-range: cover 4svh cover 44svh; }
+} }
+
+@media (max-width: 1024px) {
+  .pq-simple { row-gap: var(--pq-e-2); }
+  .pq-simple__lista { grid-column: var(--pq-col-toda); }
+}
+/* Celular: el número en una columna angosta y el texto en la ancha. El filete va abajo de cada punto: el titular fijo
+   ya lleva el suyo (regla de filetes en celular, SISTEMA.md). */
+@media (max-width: 760px) {
+  .pq-simple { row-gap: var(--pq-e-4); }
+  /* Lugar para el último filete: si la sección recorta (overflow: clip) y su borde cae en medio píxel, se perdía. */
+  .pq-simple__lista { padding-bottom: 2px; }
+  .pq-simple__fila { grid-template-columns: 40px minmax(0, 1fr); padding-block: var(--pq-e-5) var(--pq-e-6); }
+  .pq-simple__fila::before { top: auto; bottom: 0; }
+  .pq-simple__t { grid-column: 2; }
+  @media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
+    .pq-simple__lista { --sube: 48px; }
+    /* Abajo, el filete se dibuja cuando asoma él (el punto ya entró entero), no cuando asoma el punto. */
+    .pq-simple__fila::before { animation-range: contain 0% contain 40%; }
+  } }
+}

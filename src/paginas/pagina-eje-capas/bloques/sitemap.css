@@ -1,0 +1,71 @@
+/* --- Sitemap (Sitemap.astro): el mapa del sitio en columnas, como la vista Sitemap del mapa de arquitectura, sobre la hoja.
+   Arriba el titular y la bajada (los del bloque legal). Abajo el inicio, centrado y en el color del eje; de él baja una
+   línea que se abre a las secciones (una columna cada una) y, debajo de cada sección, sus páginas en pastillas compactas,
+   sin guías. Aparte, una tira con lo que no está en el menú. Tarjetas y pastillas en velos del color del eje.
+   Desde 1200 de ancho las secciones van en una fila; más angosto, una debajo de la otra, sin líneas. --- */
+.pq-sm { row-gap: var(--pq-e-8); }
+.pq-sm__cab { grid-column: var(--pq-col-toda); }
+.pq-sm__pant { grid-column: var(--pq-col-toda); }
+.pq-sm__piso + .pq-sm__piso { margin-top: var(--pq-e-8); }
+
+/* Tarjetas: el inicio, cada sección y cada página de la tira. */
+.pq-sm__raiz { display: flex; }
+.pq-sm__raiz .pq-sm__cw { width: min(calc(240 * var(--u)), 100%); }
+.pq-sm__cw { position: relative; min-width: 0; }
+.pq-sm__card { display: flex; flex-direction: column; align-items: flex-start; gap: var(--pq-e-1); width: 100%;
+  padding: var(--pq-e-2) var(--pq-e-3); border: 1px solid transparent; border-radius: var(--pq-radio-fila);
+  background: var(--pq-eje-velo-2); color: var(--pe-1); text-decoration: none; transition: background var(--pq-dur-rapido) ease; }
+.pq-sm__cw:has(.pq-sm__pliega) .pq-sm__card { padding-right: calc(var(--pq-pliega) + var(--pq-e-2)); }
+.pq-sm__raiz .pq-sm__card { background: var(--pe-1); color: var(--tiza); }
+.pq-sm__tit { display: flex; align-items: center; gap: var(--pq-e-1); font: 600 var(--pq-t-dato)/1.15 var(--f-display);
+  letter-spacing: var(--pq-tracking-titular); overflow-wrap: break-word; }
+.pq-sm__meta { font: 500 var(--pq-t-interfaz)/1.3 var(--f-body); letter-spacing: var(--pq-tracking-rotulo); text-transform: uppercase; opacity: .75; }
+
+/* Pastillas: las páginas de cada sección, una debajo de la otra; las de adentro, corridas un paso. */
+.pq-sm__filas { list-style: none; display: grid; gap: var(--pq-e-1); margin: var(--pq-e-1) 0 0; padding: 0; }
+.pq-sm__filas .pq-sm__filas { margin-left: var(--pq-e-3); }
+.pq-sm__filas[hidden] { display: none; }
+.pq-sm__fw { position: relative; }
+.pq-sm__fila { display: flex; align-items: center; gap: var(--pq-e-1); width: 100%; min-height: var(--pq-e-7);
+  padding: var(--pq-e-1) var(--pq-e-2); border: 1px solid transparent; border-radius: var(--pq-radio-fila);
+  background: var(--pq-eje-velo-1); color: var(--ink); font: 400 var(--pq-t-ayuda)/1.2 var(--f-body); text-decoration: none;
+  overflow-wrap: break-word; transition: background var(--pq-dur-rapido) ease; }
+.pq-sm__fw:has(.pq-sm__pliega) .pq-sm__fila { padding-right: var(--pq-pliega); }
+.pq-sm__ext { flex: none; width: .85em; height: .85em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; color: var(--pq-apagado); }
+:is(.pq-sm__card, .pq-sm__fila)[aria-current="page"] { background: var(--pe-1); color: var(--tiza); }
+@media (hover: hover) {
+  a:is(.pq-sm__card, .pq-sm__fila):not([aria-current]):hover { background: var(--pq-eje-velo-3); }
+  .pq-sm__raiz a.pq-sm__card:hover { background: var(--pe-1); }
+}
+:is(.pq-sm__card, .pq-sm__fila, .pq-sm__pliega):focus-visible { outline: 2px solid var(--pe-1); outline-offset: 2px; }
+
+/* La flecha que pliega. */
+.pq-sm__pliega { position: absolute; top: var(--pq-e-1); right: var(--pq-e-1); display: grid; place-items: center;
+  width: var(--pq-pliega); height: var(--pq-pliega); padding: 0; border: 0; border-radius: 50%; background: none;
+  color: var(--pe-1); cursor: pointer; transition: background var(--pq-dur-rapido) ease; }
+.pq-sm__fw .pq-sm__pliega { top: 50%; right: 0; translate: 0 -50%; color: var(--pq-apagado); }
+.pq-sm__pliega svg { width: 58%; height: 58%; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round;
+  transition: transform var(--pq-dur-rapido) ease; }
+.pq-sm__pliega[aria-expanded="false"] svg { transform: rotate(-90deg); }
+@media (hover: hover) { .pq-sm__pliega:hover { background: var(--pq-eje-velo-2); } }
+
+/* La tira: lo que no está en el menú, en tarjetas que llenan el ancho. */
+.pq-sm__et { margin: 0 0 var(--pq-e-2); font: 500 var(--pq-t-rotulo)/1.3 var(--f-body); letter-spacing: var(--pq-tracking-rotulo); text-transform: uppercase; color: var(--pq-apagado); }
+.pq-sm__tira { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(200 * var(--u)), 1fr)); gap: var(--pq-e-2); }
+
+/* Angosto: todo a la izquierda, las secciones una debajo de la otra. */
+.pq-sm__cols { display: grid; row-gap: var(--pq-e-5); margin-top: var(--pq-e-5); }
+.pq-sm__col { min-width: 0; }
+
+@media (min-width: 1200px) {
+  .pq-sm__cab { grid-column: 1 / 3; }
+  .pq-sm__raiz { justify-content: center; }
+  /* Una columna por sección. La línea baja del inicio (::after) y se abre de la primera a la última columna (::before);
+     de ahí baja una línea corta a cada tarjeta (.pq-sm__col::after). Son las únicas líneas del mapa. */
+  .pq-sm__cols { --cw: calc((100% - (var(--k) - 1) * var(--pq-g)) / var(--k)); position: relative; grid-template-columns: repeat(var(--k), minmax(0, 1fr));
+    column-gap: var(--pq-g); align-items: start; margin: 0; padding-top: calc(var(--pq-e-3) * 2); }
+  .pq-sm__cols::before { content: ""; position: absolute; top: var(--pq-e-3); left: calc(var(--cw) / 2); right: calc(var(--cw) / 2); border-top: 1px solid var(--pq-eje-linea); }
+  .pq-sm__cols::after { content: ""; position: absolute; top: 0; left: 50%; height: var(--pq-e-3); border-left: 1px solid var(--pq-eje-linea); }
+  .pq-sm__col { position: relative; }
+  .pq-sm__col::after { content: ""; position: absolute; top: calc(var(--pq-e-3) * -1); left: 50%; height: var(--pq-e-3); border-left: 1px solid var(--pq-eje-linea); }
+}

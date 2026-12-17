@@ -59,16 +59,15 @@ export const PORTADAS = [
       { foto: "ensayos", forma: "grafico", foco: "85% 50%", t: "Ensayos para decidir con datos", p: "Medimos a campo cómo responden los cultivos y compartimos los resultados. En la Biblioteca Virtual están las publicaciones técnicas, abiertas para que las leas o las descargues." },
       { foto: "zona", forma: "trigo", t: "Alguien que conoce tu zona", p: "En cada región tenés con quién hablar de ventas, créditos, administración y consultas técnicas. Son personas que conocen los cultivos y los tiempos de tu lugar." },
     ],
-    clara: { variante: "enlaces", titulo: "Si ya sos cliente", linea: "Los accesos para tu gestión de todos los días.", items: [
+    clara: { variante: "enlaces", ancla: "clientes", titulo: "Si ya sos cliente", linea: "Los accesos para tu gestión de todos los días.", items: [
       { i: "cuenta", t: "Portal de clientes", p: "Entrá a tu cuenta y seguí tus operaciones.", e: "https://profertilprd.cpp.cfapps.eu10.hana.ondemand.com/site/PortalClientes" },
-      { i: "camion", t: "Gestión de transportistas", p: "Para coordinar los retiros en nuestras plantas.", e: "https://logistica.profertil.com.ar/logistica/pages/login.php" },
       { i: "atencion", t: "Atención regional", p: "Encontrá a quién llamar según dónde producís.", r: "comercial/atencion-regional/" },
     ] },
     cierre: { frase: "Cada campo pide algo distinto. Encontrá tu producto, el servicio que lo acompaña y lo que aprendimos ensayando.", columnas: [
       { forma: "urea", foto: "productos", t: "Productos", r: "productos/", b: "Ver el catálogo" },
       { forma: "hoja", foto: "servicios", t: "Servicios", r: "comercial/servicios/", b: "Ver los servicios" },
       { forma: "escudo", foto: "seguridad", t: "Hojas de seguridad", r: "hojas-de-seguridad/", b: "Ver las hojas" },
-      { forma: "lupa", foto: "innovacion", t: "Innovación y desarrollo" },
+      { forma: "lupa", foto: "innovacion", t: "Innovación y desarrollo", r: "comercial/innovacion-y-desarrollo/" },
     ] },
   },
   {
@@ -88,7 +87,7 @@ export const PORTADAS = [
       { foto: "movilidad", forma: "barras", foco: "85% 50%", t: "Lugar para moverte y crecer", p: "Cuando se abre una búsqueda, miramos primero hacia adentro. Muchas vacantes se cubren con personas del equipo que cambian de área o toman un desafío nuevo." },
       { foto: "clima", forma: "circulos", t: "Una vez por año, preguntamos", p: "Todos los años hacemos una encuesta de clima. Lo que el equipo cuenta ahí nos ayuda a ver qué funciona y qué tenemos que mejorar." },
     ],
-    clara: { variante: "beneficios", titulo: "Lo que suma trabajar acá", linea: "Beneficios para tu tiempo, tu salud y tu familia.", items: [
+    clara: { variante: "beneficios", ancla: "beneficios", titulo: "Lo que suma trabajar acá", linea: "Beneficios para tu tiempo, tu salud y tu familia.", items: [
       { i: "cumple", t: "Tu cumpleaños, libre", p: "Un día para festejarlo como quieras." },
       { i: "horario", t: "Horario flexible", p: "Margen para elegir a qué hora entrás y salís." },
       { i: "verano", t: "Horario de verano", p: "Más flexibilidad cuando los días son largos." },
@@ -100,8 +99,8 @@ export const PORTADAS = [
       { i: "lactancia", t: "Lactancia extendida", p: "Más tiempo para acompañar esa etapa." },
     ] },
     cierre: { frase: "Hay lugar para empezar y para seguir creciendo. Mirá la beca, las pasantías y las búsquedas abiertas.", columnas: [
-      { forma: "plantas", foto: "becas", t: "Educar para Transformar" },
-      { forma: "lupa", foto: "pasantias", t: "Experiencia UP" },
+      { forma: "plantas", foto: "becas", t: "Educar para Transformar", r: "empleo-y-formacion/becas/#educar-para-transformar" },
+      { forma: "lupa", foto: "pasantias", t: "Experiencia UP", r: "empleo-y-formacion/becas/#experiencia-up" },
       { forma: "casco", foto: "empleo", t: "Portal de empleo", e: "https://profertil.hiringroom.com/jobs", b: "Ver búsquedas" },
     ] },
   },
@@ -122,10 +121,9 @@ export const PORTADAS = [
       { foto: "deuda", t: "Cada emisión, documentada", p: "En mayo de 2026 emitimos la Clase III de obligaciones negociables por 70 millones de dólares, con una demanda de 99,5 millones. Cada clase tiene publicados su suplemento, sus avisos y su calificación." },
     ],
     cierre: { frase: "Los números se entienden mejor con los documentos a mano. Entrá a los balances, al gobierno societario y a los títulos.", columnas: [
-      { forma: "grafico", foto: "situacion", t: "Situación financiera", r: "inversores/#situacion-financiera" },
-      { forma: "escudo", foto: "gobierno", t: "Gobierno societario", r: "inversores/#gobierno-societario" },
-      { forma: "barras", foto: "deuda", t: "Títulos de deuda", r: "inversores/#titulos-de-deuda" },
-      { forma: "capas", foto: "memoria", t: "Memoria y balances" },
+      { forma: "grafico", foto: "situacion", t: "Situación financiera", r: "finanzas/#situacion-financiera" },
+      { forma: "escudo", foto: "gobierno", t: "Gobierno societario", r: "finanzas/#gobierno-societario" },
+      { forma: "barras", foto: "deuda", t: "Títulos de deuda", r: "finanzas/#titulos-de-deuda" },
     ] },
   },
   {
@@ -140,7 +138,7 @@ export const PORTADAS = [
     ] },
     secciones: { titulo: "Cómo se empieza", linea: "Del alta al ingreso a planta, en cuatro pasos." },
     filas: [
-      { foto: "alta", t: "Completás tu alta", p: "Descargás la planilla de información, la completás con los datos de tu empresa y se la mandás a Compras. Con eso empezamos a conocernos." },
+      { foto: "alta", t: "Completás tu alta", p: "Completás el formulario online con los datos de tu empresa y le llega directo a Compras. Con eso empezamos a conocernos." },
       { foto: "condiciones", t: "Conocés las condiciones", p: "Antes de empezar te pedimos que leas tres documentos. Son el código de conducta para terceros, las condiciones generales de compras y los lineamientos de seguridad de la información." },
       { foto: "ariba", t: "Cotizás en Ariba", p: "Las licitaciones pasan por Ariba. Ahí recibís la invitación, presentás tu propuesta y seguís cada etapa desde la misma plataforma." },
       { foto: "ingreso", t: "Entrás a planta con todo en regla", p: "La documentación de tu personal y de tu empresa se carga en Certronic. Con los papeles al día, el ingreso es más ágil y más seguro para todos." },

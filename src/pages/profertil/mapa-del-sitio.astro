@@ -1,0 +1,10 @@
+---
+// Mapa del sitio: /profertil/mapa-del-sitio/. Plantilla E sin hero (sin foto), como Términos y condiciones: el banner
+// con el campo de Formas y el sitio en columnas, como la vista Sitemap del mapa de arquitectura. Contenido en src/lib/paginas-eje/contenido/legal.mjs;
+// el sitemap se arma solo con el menú del sitio (bloque sitemap).
+import Plantilla from "../../paginas/pagina-eje-capas/Plantilla.astro";
+import { MAPA_DEL_SITIO } from "../../lib/paginas-eje/contenido/legal.mjs";
+// El banner con el campo de Formas de la Sala de prensa, con Capas: el sitio por niveles.
+const CAMPO = { forma: "capas", tema: ["capas", "barras"] };
+---
+<Plantilla p={MAPA_DEL_SITIO} e={{ campo: CAMPO }} raiz="../" />

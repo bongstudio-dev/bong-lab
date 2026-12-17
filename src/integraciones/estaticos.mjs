@@ -62,9 +62,21 @@ export default function estaticos() {
     hooks: {
       "astro:config:done": ({ config }) => { base = config.base.replace(/\/?$/, "/"); },
       "astro:server:setup": ({ server }) => {
+        // La URL de red que anuncia Astro abre el índice de Profertil. Instalar el
+        // acceso una vez que Astro agregó su comprobación de la ruta base.
+        server.httpServer?.once("listening", () => {
+          server.middlewares.stack.unshift({ route: "", handle: (req, res, next) => {
+            const [ruta, consulta] = (req.url || "").split(/\?(.*)/);
+            if (ruta !== "/" && ruta !== base + "profertil") return next();
+            res.writeHead(302, { Location: base + "profertil/" + (consulta ? "?" + consulta : "") });
+            res.end();
+          } });
+        });
         // Va primero en la cola: si no, Vite responde antes con los archivos de la raíz como módulos.
         server.middlewares.stack.unshift({ route: "", handle: (req, res, next) => {
           const url = decodeURIComponent((req.url || "").split(/[?#]/)[0]);
+          // El cliente de recarga de Vite importa este módulo en desarrollo.
+          if (url === "/node_modules/vite/dist/client/env.mjs") return next();
           // En `astro dev` la dirección llega a veces sin la base (/bong-lab/): se aceptan las dos.
           let rel = url.startsWith(base) ? url.slice(base.length) : url.slice(1);
           if (rel.split("/").some((p) => p === "..")) return next();

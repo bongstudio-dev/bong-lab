@@ -1,0 +1,22 @@
+---
+// Bloque "simple": puntos que no necesitan explicación. Titular fijo y, en las columnas de contenido, un punto por fila
+// sobre un filete: su número en la columna 2 y el texto en la 3 y la 4, a la altura de las frases. Las filas suben con
+// el scroll mientras su filete se dibuja.
+//   b.items   [{ t: el punto }].
+import Seccion from "../piezas/Seccion.astro";
+import Revela from "../piezas/Revela.astro";
+const { b } = Astro.props;
+const dos = (n) => String(n).padStart(2, "0");
+---
+<Seccion clase="pq-simple" titulo={b.titulo} id={b.id}>
+  <ul class="pq-simple__lista">
+    {b.items.map((x, i) => (
+      <li class="pq-simple__item">
+        <div class="pq-simple__fila">
+          <Revela as="span" class="pq-simple__n" texto={dos(i + 1)} aria-hidden="true" />
+          <Revela class="pq-simple__t" texto={x.t} />
+        </div>
+      </li>
+    ))}
+  </ul>
+</Seccion>

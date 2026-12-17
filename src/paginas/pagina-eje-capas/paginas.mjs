@@ -15,9 +15,20 @@ const F = "sala-de-prensa/fotos/", PL = F + "planta-ingeniero-white/", UR = F + 
 
 // Las Formas de "Seguí explorando" que cambian respecto de la portada del eje, en todas las páginas de esta plantilla
 // (una con más cuerpo).
+// El id de la sección del menú (menu-sitio.js) de cada eje, cuando no es el mismo. Contacto no es una sección del menú:
+// sus páginas van sin sección marcada en la barra y sin "Seguí explorando".
+export const MENU_ID = { "empleo-y-formacion": "empleo" };
+export const seccionDe = (MENU, eje) => MENU.secciones.find((s) => s.id === (MENU_ID[eje] || eje)) || null;
+
 export const FORMAS_CIERRE = { "Personas, Cultura y Tecnología": "plantas" };
 
+import { CAPAS_COMERCIAL } from "./capas/comercial.mjs";
+import { CAPAS_SOSTENIBILIDAD } from "./capas/sostenibilidad.mjs";
+import { CAPAS_EMPLEO } from "./capas/empleo.mjs";
+import { CAPAS_CONTACTO } from "./capas/contacto.mjs";
+
 export const CAPAS = {
+  ...CAPAS_COMERCIAL, ...CAPAS_SOSTENIBILIDAD, ...CAPAS_EMPLEO, ...CAPAS_CONTACTO,
   "quienes-somos": {
     hero: M + "hero.webp", heroChica: M + "hero-chica.webp",
     fotos: { "Qué hacemos": M + "que-hacemos.webp", "Hacia dónde vamos": M + "hacia-donde-vamos.webp" },

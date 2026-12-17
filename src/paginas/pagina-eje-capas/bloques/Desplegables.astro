@@ -1,7 +1,8 @@
 ---
 // Bloque "desplegables": el detalle que se abre solo si interesa. Titular fijo y una fila por tema en las columnas de
 // contenido: cerrada ocupa un renglón (el tema y un signo más); abierta, muestra el texto en las columnas de la frase.
-// Es un <details> nativo: se abre con el teclado y sin JS. Las filas suben escalonadas con el scroll.
+// Es un <details> nativo: se abre con el teclado y sin JS; con JS, abrir y cerrar se anima (script de abajo). Las filas
+// suben escalonadas con el scroll.
 //   b.items   [{ t: tema, p: lo que se abre, i?: ícono de src/lib/iconos-eje (va en lugar del número) }].
 import Seccion from "../piezas/Seccion.astro";
 import fs from "node:fs";
@@ -34,3 +35,54 @@ const icono = (n) => fs.readFileSync(path.resolve("src/lib/iconos-eje", n + ".sv
     <li class="pq-desplegable pq-desplegable--fin" aria-hidden="true"><div class="pq-desplegable__fin"></div></li>
   </ul>
 </Seccion>
+<script is:inline>
+  // Abrir y cerrar: un solo movimiento, igual en todas las páginas y navegadores. Se anima el alto de la caja del texto
+  // (.pq-desplegable__cuerpo), de 0 a lo que mide y al revés, recortada: lo de abajo acompaña porque el alto cambia de
+  // verdad, y el texto nunca asoma fuera de su caja. Tiempo y curva, los del CSS (--pq-dur-pega, --pq-curva-pega).
+  // Un toque a mitad de camino lo da vuelta desde donde se lo ve. Con movimiento reducido, el <details> se abre y se
+  // cierra solo, sin animación. Un script para todos los bloques de la página.
+  (function () {
+    if (window.pqDesplegables) return;
+    window.pqDesplegables = true;
+    var quieto = matchMedia("(prefers-reduced-motion: reduce)");
+    var encuadre;
+    document.addEventListener("click", function (ev) {
+      var s = ev.target.closest && ev.target.closest(".pq-desplegable__s");
+      if (!s) return;
+      var d = s.parentElement, lista = d.closest(".pq-desplegables__lista"), cuerpo = d.querySelector(".pq-desplegable__cuerpo");
+      // Desde el primer toque las filas dejan de estar atadas al scroll y las entradas de lo que sigue quedan terminadas
+      // (pqFijarEntradas, en la plantilla): si no, al cambiar el alto recalculan su entrada y saltan.
+      lista.classList.add("pq-desplegables__lista--usada");
+      if (window.pqFijarEntradas) window.pqFijarEntradas(lista);
+      if (quieto.matches) return;
+      ev.preventDefault();
+      var abre = !d.open || d.hasAttribute("data-cierra");
+      var estilo = getComputedStyle(d);
+      var op = { duration: parseFloat(estilo.getPropertyValue("--pq-dur-pega")) * 1000 || 400,
+        easing: estilo.getPropertyValue("--pq-curva-pega").trim() || "ease" };
+      // Si la foto del bloque que sigue está entrando o en su paralaje, parte de su encuadre visible y vuelve al del scroll
+      // (si no, salta hasta el borde del marco cuando el bloque baja o sube).
+      var sig = d.closest(".pq-bloque").nextElementSibling, foto = sig && sig.querySelector(".pq-fila__foto img");
+      if (foto && CSS.supports("animation-timeline: view()")) {
+        if (encuadre) encuadre.cancel();
+        encuadre = foto.animate([{ translate: getComputedStyle(foto).translate }, {}], { duration: op.duration * 1.5, easing: "ease-in-out" });
+      }
+      var desde = d.open ? cuerpo.getBoundingClientRect().height : 0;
+      if (d.mueve) d.mueve.cancel();
+      d.open = true;
+      d.toggleAttribute("data-cierra", !abre);
+      d.setAttribute("data-mueve", "");
+      var hasta = abre ? cuerpo.getBoundingClientRect().height : 0;
+      var mueve = cuerpo.animate([{ height: desde + "px" }, { height: hasta + "px" }], op);
+      d.mueve = mueve;
+      mueve.onfinish = function () {
+        if (d.mueve !== mueve) return;
+        if (!abre) d.open = false;
+        d.removeAttribute("data-cierra");
+        d.removeAttribute("data-mueve");
+        mueve.cancel();
+        d.mueve = null;
+      };
+    });
+  })();
+</script>

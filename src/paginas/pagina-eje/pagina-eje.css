@@ -144,3 +144,6 @@ a.pe-otra:focus-visible { outline: 2px solid var(--pe-1); outline-offset: 4px; b
 @media (prefers-reduced-motion: reduce) {
   .pe-acento, .pe-bloque::after, .pe-fila__foto img, .pe-valores li { animation: none !important; }
 }
+
+/* Selección de texto sobre la cabecera de color (la regla está en base.css): al revés, bloque tiza y texto del eje. */
+.pe-cab { --sel-fondo: var(--tiza); --sel-tinta: var(--pe-1, var(--azul)); }

@@ -1,0 +1,115 @@
+/* Las personas, de a dos: nombre, nota, celular y mail, uno debajo del otro. */
+.pq-zona__personas { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--pq-e-6) var(--pq-g); }
+.pq-contactos .pq-zona__personas { grid-column: 2 / 4; }
+.pq-zona__persona { display: flex; flex-direction: column; align-items: flex-start; gap: var(--pq-e-2); min-width: 0; }
+.pq-zona__nombre { font: 500 var(--pq-t-nota)/1.2 var(--f-display); letter-spacing: var(--pq-tracking-titular); color: var(--ink); }
+.pq-zona__nota { font: 400 var(--pq-t-dato)/1.3 var(--f-body); color: var(--pq-apagado); }
+.pq-zona__dato { max-width: 100%; font: 400 var(--pq-t-dato)/1.35 var(--f-body); color: var(--pe-1); text-decoration: none; overflow-wrap: anywhere;
+  transition: color var(--pq-dur-pega) var(--pq-curva-pega); }
+/* Al pasar el mouse, el color del eje se oscurece como en las portadas. */
+@media (hover: hover) { .pq-zona__dato:hover { color: color-mix(in srgb, var(--pe-1) 72%, var(--ink)); } }
+.pq-zona__dato:focus-visible { outline: 2px solid var(--pe-1); outline-offset: 3px; border-radius: 4px; }
+
+/* Atención regional. La lista de contactos es más larga que la de sedes, así que queda fijo el mapa.
+   La grilla, el acordeón, el dibujo y los controles vienen de mapa.css. */
+/* Colores. En reposo, una escala de verdes con pasos alternados para que dos vecinas no se confundan.
+   Al señalar, la zona toma su color pleno de la paleta; la elegida va en tinta. */
+.pq-zonas [data-zona="1"] { --paso: 88%; --pleno: var(--fam-azul); }
+.pq-zonas [data-zona="2"] { --paso: 30%; --pleno: var(--color-verde-oscuro); }
+.pq-zonas [data-zona="3"] { --paso: 62%; --pleno: var(--fam-azul-comp); }
+.pq-zonas [data-zona="4"] { --paso: 16%; --pleno: var(--fam-verde-comp); }
+.pq-zonas [data-zona="5"] { --paso: 48%; --pleno: var(--fam-amarillo); }
+.pq-zonas [data-zona="6"] { --paso: 76%; --pleno: var(--fam-verde); }
+.pq-zonas [data-zona="7"] { --paso: 24%; --pleno: var(--fam-naranja); }
+.pq-zonas [data-zona="8"] { --paso: 56%; --pleno: var(--fam-naranja-comp); }
+.pq-zonas [data-zona] { --zona: color-mix(in oklch, var(--verde) var(--paso), var(--tiza)); }
+.pq-zonas .pq-mapa__prov { fill: none; stroke: none; }
+.pq-zonas .pq-mapa__prov:not([data-zona]) { pointer-events: none; }
+.pq-zonas .pq-mapa__prov[data-zona] { fill: var(--zona); }
+.pq-zonas .pq-mapa__prov[data-zona].pq-mapa--encima { fill: var(--pleno); }
+.pq-zonas .pq-mapa__prov[data-zona].pq-mapa--activo { fill: var(--ink); }
+/* Líneas caladas en el color del papel, más anchas en el límite de zona; nada de trazos de tinta.
+   Las partes del país sin zona llevan un fondo apenas entintado. */
+.pq-zonas .pq-zonas__fondo { fill: color-mix(in srgb, var(--ink) 6%, var(--bg)); pointer-events: none; }
+.pq-zonas .pq-zonas__lineas { pointer-events: none; }
+.pq-zonas :is(.pq-zonas__divisiones, .pq-zonas__limite) { fill: none; stroke: var(--bg); stroke-linejoin: round; }
+.pq-zonas .pq-zonas__divisiones { stroke-width: 1.6; }
+.pq-zonas .pq-zonas__limite { stroke-width: 4.5; }
+.pq-zonas .pq-mapa__punto { --punto: var(--ink); }
+.pq-zonas .pq-mapa__punto .pq-mapa__centro { fill: var(--tiza); }
+.pq-zonas .pq-mapa__punto.pq-mapa--encima .pq-mapa__centro { fill: var(--zona); stroke: var(--tiza); }
+.pq-zonas .pq-mapa__punto.pq-mapa--activo .pq-mapa__centro { fill: var(--tiza); stroke: var(--ink); }
+.pq-zonas .pq-mapa__rotulo { background: var(--tiza); color: var(--ink); transition: none; }
+.pq-zonas .pq-mapa__s::before { content: ""; display: inline-block; width: .8em; height: .8em;
+  margin-right: .55em; border-radius: 50%; background: var(--zona);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 22%, transparent); }
+.pq-zonas[data-js] .pq-mapa__svg [data-zona] { cursor: pointer; }
+.pq-zonas .pq-mapa__puntos { pointer-events: none; }
+.pq-zonas .pq-mapa__boton:disabled { cursor: default; }
+.pq-zonas .pq-mapa__boton:disabled .pq-mapa__signo { display: none; }
+.pq-zonas .pq-mapa__lista { position: static; }
+.pq-zonas .pq-mapa__lugar { scroll-margin-top: var(--pq-tope); }
+.pq-zonas .pq-mapa__rotulo .pq-rv { --rv-desde: 0svh; --rv-largo: 1svh; }
+/* La lista alta prolonga el recorrido del mapa fijo. Terminar el trazo al entrar en pantalla. */
+@media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
+  .pq-zonas .pq-mapa__prov { animation: none; }
+  .pq-zonas :is(.pq-zonas__divisiones, .pq-zonas__limite) { stroke-dasharray: 1; animation: pq-mapa-traza linear both;
+    animation-timeline: --pq-mapa; animation-range: entry 10% entry 86%; }
+  .pq-zonas .pq-mapa__punto { animation-range: entry calc(40% + var(--n) * 5%) entry calc(58% + var(--n) * 5%); }
+  .pq-zonas .pq-mapa__paso { animation-range: entry 0% entry calc(100% + 3svh); }
+  .pq-zonas .pq-mapa__paso--sig { animation-range: entry 2svh entry calc(100% + 5svh); }
+} }
+@media (min-width: 761px) and (min-height: 480px) {
+  .pq-zonas .pq-mapa__mapa { position: sticky; top: var(--pq-tope); }
+}
+@media (max-width: 1024px) {
+  .pq-zonas .pq-mapa__lugar { scroll-margin-top: calc(var(--pq-barra-vista) + 32px + var(--pq-t-titular)); }
+}
+@media (min-width: 761px) and (max-width: 1024px) and (min-height: 480px) {
+  .pq-zonas .pq-mapa__mapa { top: calc(var(--pq-barra-vista) + 32px + var(--pq-t-titular)); }
+}
+@media (max-width: 760px) {
+  /* Si la altura achica el mapa, darles aire a las flechas sin pasarse del margen. */
+  .pq-zonas .pq-mapa__paso--ant { left: max(calc(50% - 50vw + var(--pq-m)), -80px); }
+  .pq-zonas .pq-mapa__paso--sig { right: max(calc(50% - 50vw + var(--pq-m)), -80px); }
+  .pq-zonas .pq-zonas__divisiones { stroke-width: 2.2; }
+  .pq-zonas .pq-zonas__limite { stroke-width: 6; }
+}
+@media (max-width: 350px) {
+  .pq-zonas .pq-mapa__rotulo { padding-inline: 5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pq-zonas :is(.pq-mapa__cuerpo, .pq-mapa__signo, .pq-mapa__prov, .pq-mapa__rotulo, .pq-mapa__punto circle) { transition: none; }
+}
+
+/* Contactos en una zona abierta, a una columna. */
+.pq-zona { display: grid; row-gap: var(--pq-e-5); margin: 0; }
+.pq-zona__r { font: 600 var(--pq-t-rotulo)/1.3 var(--f-body); letter-spacing: var(--pq-tracking-rotulo); text-transform: uppercase; color: var(--pe-1); }
+.pq-zona__dd { margin: var(--pq-e-2) 0 0; }
+.pq-zona .pq-zona__personas { grid-template-columns: minmax(0, 1fr); row-gap: var(--pq-e-3); }
+.pq-zona .pq-zona__persona { gap: calc(2 * var(--u)); }
+.pq-zona .pq-zona__nombre { font-size: var(--pq-t-titular); }
+.pq-zona .pq-zona__dato .pq-rv__p { text-decoration: underline; text-underline-offset: .16em; text-decoration-thickness: 1px; }
+.pq-contactos .pq-zona__personas .pq-rv { --rv-desde: 6svh; }
+@media (max-width: 760px) {
+  .pq-contactos .pq-zona__personas { grid-column: 1; grid-template-columns: minmax(0, 1fr); row-gap: var(--pq-e-4); }
+  .pq-zona__persona { gap: var(--pq-e-1); }
+}
+
+/* Acordeón un paso más compacto en letra y en aire (a 1440: rótulo 11, nombre 15, dato 13), con piso legible. */
+@media (min-width: 1025px) {
+  .pq-zonas .pq-mapa__lista { --pq-t-rotulo: max(11px, calc(11 * var(--u))); --pq-t-titular: max(14px, calc(15 * var(--u)));
+    --pq-t-dato: max(12px, calc(13 * var(--u))); }
+  .pq-zonas .pq-mapa__boton { padding-block: calc(11 * var(--u)); row-gap: calc(3 * var(--u)); }
+  .pq-zonas .pq-mapa__datos > :last-child { margin-bottom: var(--pq-e-3); }
+  .pq-zonas .pq-zona { row-gap: calc(15 * var(--u)); }
+  .pq-zonas .pq-zona__dd { margin-top: var(--pq-e-1); }
+  .pq-zonas .pq-zona .pq-zona__personas { row-gap: calc(9 * var(--u)); }
+}
+@media (max-width: 1024px) {
+  .pq-zonas .pq-mapa__lista { --pq-t-rotulo: 12px; --pq-t-titular: 16px; --pq-t-dato: 14px; }
+  .pq-zonas .pq-mapa__boton { padding-block: 11px; row-gap: 3px; }
+  .pq-zonas .pq-zona { row-gap: 15px; }
+  .pq-zonas .pq-zona__dd { margin-top: var(--pq-e-1); }
+  .pq-zonas .pq-zona .pq-zona__personas { row-gap: 9px; }
+}

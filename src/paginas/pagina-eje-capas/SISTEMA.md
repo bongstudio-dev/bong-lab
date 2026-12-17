@@ -23,6 +23,7 @@ pagina-eje-capas/
     Marco.astro       foto en su marco (+ marco.css)
   bloques/
     Filas.astro       filas: cards de foto y texto, el bloque azul (+ filas.css)
+    FilasPantalla.astro filas/pantalla: Fotos a pantalla completa, como en las portadas de eje (+ filas-pantalla.css)
     Anios.astro       secuencia/anios: la historia (+ anios.css)
     Valores.astro     valores, con sus variantes en prueba (+ valores.css)
     Personas.astro    fichas/personas: el equipo (+ personas.css)
@@ -34,6 +35,10 @@ pagina-eje-capas/
     Lugares.astro     fichas/lugares: una pila de fichas con cabecera (+ lugares.css)
     Mapa.astro        fichas/mapa: mapa de provincias y lugares en acordeón, sincronizados (+ mapa.css)
     Lista.astro       lista: piezas con ícono, nombre y línea (+ lista.css)
+    Formulario.astro  formulario: turno, inscripción, contacto o interferencias (+ formulario.css)
+    Pila.astro        pila: una tarjeta a pantalla completa por pieza, que se apilan, con indicador fijo (+ pila.css)
+    Galeria.astro     galeria: las fotos de un programa en el Carrusel de fotos de la librería (+ galeria.css)
+    Hitos.astro       hitos: lista de hitos con foto flotante (+ hitos.css)
     Cierre.astro      "Seguí explorando", al final de toda página (+ cierre.css)
 ```
 
@@ -118,8 +123,28 @@ escala.
 
 - `--pq-aire`: entre bloques, una idea por pantalla. 13,9 vw (200 a 1440) con piso de 96; 96 en celular.
 - `--pq-aire-apertura` y `--pq-aire-apertura-fin`: arriba y abajo de la apertura (44 y 172; 40 y 96 en celular).
+- `--pq-aire-arriba`: el aire de arriba de cada bloque (`base.css`). Vale `--pq-aire` y el cierre lo cambia por
+  `--pq-aire-cierre`. El margen y todo lo que tiene que medir lo mismo (el relleno de fondo de Se apila, en `filas.css` y
+  `solapes.css`) leen esta variable: un bloque con otro aire cambia la variable, nunca el margen solo, o el relleno
+  queda más alto que el margen y tapa el final del bloque de arriba.
+- `--pq-aire-cierre`: antes del cierre ("Seguí explorando"), menos que entre bloques: un noveno del ancho (160 a 1440) con piso de 96;
+  96 en celular. Lo pone el margen del cierre o, si el bloque de arriba lleva su aire adentro (formulario, documentos
+  después de reconocimientos), su relleno de abajo. Después del slider sigue la mitad del aire. El bloque que queda
+  justo antes del cierre no suma aire propio abajo: cada componente lo resetea con `.pq-bloque:has(+ .pq-cierre)` en su
+  CSS (simple, hitos en escritorio, pasos). No se resetea lo que sostiene algo: un filete de abajo (contactos, hitos en
+  celular), el recorrido de una animación (filas que se apilan) o el relleno de una tarjeta.
 - `--pq-aire-hoja-fin`: al final de la hoja, antes del pie (160). Si la página termina con el cierre, no va.
 - `--pq-hoja-sube`: cuánto sube la hoja sobre el hero (80).
+- Mapa del sitio (bloque `sitemap`, como la vista Sitemap del mapa de arquitectura, sobre la hoja): `--pq-radio-fila` (13) para tarjetas y pastillas, `--pq-pliega` (24) para la flecha que pliega una sección, `--pq-dur-rapido` (.2 s) para los cambios chicos al señalar, `--pq-eje-velo-1`, `-2` y `-3` (el color del eje al 6, 11 y 18 %) para pastillas, secciones y el estado al señalar, y `--pq-eje-linea` para las líneas que unen el inicio con las secciones.
+- `--pq-banner-alto`: alto del banner con campo de las páginas sin foto, sin contar lo que sube la hoja (`max(280px, 42svh)`, más bajo que el hero). El campo es el de la Sala de prensa y la Biblioteca (`src/compartido/campo/campo.js`); cada página elige su Forma y su tema en `campo` (capas o `e`). Sin `campo`, el banner queda como franja corta lisa.
+- `--pq-e-1` a `--pq-e-10`: los espacios adentro de un componente (gap, márgenes, rellenos). 4, 8, 12, 16, 20, 24,
+  32, 40, 48 y 56 a 1440, medidos en `--u`: valen eso en celular y crecen por encima de 1440. En celular, el componente
+  que aprieta elige un paso más chico en su `@media`; no se escribe un número suelto. Los bordes de foco
+  (`outline-offset`) y los filetes quedan en px fijos. Por rol: título de una pieza a su bajada `--pq-titulo-bajada` (`--pq-e-2`; el interlineado suma unos 4 px a la vista, y
+  los títulos grandes, como los de las pantallas o los hitos en escritorio, llevan más); fila con
+  filete `--pq-e-6` arriba y abajo; entre grupos de un bloque `--pq-e-10`; entre piezas chicas (ícono y texto, barras
+  del indicador) `--pq-e-2`; filas de listas en celular `--pq-e-4`. El interior de los controles (campos, botones,
+  chips) y las correcciones ópticas de 2 o 3 px no usan la escala.
 - `--pq-primera`: el alto de la primera pantalla de la hoja (aire + nombre y bajada + el mismo aire). Lo mide
   `Apertura.astro`; no se escribe a mano. `--pq-hero-min` (40 svh) es el piso de la foto.
 
@@ -159,10 +184,19 @@ Titulares en Familjen Grotesk (`--f-display`), textos en DM Sans (`--f-body`). U
 | `--pq-t-cifra-grande` | cifras de un bloque de datos | 88 | 56 |
 | `--pq-t-palabra` | palabras grandes (valores) | 72 | 36 |
 | `--pq-t-rotulo` | rótulos en mayúscula y numeración | 14 | 13 |
+| `--pq-t-interfaz` | textos de la interfaz (el indicador de posición de la pila) | 10 | 10 |
 | `--pq-t-nombre` / `--pq-t-cargo` | persona | 16 / 14 | 14 / 12 |
+| `--pq-t-legal` | el texto legal y su bajada | 15,5 | 15,5 |
+| `--pq-t-ayuda` / `--pq-t-ayuda-t` | textos de ayuda que se abren al señalar algo (el cartel de los ODS) y su título (también los apartados del texto legal), en Familjen (a igual cuerpo se ve más chica que DM Sans) | 14 / 16 | 14 / 16 |
 
 Tracking: `--pq-tracking-display` (-0,04 em) en tamaños grandes, `--pq-tracking-titular` (-0,03 em) en titulares,
-`--pq-tracking-frase` (-0,01 em) en frases. Interlínea de frase: `--pq-interlinea-frase` (1,18).
+`--pq-tracking-frase` (-0,01 em) en frases. Interlínea de frase: `--pq-interlinea-frase` (1,18). Texto legal: `--pq-interlinea-legal` (1,3), renglones juntos para leerlo en bloque.
+
+## Velo
+
+- `--pq-velo`: negro parejo al 20% sobre las fotos a sangre que llevan texto blanco (la pila). Nada de degradados del
+  color del eje.
+- `--pq-velo-degradado`: negro de abajo hacia arriba, para fotos muy claras. En prueba (`?velo=degradado`).
 
 ## Radios
 
@@ -200,6 +234,102 @@ Tracking: `--pq-tracking-display` (-0,04 em) en tamaños grandes, `--pq-tracking
   con `window.pqFijarEntradas(el)`, donde `el` es lo que crece (así lo hace el acordeón del mapa). En Chrome el
   problema casi no se ve porque el navegador compensa el scroll (scroll anchoring); Safari no lo hace: probar ahí, o en
   Chrome con `overflow-anchor: none` en `html` y `body`.
+  - Si hay una segunda tarjeta de color, ver [Acordeones y paralaje en Becas](#acordeones-y-paralaje-en-becas).
+- **Límites de los fondos.** En las páginas de Comercial, Sostenibilidad, Empleo y Contacto,
+  `sistema/solapes.css` deja el espacio de la apertura móvil en la bajada. Un margen inferior
+  en el título fijo deja ver esa cantidad de texto cuando se suelta. El fondo que rellena el
+  espacio entre bloques mide exactamente `--pq-aire` para respetar el borde de la última fila.
+- **La foto del hero que salta en el iPhone.** En algunas páginas, en Safari y Chrome de iPhone, la foto del hero salta
+  de a ratos al bajar: por uno a tres cuadros se dibuja en otro lugar y vuelve, mientras la hoja y la barra quedan
+  quietas. Suele pasar en los primeros cientos de píxeles, mientras Safari esconde su barra de abajo. En escritorio no
+  se ve. El código ubica bien la foto (medido cuadro a cuadro): es el iPhone el que arma mal, al cargar la página, la
+  capa que la mueve con el scroll (`animation-timeline: scroll(root)`). Cualquier cambio en los estilos apenas termina
+  de leerse la página la vuelve a armar bien; hecho más tarde, ya no sirve. Qué tiene una página para que le pase y
+  otra no, no se encontró: no depende del contenido de los bloques, las fotos, el largo de la página, la barra ni las
+  reglas `:has`. Cómo se procede:
+  - Se arregla sin tocar el hero: en `DOMContentLoaded`, agregar y sacar una regla vacía (`insertRule` y `deleteRule`
+    en la última hoja de estilos). No cambia nada de lo que se ve. Lo hace `Plantilla.astro`, así que lo tienen todas
+    las páginas: no repetirlo en los bloques. Si estuviera en un bloque, solo lo tendrían las páginas que lo usan (pasó
+    con el slider: Servicios andaba y las demás saltaban).
+  - Para confirmar que es este caso, probar primero ese cambio vacío solo, como placebo. Cualquier prueba que borre o
+    cambie reglas por JS al cargar también lo arregla y apunta a una causa falsa: la prueba que vale es la que deja los
+    estilos como están.
+  - Evitar `:root:has(...)` o `html:has(...)` en reglas que toquen la barra: junto con el fondo de la barra que baja,
+    alcanza para que vuelva el salto aunque esté el cambio vacío al cargar. Marcar la página con una clase desde el JS
+    del bloque (así lo hace la pila con `.pq-con-pila`).
+  - El parpadeo solo se ve en el teléfono: probar en el iPhone, con un número nuevo en la dirección (`?v=N`) en cada
+    prueba, porque Safari guarda la página anterior.
+
+### Acordeones y paralaje en Becas
+
+Al abrir o cerrar el primer acordeón cambia la posición de Experiencia UP. Aunque el marco acompañe
+a la tarjeta, el navegador recalcula el paralaje y la imagen puede saltar dentro del marco. En WebKit
+se vio al cerrar la primera respuesta, incluso con soporte para `interpolate-size`.
+
+En páginas con `filas-segunda`, `Plantilla.astro` coordina tres movimientos.
+
+- **Entrada del marco.** Si el toque interrumpe la entrada de la foto, los textos o el cierre,
+  `fijarEntradas` termina el recorrido desde la posición visible con la curva y el tiempo del acordeón.
+  Cada superposición conserva su propia línea de tiempo (`--pq-tapa` y `--pq-tapa-2`).
+- **Alto del acordeón.** `moverDetalle` anima el alto real del `<details>` durante `--pq-dur-pega`
+  (400 ms). `bloques/filas-segunda.css` desactiva la transición de `::details-content` para evitar
+  un segundo cierre. Con movimiento reducido se conserva el comportamiento nativo.
+- **Encuadre de la foto.** Antes de cambiar el alto, `moverDetalle` lee el `translate` visible de la
+  imagen del bloque siguiente. Desde ahí vuelve al paralaje en 600 ms (1,5 veces la duración del
+  acordeón, con `ease-in-out`). El último fotograma vacío deja que el scroll determine el encuadre
+  final. Si hay otro toque durante la transición, se retoma desde el encuadre de ese instante.
+
+Con el acordeón cerrado, el naranja del primer bloque puede rellenar las esquinas de la segunda
+tarjeta aunque el radio sea correcto. `filas-segunda.css` prolonga el fondo marfil un radio detrás
+de la curva con una sombra sin desenfoque.
+
+**Cómo comprobarlo.** A 390 × 844, dejar el borde superior de `#datos-beca` a 90 px del borde de
+la pantalla. Abrir y cerrar la primera respuesta. En cada cuadro, restar la posición vertical del
+marco a la de la imagen. Esa diferencia debe cambiar suavemente. En la prueba de WebKit, el mayor
+cambio al cerrar pasó de 10,16 a 0,57 px por cuadro. Comprobar las dos esquinas a simple vista,
+el título fijo, dos toques rápidos y que el paralaje siga al scroll en ambos sentidos.
+
+## Fotos
+
+Las fotos propias de estas páginas viven en `profertil/pagina-eje-capas/media/`, en WebP, con nombre `<página>-<uso>`:
+
+| Uso | Medida | Calidad | Ejemplo |
+|---|---|---|---|
+| Hero | 2400 × 1600 | 76 | `comunidad-hero.webp` |
+| Hero en celular | 1000 × 667, se declara como `heroChica` en `capas/<eje>.mjs` | 72 | `comunidad-hero-chica.webp` |
+| Card de filas | 1600 × 1778 | 76 | `comunidad-creciendo.webp`, `comunidad-mesa.webp` |
+
+- El marco de la card recorta más que la foto (la foto entra con zoom y se corre con el scroll): el motivo va al centro
+  y nada importante en el borde de arriba. Una foto con algo clave arriba (una mano levantada, un cartel) pierde eso.
+- Para los programas comunitarios (Educar para Transformar, Mesa de Proyectos, Creciendo en Comunidad) las fotos salen
+  del banco de los cuadernos 2026, no de la Sala de prensa: son actividades reales de cada programa. Club de Huertas
+  sigue con las fotos de la huerta (`huerta-*.webp`).
+- Página Comunidad (15/12/2026): hero con el encuentro de los 10 años de la Mesa de Proyectos, card de Creciendo en
+  Comunidad con el grupo alrededor del mapa del barrio y card de Mesa de Proyectos con vecinas de las organizaciones.
+  Reemplazan fotos genéricas de planta, oficina y campo. Desde el 16/12/2026 la card de Visitas a Planta usa
+  `comunidad-visitas` (el grupo con cascos alrededor de la guía, en el depósito), en lugar de la de la Sala de prensa.
+- Visitas a Planta: `visitas-01` (llegada en el colectivo), `visitas-02` (sala de control) y `visitas-03` (recorrida
+  con cascos en el depósito), a 2000 de ancho y calidad 76, tal como llegaron (no hay originales más grandes).
+  `comunidad-visitas` es el recorte vertical de `visitas-03` para la card: 1200 × 1333, sin agrandar.
+- Mesa de Proyectos en Comunidad: desde el 16/12/2026 la card usa el brindis de las organizaciones (`mesa-brindis`,
+  2000 × 1334, guardada tal cual llegó, ya en WebP). `comunidad-mesa` es su recorte vertical, 1200 × 1334, y reemplazó
+  a la foto anterior de vecinas de las organizaciones (queda en el historial de git).
+- Club de Huertas: `huertas-01` (el encuentro de docentes alrededor del fuego, vista de arriba), 2000 de ancho y calidad
+  70 (con 76 pasaba los 400 KB por el detalle). `comunidad-huertas` es su recorte vertical para la card de Comunidad,
+  1200 × 1333, que reemplaza a `huerta-cosecha` ahí (la página Club de Huertas sigue con sus `huerta-*`).
+  `huertas-hero(-chica)` es el hero de la página (el encuentro con el cartel del Club y las papas en vasos): el original
+  tiene 2000 de ancho, así que el hero quedó en 2000 × 1333 y no se agrandó a 2400.
+- Visitas a Planta: `visitas-hero(-chica)` sale de `planta-052-planta-completa` (vista aérea con el cartel Profertil, el
+  depósito y la ría) de la tanda Planta, a 2400 × 1600 y calidad 72 (con 76 pasaba los 400 KB).
+  La card "Qué vas a conocer" pasa cinco fotos: `visitas-06` (grupo caminando), `visitas-04` (grupo con la guía),
+  `visitas-02` (sala de control), `visitas-05` (celular en el micro) y `planta-ingeniero-white/18`. Las nuevas van a 2000 de
+  ancho, calidad 76; los originales, en `01 Profertil/Fotos/Visitas a Planta/`.
+- Becas ya usa fotos de Educar para Transformar (`becas-hero`, `becas-educar`).
+- Mesa de Proyectos: `mesa-hero(-chica)`, `mesa-galeria-NN` (2000 de ancho, el número es el de la foto en el banco) y
+  `mesa-hito-<año o tema>` (1200 de ancho, para la ventana de los hitos). Carteles, muro verde, plazas con juegos y el
+  mural salen de los raw images del cuaderno en Figma (fotos reales que el banco no tenía). El mural va recortado a la
+  pared pintada, sin la persona. El anfiteatro usa la foto real de la obra del escenario (la del cuaderno con el piso
+  terminado es generada). Los cestos de residuos no tienen foto real y quedaron afuera de la lista.
 
 ## Piezas
 
@@ -214,7 +344,7 @@ Tracking: `--pq-tracking-display` (-0,04 em) en tamaños grandes, `--pq-tracking
 
 ## Sumar un tipo de bloque
 
-Las páginas que vienen pueden traer tipos que todavía no tienen diseño en esta plantilla (hoy, solo `formulario`).
+Las páginas que vienen pueden traer tipos que todavía no tienen diseño en esta plantilla (hoy, ninguno).
 Están en `PENDIENTES` de `bloques.mjs`: mientras estén ahí, una página que los use no se arma y el build dice cuál
 falta.
 
@@ -236,6 +366,9 @@ Para sumar uno:
 Lo que tiene que cumplir:
 
 - Todos sus textos con `<Revela>`; sus fotos con `<Marco>`.
+- Tamaños, espacios, radios y colores con tokens (`tokens.css`): espacios internos con `--pq-e-*` según el rol (ver
+  Aire), sin números sueltos. Si el bloque deja aire propio abajo, lo resetea cuando va antes del cierre
+  (`.pq-bloque:has(+ .pq-cierre)`).
 - Dos planos como mínimo, atados al scroll por CSS.
 - Columnas con `--pq-col-*`: si el bloque tiene titular, va con `<Seccion>` y el contenido en `--pq-col-contenido`.
 - Un comportamiento definido en celular (una columna) y con movimiento reducido (todo a la vista).
@@ -262,7 +395,8 @@ Lo que tiene que cumplir:
 
 | Tipo | Qué trae (`b`) | Cómo se ve | Planos |
 |---|---|---|---|
-| `filas` | `items: [{ t, p, f }]` | el bloque azul: foto y texto, alternando | foto fija que se desliza, texto que pasa, Se apila al irse |
+| `filas` | `items: [{ t, p, f }]`; `f` (o `e.fotos[t]`) puede ser una lista | el bloque azul: foto y texto, alternando. Con una lista de fotos, la card las pasa dentro de su marco: flechas redondas del color del eje, una a cada lado a media altura (las de los mapas), la que se va se achica y la que llega entra agrandada y se asienta, arrastre de costado (la mecánica del slider), sin fin y siempre para el mismo lado (cada foto se ubica con su distancia a la activa, como el slider); la que se va se achica antes de salir; fondo verde claro del eje (`--pe-2`) y fotos con el radio del marco; cada foto con su paralaje | foto fija que se desliza, texto que pasa, Se apila al irse |
+| `filas/pantalla` | `items: [{ t, p, f, forma?, foco? }]` | el componente Fotos a pantalla completa de la librería (modo Como páginas), el mismo de las portadas de eje con `data-fotos="paginas"` (Empleo y Formación): cada foto ocupa la pantalla con un filtro negro parejo y encima, centrados a la izquierda, la Forma con fondo (`forma`, de `src/lib/formas-con-fondo.mjs`, en `--pe-1`/`--pe-2` alternados), el título y el texto en tiza. Foto y texto son `position: fixed` y cada página es una ventana (`clip-path: inset(0)`) que los recorta: por eso el bloque no lleva la salida apilada de `filas` (moverlo soltaría lo fijo) ni el aire de 30svh que `filas` deja en celular antes de la sección siguiente, y nada que lo contenga puede llevar transform, filter ni contain. `foco` es el `object-position` de la foto. Hoy, Cuidado ambiental | foto fija con paralaje al 20% del scroll, el borde de cada página cambia foto y texto por los siguientes, la sección siguiente sube encima |
 | `secuencia/anios` | `items: [{ n, p, tipo?, icono? }]` | la historia: línea de tiempo a pantalla completa | pila de años con cabeceras como índice |
 | `secuencia/pasos` | `items: [{ t, p }]` | un riel vertical de punto a punto; número en la col 2, paso en la 3 y la 4 | titular fijo, riel que se llena, punto y número que se encienden a mitad de pantalla |
 | `valores` | `items`, `linea` | una fila por valor con filete: palabra a la izquierda y su número a la derecha, del mismo tamaño (otras variantes en prueba con `?valores=`) | titular fijo, la fila que cruza la mitad de la pantalla se enciende |
@@ -271,9 +405,14 @@ Lo que tiene que cumplir:
 | `fichas/contactos` | `linea?`, `items: [{ s, t, href, externo?, mas? }]` | la línea en las cols 3 y 4, datos y línea en tamaño de texto de lectura; una fila por canal: rótulo en la col 2, dato grande con enlace en la 3 y la 4 | titular fijo, filas que suben escalonadas |
 | `fichas/lugares` | `items: [{ t, s, c?, d?, tel?, href? }]` | pila de fichas: cabecera (qué es y nombre) y cuerpo (dirección, teléfono, capacidad). Variante `?lugares=mapa`: mapa al lado y todas las fichas a la vista, en letra chica y sin pila | pila con cabeceras como índice, la que llega se enciende |
 | `fichas/mapa` | `items: [{ t, s, geo: [lat, lon], prov, c?, d?, tel?, href?, ajuste? }]` | mapa en las cols 2 y 3 (provincias del centro y el norte, `src/lib/mapa-argentina`, de Natural Earth, dominio público, sin atribución) y los lugares en la 4 como acordeón de un solo abierto: cerrado, qué es y nombre; abierto, capacidad, dirección y teléfono en `--pq-t-dato`. Tocar el mapa abre el lugar más cercano; abrir un lugar tiñe su provincia y marca su punto. Abrir es `grid-template-rows` 0fr a 1fr (anda en Safari, sin medir). Sin JS, todos abiertos. Flechas para pasar al lugar anterior o siguiente (solo con JS): en desktop y tablet juntas debajo del mapa, que se achica para dejarles lugar (`--pasos`); en celular a los costados; aparecen con el scroll al entrar en pantalla. En desktop la lista va un paso más chica en letra y aire, medida aprobada (a 1440: rótulo 12, nombre 16, dato 14, filas con 14 arriba y abajo, 4 entre líneas, 16 debajo de los datos; todo en `--u`). En celular, mapa arriba y lista debajo | titular fijo, lista fija al lado del mapa, contorno que se dibuja, puntos que aparecen de a uno, filas que suben |
-| `desplegables` | `items: [{ t, p, i? }]` | `<details>` nativo: ícono (`i`, de `src/lib/iconos-eje/`) o número, tema y signo más; con ícono, el tema y el texto van pegados al ícono; sin ícono, el texto en las cols 3 y 4. El filete de abajo es una fila aparte | titular fijo, filas que suben; abrir es una transición de alto a auto sin medir. En Safari (sin `interpolate-size`) lo anima el JS de la plantilla: transform y recorte, nunca el alto, y la lista deja de atarse al scroll al primer toque. En todos los navegadores, al tocar, las entradas de lo que sigue que ya empezaron quedan fijas (`fijarEntradas`) |
+| `desplegables` | `items: [{ t, p, i? }]` | `<details>` nativo: ícono (`i`, de `src/lib/iconos-eje/`) o número, tema y signo más; con ícono, el tema y el texto van pegados al ícono; sin ícono, el texto en las cols 3 y 4. El filete de abajo es una fila aparte | Titular fijo y filas que suben. Al primer toque se libera la lista del scroll y se fijan las entradas que ya empezaron. El alto pasa a `auto` con CSS. Sin `interpolate-size`, el JS usa desplazamiento y recorte. En [Becas](#acordeones-y-paralaje-en-becas) se animan el alto real y el encuadre de la foto. |
 | `docs` | `items: [{ t, u? }]` | una hoja por documento, de a tres; sin `u` no es enlace y queda punteada (`data-sin-archivo`) | titular fijo, hojas que suben de izquierda a derecha |
-| `lista` | `items: [{ t, p, i?, r?, e? }]` | una pieza por columna sobre un filete del color del eje: ícono, nombre, línea y flecha si es enlace; en celular el filete va abajo | titular fijo, piezas que suben de izquierda a derecha, filete que se dibuja |
+| `lista` | `items: [{ t, p, i?, r?, e? }]` | una pieza por columna sobre un filete del color del eje: ícono, nombre, línea y flecha si es enlace; en celular el filete va abajo. Variante `datos`: de a dos en las columnas 3 y 4, con la línea en tamaño dato (datos prácticos cortos, como en Visitas a Planta) | titular fijo, piezas que suben de izquierda a derecha, filete que se dibuja |
+| `lista/fotos` | `items: [{ t, p, f, r?, e? }]` | la lista de a tres con una foto chica (2:1, sin filete) que abre cada pieza: tres arriba y dos abajo entran en una pantalla (campañas de AgroHub). Mismo componente que `lista` más `lista-fotos.css`. En celular la foto va cuadrada al lado del nombre, en el lugar del ícono, y el filete abajo | los de la lista, más la foto que se desliza en su marco |
+| `formulario` | `variante` (`turno`, `inscripcion`, `contacto`, `interferencias`), `linea?`, `gracias`, `boton?`, `campos?` | en escritorio, la página partida: a la izquierda el titular (`--pq-t-titular-seccion`, Familjen 600, el de los títulos que abren un tramo) y la línea, fijos; a la derecha los campos en dos columnas. Cada campo es una caja con un tinte del eje, sin borde, la etiqueta en mayúscula arriba y el control abajo (60 de alto mínimo); los grupos llevan un subtítulo chico. Calles iguales a lo ancho y a lo alto (8 a 1440): la ayuda y el error suman su margen solo cuando están. Los campos de cada variante están en el componente (`CAMPOS`); `campos` con objetos los pisa, una lista de nombres no. Controles del sistema: foco con borde de 2 en el color del eje (sin aro ni sombra), opciones de 2 o 3 valores con el Selector (radios reales, siempre una elegida, el indicador se ubica por CSS; la elegida se marca con el color del eje, sin negrita, para que al elegir no salte nada), aceptar términos con el Interruptor (casilla real), botón UI/Botón L en el color del eje. Validación nativa con mensajes propios junto a cada campo (`aria-describedby`, `aria-invalid`), solo al enviar y después al salir de cada campo; el foco va al primero con error. Sin envío real: al enviar bien, el mensaje de `gracias` (anunciado con `role=status`, recibe el foco) reemplaza al formulario. Errores y gracias cambian el alto: desde el primer intento las filas dejan de atarse al scroll (`pq-fo--usado`) y llama a `pqFijarEntradas`. El aire hasta la sección siguiente es relleno del formulario, no margen: el botón sube adentro sin que lo recorte la sección ni lo tape la siguiente, y con Se apila no asoma lo de atrás. En celular, una columna y el botón a todo el ancho | titular fijo, filas que suben escalonadas y el botón atado a la última fila (llega con los últimos campos) |
+| `pila` | `items: [{ t, p, f, i? }]` (hasta seis) | pocas piezas del mismo peso (los servicios), sin titular a la vista (queda para lectores de pantalla). La sección es una superficie del color del eje (`--pe-1`) con las esquinas redondeadas (`--pq-radio`) y el margen de la grilla arriba y abajo. En una página con pila la barra no lleva fondo en ningún momento (la franja del color nunca baja; la clase `.pq-con-pila` que pone el JS de la pila en `<html>`, en `pila.css`, y no `:root:has(...)`: ver "La foto del hero que salta en el iPhone". Con `cards: "slider"` no hay pila y la barra baja como en las demás) y las tarjetas se pegan justo debajo de la barra, sin pisarla, hasta un margen del borde de abajo. Una tarjeta por pieza del alto de la pantalla menos la barra y el margen de abajo, a todo el ancho entre márgenes, con el radio de superficie: foto a sangre con el velo (`--pq-velo`, negro al 20%; `?velo=degradado` prueba `--pq-velo-degradado`), el título (`--pq-t-titular-seccion`) y el texto (`--pq-t-dato`) en tiza abajo en las cols 3 y 4. Arriba, centrado y fijo mientras dura la pila, el indicador: una barra por pieza, del ancho de su nombre (12 de aire a cada lado y 6 entre barras, a 1440) (vidrio claro, `--radio-control`, 24 de alto) con su ícono (`i`, de `src/lib/iconos-eje/`) y su nombre adentro, en `--pq-t-interfaz` y en caja baja; el indicador mide lo mismo que una tarjeta y se pega igual (la lista sube lo que mide), así se va con la última, que se llena de tiza mientras su tarjeta está arriba; el lleno lleva el mismo texto en el color del eje y se descubre con `clip-path`, así el color cambia justo en el borde. Tocar una barra lleva a su tarjeta (JS: solo el scroll, con el lugar de su marca; Lenis iría a la tarjeta pegada). Cada tarjeta tiene una marca quieta en su lugar sin pegar: la tarjeta pegada no avanza su línea de tiempo, la marca sí, y de ella salen el revelado del texto, el lleno y cómo se va la de abajo (`timeline-scope`). En celular el texto en una columna y las barras solo con el ícono. Sin líneas de tiempo o con movimiento reducido, tarjetas una debajo de otra y sin indicador | tarjetas que se pegan y se apilan (la de abajo se achica y se oscurece mientras sube la siguiente), texto que se revela al llegar, indicador quieto que se llena, foto que se desliza en su marco |
+| `galeria` | `linea?`, `items: [{ f, alt, tono?, pos? }]` | el Carrusel de fotos de la librería (`c/carrusel.js`) a sangre de la hoja, debajo del titular y de su línea (cols 3 y 4). Su CSS y su JS salen de la librería al armar (`registro/carrusel.mjs`, `pieza("carrusel-fotos")`): un ajuste allá llega acá en el próximo build. Del sistema toma el radio de las fotos (`--pq-radio-foto`) y la pastilla "Arrastrá" en el color del eje. `tono` es el color promedio de la foto, que se ve mientras carga. El carrusel agranda cada foto (132% del marco) y recorta arriba y abajo: el encuadre va al 30% de alto para no cortar caras, y `pos` lo corrige foto por foto. Una galería por página (con dos, el JS del carrusel arrancaría dos veces cada una) | titular fijo, carrusel que sube al entrar, paralaje de cada foto en su marco al arrastrar |
+| `hitos` | `linea?`, `items: [{ n?, t, p?, f?, tono? }]` | ver [Hitos con foto flotante](#hitos-con-foto-flotante) | titular fijo, filas que suben con su filete que se dibuja, ventana con la foto en un plano propio |
 
 ## Piezas compartidas entre bloques
 
@@ -298,3 +437,119 @@ Lo que tiene que cumplir:
     filete y no la pieza (`animation-range: contain 0% contain 40%`): si no, llega a la pantalla ya dibujado.
   En escritorio el titular va en la columna 1 sin filete, y los filetes quedan arriba de cada pieza. Todo bloque nuevo
   con filetes tiene que resolver esto en celular.
+
+## Hitos con foto flotante
+
+Bloque `hitos` (`bloques/Hitos.astro`, `hitos.css`, registrado en `registro/programas.mjs`). Nació para las páginas de
+programas comunitarios (Mesa de Proyectos primero), que tienen que leerse distintas al resto de las páginas de eje.
+
+**Qué es.** Titular fijo y un hito por fila sobre un filete, como `simple`: el año en la columna 2 (`--pq-t-cifra-chica`,
+Familjen, color del eje) y en la 3 y la 4 el hito (`--pq-t-frase`) y su texto (`--pq-t-nota`). Si el hito no tiene
+año (`n`), va su número como rótulo, para que no se lea como una fecha. La foto de cada hito no está en la fila: aparece
+en una ventana chica (4:3, 200 de ancho y nunca menos de 160 px, `--pq-radio-foto`) para acompañar la lectura sin taparla. Las fotos se
+piden al cargar la página (sin `loading="lazy"`): si esperaran a verse, la ventana aparecería vacía. Cada hito
+lleva foto real; si no hay, el hito no va (una ventana que a veces no aparece se lee como una foto rota).
+
+**Con mouse** (`(hover: hover) and (pointer: fine)`):
+- Al entrar en la lista aparece la ventana junto al cursor (crece de .6 a 1 y se funde, desde la esquina de abajo).
+- Sigue al cursor con retardo: 16% del camino por cuadro, medido en tiempo (igual a 60 o 120 Hz). Va 20 arriba del
+  cursor y centrada en él, pero encerrada en la columna del año: en horizontal no sale de entre el borde de la lista y
+  24 antes del texto, así nunca tapa el hito ni su bajada. Con el cursor sobre el texto queda apoyada contra ese borde.
+  Si arriba no entra, pasa abajo del cursor; nunca va debajo de la barra.
+- Se inclina hasta 6° según hacia dónde y qué tan rápido va (`dx * .05`), y vuelve a 0 al frenar.
+- Al pasar al hito siguiente la ventana se queda donde está: solo cambia la foto. La nueva entra de abajo hacia arriba
+  (`clip-path`) sobre la anterior, con un leve acercamiento (1,12 a 1), 560 ms con `--pq-curva-entra`.
+- Un hito sin foto esconde la ventana mientras está activo; vuelve con el siguiente que tenga.
+- El hito activo se enciende en el color del eje (nombre y filete) y los demás bajan a .32 de opacidad.
+- Con la rueda, el cursor queda quieto y la lista pasa por debajo: el hito activo se vuelve a elegir con
+  `elementFromPoint` una vez por cuadro de scroll (solo elige, no mueve nada).
+- La ventana vive en `<body>` mientras dura este modo: `position: fixed` no puede quedar dentro de algo que se
+  transforma (la hoja, las filas que suben).
+
+**Con el dedo** (sin hover), el equivalente táctil:
+- El hito activo es el que cruza la mitad de la pantalla (`IntersectionObserver` con `rootMargin: -50% 0 -50% 0`). Se
+  enciende igual que con mouse y los demás se apagan.
+- La ventana va al final de la lista, en las columnas 3 y 4 alineada a la derecha (46% del ancho, hasta 220), y se pega
+  abajo de la pantalla con `position: sticky; bottom: 20px` (más el área segura). La mueve el navegador, no el JS (regla
+  del celular: nada que acompañe al scroll lo mueve el código).
+- Cambia de foto igual que con mouse. Antes de que la lista llegue a la mitad de la pantalla, escondida; después de la
+  última fila queda en su lugar, debajo de la lista, con la última foto.
+- Se eligió esto y no tocar para abrir la foto en la fila porque no cambia el alto de nada (no hay que fijar entradas,
+  ver Movimiento) y funciona solo leyendo, sin pedirle un gesto a nadie.
+
+**Sin JS** no hay ventana: la lista se lee entera. **Con movimiento reducido** la ventana va pegada al cursor, sin
+inclinarse ni crecer, y la foto cambia sin animar. La ventana es decorativa (`aria-hidden`): el texto del hito ya dice
+lo que muestra.
+
+**Planos**: titular fijo; filas que suben atadas al scroll (`pq-hf-sube`, 12 svh, 48 px en celular) con el filete que
+se dibuja (`pq-hf-filete`); la ventana, encima de todo. En celular el filete va abajo de cada hito (regla de filetes).
+
+**Contenido** (Mesa de Proyectos, `contenido/sostenibilidad.mjs`): los hitos y textos salen del cuaderno Mesa de
+Proyectos 2026 en Figma (`Xq4XYTaJsvoO00gooFClZF`, páginas 02 a 17). Los años que el cuaderno no da salen de las notas
+de Novedades (anfiteatro 2017, monumento 2024, diez años 2025). Lo que no tiene fecha en ninguna fuente va en un
+segundo bloque `hitos` sin `n`, numerado ("Más proyectos de la Mesa"): no se inventan años.
+
+# Ficha Técnica: Carruseles Sticky con Scroll Transforms (Framer Motion)
+
+> **En esta plantilla.** La ficha está escrita en términos de Framer Motion (`useScroll`, `useTransform`, `useSpring`),
+> pero la plantilla E no carga React ni librerías en el navegador, y la regla 3 pide que lo que se mueve con el scroll
+> lo mueva el navegador. Acá cada variante se arma con CSS: `useScroll` sobre la pista es `view-timeline` (o
+> `scroll()`) en el contenedor exterior, `useTransform` es un `@keyframes` con `animation-timeline` y
+> `animation-range`, y el suavizado de `useSpring` ya lo da Lenis en escritorio. El JS solo mide (por ejemplo, el
+> ancho del track para el recorrido de `horizontal-rail`) y solo si cambia el ancho. Las invariantes 1 a 4 valen tal
+> cual; la 2 coincide con "la hoja no recorta" de Piezas compartidas entre bloques.
+
+## 1. Propósito del Módulo
+Definir patrones de carruseles y secuencias de cards impulsadas por scroll vertical (`useScroll` + `useTransform`) sobre contenedores fijados (`position: sticky`), asegurando comportamiento predecible, rendimiento en GPU y compatibilidad con sistemas de plantillas web.
+
+---
+
+## 2. Variantes Soportadas (Taxonomía Modular)
+
+| Variante | Comportamiento de cards | Uso recomendado | Parámetros clave |
+| :--- | :--- | :--- | :--- |
+| **`horizontal-rail`** | Track horizontal se desplaza (`x`) mientras la sección está fijada (`sticky top-0 h-screen`). | Galerías, portafolios, tiras de casos o colecciones con lectura lateral. | Altura de pista (`h-[...vh]`), rango de `x` (`0%` a `-N%` o píxeles calculados). |
+| **`stacked-deck`** | Cards superpuestas (`sticky` con offset `top` o capas absolutas) que escalan (`scale`), rotan o salen por tramos. | *Features*, pasos narrativos, historias o comparativas secuenciales. | Rangos `[start, mid, end]` por índice, `scale`, `rotate`, `opacity`. |
+| **`split-sticky`** | Columna lateral fija (título, índice, copy o indicador) mientras la columna o track opuesto avanza con el scroll. | Secciones editoriales, metodologías, *showcases* con contexto persistente. | Columna `sticky` + contenedor de cards con `useScroll` sobre el padre. |
+| **`viewport-scrub`** | Transformaciones continuas (`rotate`, `scale`, `x`, `y`) según la posición de cada card dentro del *viewport*. | Micro-dinámica en cards individuales sin bloquear todo el bloque en `sticky`. | `target` en la card/sección + `offset: ["start end", "end start"]`. |
+
+---
+
+## 3. Reglas Arquitectónicas (Invariantes Obligatorias)
+
+1. **Separar pista y *viewport* fijo:**
+   * Contenedor exterior (`trackRef`): define la duración del scroll (`h-[250vh]`–`h-[500vh]`, `position: relative`).
+   * Contenedor interior (`sticky top-0 h-screen`): ancla la escena visible durante el recorrido.
+2. **Prohibido `overflow: hidden` en ancestros de `sticky`:**
+   * Ningún padre externo al elemento `sticky` debe tener `overflow: hidden` o `overflow-x: hidden` (rompe el *stickiness*).
+   * Colocar `overflow-hidden` o `overflow-x-clip` **solo** en el wrapper `sticky` o en un contenedor interno.
+3. **Propiedades animables prioritarias:**
+   * Priorizar `x`, `y`, `scale`, `rotate` y `opacity` (`will-change-transform` cuando aplique).
+   * Evitar animar `width`, `height`, `top`/`left` en cada *frame* de scroll.
+4. **Cálculo de recorrido sin huecos finales:**
+   * En `horizontal-rail`, calibrar la distancia de `x` según el ancho total de las cards, gaps y ancho visible del contenedor, ajustando la altura (`vh`) para que la velocidad de avance se sienta natural y no acelerada.
+5. **Suavizado opcional:**
+   * Si se busca amortiguar micro-saltos en trackpads, encadenar `useSpring(scrollYProgress, ...)` antes de `useTransform`.
+
+---
+
+## 4. Contrato de Props para Plantillas Web
+
+Cada componente de carrusel *sticky* en el sistema de plantillas debería aceptar una interfaz limpia y desacoplada del contenido:
+
+```ts
+export interface StickyCarouselItem {
+  id: string;
+  title: string;
+  description?: string;
+  mediaSrc?: string;
+  meta?: string;
+}
+
+export interface StickyCarouselConfig {
+  variant: "horizontal-rail" | "stacked-deck" | "split-sticky";
+  items: StickyCarouselItem[];
+  scrollHeightVh?: number; // Ej: 280, 360
+  smoothScroll?: boolean;   // Aplica useSpring sobre scrollYProgress
+}
+```

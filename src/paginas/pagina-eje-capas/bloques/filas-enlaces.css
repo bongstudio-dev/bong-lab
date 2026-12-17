@@ -1,0 +1,85 @@
+/* --- Filas con enlaces (FilasEnlaces.astro): lo de Filas más el botón de las cards que llevan a algún lado. El botón es
+   la píldora tiza del sistema con el texto del color del eje; llega después del texto, subiendo atado al scroll. --- */
+.pq-fila__boton { align-self: flex-start; margin-top: var(--pq-e-8); color: var(--pe-1); }
+.pq-fila__boton:focus-visible { outline: 2px solid var(--tiza); outline-offset: 4px; }
+
+@keyframes pq-boton-sube { from { translate: 0 calc(40 * var(--u)); opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
+  .pq-fila__boton { view-timeline: --pq-boton block; animation: pq-boton-sube var(--pq-curva-sube) both; animation-timeline: --pq-boton;
+    animation-range: cover calc(var(--pq-rv-segundo) + 4svh) cover calc(var(--pq-rv-segundo) + 26svh); }
+} }
+
+@media (max-width: 760px) {
+  .pq-fila__boton { --alto: var(--btn-m); margin-top: var(--pq-e-6); }
+  @keyframes pq-boton-sube { from { translate: 0 24px; opacity: 0; } }
+}
+
+/* ODS de la card: una fila de íconos chicos arriba del título. Llegan subiendo, atados al scroll, antes que el texto. */
+.pq-fila__ods { display: flex; flex-wrap: wrap; gap: calc(6 * var(--u)); margin: 0 0 var(--pq-e-6); padding: 0; list-style: none; }
+.pq-fila__ods img { display: block; width: calc(44 * var(--u)); height: auto; aspect-ratio: 1; }
+@media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
+  .pq-fila__ods { view-timeline: --pq-ods-fila block; animation: pq-boton-sube var(--pq-curva-sube) both; animation-timeline: --pq-ods-fila;
+    animation-range: cover 0svh cover 22svh; }
+} }
+@media (max-width: 760px) {
+  .pq-fila__ods { gap: 6px; margin-bottom: var(--pq-e-4); }
+  .pq-fila__ods img { width: 36px; }
+}
+
+/* Qué es cada ODS: un cartel tiza que sale hacia arriba de la fila al pasar el mouse o con el foco (en el celular, al
+   tocar). Se ubica respecto de la fila entera, desde su borde izquierdo: así nunca se sale de la columna.
+   Se mueve como el cajón del menú: la caja nace sobre el ícono (--i, su lugar en la fila) y crece hacia
+   arriba y hacia el costado con la curva compacta; después suben el nombre y el texto, escalonados. Al irse, el mismo
+   camino al revés, más corto. Cerrada queda sin alto (no deja ni una raya) y en su propia capa (will-change): el recorte
+   con esquinas redondeadas dejaba píxeles sueltos al cerrar. */
+.pq-fila__ods { --ods-lado: calc(44 * var(--u)); --ods-gap: calc(6 * var(--u)); position: relative; z-index: 2; }
+/* Cuál está señalado: el ícono sube un poco y aparece una raya tiza debajo. El ícono en sí no se toca (la guía de
+   Naciones Unidas no deja cambiarle opacidad, color ni forma). */
+.pq-fila__ods-i { cursor: help; outline: none; }
+.pq-fila__ods-c { position: relative; display: block; }
+.pq-fila__ods-i img { transition: translate 260ms var(--ease); }
+.pq-fila__ods-c::after { content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 2px; border-radius: 1px; background: var(--tiza);
+  scale: 0 1; transition: scale 200ms ease-in; }
+.pq-fila__ods-i:is(:hover, :focus-visible) img { translate: 0 -3px; }
+.pq-fila__ods-i:is(:hover, :focus-visible) .pq-fila__ods-c::after { scale: 1 1; transition: scale 360ms var(--f-chica-curva); }
+@media (hover: none) {
+  .pq-fila__ods-i:focus img { translate: 0 -3px; }
+  .pq-fila__ods-i:focus .pq-fila__ods-c::after { scale: 1 1; transition: scale 360ms var(--f-chica-curva); }
+}
+.pq-fila__ods-d { --x: calc(var(--i, 0) * (var(--ods-lado) + var(--ods-gap)));
+  position: absolute; left: 0; bottom: calc(100% + 8px); z-index: 3; display: block; width: min(300px, 100%); box-sizing: border-box; padding: 12px 14px;
+  border-radius: 10px; background: var(--tiza); color: var(--ink); font: 400 var(--pq-t-ayuda)/1.4 var(--f-body); text-wrap: pretty;
+  clip-path: inset(100% calc(100% - var(--x) - var(--ods-lado)) 0 var(--x) round 10px);
+  visibility: hidden; pointer-events: none; will-change: clip-path;
+  transition: clip-path 300ms var(--f-curva), visibility 0s 300ms; }
+/* Tipografía: el nombre como los títulos de las cards (Familjen 600, --pq-t-ayuda-t) y el texto en DM Sans
+   (--pq-t-ayuda). */
+.pq-fila__ods-d b { display: block; margin-bottom: 4px; font: 600 var(--pq-t-ayuda-t)/1.2 var(--f-display); letter-spacing: var(--pq-tracking-titular); color: var(--pe-1); }
+.pq-fila__ods-d > * { opacity: 0; translate: 0 10px; transition: opacity 120ms ease, translate 160ms ease-in; }
+.pq-fila__ods-i:is(:hover, :focus-visible) .pq-fila__ods-d { clip-path: inset(0 round 10px); visibility: visible;
+  transition: clip-path var(--pf-nl-t, 500ms) var(--f-chica-curva), visibility 0s; }
+.pq-fila__ods-i:is(:hover, :focus-visible) .pq-fila__ods-d > * { opacity: 1; translate: 0 0;
+  transition: opacity 280ms ease var(--d), translate 560ms cubic-bezier(0.2, 0.75, 0.1, 1) var(--d); }
+.pq-fila__ods-d > b { --d: 110ms; }
+.pq-fila__ods-d > span { --d: 144ms; }
+/* Pantallas táctiles: no hay hover, abre el toque (el foco común; con mouse solo el foco de teclado, para que un clic
+   no lo deje abierto). */
+@media (hover: none) {
+  .pq-fila__ods-i:focus .pq-fila__ods-d { clip-path: inset(0 round 10px); visibility: visible;
+    transition: clip-path var(--pf-nl-t, 500ms) var(--f-chica-curva), visibility 0s; }
+  .pq-fila__ods-i:focus .pq-fila__ods-d > * { opacity: 1; translate: 0 0;
+    transition: opacity 280ms ease var(--d), translate 560ms cubic-bezier(0.2, 0.75, 0.1, 1) var(--d); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pq-fila__ods-d, .pq-fila__ods-d > * { transition-duration: 0s !important; transition-delay: 0s !important; }
+}
+@media (max-width: 760px) { .pq-fila__ods { --ods-lado: 36px; --ods-gap: 6px; } }
+
+/* El aviso (script del componente): al quedar a la vista, cada ícono hace una vez el gesto del hover, en cascada. Espera
+   a que la fila termine de llegar; --i es el lugar del ícono en la fila. Al terminar, el script saca la clase. */
+@keyframes pq-ods-aviso-sube { 35%, 55% { translate: 0 -3px; } }
+@keyframes pq-ods-aviso-raya { 35%, 55% { scale: 1 1; } }
+@media (prefers-reduced-motion: no-preference) {
+  .pq-fila__ods--aviso .pq-fila__ods-i img { animation: pq-ods-aviso-sube 760ms var(--ease) calc(500ms + var(--i, 0) * 110ms); }
+  .pq-fila__ods--aviso .pq-fila__ods-i .pq-fila__ods-c::after { animation: pq-ods-aviso-raya 760ms var(--ease) calc(500ms + var(--i, 0) * 110ms); }
+}

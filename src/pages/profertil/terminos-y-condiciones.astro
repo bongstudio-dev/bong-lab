@@ -1,0 +1,9 @@
+---
+// Términos y condiciones y Política de privacidad: /profertil/terminos-y-condiciones/. Plantilla E sin hero (sin foto):
+// el texto legal con el titular fijo al costado. Contenido en src/lib/paginas-eje/contenido/legal.mjs.
+import Plantilla from "../../paginas/pagina-eje-capas/Plantilla.astro";
+import { TERMINOS } from "../../lib/paginas-eje/contenido/legal.mjs";
+// El banner con el campo de Formas de la Sala de prensa, con el Escudo.
+const CAMPO = { forma: "escudo", tema: ["escudo", "circulos"] };
+---
+<Plantilla p={TERMINOS} e={{ campo: CAMPO }} raiz="../" />

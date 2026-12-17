@@ -18,7 +18,7 @@
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) { .pq-fila__foto img { animation-name: pq-foto-fila; } }
 }
-.pq-fila__txt { grid-column: 3 / 5; padding-top: calc(8 * var(--u)); padding-right: calc(60 * var(--u)); }
+.pq-fila__txt { grid-column: 3 / 5; padding-top: var(--pq-e-2); padding-right: calc(60 * var(--u)); }
 /* Las cards alternan: en las pares el texto va a la izquierda y la foto a la derecha. Entre foto y texto, la misma
    calle que la foto tiene hacia los bordes del azul (--pq-m): el medianil más lo que falta. Solo en escritorio. */
 @media (min-width: 761px) {
@@ -50,13 +50,13 @@
   :root[data-salida="apila"] .pq-bloque--filas + .pq-bloque ~ .pq-bloque { position: relative; z-index: 1; background: var(--bg); }
   /* El aire entre bloques es margen (transparente): se rellena con el fondo para que el azul tampoco asome por ahí. */
   :root[data-salida="apila"] .pq-bloque--filas + .pq-bloque ~ .pq-bloque::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%;
-    height: calc(var(--pq-aire) + 2px); background: var(--bg); pointer-events: none; }
+    height: var(--pq-aire-arriba); background: var(--bg); pointer-events: none; }
   /* En celular el último texto queda pegado al borde de abajo: con 30svh de aire antes de la sección siguiente, el azul
      se frena más arriba y el texto se lee antes de que lo tapen. Ese aire es del color de la sección que sube. */
   @media (max-width: 760px) { :root[data-salida="apila"] .pq-bloque--filas + .pq-bloque { margin-top: 30svh; } }
 } }
 @media (prefers-reduced-motion: no-preference) { .pq-fila__txt { position: sticky; top: calc(var(--pf-barra-h, 76px) + calc(40 * var(--u))); } }
-.pq-fila__t { margin: 0 0 calc(12 * var(--u)); font: 600 var(--pq-t-titular)/1 var(--f-display); letter-spacing: var(--pq-tracking-titular); }
+.pq-fila__t { margin: 0 0 var(--pq-titulo-bajada); font: 600 var(--pq-t-titular)/1 var(--f-display); letter-spacing: var(--pq-tracking-titular); }
 .pq-fila__p { margin: 0; max-width: 20em; font: 400 var(--pq-t-frase)/var(--pq-interlinea-frase) var(--f-body); letter-spacing: var(--pq-tracking-frase); text-wrap: pretty; }
 
 /* Foto fija (lo de siempre; ?texto-fijo, la variante con el texto fijo): la foto queda fija mientras el texto pasa a su
@@ -88,9 +88,9 @@
 
 @media (max-width: 760px) {
   /* El azul alrededor de las fotos es el margen de la página (--pq-m), arriba y a los costados. */
-  .pq-bloque--filas { border-radius: var(--pq-azul-r); padding-block: var(--pq-m) 40px; }
-  .pq-filas { row-gap: 48px; }
-  .pq-fila { row-gap: 24px; }
+  .pq-bloque--filas { border-radius: var(--pq-azul-r); padding-block: var(--pq-m) var(--pq-e-8); }
+  .pq-filas { row-gap: var(--pq-e-9); }
+  .pq-fila { row-gap: var(--pq-e-6); }
   .pq-fila__foto { aspect-ratio: 4 / 4.4; }
   /* Entrada de las fotos en celular: la misma que en escritorio, más corta, atada al scroll de su card. */
   @media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
@@ -102,3 +102,30 @@
   /* La sección que sube con Se apila recorta lo que tenga adentro (el fondo de su título fijo no tapa sus esquinas). */
   :root[data-salida="apila"] .pq-bloque--filas + .pq-bloque { overflow: clip; }
 }
+
+/* --- Carrusel dentro de la foto de una card (Filas.astro, una card con varias fotos). Cada foto, del tamaño del marco y
+   con su propio paralaje, se ubica con su distancia a la foto que está en el marco (--x): no tiene fin y nunca vuelve
+   para atrás. La que se va se achica en el primer tramo y la que llega viaja chica, con la imagen agrandada, y se completa
+   al final (--e). El script lleva esa posición cuadro a cuadro: el dedo la mueve directo y las flechas con una curva.
+   Fondo verde claro del eje, fotos con el radio del marco. Flechas redondas del color del eje, una a cada lado y a media
+   altura, como las de los mapas. --- */
+.pq-carrusel { background: var(--pe-2); }
+.pq-carrusel__tira { position: absolute; inset: 0; z-index: 0; margin: 0; padding: 0; list-style: none; border-radius: inherit; touch-action: pan-y;
+  cursor: grab; user-select: none; -webkit-user-select: none; }
+.pq-carrusel[data-arrastra] .pq-carrusel__tira { cursor: grabbing; }
+/* La posición (--x) y la escala (--e, de 0 en el marco a 1 afuera) las pone el script en cada cuadro: sin transiciones. */
+.pq-carrusel__foto { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; will-change: translate, scale;
+  translate: calc(var(--x, 0) * 100%) 0; scale: calc(1 - .16 * var(--e, 0)); }
+.pq-carrusel__foto img { pointer-events: none; scale: calc(1 + .25 * var(--e, 0)); }
+.pq-carrusel__paso { position: absolute; z-index: 1; top: 50%; translate: 0 -50%; display: none; place-items: center; width: 44px; height: 44px;
+  padding: 0; border: 0; border-radius: 50%; background: var(--pe-1); color: var(--tiza); cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: scale var(--pq-dur-pega) var(--pq-curva-pega), background-color .2s ease; }
+.pq-carrusel[data-js] .pq-carrusel__paso { display: grid; }
+.pq-carrusel__paso[data-paso="-1"] { left: calc(16 * var(--u)); }
+.pq-carrusel__paso[data-paso="1"] { right: calc(16 * var(--u)); }
+@media (hover: hover) { .pq-carrusel__paso:hover { background: color-mix(in srgb, var(--pe-1) 82%, var(--ink)); } }
+.pq-carrusel__paso:active { scale: .92; }
+.pq-carrusel__paso svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pq-carrusel__paso:focus-visible { outline: 2px solid var(--tiza); outline-offset: 2px; }
+@media (max-width: 760px) { .pq-carrusel__paso[data-paso="-1"] { left: 12px; } .pq-carrusel__paso[data-paso="1"] { right: 12px; } }
+@media (prefers-reduced-motion: reduce) { .pq-carrusel__foto, .pq-carrusel__foto img { scale: 1; } }

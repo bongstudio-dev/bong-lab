@@ -1,0 +1,20 @@
+/* --- Lista con fotos (Lista.astro, variante "fotos"): la lista de a tres, con una foto chica que abre cada pieza en
+   lugar del filete (las campañas de AgroHub: tres arriba y dos abajo, todas en una pantalla). Planos: además de los de
+   la lista, la foto se desliza en su marco. Al pasar el mouse por una pieza con enlace, la foto se acerca un poco. --- */
+.pq-lista--fotos .pq-lista__items { row-gap: var(--pq-e-8); }
+.pq-lista--fotos .pq-item__grupo { padding-top: 0; }
+.pq-lista--fotos .pq-item__flecha { margin-top: var(--pq-e-3); }
+.pq-lista--fotos .pq-item__grupo::before { content: none; }
+.pq-item__foto { aspect-ratio: 2 / 1; margin-bottom: var(--pq-e-5); border-radius: var(--pq-radio-foto); }
+.pq-item__foto img { transition: scale var(--pq-dur-pega) var(--pq-curva-pega); }
+@media (hover: hover) { a.pq-item__grupo:hover .pq-item__foto img { scale: 1.04; } }
+
+/* Celular: la foto chica al lado del nombre, en el lugar del ícono, y el filete vuelve abajo de cada pieza. Doble clase:
+   este CSS va antes que el de la lista y tiene que ganarle a sus reglas sin ícono. */
+@media (max-width: 760px) {
+  .pq-lista.pq-lista--fotos .pq-lista__items { row-gap: 0; }
+  .pq-lista.pq-lista--fotos .pq-item__grupo { display: grid; grid-template-columns: 96px minmax(0, 1fr); column-gap: var(--pq-e-4); padding-block: var(--pq-e-6); }
+  .pq-lista.pq-lista--fotos .pq-item__grupo::before { content: ""; }
+  .pq-lista.pq-lista--fotos .pq-item__grupo > * { grid-column: 2; }
+  .pq-item__foto { grid-column: 1 !important; grid-row: 1 / span 3; align-self: start; aspect-ratio: 1; margin: 0; }
+}

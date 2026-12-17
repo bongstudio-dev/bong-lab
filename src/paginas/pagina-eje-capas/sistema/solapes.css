@@ -1,0 +1,13 @@
+/* El margen de un sticky cuenta para el límite donde se suelta, pero no pinta fondo.
+   El espacio entre el título y la bajada va en la bajada para que la última línea
+   pase entera por debajo del título, sin mover el texto de la primera pantalla. */
+@media (max-width: 760px) {
+  .pq-apertura > .pq-apertura__t { margin-bottom: 0; }
+  :root[data-titulo="hoja"] .pq-apertura > .pq-frase { margin-top: var(--pq-e-2); }
+}
+
+/* El relleno entre bloques de Se apila cubre solo el margen. Si se pasa, borra
+   el último filete del acordeón o el borde inferior del último certificado. */
+:root[data-salida="apila"] .pq-bloque--filas + .pq-bloque ~ .pq-bloque::before {
+  height: var(--pq-aire-arriba);
+}

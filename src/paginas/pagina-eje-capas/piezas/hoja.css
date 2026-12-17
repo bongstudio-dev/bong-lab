@@ -1,3 +1,13 @@
 /* --- La hoja (Hoja.astro): sube --pq-hoja-sube sobre el hero, con el radio de superficie arriba --- */
 .pq-panel { position: relative; z-index: 2; margin-top: calc(var(--pq-hoja-sube) * -1); padding-bottom: var(--pq-aire-hoja-fin); border-radius: var(--pq-radio) var(--pq-radio) 0 0; background: var(--bg); outline: none; }
 .pq-marca { position: absolute; top: 0; left: 0; width: 1px; height: 1px; }
+/* --- Banner (Banner.astro): la cabecera de las páginas sin foto. Una franja del color del eje, del alto de la barra más
+   un aire chico; la hoja sube encima con su radio, como sobre el hero. --- */
+.pq-banner { height: calc(var(--pf-barra-h, 76px) + var(--pq-e-10) + var(--pq-hoja-sube)); background: var(--pe-1); }
+/* Con campo (Banner.astro con campo): el campo de Formas de la Sala de prensa y la Biblioteca (campo.js), fijo detrás
+   como la foto del hero. campo.js arma la sección .pf-campo-cab con la tarjeta vacía del banner; la franja es más alta. */
+#pf-campo { position: fixed; inset: 0; z-index: 0; display: block; width: 100%; height: 100lvh; pointer-events: none; }
+.pf-campo-cab { position: relative; z-index: 1; height: calc(var(--pq-banner-alto) + var(--pq-hoja-sube)); }
+.pq-banner--campo { height: 0; background: none; }
+.pf-campo-seguir { display: none; }
+.pq-panel--sin-hero { margin-top: calc(var(--pq-hoja-sube) * -1); padding-top: var(--pq-e-10); }

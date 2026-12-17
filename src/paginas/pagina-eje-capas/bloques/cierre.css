@@ -5,7 +5,7 @@
 /* El cierre termina la página: sin alto mínimo ni aire del panel abajo, el pie llega justo después de los botones. */
 .pq-panel:has(> .pq-cierre:last-child) { padding-bottom: 0; }
 .pq-cierre__t { padding-inline: var(--pq-m); }
-.pe-cf__lista { position: relative; margin-top: calc(48 * var(--u)); display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); color: var(--pe-1); }
+.pe-cf__lista { position: relative; margin-top: var(--pq-e-5); display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); color: var(--pe-1); }
 .pe-cf__item { --cf-aire: clamp(48px, 7svh, 80px); display: flex; overflow: clip; color: inherit; text-decoration: none; text-align: center; -webkit-tap-highlight-color: transparent; }
 .pe-cf__grupo { position: relative; flex: 1; min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
   gap: clamp(24px, 3.4svh, 40px); padding: var(--cf-aire) max(16px, 2.4vw) clamp(72px, 10svh, 120px); }
@@ -33,15 +33,40 @@
 .pe-cf__item:nth-child(3) { --n: 2; }
 .pe-cf__item:nth-child(4) { --n: 3; }
 .pe-cf__item:nth-child(5) { --n: 4; }
+.pe-cf__item:nth-child(6) { --n: 5; }
 .pe-cf__item + .pe-cf__item .pe-cf__grupo::before { content: ""; position: absolute; left: 0; top: var(--cf-aire); bottom: 0; width: 1px; background: color-mix(in srgb, var(--pe-1) 35%, transparent); }
+/* Grilla de 3 × 2 (seis enlaces: las hijas de la página y las del eje). Cada fila sube escalonada por columna; el filete
+   vertical no abre la fila y un filete horizontal separa las dos filas. */
+@media (min-width: 761px) {
+  /* Abajo de la fila de columnas, el mismo aire que arriba. El pie se monta sobre la hoja (--pq-radio) y tapa parte de
+     ese aire: así queda pegado a las tarjetas sin pisar los botones. La grilla tiene el suyo (abajo). */
+  .pe-cf__lista:not(.pe-cf__lista--grilla) { margin-bottom: var(--pq-e-5); }
+  /* Más compacta que la fila de columnas: las seis entran juntas en la pantalla con el titular. */
+  .pe-cf__lista--grilla { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: var(--pq-e-7); padding-inline: 9vw; }
+  .pq-cierre:has(.pe-cf__lista--grilla) { --cf-alto: 19svh; }
+  .pe-cf__lista--grilla .pe-cf__item { --cf-aire: clamp(20px, 3svh, 32px); }
+  .pe-cf__lista--grilla .pe-cf__grupo { gap: clamp(12px, 1.8svh, 20px); padding-bottom: clamp(24px, 3.6svh, 40px); }
+  .pe-cf__lista--grilla .pe-cf__item { --n: var(--col); }
+  .pe-cf__lista--grilla .pe-cf__item:nth-child(3n + 1) .pe-cf__grupo::before { content: none; }
+  /* Columnas más juntas que en la fila (padding-inline). El filete horizontal se corta antes de cada cruce y en las
+     puntas, con el mismo aire que deja el vertical arriba (--cf-aire). */
+  .pe-cf__lista--grilla .pe-cf__item:nth-child(n + 4) { background: linear-gradient(color-mix(in srgb, var(--pe-1) 35%, transparent) 0 0) no-repeat;
+    background-position: var(--cf-aire) 0; background-size: calc(100% - 2 * var(--cf-aire)) 1px; }
+  /* El vertical de la primera fila también se corta antes del cruce: los cuatro tramos quedan a --cf-aire del centro. */
+  .pe-cf__lista--grilla .pe-cf__item:nth-child(-n + 3) .pe-cf__grupo::before { bottom: var(--cf-aire); }
+  /* La segunda fila deja el aire de siempre antes del pie. */
+  .pe-cf__lista--grilla .pe-cf__item:nth-child(n + 4) .pe-cf__grupo { padding-bottom: clamp(72px, 10svh, 120px); }
+}
 @keyframes pe-cf-sube { from { translate: 0 var(--cf-sube); } to { translate: 0 0; } }
 @keyframes pe-cf-foto { from { translate: 0 -9.5%; } to { translate: 0 9.5%; } }
 @media (prefers-reduced-motion: no-preference) {
-  .pe-cf__lista { --cf-sube: 32svh; --cf-desde: 20svh; --cf-largo: 42svh; --cf-paso: 8svh; --cf-curva: cubic-bezier(.19, 1, .22, 1); }
+  .pe-cf__lista { --cf-sube: 32svh; --cf-paso-e: 10%; --cf-largo-e: 50%; --cf-curva: cubic-bezier(.19, 1, .22, 1); }
   @media (min-width: 761px) { @supports (animation-timeline: view()) {
     .pe-cf__item { view-timeline: --pe-cf-item block; }
+    /* El rango se mide en la entrada de cada columna (entry 100% = la columna entera a la vista): así la última termina
+       de armarse antes de que asome el pie, tenga la lista tres, cuatro o cinco columnas, o sea la segunda fila de la grilla. */
     .pe-cf__grupo { animation: pe-cf-sube cubic-bezier(.39, .575, .565, 1) both; animation-timeline: --pe-cf-item;
-      animation-range: cover calc(var(--cf-desde) + var(--n) * var(--cf-paso)) cover calc(var(--cf-desde) + var(--n) * var(--cf-paso) + var(--cf-largo)); }
+      animation-range: entry calc(var(--n) * var(--cf-paso-e)) entry calc(var(--n) * var(--cf-paso-e) + var(--cf-largo-e)); }
   } }
   .pe-cf__marco { transition: scale 2s var(--cf-curva); }
   .pe-cf__forma img { transition: scale 3s var(--cf-curva); }
@@ -65,15 +90,15 @@
   .pq-cierre { --cf-alto: 32svh; --cf-ancho: 64vw; padding-bottom: calc(56px + var(--pq-radio)); }
   /* El titular queda fijo debajo de la barra con el fondo de la página, como los de las otras secciones, con su filete
      (seccion.css). El mazo se pega debajo de él (su cuerpo + 16 arriba y abajo). */
-  .pq-cierre__t { position: relative; z-index: 3; padding: 16px var(--pq-m); background: var(--bg); }
+  .pq-cierre__t { position: relative; z-index: 3; padding: var(--pq-e-4) var(--pq-m); background: var(--bg); }
   @media (prefers-reduced-motion: no-preference) and (min-height: 480px) {
     .pq-cierre__t { position: sticky; top: var(--pq-barra-vista); transition: top var(--pq-dur-pega) var(--pq-curva-pega); }
   }
-  .pe-cf__lista { --cf-tope: calc(var(--pq-barra-vista) + 32px + var(--pq-t-titular-seccion)); --cf-canto: 12px; --cf-tarjeta: 58svh; grid-auto-flow: row; min-height: 0; margin-top: 8px; }
+  .pe-cf__lista { --cf-tope: calc(var(--pq-barra-vista) + 32px + var(--pq-t-titular-seccion)); --cf-canto: 12px; --cf-tarjeta: 58svh; grid-auto-flow: row; min-height: 0; margin-top: var(--pq-e-2); }
   .pe-cf__item { min-height: var(--cf-tarjeta); background: var(--bg); }
   /* El filete de arriba de cada tarjeta va dentro de los márgenes, del mismo largo y tono que el del titular. */
   .pe-cf__item + .pe-cf__item { background: linear-gradient(var(--pq-filete) 0 0) top center / calc(100% - 2 * var(--pq-m)) 1px no-repeat, var(--bg); }
-  .pe-cf__grupo { gap: 16px; padding: 20px; justify-content: center; }
+  .pe-cf__grupo { gap: var(--pq-e-4); padding: var(--pq-e-5); justify-content: center; }
   .pe-cf__item + .pe-cf__item .pe-cf__grupo::before { content: none; }
   @media (min-height: 480px) and (prefers-reduced-motion: no-preference) {
     .pe-cf__item { position: sticky; top: calc(var(--cf-tope) + var(--n) * var(--cf-canto)); margin-bottom: calc((var(--cf-total, 4) - 1 - var(--n)) * var(--cf-canto)); }

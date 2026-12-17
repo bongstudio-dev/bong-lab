@@ -39,9 +39,12 @@ import Hero from "./piezas/Hero.astro";
 import Hoja from "./piezas/Hoja.astro";
 import Apertura from "./piezas/Apertura.astro";
 import Cierre from "./bloques/Cierre.astro";
+import Banner from "./piezas/Banner.astro";
+import { seccionDe } from "./paginas.mjs";
 import { BLOQUES, bloqueDe } from "./bloques.mjs";
 import tokens from "./sistema/tokens.css?raw";
 import base from "./sistema/base.css?raw";
+import solapes from "./sistema/solapes.css?raw";
 import revelaCss from "./piezas/revela.css?raw";
 import heroCss from "./piezas/hero.css?raw";
 import hojaCss from "./piezas/hoja.css?raw";
@@ -50,24 +53,27 @@ import seccionCss from "./piezas/seccion.css?raw";
 import marcoCss from "./piezas/marco.css?raw";
 import cierreCss from "./bloques/cierre.css?raw";
 
-interface Props { p: (typeof PAGINAS_EJE)[number]; e: { hero: string; heroChica?: string; fotos?: Record<string, string>; hitos?: Record<string, string>; cortes?: Record<string, string>; sin?: string[]; formas?: Record<string, string>; valores?: { titulo: string; linea: string; fotos: Record<string, string> } } }
-const { p, e } = Astro.props;
+interface Props { p: (typeof PAGINAS_EJE)[number]; raiz?: "../" | "../../"; e: { hero?: string; heroChica?: string; fotos?: Record<string, string>; hitos?: Record<string, string>; cortes?: Record<string, string>; sin?: string[]; campo?: { color?: string; forma: string; tema?: string[] }; formas?: Record<string, string>; valores?: { titulo: string; linea: string; fotos: Record<string, string> } } }
+const { p, e, raiz = "../../" } = Astro.props;
+// Sin foto, la página no lleva hero ni apertura: va una franja corta del color del eje y el primer bloque abre la
+// página con su titular (b.h1), como Términos y condiciones. raiz: lo que hay de la página a /profertil/ (las páginas de eje están dos niveles abajo).
+const sinHero = !e.hero;
 const [c1, c2, tema] = COLORES[p.eje];
-const seccion = MENU.secciones.find((s) => s.id === p.eje);
+const seccion = seccionDe(MENU, p.eje) || { id: undefined, nombre: p.nombre, items: [] };
 
 // Los bloques de la página, sin los que esta página no lleva, cada uno con su componente. Si un tipo no está
 // registrado, el build frena y dice cuál falta (bloques.mjs).
 const bloques = p.bloques.filter((b) => !(e.sin || []).includes(b.id)).map((b) => ({ b, Bloque: bloqueDe(b, p.id).componente }));
 
 // El CSS de la página, en este orden: tokens, base, piezas, bloques y cierre. Cada pieza trae el suyo.
-const css = [tokens, base, revelaCss, heroCss, hojaCss, aperturaCss, seccionCss, marcoCss, ...BLOQUES.map((x) => x.css), cierreCss].join("\n") +
+const css = [tokens, base, revelaCss, heroCss, hojaCss, aperturaCss, seccionCss, marcoCss, ...BLOQUES.map((x) => x.css), cierreCss, ...(p.eje === "empresa" ? [] : [solapes])].join("\n") +
   `\n:root { --pe-1: ${c1}; --pe-2: ${c2}; }`;
 const url = new URL(Astro.url.pathname, Astro.site);
 ---
-<Pagina firma={{ nombre: "PROFERTIL · " + p.nombre.toUpperCase(), que: "Página interna del eje " + seccion.nombre + ".", contexto: "Prototipo de la plantilla E (capas) de páginas internas para la web de Profertil." }} transicion="biblioteca" css={css} entrada>
-  <Cabeza slot="head" titulo={p.titulo + " · Profertil"} descripcion={p.bajada} raiz="../../" temaColor={tema} alcance={{ seccion: p.eje, nombre: seccion.nombre }}>
+<Pagina firma={{ nombre: "PROFERTIL · " + p.nombre.toUpperCase(), que: "Página interna del eje " + seccion.nombre + ".", contexto: "Prototipo de la plantilla E (capas) de páginas internas para la web de Profertil." }} transicion="biblioteca" css={css} entrada campo={sinHero && e.campo ? "js" : undefined}>
+  <Cabeza slot="head" titulo={p.titulo + " · Profertil"} descripcion={p.bajada} raiz={raiz} temaColor={tema} alcance={{ seccion: seccion.id || p.eje, nombre: seccion.nombre }}>
     <link rel="canonical" href={url} />
-    <link rel="preload" as="image" href={sitio(e.hero)} fetchpriority="high" media="(min-width: 761px)" />
+    {e.hero && <link rel="preload" as="image" href={sitio(e.hero)} fetchpriority="high" media="(min-width: 761px)" />}
     {e.heroChica && <link rel="preload" as="image" href={sitio(e.heroChica)} fetchpriority="high" media="(max-width: 760px)" />}
     <link rel="stylesheet" href={sitio("portada-eje/vendor/lenis-1.3.27.css")} />
     <script is:inline src={sitio("portada-eje/vendor/lenis-1.3.27.min.js")}></script>
@@ -105,20 +111,31 @@ const url = new URL(Astro.url.pathname, Astro.site);
   </Cabeza>
   <Simbolos />
   <a class="pf-saltar" href="#pq-panel">Ir al contenido</a>
-  <Barra actual={p.eje} busca={{ etiqueta: "Buscar en el sitio", placeholder: "Buscá en Profertil" }} />
+  <Barra actual={seccion.id} busca={{ etiqueta: "Buscar en el sitio", placeholder: "Buscá en Profertil" }} />
 
-  <Hero titulo={p.titulo} foto={e.hero} fotoChica={e.heroChica} />
+  {sinHero ? <Banner campo={e.campo} /> : <Hero titulo={p.titulo} foto={e.hero} fotoChica={e.heroChica} />}
 
-  <Hoja>
-    <Apertura titulo={p.titulo} frase={p.bajada} nota={p.nota} logos={p.logos} />
+  <Hoja sinHero={sinHero}>
+    {!sinHero && <Apertura titulo={p.titulo} frase={p.bajada} nota={p.nota} logos={p.logos} />}
     {bloques.map(({ b, Bloque }) => (
       <section class={"pq-bloque pq-bloque--" + b.tipo} id={b.id} aria-labelledby={b.id + "-t"}>
         <Bloque b={b} e={e} />
       </section>
     ))}
-    <Cierre p={p} e={e} />
+    {seccion.id && <Cierre p={p} e={e} />}
   </Hoja>
   <Pie />
+
+  <script is:inline>
+    // En el iPhone (Safari y Chrome) la foto del hero saltaba de a ratos al bajar: la capa que la mueve con el scroll
+    // queda mal armada al cargar. Un cambio vacío en los estilos apenas termina de leerse la página (agregar y sacar una
+    // regla sin nada) hace que el navegador la vuelva a armar, y ya no salta. Más tarde no sirve. No cambia nada de lo
+    // que se ve. Va en la plantilla para que lo tengan todas las páginas (ver SISTEMA.md, "La foto del hero que salta").
+    addEventListener("DOMContentLoaded", function () {
+      var h = document.styleSheets[document.styleSheets.length - 1];
+      try { h.insertRule(".pq-rearma {}", h.cssRules.length); h.deleteRule(h.cssRules.length - 1); } catch (e) {}
+    });
+  </script>
 
   <script is:inline>
     // Solo mide. Lo que se mueve con el scroll lo mueve el CSS (animation-timeline): acá no se toca ninguna posición por cuadro.
@@ -147,9 +164,10 @@ const url = new URL(Astro.url.pathname, Astro.site);
       addEventListener("resize", function () { medir(false); });
       if (document.fonts) document.fonts.ready.then(function () { medir(true); });
 
-      // La barra toma el azul cuando la hoja llega a ella.
+      // La barra toma el azul cuando la hoja llega a ella. Sin hero la hoja ya está arriba: azul desde el principio.
       var marca = document.querySelector(".pq-marca");
-      if ("IntersectionObserver" in window) new IntersectionObserver(function (en) {
+      if (!document.querySelector(".pq-hero")) barra.classList.add("pf-barra--solida");
+      else if ("IntersectionObserver" in window) new IntersectionObserver(function (en) {
         var x = en[en.length - 1];
         barra.classList.toggle("pf-barra--solida", !x.isIntersecting && x.boundingClientRect.top < innerHeight / 2);
       }, { rootMargin: "-" + barra.offsetHeight + "px 0px 0px 0px" }).observe(marca);
@@ -179,7 +197,7 @@ const url = new URL(Astro.url.pathname, Astro.site);
       if (window.Lenis && !matchMedia("(prefers-reduced-motion: reduce)").matches) window.pqLenis = new Lenis({ autoRaf: true, anchors: true });
 
       var hero = document.querySelector(".pq-hero");
-      hero.addEventListener("animationend", function (ev) { if (ev.animationName === "pq-aleja") hero.classList.add("pq-hero--quieta"); });
+      if (hero) hero.addEventListener("animationend", function (ev) { if (ev.animationName === "pq-aleja") hero.classList.add("pq-hero--quieta"); });
 
       // Valores con fotos: el valor que toca el mouse queda activo (su foto se abre en el renglón) hasta entrar en otro
       // o salir de la lista. No se usa :hover porque al abrirse la foto el texto se corre y el valor podría salirse del mouse.
@@ -203,13 +221,7 @@ const url = new URL(Astro.url.pathname, Astro.site);
         if (document.documentElement.dataset.valores === "fotos-scroll" || matchMedia("(hover: hover) and (pointer: fine)").matches) lista.querySelectorAll("img[data-src]").forEach(function (i) { i.src = i.dataset.src; });
       });
 
-      // Desplegables: donde el navegador no anima el alto hasta auto (Safari no tiene interpolate-size), abrir y cerrar lo
-      // anima esto, con el tiempo y la curva del CSS. No anima el alto (en Safari recalcula la página en cada cuadro y se
-      // ve trabado): el desplegable se abre de una y, en el mismo cuadro, lo que sigue arranca donde se lo veía y vuelve a su
-      // lugar con transform, mientras el texto se destapa con un recorte. Al cerrar, al revés, y recién al final se cierra.
-      // Las filas de la lista dejan de estar atadas al scroll desde el primer toque (pq-desplegables__lista--usada): si no,
-      // al bajar de golpe recalculan su entrada, el texto de las de abajo se esconde a medias y al final saltan.
-      // Lo que sigue a la lista en la página: sus hermanas y las de cada caja que la contiene (bloques, pie).
+      // Lo que sigue a un bloque en la página: sus hermanas y las de cada caja que lo contiene (bloques, pie).
       var siguientes = function (el) {
         var out = [];
         for (var n = el; n && n !== document.body; n = n.parentElement)
@@ -223,62 +235,27 @@ const url = new URL(Astro.url.pathname, Astro.site);
       // que terminan en el estado natural del elemento (sube, prende, crece...). Las de recorrido continuo (paralaje de
       // fotos, apagados) siguen atadas. Una entrada nueva tiene que llevar una de estas palabras en el nombre.
       var ENTRADA = /sube|prende|crece|entra|filete|llega|traza|punto|riel|aleja/;
+      // Una foto que está entrando cuando el bloque de arriba cambia de alto termina su recorrido desde donde se la ve, en
+      // lugar de saltar hasta el borde del marco. La superposición y el paralaje conservan su timeline.
       var fijarEntradas = function (lista) {
         siguientes(lista).forEach(function (x) { x.getAnimations({ subtree: true }).forEach(function (a) {
           if (!a.timeline || a.timeline === document.timeline || !ENTRADA.test(a.animationName || "")) return;
-          if (a.effect.getComputedTiming().progress > 0) a.cancel();
+          var progreso = a.effect.getComputedTiming().progress;
+          if (!(progreso > 0)) return;
+          if (progreso < 1 && /^(pq-foto-entra(-m)?|pe-cf-sube|pq-sube)$/.test(a.animationName)) {
+            var el = a.effect.target, estilo = getComputedStyle(el);
+            var desde = a.animationName === "pq-sube"
+              ? { transform: estilo.transform, opacity: estilo.opacity }
+              : { translate: estilo.translate };
+            var tiempo = parseFloat(estilo.getPropertyValue("--pq-dur-pega")) * 1000;
+            var curva = estilo.getPropertyValue("--pq-curva-pega").trim();
+            a.cancel();
+            el.animate([desde, {}], { duration: tiempo, easing: curva });
+          } else a.cancel();
         }); });
       };
-      // A mano para los bloques con su propio script que cambian de alto (el acordeón del mapa): pqFijarEntradas(el).
+      // Para los bloques con su propio script que cambian de alto (desplegables, el acordeón del mapa): pqFijarEntradas(el).
       window.pqFijarEntradas = fijarEntradas;
-      document.querySelectorAll(".pq-desplegable__s").forEach(function (s) {
-        s.addEventListener("click", function () {
-          var lista = s.closest(".pq-desplegables__lista");
-          lista.classList.add("pq-desplegables__lista--usada");
-          fijarEntradas(lista);
-        });
-      });
-      if (!CSS.supports("interpolate-size", "allow-keywords") && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        document.querySelectorAll(".pq-desplegable__d").forEach(function (d) {
-          var cuerpo = d.querySelector(".pq-desplegable__cuerpo"), anims = [];
-          var lista = d.closest(".pq-desplegables__lista"), li = d.closest("li");
-          d.querySelector("summary").addEventListener("click", function (ev) {
-            ev.preventDefault();
-            if (anims.length) return;
-            var cs = getComputedStyle(d), op = { duration: parseFloat(cs.getPropertyValue("--pq-dur-pega")) * 1000 || 400,
-              easing: cs.getPropertyValue("--pq-curva-pega").trim() || "ease", fill: "both" };
-            var abre = !d.open;
-            // Las filas: esta y las de abajo. Dónde se las ve ahora (con su entrada a medio camino, si la tienen).
-            var filas = [d];
-            for (var x = li.nextElementSibling; x; x = x.nextElementSibling) filas.push(x.querySelector(".pq-desplegable__d, .pq-desplegable__fin"));
-            // Lo que sigue a la lista baja como un bloque: sus animaciones atadas al scroll (el revelado del texto, la
-            // Forma del cierre) se congelan antes de abrir, mientras dura y siguen al final. Si no, las recalculan a mitad de camino.
-            var sig = siguientes(lista), quietas = [];
-            sig.forEach(function (x) { x.getAnimations({ subtree: true }).forEach(function (a) {
-              if (a.timeline && a.timeline !== document.timeline && a.playState === "running") { a.pause(); quietas.push(a); } }); });
-            var antes = filas.map(function (f) { return f.getBoundingClientRect().top; });
-            lista.classList.add("pq-desplegables__lista--usada");
-            if (abre) d.open = true; else d.setAttribute("data-cierra", "");
-            var alto = cuerpo.getBoundingClientRect().height, corrido = "translateY(" + -alto + "px)";
-            var tapado = "inset(0 0 " + alto + "px 0)", destapado = "inset(0 0 0 0)";
-            anims = filas.map(function (f, k) {
-              // Al abrir, cada fila sale de donde se la veía. Al cerrar, las de abajo suben lo que se achica.
-              var desde = antes[k] - f.getBoundingClientRect().top;
-              if (abre) return f.animate([{ transform: "translateY(" + desde + "px)" }, { transform: "none" }], op);
-              var dy = (k === 0 ? 0 : -alto) + desde;
-              return f.animate([{ transform: "translateY(" + desde + "px)" }, { transform: "translateY(" + dy + "px)" }], op);
-            }).concat(sig.map(function (x) {
-              return x.animate([{ transform: abre ? corrido : "none" }, { transform: abre ? "none" : corrido }], op);
-            }));
-            anims.push(cuerpo.animate([{ clipPath: abre ? tapado : destapado }, { clipPath: abre ? destapado : tapado }], op));
-            Promise.all(anims.map(function (a) { return a.finished; })).then(function () {
-              if (!abre) { d.open = false; d.removeAttribute("data-cierra"); }
-              anims.forEach(function (a) { a.cancel(); }); anims = [];
-              quietas.forEach(function (a) { a.play(); });
-            });
-          });
-        });
-      }
     })();
   </script>
 
