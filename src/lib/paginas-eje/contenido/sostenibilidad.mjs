@@ -89,7 +89,7 @@ export const PAGINAS_SOSTENIBILIDAD = [
       { tipo: "filas", id: "programas", titulo: "Los cinco programas", variante: "enlaces", items: [
         { t: "Visitas a Planta", p: "Desde 2001 mostramos las instalaciones de la planta a instituciones educativas, vecinos y organizaciones sociales, priorizando el diálogo y la transparencia. Recibimos a más de 2.000 visitantes por año.", f: M + "comunidad-visitas.webp", r: "sostenibilidad/visitas-a-planta/", ods: ods(12, 17) },
         { t: "Club de Huertas", p: "Con los talleres, docentes llevan a las aulas la experiencia de realizar una huerta y motivan a sus estudiantes a hacer la suya en casa. Así, la experiencia de crear alimentos se multiplica por toda la ciudad.", f: M + "comunidad-huertas.webp", r: "sostenibilidad/club-de-huertas/", ods: ods(2, 4, 13, 17) },
-        { t: "Creciendo en Comunidad", p: "Es un programa de formación de líderes sociales que fortalece organizaciones de Ingeniero White y Bahía Blanca. Genera un espacio de aprendizaje, desarrollo y diálogo en pos del bienestar de la comunidad.", f: M + "comunidad-creciendo.webp", ods: ods(4, 8, 17) },
+        { t: "Creciendo en Comunidad", p: "Es un programa de formación de líderes sociales que fortalece organizaciones de Ingeniero White y Bahía Blanca. Genera un espacio de aprendizaje, desarrollo y diálogo en pos del bienestar de la comunidad.", f: M + "comunidad-creciendo.webp", r: "sostenibilidad/creciendo-en-comunidad/", ods: ods(4, 8, 17) },
         { t: "Mesa de Proyectos", p: "Nació en 2015. Es un espacio democrático donde organizaciones de Ingeniero White desarrollan proyectos que mejoran la calidad de vida y embellecen el lugar. Cada institución tiene un voto, igual que Profertil.", f: M + "comunidad-mesa.webp", r: "sostenibilidad/mesa-de-proyectos/", ods: ods(8, 17) },
         { t: "Educar para Transformar", p: "Es un programa de becas para estudiantes del último año de la Escuela Técnica N° 1 de Ingeniero White y de la Tecnicatura Universitaria en Operaciones Industriales de la UNS. Estimula la excelencia académica y acompaña el paso de la secundaria a la universidad y al mundo laboral.", f: M + "becas-educar.webp", r: "empleo-y-formacion/becas/", ods: ods(4, 5, 17) }] },
     ],
@@ -114,6 +114,32 @@ export const PAGINAS_SOSTENIBILIDAD = [
         linea: "Preinscribite para que te avisemos cuando abramos una nueva edición.",
         campos: ["Nombre y apellido", "DNI", "Nivel (inicial o primaria)", "Escuela", "Ciudad", "Teléfono", "Mail"],
         gracias: "¡Gracias! Te vamos a avisar cuando abramos una nueva edición." },
+    ],
+    cierre: null,
+  },
+  {
+    // Programa comunitario, con la estructura de Mesa de Proyectos: los pasos, las fotos y una lista que cierra. Las
+    // fotos van a pantalla completa con la Forma de cada tema (filas/pantalla) en lugar de la galería, y el recorrido, en
+    // una lista con fotos que lleva a la Mesa. No lleva hitos: el cuaderno solo fecha el inicio. Textos del cuaderno Creciendo en Comunidad 2026 (páginas 02, 05, 07, 08 y 10); el de
+    // "Crecer juntos" es textual. Fotos del banco de los cuadernos.
+    id: "creciendo-en-comunidad", eje: "sostenibilidad", nombre: "Creciendo en Comunidad", forma: "circulos", foto: M + "creciendo-hero.webp",
+    titulo: "Creciendo en Comunidad",
+    bajada: "Es un programa de formación que impulsamos desde 2012. Acompaña a organizaciones sociales de Ingeniero White y a sus líderes con espacios de capacitación, reflexión y encuentro.",
+    nota: "Su propósito es fortalecer capacidades y promover el trabajo en red. Deja herramientas para desarrollar proyectos sostenibles frente a los desafíos de la comunidad y contribuye a fortalecer el tejido social.",
+    bloques: [
+      { tipo: "secuencia", id: "que-hacemos", titulo: "Qué hacemos", variante: "pasos", items: [
+        { t: "Aprender en conjunto", p: "Generamos espacios de formación y talleres participativos para aprender, reflexionar y construir en conjunto." },
+        { t: "Fortalecer la gestión", p: "Brindamos herramientas para la gestión institucional y el trabajo voluntario, y acompañamos el crecimiento de las organizaciones." },
+        { t: "Armar planes de acción", p: "Acompañamos a las organizaciones sociales a construir sus planes de acción para que logren sus objetivos." },
+        { t: "Compartir experiencias", p: "Promovemos el intercambio entre instituciones, que fortalece los vínculos, los aprendizajes compartidos y el trabajo en red." }] },
+      { tipo: "filas", id: "trabajo-en-red", titulo: "El programa en fotos", variante: "pantalla", items: [
+        { forma: "plantas", t: "Crecer juntos", p: "Crecer no es solo adquirir conocimientos, es animarse a pensar juntos, tender la mano al otro, fortalecer lazos y mirar la comunidad con nuevos ojos, construyendo un lugar más solidario y lleno de posibilidades.", f: M + "creciendo-pantalla-crecer-juntos.webp", alt: "Dos manos sostienen una tarjeta que pregunta cómo o por qué me involucré en lo social.", foco: "42% 50%" },
+        { forma: "circulos", t: "El encuentro", p: "El programa nació para acompañar el fortalecimiento de las organizaciones y con el tiempo dio lugar a algo más profundo. En cada instancia se fue tejiendo confianza, para conocernos mejor, reflexionar en conjunto y crecer a partir de las experiencias compartidas.", f: M + "creciendo-pantalla-encuentro.webp", fChica: M + "creciendo-pantalla-encuentro-chica.webp", alt: "Una participante se ríe mientras comparte un papel con otra en una mesa de trabajo." },
+        { forma: "capas", t: "Trabajo en red", p: "La red de organizaciones de Ingeniero White consolidó un ámbito que trascendió la formación inicial y habilitó nuevos modos de trabajo colaborativo, con desafíos pensados y asumidos de manera colectiva.", f: M + "creciendo-pantalla-red.webp", alt: "Tarjetas con dibujos de brotes y notas escritas a mano sobre un mapa ilustrado.", foco: "60% 50%" },
+        { forma: "sol", t: "Hoy", p: "Creciendo en Comunidad sigue encontrando en la capacitación y la formación continua una oportunidad para reunirnos, proyectar y fortalecer, día a día, una comunidad comprometida con el bien común.", f: M + "creciendo-pantalla-hoy.webp", fChica: M + "creciendo-pantalla-hoy-chica.webp", alt: "Una mujer sonríe mientras habla con un micrófono." }] },
+      { tipo: "lista", id: "recorrido", titulo: "Un camino que siembra conocimiento y cosecha cambios", variante: "fotos", items: [
+        { t: "El primer paso", p: "En Creciendo en Comunidad, líderes y organizaciones fortalecen capacidades, construyen vínculos y aprenden a trabajar en conjunto.", f: M + "creciendo-recorrido-primer-paso.webp" },
+        { t: "Mesa de Proyectos", p: "Quienes completan el proceso pueden integrarse a este espacio de colaboración, donde las ideas se transforman en acciones concretas que impulsan el desarrollo de Ingeniero White.", f: M + "creciendo-recorrido-mesa.webp", r: "sostenibilidad/mesa-de-proyectos/" }] },
     ],
     cierre: null,
   },

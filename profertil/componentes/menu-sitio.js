@@ -38,7 +38,7 @@
           { n: "Certificaciones", d: "Las normas y programas que avalan cómo trabajamos.", f: PL + "15.webp", r: "sostenibilidad/certificaciones/" },
           { n: "Cuidado ambiental", d: "Energía, seguridad y reutilización de packaging.", f: VI + "04.webp", r: "sostenibilidad/cuidado-ambiental/" },
           { n: "Comunidad", d: "Programas con escuelas, huertas y vecinos.", f: N + "segunda-edicion-programa-de-huertas.webp", r: "sostenibilidad/comunidad/",
-            h: [{ n: "Club de Huertas", r: "sostenibilidad/club-de-huertas/" }, { n: "Visitas a Planta", r: "sostenibilidad/visitas-a-planta/" }, { n: "Creciendo en Comunidad" }, { n: "Mesa de Proyectos", r: "sostenibilidad/mesa-de-proyectos/" }] }
+            h: [{ n: "Club de Huertas", r: "sostenibilidad/club-de-huertas/" }, { n: "Visitas a Planta", r: "sostenibilidad/visitas-a-planta/" }, { n: "Creciendo en Comunidad", r: "sostenibilidad/creciendo-en-comunidad/" }, { n: "Mesa de Proyectos", r: "sostenibilidad/mesa-de-proyectos/" }] }
         ] },
       { id: "empleo", nombre: "Empleo y Formación", bajada: "Trabajar en Profertil, con becas, beneficios y búsquedas abiertas.", breve: "Becas, beneficios y búsquedas.", foto: PL + "06.webp",
         items: [

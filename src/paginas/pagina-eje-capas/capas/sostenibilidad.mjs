@@ -13,6 +13,9 @@ export const CAPAS_SOSTENIBILIDAD = {
   comunidad: {
     hero: M + "comunidad-hero.webp", heroChica: M + "comunidad-hero-chica.webp",
   },
+  "creciendo-en-comunidad": {
+    hero: M + "creciendo-hero.webp", heroChica: M + "creciendo-hero-chica.webp",
+  },
   "mesa-de-proyectos": {
     hero: M + "mesa-hero.webp", heroChica: M + "mesa-hero-chica.webp",
   },
