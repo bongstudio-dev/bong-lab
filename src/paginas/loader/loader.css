@@ -15,11 +15,12 @@ html.ld-va:not(.ld-llega) .ld-portada h1 { clip-path: inset(-10% -10% 110%); tra
 /* Controles para comparar, solo con ?loader= en la dirección. */
 .ld-controles { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); z-index: 5; display: none; gap: 6px; padding: 6px; border-radius: 16px; background: var(--tiza); }
 html.ld-prueba .ld-controles { display: flex; }
-.ld-controles button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 10px; background: none; color: var(--azul); font: 500 14px/1 var(--f-body); cursor: pointer; touch-action: manipulation; }
+.ld-controles button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 10px; background: none; color: var(--azul); font: 500 14px/1 var(--f-body); white-space: nowrap; cursor: pointer; touch-action: manipulation; }
 .ld-controles button[aria-pressed="true"] { background: var(--azul); color: var(--tiza); }
 @media (hover: hover) and (pointer: fine) { .ld-controles button:not([aria-pressed="true"]):hover { background: var(--bg); } }
 @media (max-width: 620px) {
   html.ld-prueba .ld-portada h1 { bottom: calc(100lvh - 100svh + 96px); }
   .ld-controles { left: 16px; justify-content: space-between; }
+  .ld-controles button { padding: 0 9px; font-size: 13px; }
 }
 @media (prefers-reduced-motion: reduce) { .ld-portada h1 { transition: none; } }

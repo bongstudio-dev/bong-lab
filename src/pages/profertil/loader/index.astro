@@ -1,6 +1,6 @@
 ---
-// Prueba del loader de la portada: /profertil/loader/. ?loader=a entra por el sol, ?loader=b por tres Formas.
-// Sin el parámetro va la A, como la vería una visita. El loader vive en paginas/loader/; la portada es una base limpia donde termina.
+// Prueba del loader de la portada: /profertil/loader/. ?loader=a entra por el sol, ?loader=b por tres Formas y ?loader=c
+// viaja por cuatro mundos. Sin el parámetro va la C, como la vería una visita. El loader vive en paginas/loader/; la portada es una base limpia donde termina.
 import Pagina from "../../../componentes/Pagina.astro";
 import Cabeza from "../../../componentes/Cabeza.astro";
 import Simbolos from "../../../componentes/Simbolos.astro";
@@ -8,15 +8,16 @@ import Barra from "../../../componentes/Barra.astro";
 import { assets, armar, js } from "../../../lib/sistema.mjs";
 import CSS from "../../../paginas/loader/loader.css?raw";
 import CABEZA from "../../../paginas/loader/loader-cabeza.js?raw";
+import VIAJE from "../../../paginas/loader/loader-viaje.js?raw";
 import LOADER from "../../../paginas/loader/loader.js?raw";
 
-// De cada Forma del guion, su trazo y su alto.
+// De cada Forma de los guiones, su trazo y su medida.
 const formas = assets().formas;
-const trazos = Object.fromEntries(["sol", "flor", "estrella"].map((f) => {
+const trazos = Object.fromEntries(Object.keys(formas).filter((f) => f === "sol" || LOADER.includes(`"${f}"`) || VIAJE.includes(`"${f}"`)).map((f) => {
   const svg = JSON.stringify(formas[f]).replace(/\\"/g, '"');
-  return [f, { d: [...svg.matchAll(/\bd="([^"]+)"/g)].map((m) => m[1]).join(" "), h: Number(/0 0 [\d.]+ ([\d.]+)/.exec(svg)![1]) }];
+  return [f, { d: [...svg.matchAll(/\bd="([^"]+)"/g)].map((m) => m[1]).join(" "), w: Number(/0 0 ([\d.]+)/.exec(svg)![1]), h: Number(/0 0 [\d.]+ ([\d.]+)/.exec(svg)![1]) }];
 }));
-const codigo = armar(LOADER, { "/*__FORMAS__*/{}": js(trazos) });
+const codigo = VIAJE + "\n" + armar(LOADER, { "/*__FORMAS__*/{}": js(trazos) });
 const M = "../portada-eje/media/";
 ---
 <Pagina firma={{ nombre: "PROFERTIL · LOADER", que: "Entrada de la portada: una Forma del sistema se abre hasta volverse la foto.", contexto: "Prototipo de la web de Profertil." }} transicion="biblioteca" css={CSS} pie={false}>
@@ -42,7 +43,8 @@ const M = "../portada-eje/media/";
   <div class="ld-controles" role="group" aria-label="Comparar el loader">
     <button type="button" data-v="a">A · Sol</button>
     <button type="button" data-v="b">B · Formas</button>
-    <button type="button" data-v="">Ver de nuevo</button>
+    <button type="button" data-v="c">C · Viaje</button>
+    <button type="button" data-v="">De nuevo</button>
   </div>
   <script is:inline>
     document.querySelectorAll(".ld-controles button").forEach(function (b) {
