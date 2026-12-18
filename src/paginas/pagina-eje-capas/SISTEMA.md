@@ -402,7 +402,7 @@ Lo que tiene que cumplir:
 | El titular de sección, su filete, cómo se pega | `piezas/Seccion.astro`, `seccion.css` |
 | Las fotos en su marco | `piezas/Marco.astro`, `marco.css` |
 | Un tipo de bloque | `bloques/<Nombre>.astro` y su CSS |
-| "Seguí explorando" (hasta cinco enlaces, una fila; seis, 3 y 3; siete, 3 y 4) | `bloques/Cierre.astro`, `cierre.css` |
+| "Seguí explorando" (hasta cinco enlaces, una fila; seis, 3 y 3; siete, 3 y 4 con las hijas abajo) | `bloques/Cierre.astro`, `cierre.css` |
 | Fotos o ajustes de una sola página | `paginas.mjs` |
 
 ## Tipos de bloque

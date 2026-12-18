@@ -1,7 +1,7 @@
 ---
 // Cierre, "Seguí explorando": las columnas del cierre de la portada del eje (mismas Formas, mismo movimiento), sin la
 // página actual. Lo pone la plantilla al final de toda página; no es un bloque de contenido.mjs.
-// Si la página tiene páginas hijas en el menú (h), van primero, en el mismo "Seguí explorando". Con seis enlaces, grilla
+// Si la página tiene páginas hijas en el menú (h), van primero, en el mismo "Seguí explorando" (con siete, abajo). Con seis enlaces, grilla
 // de 3 × 2 (pe-cf__lista--grilla); con siete, tres arriba y cuatro abajo (pe-cf__lista--siete); hasta cinco, una columna
 // por enlace.
 //   p   la página (de contenido.mjs). e: lo propio de la página (paginas.mjs); e.formas y FORMAS_CIERRE pisan la Forma de una columna.
@@ -53,7 +53,8 @@ const hijas = SIN_HIJAS.includes(p.id) ? [] : ((item && item.h) || []).filter((x
   if (!foto || !forma) { console.warn(`Plantilla E (${p.id}): la hija "${x.n}" no tiene foto o Forma para el cierre.`); return null; }
   return { t: x.n, forma, foto: sitio(foto), href: x.e || sitio(x.r), externo: !!x.e };
 }).filter(Boolean);
-const todas = [...hijas, ...columnas];
+// Con tres del eje y cuatro hijas, las del eje arriba y las hijas juntas en la fila de abajo.
+const todas = columnas.length === 3 && hijas.length === 4 ? [...columnas, ...hijas] : [...hijas, ...columnas];
 const grilla = todas.length > 5;
 const siete = todas.length === 7;
 // La columna de cada enlace en su fila: marca el escalonado de la entrada.
