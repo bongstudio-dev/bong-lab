@@ -34,6 +34,7 @@
 .pe-cf__item:nth-child(4) { --n: 3; }
 .pe-cf__item:nth-child(5) { --n: 4; }
 .pe-cf__item:nth-child(6) { --n: 5; }
+.pe-cf__item:nth-child(7) { --n: 6; }
 .pe-cf__item + .pe-cf__item .pe-cf__grupo::before { content: ""; position: absolute; left: 0; top: var(--cf-aire); bottom: 0; width: 1px; background: color-mix(in srgb, var(--pe-1) 35%, transparent); }
 /* Grilla de 3 × 2 (seis enlaces: las hijas de la página y las del eje). Cada fila sube escalonada por columna; el filete
    vertical no abre la fila y un filete horizontal separa las dos filas. */
@@ -56,6 +57,20 @@
   .pe-cf__lista--grilla .pe-cf__item:nth-child(-n + 3) .pe-cf__grupo::before { bottom: var(--cf-aire); }
   /* La segunda fila deja el aire de siempre antes del pie. */
   .pe-cf__lista--grilla .pe-cf__item:nth-child(n + 4) .pe-cf__grupo { padding-bottom: clamp(72px, 10svh, 120px); }
+  /* Siete enlaces: tres arriba y cuatro abajo, las dos filas del mismo ancho. Los verticales de una fila no coinciden con
+     los de la otra, así que el filete horizontal va corrido, sin cortes, de punta a punta. */
+  .pe-cf__lista--siete { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .pe-cf__lista--siete .pe-cf__item { grid-column: span 4; }
+  .pe-cf__lista--siete .pe-cf__item:nth-child(n + 4) { grid-column: span 3; background-position: 0 0; background-size: 100% 1px; }
+  .pe-cf__lista--siete .pe-cf__item:nth-child(4) { background-position: 100% 0; background-size: calc(100% - var(--cf-aire)) 1px; }
+  .pe-cf__lista--siete .pe-cf__item:nth-child(7) { background-size: calc(100% - var(--cf-aire)) 1px; }
+  .pe-cf__lista--siete .pe-cf__item:nth-child(7) .pe-cf__grupo::before { content: ""; }
+  .pe-cf__lista--siete .pf-boton-color { white-space: nowrap; }
+  /* En tablet las cuatro de abajo necesitan más ancho: menos margen a los lados y entre columnas. */
+  @media (max-width: 1024px) {
+    .pe-cf__lista--siete { padding-inline: 3vw; }
+    .pe-cf__lista--siete .pe-cf__grupo { padding-inline: 10px; }
+  }
 }
 @keyframes pe-cf-sube { from { translate: 0 var(--cf-sube); } to { translate: 0 0; } }
 @keyframes pe-cf-foto { from { translate: 0 -9.5%; } to { translate: 0 9.5%; } }

@@ -2,7 +2,8 @@
 // Cierre, "Seguí explorando": las columnas del cierre de la portada del eje (mismas Formas, mismo movimiento), sin la
 // página actual. Lo pone la plantilla al final de toda página; no es un bloque de contenido.mjs.
 // Si la página tiene páginas hijas en el menú (h), van primero, en el mismo "Seguí explorando". Con seis enlaces, grilla
-// de 3 × 2 (pe-cf__lista--grilla); hasta cinco, una columna por enlace.
+// de 3 × 2 (pe-cf__lista--grilla); con siete, tres arriba y cuatro abajo (pe-cf__lista--siete); hasta cinco, una columna
+// por enlace.
 //   p   la página (de contenido.mjs). e: lo propio de la página (paginas.mjs); e.formas y FORMAS_CIERRE pisan la Forma de una columna.
 import Revela from "../piezas/Revela.astro";
 import { sitio } from "../../../lib/productos";
@@ -54,6 +55,9 @@ const hijas = SIN_HIJAS.includes(p.id) ? [] : ((item && item.h) || []).filter((x
 }).filter(Boolean);
 const todas = [...hijas, ...columnas];
 const grilla = todas.length > 5;
+const siete = todas.length === 7;
+// La columna de cada enlace en su fila: marca el escalonado de la entrada.
+const columna = (i) => (siete && i > 2 ? i - 3 : i % 3);
 // La Forma de cada columna: un marco del color del fondo con el hueco de la Forma encima de la foto, y un dibujo
 // transparente de la misma Forma que recibe el puntero (como en la portada de eje).
 function marco(nombre, i) {
@@ -71,11 +75,11 @@ function marco(nombre, i) {
 {todas.length > 0 && (
   <section class="pq-bloque pq-cierre" aria-labelledby="pq-cierre-t">
     <Revela as="h2" class="pq-cierre__t pq-titulo pq-titulo--grande pq-rv--palabras" id="pq-cierre-t" texto={"Seguí explorando " + seccion.nombre} />
-    <nav class={"pe-cf__lista" + (grilla ? " pe-cf__lista--grilla" : "")} aria-label={"Más de " + seccion.nombre} style={"--cf-total: " + todas.length}>
+    <nav class={"pe-cf__lista" + (grilla ? " pe-cf__lista--grilla" : "") + (siete ? " pe-cf__lista--siete" : "")} aria-label={"Más de " + seccion.nombre} style={"--cf-total: " + todas.length}>
       {todas.map((c, i) => {
         const mk = marco(c.forma, i);
         return (
-          <a class="pe-cf__item" style={"--col: " + (i % 3)} href={c.href || undefined} target={c.externo ? "_blank" : undefined} rel={c.externo ? "noopener" : undefined}>
+          <a class="pe-cf__item" style={"--col: " + columna(i)} href={c.href || undefined} target={c.externo ? "_blank" : undefined} rel={c.externo ? "noopener" : undefined}>
             <div class="pe-cf__grupo">
               <div class="pe-cf__escena"><div class="pe-cf__forma" style={"--ar: " + mk.ar}><div class="pe-cf__foto"><img src={c.foto} alt="" loading="lazy" /></div><Fragment set:html={mk.svg} /></div></div>
               <Revela as="h3" class="pe-h2" texto={c.t} />
