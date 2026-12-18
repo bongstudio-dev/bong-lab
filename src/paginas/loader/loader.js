@@ -14,7 +14,7 @@
 
   var FORMAS = /*__FORMAS__*/{};
   // Centro de cada ventana y radio macizo alrededor, en unidades del dibujo: con eso se sabe cuándo cubre la pantalla.
-  var CENTRO = { sol: [130.956, 132.029, 70], flor: [134.3, 139.08, 24], estrella: [142.164, 142.164, 44], urea: [108, 164, 104], hoja: [84, 140, 66] };
+  var CENTRO = { sol: [130.956, 132.029, 70], flor: [134.3, 139.08, 24], estrella: [142.164, 142.164, 44], hoja: [84, 140, 66], urea: [108, 164, 104] };
   var C = { azul: "#003DA5", celeste: "#4086FF", amarillo: "#EABA2C", naranja: "#E57F19", verde: "#2D8035", "verde-claro": "#5EB53A", terra: "#8A4818" };
   var GUIONES = {
     a: [{ forma: "sol", fondo: "azul", alto: .62, giro: 26, desde: -120, entra: .62, queda: .22, envion: .3, sale: .86 }],
