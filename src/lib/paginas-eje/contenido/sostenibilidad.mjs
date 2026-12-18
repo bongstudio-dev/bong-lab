@@ -26,11 +26,18 @@ export const PAGINAS_SOSTENIBILIDAD = [
     titulo: "Certificaciones",
     bajada: "Trabajamos con un sistema integrado de gestión, que auditan nuestros procesos internos, los accionistas y auditores independientes.",
     bloques: [
-      { tipo: "lista", variante: "normas", id: "normas-iso", titulo: "Normas ISO", items: [
-        { t: "ISO 9001", p: "Calidad.", icono: M + "certificaciones-iso-9001.svg" },
-        { t: "ISO 14001", p: "Medioambiente.", icono: M + "certificaciones-iso-14001.svg" },
-        { t: "ISO 45001", p: "Seguridad y salud ocupacional.", icono: M + "certificaciones-iso-45001.svg" },
-        { t: "ISO 50001", p: "Energía.", icono: M + "certificaciones-iso-50001.svg" }] },
+      // Marcas de certificación de Bureau Veritas, sin modificar. ISO 9001, 14001 y 45001 comparten una sola marca.
+      // Alcances: Reporte de Sostenibilidad 2023, páginas 37 y 38. Tienen que coincidir con los certificados vigentes.
+      { tipo: "lista", variante: "normas-marcas", id: "normas-iso", titulo: "Normas ISO", items: [
+        { marca: { src: M + "certificaciones-bv-iso-9001-14001-45001.svg", ancho: 200, alto: 72, alt: "Marca de certificación de Bureau Veritas: ISO 9001, ISO 14001 e ISO 45001" },
+          normas: [
+            { t: "ISO 9001", p: "Calidad." },
+            { t: "ISO 14001", p: "Medioambiente." },
+            { t: "ISO 45001", p: "Seguridad y salud ocupacional." }],
+          alcance: "Alcanzan a nuestros procesos de producción, logística y comercialización, en la planta de Bahía Blanca y las terminales de San Nicolás y Puerto General San Martín." },
+        { marca: { src: M + "certificaciones-bv-iso-50001.svg", ancho: 200, alto: 72, alt: "Marca de certificación de Bureau Veritas: ISO 50001" },
+          normas: [{ t: "ISO 50001", p: "Energía." }],
+          alcance: "Alcanza a nuestra planta de producción de Ingeniero White." }] },
       // Los ODS que prioriza Profertil, en los tres niveles del Reporte de Sostenibilidad 2025 (4.2, página 54).
       // Íconos oficiales en español de Naciones Unidas (un.org/sustainabledevelopment/es), sin modificar.
       { tipo: "lista", variante: "ods", id: "ods", titulo: "Objetivos de Desarrollo Sostenible",

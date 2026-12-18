@@ -1,0 +1,33 @@
+---
+// Bloque "lista", variante "normas-marcas": las normas ISO junto a la marca de certificación que las acredita.
+//   b.items   [{ marca: { src, alt, ancho, alto }, normas: [{ t, p }], alcance? }], un grupo por marca.
+//   alcance   los procesos y sitios que cubre la certificación. Va siempre a la vista, al lado de su marca.
+// La marca es una pieza de Bureau Veritas: se muestra entera, con su fondo blanco y sus colores, sin enlace, y sin
+// radio, filtro, fusión ni transparencia. Una marca que reúne varias normas no se divide ni se repite.
+import Seccion from "../piezas/Seccion.astro";
+import Revela from "../piezas/Revela.astro";
+import { sitio } from "../../../lib/productos";
+const { b } = Astro.props;
+---
+<Seccion clase="pq-lista pq-marcas" titulo={b.titulo} id={b.id}>
+  <ul class="pq-lista__items">
+    {b.items.map((x) => (
+      <li class="pq-item">
+        <div class="pq-item__grupo">
+          <img class="pq-marcas__marca" src={sitio(x.marca.src)} alt={x.marca.alt} width={x.marca.ancho} height={x.marca.alto} />
+          <div class="pq-marcas__txt">
+            <ul class="pq-marcas__normas">
+              {x.normas.map((n) => (
+                <li class="pq-marcas__norma">
+                  <Revela as="h3" class="pq-item__t" texto={n.t} />
+                  <Revela class="pq-item__p" texto={n.p} />
+                </li>
+              ))}
+            </ul>
+            {x.alcance && <Revela class="pq-marcas__alcance" texto={x.alcance} />}
+          </div>
+        </div>
+      </li>
+    ))}
+  </ul>
+</Seccion>

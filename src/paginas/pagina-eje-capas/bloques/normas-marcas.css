@@ -1,0 +1,24 @@
+/* Normas ISO con su marca de certificación (NormasMarcas.astro), en las columnas 3 y 4 como la bajada y los ODS.
+   Medidas de la marca, del manual de Bureau Veritas: 200 px de ancho en la web y 250 como máximo. No baja de 200 en
+   ningún ancho de pantalla, así conserva su alto. Alrededor queda libre al menos un décimo de su ancho: es la zona de
+   protección del manual. */
+@media (min-width: 1025px) { .pq-marcas .pq-lista__items { grid-column: var(--pq-col-frase); } }
+.pq-marcas { --marca: min(calc(200 * var(--u)), 250px); }
+.pq-marcas .pq-lista__items { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.pq-marcas .pq-item { --n: 0; }
+.pq-marcas .pq-item__grupo { display: grid; grid-template-columns: var(--marca) minmax(0, 1fr); align-items: start;
+  column-gap: var(--pq-e-7); padding-block: var(--pq-e-7); }
+.pq-marcas__marca { display: block; width: var(--marca); height: auto; }
+.pq-marcas__normas { list-style: none; margin: 0; padding: 0; display: grid; row-gap: var(--pq-e-4); }
+.pq-marcas__norma { display: grid; grid-template-columns: calc(104 * var(--u)) minmax(0, 1fr); align-items: baseline; column-gap: var(--pq-g); }
+.pq-marcas .pq-item__t { margin: 0; }
+.pq-marcas .pq-item__p { max-width: none; padding: 0; }
+.pq-marcas__alcance { margin: var(--pq-e-5) 0 0; max-width: 34em; font: 400 var(--pq-t-dato)/1.4 var(--f-body); color: var(--ink-2); text-wrap: pretty; }
+
+/* Celular: la marca arriba y sus normas abajo. */
+@media (max-width: 760px) {
+  .pq-marcas .pq-item__grupo { grid-template-columns: minmax(0, 1fr); row-gap: var(--pq-e-6); padding-block: var(--pq-e-6) var(--pq-e-7); }
+  .pq-marcas .pq-item__grupo > * { grid-column: 1; }
+  .pq-marcas__normas { row-gap: var(--pq-e-3); }
+  .pq-marcas .pq-item__t, .pq-marcas .pq-item__p { grid-column: auto; }
+}

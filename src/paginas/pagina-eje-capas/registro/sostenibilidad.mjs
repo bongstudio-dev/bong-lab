@@ -1,5 +1,6 @@
 // Bloques nuevos o variantes de esta tanda (ver ../bloques.mjs).
-//   lista/normas y filas/reconocimientos   Certificaciones, con los símbolos de las normas y los logos de los programas.
+//   lista/normas-marcas y filas/reconocimientos   Certificaciones, con las marcas de certificación y los logos de los programas.
+//   lista/normas       una norma por fila, con su pictograma.
 //   lista/normas-compacta   las mismas normas con menos aire entre filas (normas.css + normas-compacta.css).
 //   lista/ods          Certificaciones: los Objetivos de Desarrollo Sostenible por nivel, con los íconos oficiales de la ONU.
 //   simple             puntos que no necesitan explicación: uno por fila sobre un filete, número y texto.
@@ -11,6 +12,8 @@
 import Normas from "../bloques/Normas.astro";
 import normas from "../bloques/normas.css?raw";
 import normasCompacta from "../bloques/normas-compacta.css?raw";
+import NormasMarcas from "../bloques/NormasMarcas.astro";
+import normasMarcas from "../bloques/normas-marcas.css?raw";
 import Reconocimientos from "../bloques/Reconocimientos.astro";
 import reconocimientos from "../bloques/reconocimientos.css?raw";
 import FilasPantalla from "../bloques/FilasPantalla.astro";
@@ -25,6 +28,7 @@ import etapas from "../bloques/etapas.css?raw";
 export const BLOQUES_SOSTENIBILIDAD = [
   { tipo: "lista", variante: "normas", componente: Normas, css: normas },
   { tipo: "lista", variante: "normas-compacta", componente: Normas, css: normas + "\n" + normasCompacta },
+  { tipo: "lista", variante: "normas-marcas", componente: NormasMarcas, css: normasMarcas },
   { tipo: "lista", variante: "ods", componente: Ods, css: ods },
   { tipo: "filas", variante: "reconocimientos", componente: Reconocimientos, css: reconocimientos },
   { tipo: "filas", variante: "pantalla", componente: FilasPantalla, css: filasPantalla },
