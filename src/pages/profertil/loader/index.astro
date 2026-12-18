@@ -1,0 +1,57 @@
+---
+// Prueba del loader de la portada: /profertil/loader/. ?loader=a entra por el sol, ?loader=b por tres Formas.
+// Sin el parámetro va la A, como la vería una visita. El loader vive en paginas/loader/; la portada es una base limpia donde termina.
+import Pagina from "../../../componentes/Pagina.astro";
+import Cabeza from "../../../componentes/Cabeza.astro";
+import Simbolos from "../../../componentes/Simbolos.astro";
+import Barra from "../../../componentes/Barra.astro";
+import { assets, armar, js } from "../../../lib/sistema.mjs";
+import CSS from "../../../paginas/loader/loader.css?raw";
+import CABEZA from "../../../paginas/loader/loader-cabeza.js?raw";
+import LOADER from "../../../paginas/loader/loader.js?raw";
+
+// De cada Forma del guion, su trazo y su alto.
+const formas = assets().formas;
+const trazos = Object.fromEntries(["sol", "flor", "estrella"].map((f) => {
+  const svg = JSON.stringify(formas[f]).replace(/\\"/g, '"');
+  return [f, { d: [...svg.matchAll(/\bd="([^"]+)"/g)].map((m) => m[1]).join(" "), h: Number(/0 0 [\d.]+ ([\d.]+)/.exec(svg)![1]) }];
+}));
+const codigo = armar(LOADER, { "/*__FORMAS__*/{}": js(trazos) });
+const M = "../portada-eje/media/";
+---
+<Pagina firma={{ nombre: "PROFERTIL · LOADER", que: "Entrada de la portada: una Forma del sistema se abre hasta volverse la foto.", contexto: "Prototipo de la web de Profertil." }} transicion="biblioteca" css={CSS} pie={false}>
+  <Cabeza slot="head" titulo="Loader de la portada · Profertil" descripcion="Prueba de la entrada animada de la portada." raiz="../" temaColor alcance={{ seccion: "", nombre: "Inicio", previa: true }}>
+    <meta name="robots" content="noindex" />
+    <link rel="preload" as="image" href={M + "hero.webp"} media="(min-width: 761px)" fetchpriority="high" />
+    <link rel="preload" as="image" href={M + "hero-chica.webp"} media="(max-width: 760px)" fetchpriority="high" />
+    <script is:inline set:html={CABEZA}></script>
+  </Cabeza>
+  <canvas class="ld-lienzo" id="ld-lienzo" aria-hidden="true"></canvas>
+  <Simbolos />
+  <Barra solida busca={{ etiqueta: "Buscar en el sitio", placeholder: "Buscá: urea, becas, balances…" }} />
+  <main>
+    <section class="ld-portada">
+      <picture class="ld-foto">
+        <source media="(max-width: 760px)" srcset={M + "hero-chica.webp"} />
+        <img src={M + "hero.webp"} width="2880" height="2160" alt="Campo de trigo listo para la cosecha, visto desde arriba" fetchpriority="high" />
+      </picture>
+      <h1>Hacemos crecer al campo argentino</h1>
+    </section>
+  </main>
+  <script is:inline set:html={codigo}></script>
+  <div class="ld-controles" role="group" aria-label="Comparar el loader">
+    <button type="button" data-v="a">A · Sol</button>
+    <button type="button" data-v="b">B · Formas</button>
+    <button type="button" data-v="">Ver de nuevo</button>
+  </div>
+  <script is:inline>
+    document.querySelectorAll(".ld-controles button").forEach(function (b) {
+      var v = b.dataset.v || PF_LOADER.v;
+      if (b.dataset.v) b.setAttribute("aria-pressed", String(v === PF_LOADER.v));
+      b.addEventListener("click", function () {
+        try { localStorage.removeItem("pf-loader-visto-" + v); } catch (e) {}
+        location.href = "?loader=" + v;
+      });
+    });
+  </script>
+</Pagina>
