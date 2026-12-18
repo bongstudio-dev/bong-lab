@@ -335,6 +335,9 @@ Las fotos propias de estas páginas viven en `profertil/pagina-eje-capas/media/`
   (el grupo alrededor de la mesa con las hojas de colores) y cuatro `creciendo-pantalla-<tema>` para las fotos a pantalla
   completa, a 2400 × 1600 y calidad 76. El texto va a la izquierda: "encuentro" y "hoy" van recortadas para que las caras
   queden a la derecha, y tienen su versión vertical `-chica` (1200 × 1800, calidad 72) con la cara arriba del texto.
+  "crecer-juntos" lleva en la `-chica` otra foto (cuatro mujeres abrazadas, recortada a las del medio): la tarjeta de la
+  horizontal no entra en un recorte vertical. Como son dos fotos distintas, va sin `alt`. Los textos de estas fotos, hasta
+  unos 175 caracteres, como en las portadas de eje: en celular quedan debajo de las caras.
   `creciendo-recorrido-primer-paso` y `creciendo-recorrido-mesa` (1600 × 1067) abren las dos piezas del recorrido. La del
   grupo con el mapa del barrio queda solo en la card de Comunidad (`comunidad-creciendo`).
 
