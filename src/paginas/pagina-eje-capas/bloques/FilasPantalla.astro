@@ -3,7 +3,8 @@
 // usan las portadas de eje con data-fotos="paginas" (Empleo y Formación). Cada foto ocupa la pantalla y su texto va
 // encima, en tiza, sobre un filtro negro parejo. Arriba del título, la Forma con fondo del tema en los dos colores del
 // eje, alternados.
-//   b.items   [{ t: título, p: texto, f: foto, forma?: Forma con fondo (src/lib/formas-con-fondo.mjs), foco?: object-position }]
+//   b.items   [{ t: título, p: texto, f: foto, forma?: Forma con fondo (src/lib/formas-con-fondo.mjs), foco?: object-position,
+//             fChica?: foto vertical para tablet y celular, alt?: qué se ve en la foto }]
 //   e.fotos pisa la foto de una card, por título.
 import { sitio } from "../../../lib/productos";
 import { FORMAS_CON_FONDO } from "../../../lib/formas-con-fondo.mjs";
@@ -19,8 +20,8 @@ const forma = (n) => {
 <ol class="pq-pantallas">
   {b.items.map((x) => (
     <li class="pq-pantalla">
-      <div class="pq-pantalla__foto"><img src={sitio((e.fotos && e.fotos[x.t]) || x.f)} alt="" loading="lazy"
-        style={x.foco ? `--foco: ${x.foco}` : undefined} /></div>
+      <div class="pq-pantalla__foto"><picture>{x.fChica && <source media="(max-width: 900px)" srcset={sitio(x.fChica)} />}<img src={sitio((e.fotos && e.fotos[x.t]) || x.f)} alt={x.alt || ""} loading="lazy"
+        style={x.foco ? `--foco: ${x.foco}` : undefined} /></picture></div>
       <div class="pq-pantalla__txt">
         {x.forma && <svg class="pq-pantalla__forma" viewBox="0 0 452 452" aria-hidden="true"><rect width="452" height="452" rx="146.375" /><g set:html={forma(x.forma)} /></svg>}
         <h3 class="pq-pantalla__t">{x.t}</h3>
