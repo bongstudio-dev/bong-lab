@@ -1,7 +1,7 @@
 ---
 // Inicio provisorio de /profertil/: el cartel de "Work in progress" y abajo, en una fila, los enlaces a
 // las portadas y a las páginas que ya tienen prototipo. Con la barra del sitio arriba y sin pie. La fila se arma sola: las secciones y sus páginas salen de componentes/menu-sitio.js (las que tienen r) y las
-// portadas, de lib/portadas-eje. Lo que no está en el menú (fichas y notas de ejemplo, herramientas) se suma acá.
+// portadas, de lib/portadas-eje. Lo que no está en el menú (fichas y notas de ejemplo, contacto y legales del pie, mapa del sitio, herramientas) se suma acá.
 import Pagina from "../../componentes/Pagina.astro";
 import Cabeza from "../../componentes/Cabeza.astro";
 import Simbolos from "../../componentes/Simbolos.astro";
@@ -35,6 +35,10 @@ const arbol: Nodo[] = MENU.secciones.map((s: any) => ({
 const productos = arbol.flatMap((s) => s.h).find((x) => x.url === sitio("productos/"));
 productos?.h.push({ n: "Ficha de producto", url: sitio("productos/urea/"), h: [] });
 arbol.push(...ramas(MENU.utilidad));
+// Las páginas de contacto y legales que no están en el menú (van en el pie), en el orden del mapa del sitio.
+arbol.find((x) => x.url === sitio("contacto/contacto-directo/"))?.h.push({ n: "Solicitar interferencias", url: sitio("contacto/solicitar-interferencias/"), h: [] });
+arbol.push({ n: "Legales", h: [{ n: "Términos y condiciones", url: sitio("terminos-y-condiciones/"), h: [] }] });
+arbol.push({ n: "Mapa del sitio", url: sitio("mapa-del-sitio/"), h: [] });
 arbol.push({ n: "Herramientas", h: [
   { n: "Librería de componentes", url: sitio("componentes/"), h: [] },
   { n: "Navegación en dock", url: sitio("navegacion/"), h: [] },
@@ -74,7 +78,8 @@ const ETAPAS = av ? [
 // A dónde lleva cada nombre: su prototipo (por el menú o por la dirección anotada en el mapa) o, si todavía no empezó, la página del
 // sitio actual, en otra pestaña. Sin ninguna de las dos queda como texto.
 const LAB = "https://bongstudio-dev.github.io/bong-lab/profertil/";
-const DESTINOS: Record<string, string> = { "Galería con filtros": sitio("sala-de-prensa/#fotos") };
+const DESTINOS: Record<string, string> = { "Galería con filtros": sitio("sala-de-prensa/#fotos"),
+  "Términos y condiciones y Política de privacidad": sitio("terminos-y-condiciones/") };
 for (const x of hojas(arbol)) if (x.url) DESTINOS[x.n] ??= x.url;
 const destino = (x: { n: string; urls: string[]; sinpub?: boolean; ruta?: string }, sin: boolean) => {
   if (x.sinpub) return x.ruta ? sitio(x.ruta) : undefined;   // sin publicar: la página de este armado, si la trae
