@@ -72,6 +72,29 @@
     barraSolida(p > 0.04 || scrollY > top + recorrido);   // en cuanto el hero se achica, la barra queda sobre el fondo claro
   }
 
+  // Profundidad (portada-eje/profundidad.js): arranca cuando termina la entrada, porque subir las fotos a WebGL
+  // frena unos cuadros. Mientras cada lienzo no dibuja, debajo queda la misma foto, así el cambio no se nota.
+  function profundidad() {
+    var l = document.getElementById("sh-profundidad");
+    if (!l) return;
+    [].forEach.call(sup.querySelectorAll(".pe-foto img"), function (img) {
+      var u = img.currentSrc || (img.complete && img.src);
+      if (u) img.closest(".pe-foto").style.backgroundImage = "url(\"" + u + "\")";
+    });
+    new MutationObserver(function (cambios) {
+      cambios.forEach(function (c) {
+        [].forEach.call(c.addedNodes, function (cv) {
+          if (cv.tagName !== "CANVAS") return;
+          new MutationObserver(function (m, obs) {   // el lienzo toma el tamaño de la foto justo antes de dibujarla
+            obs.disconnect();
+            requestAnimationFrame(function () { requestAnimationFrame(function () { cv.classList.add("sh-dibujado"); }); });
+          }).observe(cv, { attributes: true, attributeFilter: ["width"] });
+        });
+      });
+    }).observe(sup, { childList: true, subtree: true });
+    var s = document.createElement("script"); s.src = l.href; document.body.appendChild(s);
+  }
+
   function cuadro(t) {
     if (lenis) lenis.raf(t);
     if (activo) pintar();
@@ -81,6 +104,7 @@
   addEventListener("resize", function () { medir(); if (lenis && lenis.resize) lenis.resize(); });
   addEventListener("load", medir);
   if (document.fonts) document.fonts.ready.then(medir);
-  if (SH.fin) SH.fin.then(function () { medir(); activo = true; });
+  if (SH.fin) SH.fin.then(function () { medir(); activo = true; requestAnimationFrame(profundidad); });
+  else requestAnimationFrame(profundidad);
   requestAnimationFrame(cuadro);
 })();

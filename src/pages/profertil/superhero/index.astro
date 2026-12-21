@@ -49,6 +49,7 @@ const TARJETAS = [
     <link rel="preload" as="image" href={M + "hero.webp"} media="(min-width: 761px)" fetchpriority="high" />
     <link rel="preload" as="image" href={M + "hero-chica.webp"} media="(max-width: 760px)" fetchpriority="high" />
     <link rel="stylesheet" href="../portada-eje/vendor/lenis-1.3.27.css" />
+    <link rel="preload" as="script" href="../portada-eje/profundidad.js" id="sh-profundidad" />
     <script is:inline set:html={CABEZA}></script>
   </Cabeza>
   <Simbolos />
@@ -119,6 +120,5 @@ const TARJETAS = [
   </main>
 
   <script is:inline src="../portada-eje/vendor/lenis-1.3.27.min.js"></script>
-  <script is:inline src="../portada-eje/profundidad.js" defer></script>
   <script is:inline set:html={codigo}></script>
 </Pagina>

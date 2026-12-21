@@ -15,6 +15,7 @@
   var mascara = document.querySelector(".sh-mascara"), foto = document.querySelector(".sh-foto");
   (function () {
     var img = foto.querySelector("img"), src = img.getAttribute("src"), s = foto.querySelector("source");
+    if (img.decode) img.decode().catch(function () {});   // decodificada antes de que la Flor la muestre
     if (s && matchMedia(s.media).matches) src = s.getAttribute("srcset");
     function cargar(u) { return new Promise(function (ok) { var i = new Image(); i.onload = i.onerror = function () { ok(); }; i.src = u; }); }
     Promise.all([cargar(src), cargar(src.replace(/\.(webp|jpe?g|png)$/i, ".depth.png"))]).then(function () {
@@ -229,9 +230,15 @@
   }
   EVENTOS.forEach(function (e) { addEventListener(e, saltar, { capture: true, passive: true }); });
   cuadro(0);
-  requestAnimationFrame(function () {
-    t0 = SH.t0 = performance.now();
-    if (SH.lenis) SH.lenis.stop();
-    paso();
+  if (SH.lenis) SH.lenis.stop();
+  // Arranca con las fuentes listas (como mucho, medio segundo): hasta ahí solo se ve la Tiza lisa, y el cambio de
+  // fuentes ya no cae en medio de la secuencia.
+  var fuentes = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+  Promise.race([fuentes, new Promise(function (ok) { setTimeout(ok, 500); })]).then(function () {
+    requestAnimationFrame(function () {
+      t0 = SH.t0 = performance.now();
+      if (SH.lenis) SH.lenis.stop();
+      paso();
+    });
   });
 })();
