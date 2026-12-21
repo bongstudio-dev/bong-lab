@@ -14,7 +14,7 @@ html.sh-mueve .sh-foto.sh-cargada { opacity: 1; }
 .sh-foto picture, .sh-tarjeta picture { display: contents; }
 .sh-hero h1 { position: absolute; left: var(--sh-lado); bottom: clamp(32px, 7vh, 96px); margin: 0; max-width: 9em; pointer-events: none;
   color: var(--azul); font: 600 max(min(44px, 12vw), min(7.2vw, 13vh))/.94 var(--f-display); letter-spacing: -.045em; text-wrap: balance;
-  transition: opacity 700ms var(--ease), translate 700ms var(--ease); }
+  clip-path: inset(-10% -10% -15%); transition: clip-path 800ms var(--ease), translate 800ms var(--ease); }
 
 /* ── Grilla de los ejes: tres columnas con la central más alta; en el celular, dos con la central arriba. */
 .sh-grilla { display: grid; grid-template-columns: 1fr 1.3fr 1fr; grid-template-rows: 1fr 1fr; gap: var(--sh-gap); margin: 0; padding: 0; list-style: none; }
@@ -51,7 +51,7 @@ html[data-sh="loader"] .sh-loader { display: block; position: fixed; inset: 0; z
 html[data-sh="loader"] { overflow: hidden; }
 html[data-sh="loader"] .sh-hero { background: var(--azul); }
 html[data-sh="loader"] .sh-mascara { clip-path: inset(50%); }
-html[data-sh="loader"] .sh-hero h1 { opacity: 0; translate: 0 .35em; transition: none; }
+html[data-sh="loader"] .sh-hero h1 { clip-path: inset(-10% -10% 110%); translate: 0 .4em; transition: none; }
 html[data-sh="loader"] .pf-barra { opacity: 0; }
 .pf-barra { transition: opacity 600ms var(--ease); }
 .sh-tiza { position: absolute; left: 0; right: 0; top: -100lvh; height: 200lvh; overflow: hidden; background: var(--tiza); }
