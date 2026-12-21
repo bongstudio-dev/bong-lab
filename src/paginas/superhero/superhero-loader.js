@@ -216,6 +216,8 @@
     mascara.style.clipPath = "";
     d.dataset.sh = "listo";
     try { localStorage.setItem("pf-superhero-visto", "1"); } catch (e) {}
+    // La entrada ya pasó: desde acá el navegador vuelve a recordar el scroll al recargar.
+    if ("scrollRestoration" in history) history.scrollRestoration = "auto";
     EVENTOS.forEach(function (e) { removeEventListener(e, saltar, true); });
     if (SH.lenis) SH.lenis.start();
     listo();
