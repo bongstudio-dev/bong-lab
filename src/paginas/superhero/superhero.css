@@ -7,6 +7,9 @@
 .sh-hero { position: relative; z-index: 2; height: 100svh; min-height: 480px; }
 .sh-mascara { position: absolute; inset: 0; overflow: hidden; background: var(--naranja); transform-origin: 0 0; }
 .sh-foto { position: absolute; inset: 0; transform-origin: 0 0; }
+/* La foto entra cuando llegó; mientras tanto se ve el naranja de la Flor. */
+html.sh-mueve .sh-foto { opacity: 0; transition: opacity 500ms var(--ease); }
+html.sh-mueve .sh-foto.sh-cargada { opacity: 1; }
 .sh-foto img, .sh-foto canvas, .sh-tarjeta .pe-foto img, .sh-tarjeta .pe-foto canvas { display: block; width: 100%; height: 100%; object-fit: cover; }
 .sh-foto picture, .sh-tarjeta picture { display: contents; }
 .sh-hero h1 { position: absolute; left: var(--sh-lado); bottom: clamp(32px, 7vh, 96px); margin: 0; max-width: 9em; pointer-events: none;
@@ -56,6 +59,8 @@ html[data-sh="loader"] .pf-barra { opacity: 0; }
 .sh-logo { overflow: visible; }
 .sh-letra { opacity: 0; }
 .sh-flores { position: absolute; inset: 0; }
+.sh-flor[data-i="0"] { z-index: 3; }   /* la azul tapa a la verde y la verde a la amarilla */
+.sh-flor[data-i="1"] { z-index: 2; }
 .sh-barra { height: 45.795px; background: #023FA6; }
 
 @media (max-width: 760px) {
