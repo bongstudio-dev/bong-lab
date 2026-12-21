@@ -1,0 +1,1 @@
+/* Paso del hero a la grilla con el scroll. */

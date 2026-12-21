@@ -1,0 +1,69 @@
+/* Superhero de la portada: loader, hero a pantalla completa y su paso a la grilla de fotos de los ejes.
+   Estados (en <html>): data-sh="loader" mientras corre la entrada, data-sh="listo" después.
+   .sh-mueve: hay movimiento (sin ella, con movimiento reducido, todo queda armado en flujo normal). */
+.sh-super { --sh-radio: 24px; --sh-gap: 16px; --sh-arriba: calc(76px + 12px); --sh-lado: clamp(16px, 3vw, 40px); --sh-abajo: clamp(16px, 3vw, 32px); position: relative; }
+
+/* ── Hero */
+.sh-hero { position: relative; z-index: 2; height: 100svh; min-height: 480px; }
+.sh-mascara { position: absolute; inset: 0; overflow: hidden; background: var(--naranja); transform-origin: 0 0; }
+.sh-foto { position: absolute; inset: 0; transform-origin: 0 0; }
+.sh-foto img, .sh-foto canvas, .sh-tarjeta .pe-foto img, .sh-tarjeta .pe-foto canvas { display: block; width: 100%; height: 100%; object-fit: cover; }
+.sh-foto picture, .sh-tarjeta picture { display: contents; }
+.sh-hero h1 { position: absolute; left: var(--sh-lado); bottom: clamp(32px, 7vh, 96px); margin: 0; max-width: 9em; pointer-events: none;
+  color: var(--azul); font: 600 max(min(44px, 12vw), min(7.2vw, 13vh))/.94 var(--f-display); letter-spacing: -.045em; text-wrap: balance;
+  transition: opacity 700ms var(--ease), translate 700ms var(--ease); }
+
+/* ── Grilla de los ejes: tres columnas con la central más alta; en el celular, dos con la central arriba. */
+.sh-grilla { display: grid; grid-template-columns: 1fr 1.3fr 1fr; grid-template-rows: 1fr 1fr; gap: var(--sh-gap); margin: 0; padding: 0; list-style: none; }
+.sh-tarjeta { position: relative; overflow: hidden; border-radius: var(--sh-radio); background: var(--card); }
+.sh-tarjeta .pe-foto { position: absolute; inset: 0; }
+.sh-tarjeta[data-pos="a"] { grid-area: 1 / 1; }
+.sh-tarjeta[data-pos="b"] { grid-area: 1 / 3; }
+.sh-tarjeta[data-pos="c"] { grid-area: 1 / 2 / 3; background: none; }
+.sh-tarjeta[data-pos="d"] { grid-area: 2 / 1; }
+.sh-tarjeta[data-pos="e"] { grid-area: 2 / 3; }
+.sh-eco { display: none; }
+
+/* Con movimiento: la sección mide tres pantallas y su contenido queda fijo mientras el scroll la recorre. */
+html.sh-mueve .sh-super { height: 300svh; }
+html.sh-mueve .sh-fija { position: sticky; top: 0; height: 100svh; min-height: 480px; overflow: hidden; }
+html.sh-mueve .sh-hero { position: absolute; inset: 0; height: auto; min-height: 0; }
+html.sh-mueve .sh-grilla { position: absolute; inset: var(--sh-arriba) var(--sh-lado) var(--sh-abajo); }
+html.sh-mueve .sh-tarjeta:not([data-pos="c"]) { transform: translateY(100svh); }
+
+/* Sin movimiento: el hero arriba y la grilla armada debajo, con la foto del hero en la central. */
+html:not(.sh-mueve) .sh-fija { display: flex; flex-direction: column; }
+html:not(.sh-mueve) .sh-hero { order: -1; }
+html:not(.sh-mueve) .sh-grilla { box-sizing: border-box; height: 100svh; min-height: 560px; padding: var(--sh-arriba) var(--sh-lado) var(--sh-abajo); }
+html:not(.sh-mueve) .sh-eco { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* ── Titular y bajada */
+.sh-proposito { box-sizing: border-box; width: min(100% - 2 * var(--sh-lado, 24px), 1100px); margin: 0 auto; padding: clamp(64px, 12vh, 160px) 0 clamp(96px, 18vh, 220px); }
+.sh-proposito h2 { margin: 0 0 .5em; max-width: 14em; color: var(--azul); font: 600 clamp(36px, 5.4vw, 80px)/.98 var(--f-display); letter-spacing: -.04em; text-wrap: balance; }
+.sh-proposito p { margin: 0; max-width: 34em; color: var(--ink-2); font: 400 clamp(18px, 1.6vw, 22px)/1.45 var(--f-body); text-wrap: pretty; }
+
+/* ── Loader: Tiza con el logo, tres Flores y la barra de avance, encima de todo. Sin sombra ni desenfoque. */
+.sh-loader { display: none; }
+html[data-sh="loader"] .sh-loader { display: block; position: fixed; inset: 0; z-index: 900; overflow: hidden; pointer-events: none; }
+html[data-sh="loader"] { overflow: hidden; }
+html[data-sh="loader"] .sh-hero { background: var(--azul); }
+html[data-sh="loader"] .sh-mascara { clip-path: inset(50%); }
+html[data-sh="loader"] .sh-hero h1 { opacity: 0; translate: 0 .35em; transition: none; }
+html[data-sh="loader"] .pf-barra { opacity: 0; }
+.pf-barra { transition: opacity 600ms var(--ease); }
+.sh-tiza { position: absolute; left: 0; right: 0; top: -100lvh; height: 200lvh; overflow: hidden; background: var(--tiza); }
+.sh-logo, .sh-flor, .sh-barra { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.sh-logo { overflow: visible; }
+.sh-letra { opacity: 0; }
+.sh-flores { position: absolute; inset: 0; }
+.sh-barra { height: 45.795px; background: #023FA6; }
+
+@media (max-width: 760px) {
+  .sh-super { --sh-radio: 20px; --sh-gap: 10px; --sh-arriba: calc(72px + 8px); }
+  .sh-grilla { grid-template-columns: 1fr 1fr; grid-template-rows: 1.5fr 1fr 1fr; }
+  .sh-tarjeta[data-pos="c"] { grid-area: 1 / 1 / 2 / 3; }
+  .sh-tarjeta[data-pos="a"] { grid-area: 2 / 1; }
+  .sh-tarjeta[data-pos="b"] { grid-area: 2 / 2; }
+  .sh-tarjeta[data-pos="d"] { grid-area: 3 / 1; }
+  .sh-tarjeta[data-pos="e"] { grid-area: 3 / 2; }
+}
