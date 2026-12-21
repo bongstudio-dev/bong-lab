@@ -12,7 +12,8 @@
   SH.fin = new Promise(function (ok) { listo = ok; });
 
   // La foto del hero entra cuando llegó (con su mapa de profundidad, si lo hay); mientras tanto la Flor es naranja.
-  var mascara = document.querySelector(".sh-mascara"), foto = document.querySelector(".sh-foto");
+  // La Flor naranja recorta el hero entero; la máscara de adentro queda para el recorte del scroll.
+  var mascara = document.querySelector(".sh-hero"), foto = document.querySelector(".sh-foto");
   (function () {
     var img = foto.querySelector("img"), src = img.getAttribute("src"), s = foto.querySelector("source");
     if (img.decode) img.decode().catch(function () {});   // decodificada antes de que la Flor la muestre

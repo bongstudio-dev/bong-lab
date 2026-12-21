@@ -1,76 +1,58 @@
-/* Paso del hero a la grilla con el scroll.
-   La sección mide tres pantallas y su contenido queda fijo mientras se recorre. El avance p (0 a 1) sale del scroll
-   actual, así una recarga a mitad de camino queda donde estaba. Con p, el hero se achica hasta el lugar de la tarjeta
-   central (la foto adentro mantiene su proporción y redondea las esquinas) y las otras cuatro fotos suben escalonadas.
-   El avance queda en la variable --sh-p de la sección, para ajustar a mano.
+/* Paso del hero a la grilla con el scroll. Lo mueve el navegador (animation-timeline, en superhero.css); acá solo se mide:
+   - el renglón de cada palabra de los textos con revelado (--l) y el alto de la barra (--pf-barra-h), como la plantilla E;
+   - dónde queda la tarjeta central: el recorte del hero (--sh-recorte) y cómo se achica la foto para cubrirla (--sh-foto).
+   Se vuelve a medir solo si cambia el tamaño. La barra toma su fondo cuando una marca de la sección pasa debajo de ella.
    Scroll suave (Lenis, en portada-eje/vendor/) con mouse y trackpad; con el dedo y con movimiento reducido, el nativo. */
 (function () {
   "use strict";
   var SH = window.PF_SH || (window.PF_SH = {});
-  var barra = document.querySelector(".pf-barra"), sup = document.querySelector(".sh-super");
-  var fija = sup.querySelector(".sh-fija"), hero = sup.querySelector(".sh-hero"), mascara = hero.querySelector(".sh-mascara");
-  var h1 = hero.querySelector("h1"), central = sup.querySelector('.sh-tarjeta[data-pos="c"]');
-  var tarjetas = [].slice.call(sup.querySelectorAll('.sh-tarjeta:not([data-pos="c"])')).map(function (el) { return { el: el, orden: +el.dataset.orden || 0 }; });
-
-  function barraSolida(si) { if (barra) barra.classList.toggle("pf-barra--solida", si); }
-
-  // Sin movimiento: todo armado; la barra se pinta al dejar el hero.
-  if (SH.quieto) {
-    var alScroll = function () { barraSolida(scrollY > hero.offsetHeight * 0.6); };
-    addEventListener("scroll", alScroll, { passive: true }); alScroll();
-    return;
-  }
-
+  var d = document.documentElement, barra = document.getElementById("pf-top") || document.querySelector(".pf-barra");
+  var sup = document.querySelector(".sh-super"), fija = sup.querySelector(".sh-fija");
+  var central = sup.querySelector('.sh-tarjeta[data-pos="c"]');
+  var textos = [].slice.call(document.querySelectorAll(".pq-rv"));
   var lenis = null;
-  if (window.Lenis) { lenis = SH.lenis = new Lenis({ autoRaf: false }); if (SH.loader) lenis.stop(); }
 
-  function bezier(x1, y1, x2, y2) {
-    function c(a, b, t) { return ((1 - 3 * b + 3 * a) * t + (3 * b - 6 * a)) * t * t + 3 * a * t; }
-    return function (x) {
-      if (x <= 0) return 0; if (x >= 1) return 1;
-      var lo = 0, hi = 1, t = x;
-      for (var k = 0; k < 30; k++) { t = (lo + hi) / 2; if (c(x1, x2, t) < x) lo = t; else hi = t; }
-      return c(y1, y2, t);
-    };
+  function renglones() {
+    textos.forEach(function (el) {
+      var l = -1, top = -1e9;
+      [].forEach.call(el.querySelectorAll(".pq-rv__w"), function (w) {
+        var y = w.offsetTop; if (Math.abs(y - top) > 2) { l++; top = y; } w.style.setProperty("--l", l);
+      });
+    });
   }
-  var LATIGAZO = bezier(0.1, 0, 0.15, 1);        // el hero: curva de la casa, 10/85
-  var SUBE = bezier(0.23, 1, 0.32, 1);           // las tarjetas
-  function clamp(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
-  function mezcla(a, b, x) { return a + (b - a) * x; }
-
-  // ── Medidas en reposo: la caja fija y el lugar de la tarjeta central adentro.
-  var top, recorrido, W, H, C, radio;
-  function medir() {
+  function hero() {
+    if (!d.classList.contains("sh-mueve")) return;
     var rf = fija.getBoundingClientRect(), rc = central.getBoundingClientRect();
-    top = sup.getBoundingClientRect().top + scrollY;
-    recorrido = Math.max(1, sup.offsetHeight - innerHeight);
-    W = fija.offsetWidth; H = fija.offsetHeight;
-    C = { x: rc.left - rf.left, y: rc.top - rf.top, w: rc.width, h: rc.height };
-    radio = parseFloat(getComputedStyle(sup).getPropertyValue("--sh-radio")) || 24;
-    ultimo = -1;
+    var W = fija.offsetWidth, H = fija.offsetHeight, x = rc.left - rf.left, y = rc.top - rf.top, w = rc.width, h = rc.height;
+    var k = Math.max(w / W, h / H);
+    sup.style.setProperty("--sh-recorte", [y, W - x - w, H - y - h, x].map(function (v) { return v.toFixed(2) + "px"; }).join(" "));
+    sup.style.setProperty("--sh-foto", "translate(" + (x + w / 2 - k * W / 2).toFixed(2) + "px," + (y + h / 2 - k * H / 2).toFixed(2) + "px) scale(" + k.toFixed(5) + ")");
   }
+  var tam = "";
+  function medir(forzar) {
+    var t = innerWidth + "x" + innerHeight;
+    if (!forzar && t === tam) return;
+    tam = t;
+    if (barra) d.style.setProperty("--pf-barra-h", barra.offsetHeight + "px");
+    renglones(); hero();
+  }
+  medir(true);
+  addEventListener("resize", function () { medir(false); if (lenis && lenis.resize) lenis.resize(); });
+  addEventListener("load", function () { medir(true); });
+  if (document.fonts) document.fonts.ready.then(function () { medir(true); });
 
-  var activo = !SH.loader, ultimo = -1;
-  function pintar() {
-    var p = clamp((scrollY - top) / recorrido);
-    if (Math.abs(p - ultimo) < 1e-5) return;
-    ultimo = p;
-    sup.style.setProperty("--sh-p", p.toFixed(4));
-    // Hero: de pantalla completa al lugar de la central.
-    var e = LATIGAZO(clamp(p / 0.75));
-    var sx = mezcla(1, C.w / W, e), sy = mezcla(1, C.h / H, e), k = Math.max(sx, sy), r = radio * e;
-    mascara.style.transform = e ? "translate(" + C.x * e + "px," + C.y * e + "px) scale(" + sx + "," + sy + ")" : "";
-    mascara.style.clipPath = r > 0.01 ? "inset(0 round " + (r / sx).toFixed(2) + "px / " + (r / sy).toFixed(2) + "px)" : "";
-    var foto = mascara.firstElementChild;   // la foto (o el lienzo con profundidad) conserva su proporción
-    foto.style.transform = e ? "translate(" + W * (sx - k) / (2 * sx) + "px," + H * (sy - k) / (2 * sy) + "px) scale(" + k / sx + "," + k / sy + ")" : "";
-    h1.style.opacity = 1 - clamp(p / 0.3);
-    // Las otras fotos suben escalonadas.
-    for (var i = 0; i < tarjetas.length; i++) {
-      var t = tarjetas[i], s = SUBE(clamp((p - 0.25 - t.orden * 0.06) / 0.5));
-      t.el.style.transform = s < 1 ? "translateY(" + (1 - s) * H + "px)" : "none";
-    }
-    barraSolida(p > 0.04 || scrollY > top + recorrido);   // en cuanto el hero se achica, la barra queda sobre el fondo claro
-  }
+  // La barra toma su fondo cuando la marca pasa debajo de ella (con movimiento, apenas el hero se achica).
+  var marca = sup.querySelector(".sh-marca");
+  if (barra && marca && "IntersectionObserver" in window) new IntersectionObserver(function (en) {
+    var x = en[en.length - 1];
+    barra.classList.toggle("pf-barra--solida", !x.isIntersecting && x.boundingClientRect.top < innerHeight / 2);
+  }, { rootMargin: "-" + barra.offsetHeight + "px 0px 0px 0px" }).observe(marca);
+
+  if (SH.quieto) return;
+
+  if (window.Lenis) { lenis = SH.lenis = new Lenis({ autoRaf: false }); if (SH.loader) lenis.stop(); }
+  function cuadro(t) { lenis.raf(t); requestAnimationFrame(cuadro); }
+  if (lenis) requestAnimationFrame(cuadro);
 
   // Profundidad (portada-eje/profundidad.js): arranca cuando termina la entrada, porque subir las fotos a WebGL
   // frena unos cuadros. Mientras cada lienzo no dibuja, debajo queda la misma foto, así el cambio no se nota.
@@ -94,17 +76,6 @@
     }).observe(sup, { childList: true, subtree: true });
     var s = document.createElement("script"); s.src = l.href; document.body.appendChild(s);
   }
-
-  function cuadro(t) {
-    if (lenis) lenis.raf(t);
-    if (activo) pintar();
-    requestAnimationFrame(cuadro);
-  }
-  medir();
-  addEventListener("resize", function () { medir(); if (lenis && lenis.resize) lenis.resize(); });
-  addEventListener("load", medir);
-  if (document.fonts) document.fonts.ready.then(medir);
-  if (SH.fin) SH.fin.then(function () { medir(); activo = true; requestAnimationFrame(profundidad); });
+  if (SH.fin) SH.fin.then(function () { medir(true); requestAnimationFrame(profundidad); });
   else requestAnimationFrame(profundidad);
-  requestAnimationFrame(cuadro);
 })();

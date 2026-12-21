@@ -1,28 +1,35 @@
 /* Superhero de la portada: loader, hero a pantalla completa y su paso a la grilla de fotos de los ejes.
+   Va después de los tokens, la base y el revelado de la plantilla E (pagina-eje-capas/sistema): medidas, letras,
+   radios, colores y curvas salen de ahí. Los tiempos y las posiciones del loader replican la animación de After.
    Estados (en <html>): data-sh="loader" mientras corre la entrada, data-sh="listo" después.
-   .sh-mueve: hay movimiento (sin ella, con movimiento reducido, todo queda armado en flujo normal). */
-.sh-super { --sh-radio: 24px; --sh-gap: 16px; --sh-arriba: calc(76px + 12px); --sh-lado: clamp(16px, 3vw, 40px); --sh-abajo: clamp(16px, 3vw, 32px); position: relative; }
+   .sh-mueve: hay movimiento y el navegador mueve con el scroll (animation-timeline). Sin ella, con movimiento reducido
+   o sin soporte, todo queda armado en flujo normal. */
+:root { --pe-1: var(--azul); }   /* la portada no es de un eje: títulos y superficies en el azul de la marca */
 
 /* ── Hero */
+.sh-super { position: relative; }
 .sh-hero { position: relative; z-index: 2; height: 100svh; min-height: 480px; }
-.sh-mascara { position: absolute; inset: 0; overflow: hidden; background: var(--naranja); transform-origin: 0 0; }
+.sh-mascara { position: absolute; inset: 0; overflow: hidden; background: var(--naranja); }
 .sh-foto { position: absolute; inset: 0; transform-origin: 0 0; }
+/* Velo sobre la foto a sangre, para el titular en tiza y la barra de arriba. */
+.sh-foto::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: var(--pq-velo); }
 /* La foto entra cuando llegó; mientras tanto se ve el naranja de la Flor. */
-html.sh-mueve .sh-foto { opacity: 0; transition: opacity 500ms var(--ease); }
+html.sh-mueve .sh-foto { opacity: 0; transition: opacity var(--pq-dur-pega) var(--pq-curva-entra); }
 html.sh-mueve .sh-foto.sh-cargada { opacity: 1; }
 .sh-foto img, .sh-foto canvas, .sh-tarjeta .pe-foto img, .sh-tarjeta .pe-foto canvas { display: block; width: 100%; height: 100%; object-fit: cover; }
 .sh-foto picture, .sh-tarjeta picture { display: contents; }
 /* Con profundidad, cada foto pasa a un lienzo WebGL: aparece cuando ya dibujó, sobre la misma foto de fondo. */
 .sh-super .pe-foto { background: center / cover no-repeat; }
-.sh-super .pe-foto > canvas { opacity: 0; transition: opacity 300ms var(--ease); }
+.sh-super .pe-foto > canvas { opacity: 0; transition: opacity var(--pq-dur-rapido) var(--pq-curva-entra); }
 .sh-super .pe-foto > canvas.sh-dibujado { opacity: 1; }
-.sh-hero h1 { position: absolute; left: var(--sh-lado); bottom: clamp(32px, 7vh, 96px); margin: 0; max-width: 9em; pointer-events: none;
-  color: var(--azul); font: 600 max(min(44px, 12vw), min(7.2vw, 13vh))/.94 var(--f-display); letter-spacing: -.045em; text-wrap: balance;
-  clip-path: inset(-10% -10% -15%); transition: clip-path 800ms var(--ease), translate 800ms var(--ease); }
+/* El nombre sobre la foto, como el del hero de la plantilla. */
+.sh-hero h1 { position: absolute; left: var(--pq-m); right: var(--pq-m); bottom: var(--pq-aire-apertura-fin); z-index: 1; margin: 0; max-width: 9em;
+  pointer-events: none; color: var(--tiza); font: 600 var(--pq-t-hero)/.944 var(--f-display); letter-spacing: var(--pq-tracking-display); text-wrap: balance; }
 
-/* ── Grilla de los ejes: tres columnas con la central más alta; en el celular, dos con la central arriba. */
-.sh-grilla { display: grid; grid-template-columns: 1fr 1.3fr 1fr; grid-template-rows: 1fr 1fr; gap: var(--sh-gap); margin: 0; padding: 0; list-style: none; }
-.sh-tarjeta { position: relative; overflow: hidden; border-radius: var(--sh-radio); background: var(--card); }
+/* ── Grilla de los ejes: tres columnas con la central más ancha y alta; en el celular, dos con la central arriba.
+   Margen, calle y tope del sistema; las fotos con su radio. */
+.sh-grilla { display: grid; grid-template-columns: 1fr 1.3fr 1fr; grid-template-rows: 1fr 1fr; gap: var(--pq-g); margin: 0; padding: 0; list-style: none; }
+.sh-tarjeta { position: relative; overflow: hidden; border-radius: var(--pq-radio-foto); background: var(--card); }
 .sh-tarjeta .pe-foto { position: absolute; inset: 0; }
 .sh-tarjeta[data-pos="a"] { grid-area: 1 / 1; }
 .sh-tarjeta[data-pos="b"] { grid-area: 1 / 3; }
@@ -30,34 +37,63 @@ html.sh-mueve .sh-foto.sh-cargada { opacity: 1; }
 .sh-tarjeta[data-pos="d"] { grid-area: 2 / 1; }
 .sh-tarjeta[data-pos="e"] { grid-area: 2 / 3; }
 .sh-eco { display: none; }
+/* Marca para la barra: cuando pasa debajo de ella, la barra toma su fondo (el JS solo observa, no mueve nada). */
+.sh-marca { position: absolute; left: 0; top: 60svh; width: 1px; height: 1px; pointer-events: none; }
 
 /* Con movimiento: la sección mide tres pantallas y su contenido queda fijo mientras el scroll la recorre. */
-html.sh-mueve .sh-super { height: 300svh; }
+html.sh-mueve .sh-super { height: 300svh; view-timeline: --sh block; }
 html.sh-mueve .sh-fija { position: sticky; top: 0; height: 100svh; min-height: 480px; overflow: hidden; }
 html.sh-mueve .sh-hero { position: absolute; inset: 0; height: auto; min-height: 0; }
-html.sh-mueve .sh-grilla { position: absolute; inset: var(--sh-arriba) var(--sh-lado) var(--sh-abajo); }
-html.sh-mueve .sh-tarjeta:not([data-pos="c"]) { transform: translateY(100svh); }
+html.sh-mueve .sh-grilla { position: absolute; inset: var(--pq-tope) var(--pq-m) var(--pq-m); }
+html.sh-mueve .sh-marca { top: 8svh; }   /* 4% del recorrido: en cuanto el hero se achica, la barra queda sobre el fondo claro */
 
 /* Sin movimiento: el hero arriba y la grilla armada debajo, con la foto del hero en la central. */
 html:not(.sh-mueve) .sh-fija { display: flex; flex-direction: column; }
 html:not(.sh-mueve) .sh-hero { order: -1; }
-html:not(.sh-mueve) .sh-grilla { box-sizing: border-box; height: 100svh; min-height: 560px; padding: var(--sh-arriba) var(--sh-lado) var(--sh-abajo); }
+html:not(.sh-mueve) .sh-grilla { box-sizing: border-box; height: 100svh; min-height: 560px; padding: var(--pq-tope) var(--pq-m) var(--pq-m); }
 html:not(.sh-mueve) .sh-eco { display: block; width: 100%; height: 100%; object-fit: cover; }
 
-/* ── Titular y bajada */
-.sh-proposito { box-sizing: border-box; width: min(100% - 2 * var(--sh-lado, 24px), 1100px); margin: 0 auto; padding: clamp(64px, 12vh, 160px) 0 clamp(96px, 18vh, 220px); }
-.sh-proposito h2 { margin: 0 0 .5em; max-width: 14em; color: var(--azul); font: 600 clamp(36px, 5.4vw, 80px)/.98 var(--f-display); letter-spacing: -.04em; text-wrap: balance; }
-.sh-proposito p { margin: 0; max-width: 34em; color: var(--ink-2); font: 400 clamp(18px, 1.6vw, 22px)/1.45 var(--f-body); text-wrap: pretty; }
+/* ── Del hero a la grilla, atado al scroll de la sección (--sh: de 0 a 100% mientras queda fija).
+   El hero se recorta hasta el lugar de la tarjeta central (--sh-recorte, con el radio de las fotos) y la foto se achica
+   parejo para cubrirla (--sh-foto); los dos los mide el JS una vez y otra solo si cambia el tamaño. Las otras fotos
+   suben escalonadas con la curva de las tarjetas atadas al scroll. El titular se apaga en el primer tramo.
+   El hero usa la curva latigazo (10/85), la de la casa para el gesto principal; no está entre los tokens. */
+@keyframes sh-recorta { to { clip-path: inset(var(--sh-recorte, 0px) round var(--pq-radio-foto)); } }
+@keyframes sh-achica { to { transform: var(--sh-foto, none); } }
+@keyframes sh-apaga { to { opacity: 0; } }
+@keyframes sh-tarjeta-sube { from { translate: 0 max(100svh, 480px); } }
+html.sh-mueve .sh-mascara { clip-path: inset(0 round 0px); animation: sh-recorta linear both; animation-timeline: --sh; animation-range: contain 0% contain 75%; animation-timing-function: cubic-bezier(.1, 0, .15, 1); }
+html.sh-mueve .sh-foto { animation: sh-achica linear both; animation-timeline: --sh; animation-range: contain 0% contain 75%; animation-timing-function: cubic-bezier(.1, 0, .15, 1); }
+html.sh-mueve .sh-hero h1 { animation: sh-apaga linear both; animation-timeline: --sh; animation-range: contain 0% contain 30%; }
+html.sh-mueve .sh-tarjeta:not([data-pos="c"]) { animation: sh-tarjeta-sube var(--pq-curva-columna) both; animation-timeline: --sh;
+  animation-range: contain calc(25% + var(--o, 0) * 6%) contain calc(75% + var(--o, 0) * 6%); }
 
-/* ── Loader: Tiza con el logo, tres Flores y la barra de avance, encima de todo. Sin sombra ni desenfoque. */
+/* El titular del hero sube por tiempo, de a renglones, cuando termina la entrada (como la bajada de la apertura): atado
+   al scroll quedaría a medio subir en reposo. */
+@media (prefers-reduced-motion: no-preference) {
+  .sh-hero h1 .pq-rv__p { animation: pq-sube 800ms var(--pq-curva-sube) calc(var(--rv-n) * 90ms) both; animation-timeline: auto; animation-range: normal; }
+  html[data-sh="loader"] .sh-hero h1 .pq-rv__p { animation-play-state: paused; }
+}
+
+/* ── Propósito: como la apertura de la plantilla, el titular en la columna del título y la bajada en las de las frases. */
+.sh-proposito { padding-block: var(--pq-aire) var(--pq-aire-hoja-fin); color: var(--titulo); }
+.sh-proposito h2 { grid-column: var(--pq-col-titulo); margin: 0; font: 600 var(--pq-t-titular-seccion)/1 var(--f-display); letter-spacing: var(--pq-tracking-titular); text-wrap: balance; }
+.sh-proposito p { grid-column: var(--pq-col-frase); margin: 0; font: 400 var(--pq-t-frase)/var(--pq-interlinea-frase) var(--f-body); letter-spacing: var(--pq-tracking-frase); text-wrap: pretty; }
+.sh-proposito p { --rv-desde: calc(var(--pq-rv-desde) + var(--pq-rv-segundo)); }   /* el segundo plano llega después */
+@media (max-width: 1024px) { .sh-proposito p { grid-column: var(--pq-col-contenido); } }
+@media (max-width: 760px) { .sh-proposito h2 { margin-bottom: var(--pq-titulo-bajada); } }
+
+/* ── Loader: Tiza con el logo, tres Flores y la barra de avance, encima de todo. Sin sombra ni desenfoque.
+   Medidas y colores de la animación de After. */
 .sh-loader { display: none; }
 html[data-sh="loader"] .sh-loader { display: block; position: fixed; inset: 0; z-index: 900; overflow: hidden; pointer-events: none; }
-html[data-sh="loader"] { overflow: hidden; }
-html[data-sh="loader"] .sh-hero { background: var(--azul); }
-html[data-sh="loader"] .sh-mascara { clip-path: inset(calc(50% - 1px)); }   /* 2 px pintados bajo la Tiza: la foto ya está lista cuando la Flor se abre */
-html[data-sh="loader"] .sh-hero h1 { clip-path: inset(-10% -10% 110%); translate: 0 .4em; transition: none; }
+html[data-sh="loader"] body { overflow: hidden; }   /* en el body: en el html, WebKit deja la línea de tiempo del scroll trabada al final */
+html[data-sh="loader"] .sh-fija { background: var(--azul); }
+/* La Flor naranja recorta el hero desde el JS; mientras tanto, 2 px pintados bajo la Tiza: la foto ya está lista
+   cuando la Flor se abre. El recorte del scroll va en la máscara de adentro y sigue atado al scroll. */
+html[data-sh="loader"] .sh-hero { clip-path: inset(calc(50% - 1px)); }
 html[data-sh="loader"] .pf-barra { opacity: 0; }
-.pf-barra { transition: opacity 600ms var(--ease); }
+.pf-barra { transition: opacity var(--pq-dur-pega) var(--pq-curva-entra); }
 .sh-tiza { position: absolute; left: 0; right: 0; top: -100lvh; height: 200lvh; overflow: hidden; background: var(--tiza); }
 .sh-logo, .sh-flor, .sh-barra { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 .sh-logo { overflow: visible; }
@@ -68,7 +104,6 @@ html[data-sh="loader"] .pf-barra { opacity: 0; }
 .sh-barra { height: 45.795px; background: #023FA6; }
 
 @media (max-width: 760px) {
-  .sh-super { --sh-radio: 20px; --sh-gap: 10px; --sh-arriba: calc(72px + 8px); }
   .sh-grilla { grid-template-columns: 1fr 1fr; grid-template-rows: 1.5fr 1fr 1fr; }
   .sh-tarjeta[data-pos="c"] { grid-area: 1 / 1 / 2 / 3; }
   .sh-tarjeta[data-pos="a"] { grid-area: 2 / 1; }

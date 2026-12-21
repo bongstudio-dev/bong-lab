@@ -10,7 +10,11 @@ import Cabeza from "../../../componentes/Cabeza.astro";
 import Simbolos from "../../../componentes/Simbolos.astro";
 import Barra from "../../../componentes/Barra.astro";
 import { RAIZ, armar, js } from "../../../lib/sistema.mjs";
-import CSS from "../../../paginas/superhero/superhero.css?raw";
+import Revela from "../../../paginas/pagina-eje-capas/piezas/Revela.astro";
+import TOKENS from "../../../paginas/pagina-eje-capas/sistema/tokens.css?raw";
+import BASE from "../../../paginas/pagina-eje-capas/sistema/base.css?raw";
+import REVELA from "../../../paginas/pagina-eje-capas/piezas/revela.css?raw";
+import PROPIO from "../../../paginas/superhero/superhero.css?raw";
 import CABEZA from "../../../paginas/superhero/superhero-cabeza.js?raw";
 import LOADER from "../../../paginas/superhero/superhero-loader.js?raw";
 import SCROLL from "../../../paginas/superhero/superhero-scroll.js?raw";
@@ -33,6 +37,8 @@ const FORMA_D = "M" + FORMA.v[0].join(" ") + FORMA.v.map((v, k) => {
   return "C" + [a, b, s].map((p) => p.map((x) => +x.toFixed(1)).join(" ")).join(" ");
 }).join("") + "Z";
 
+// El CSS en el orden de la plantilla E: sus tokens, su base y el revelado, y después lo propio de la portada.
+const CSS = [TOKENS, BASE, REVELA, PROPIO].join("\n");
 const codigo = armar(LOADER, { "/*__FORMA__*/{}": js(FORMA) }) + "\n" + SCROLL;
 const M = "../portada-eje/media/";
 const TARJETAS = [
@@ -85,10 +91,11 @@ const TARJETAS = [
 
   <main>
     <section class="sh-super" aria-label="Portada">
+      <span class="sh-marca" aria-hidden="true"></span>
       <div class="sh-fija">
         <ul class="sh-grilla">
           {TARJETAS.map((t) => t.foto ? (
-            <li class="sh-tarjeta" data-pos={t.pos} data-orden={t.orden}>
+            <li class="sh-tarjeta" data-pos={t.pos} data-orden={t.orden} style={"--o: " + t.orden}>
               <div class="pe-foto">
                 <picture>
                   <source media="(max-width: 760px)" srcset={M + t.foto + "-chica.webp"} />
@@ -109,13 +116,13 @@ const TARJETAS = [
               </picture>
             </div>
           </div>
-          <h1>Vida para nuestra tierra</h1>
+          <Revela as="h1" texto="Vida para nuestra tierra" />
         </div>
       </div>
     </section>
-    <header class="sh-proposito">
-      <h2>Nutrimos la tierra para que todo lo demás crezca</h2>
-      <p>Producimos el fertilizante que usa el campo argentino y crecemos junto a la comunidad que lo hace posible.</p>
+    <header class="sh-proposito pq-grilla">
+      <Revela as="h2" texto="Nutrimos la tierra para que todo lo demás crezca" />
+      <Revela texto="Producimos el fertilizante que usa el campo argentino y crecemos junto a la comunidad que lo hace posible." />
     </header>
   </main>
 
