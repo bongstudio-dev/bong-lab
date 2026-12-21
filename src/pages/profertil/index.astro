@@ -78,15 +78,17 @@ const ETAPAS = av ? [
 // A dónde lleva cada nombre: su prototipo (por el menú o por la dirección anotada en el mapa) o, si todavía no empezó, la página del
 // sitio actual, en otra pestaña. Sin ninguna de las dos queda como texto.
 const LAB = "https://bongstudio-dev.github.io/bong-lab/profertil/";
-const DESTINOS: Record<string, string> = { "Galería con filtros": sitio("sala-de-prensa/#fotos"),
-  "Términos y condiciones y Política de privacidad": sitio("terminos-y-condiciones/") };
-for (const x of hojas(arbol)) if (x.url) DESTINOS[x.n] ??= x.url;
+// Los nombres del mapa no siempre son los de la fila (paréntesis, mayúsculas): se comparan sin eso.
+const clave = (n: string) => n.replace(/ \(.+\)$/, "").toLowerCase();
+const DESTINOS: Record<string, string> = { [clave("Galería con filtros")]: sitio("sala-de-prensa/#fotos"),
+  [clave("Términos y condiciones y Política de privacidad")]: sitio("terminos-y-condiciones/") };
+for (const x of hojas(arbol)) if (x.url) DESTINOS[clave(x.n)] ??= x.url;
 const destino = (x: { n: string; urls: string[]; sinpub?: boolean; ruta?: string }, sin: boolean) => {
   if (x.sinpub) return x.ruta ? sitio(x.ruta) : undefined;   // sin publicar: la página de este armado, si la trae
   if (sin) return x.urls.find((u) => u.startsWith("https://www.profertil.com.ar/"));
   const lab = x.urls.find((u) => u.startsWith(LAB)), ruta = lab?.slice(LAB.length);
   if (ruta && FUERA.has(ruta.split("#")[0])) return undefined;
-  return DESTINOS[x.n] ?? (ruta && sitio(ruta));
+  return DESTINOS[clave(x.n)] ?? (ruta && sitio(ruta));
 };
 // Los rellenos se apilan desde el mismo borde: el más largo atrás, lo terminado adelante.
 let suma = 0;
