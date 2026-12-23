@@ -1,0 +1,15 @@
+---
+// Bloque "secciones": las secciones del sitio en el componente Secciones en acordeón de la librería
+// (c/secciones-acordeon.js), en una escena fija a todo el ancho de la hoja. El marcado, el CSS y el JS se toman de la
+// librería al armar: un ajuste allá llega acá en el próximo build. Los nombres, fotos y links salen del menú del sitio.
+//   b.titulo  el rótulo del panel.
+//   b.sin     opcional: ids de secciones del menú que no van (la de la página, por ejemplo).
+// Planos: la escena queda fija y cada foto se abre mientras la anterior se cierra, con la imagen quieta en su centro.
+import { MENU } from "../../../lib/sistema.mjs";
+import { sitio } from "../../../lib/productos";
+import { conMarcado } from "../../../lib/piezas.mjs";
+const { b } = Astro.props;
+const S = conMarcado("secciones-acordeon", { menu: MENU, raiz: sitio(""), id: `${b.id}-t`, titulo: b.titulo, sin: b.sin });
+---
+<Fragment set:html={S.html} />
+<script is:inline set:html={S.js}></script>

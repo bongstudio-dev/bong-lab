@@ -61,6 +61,7 @@
   --pq-t-hero: max(44px, 5vw);                  /* el nombre de la página sobre la foto (?titulo-foto) */
   --pq-t-titular: max(20px, calc(18 * var(--u))); /* títulos de sección fijos, de las cards, de las tarjetas del cierre */
   --pq-t-titular-seccion: max(26px, 2.22vw);    /* los títulos que abren un tramo: la historia y el cierre */
+  --pq-t-seccion: max(34px, 3.61vw);            /* el nombre de una sección del sitio en su panel (52 a 1440) */
   --pq-t-frase: max(24px, 2.36vw);              /* la frase de la apertura y los textos grandes de las cards */
   --pq-t-frase-2: var(--pq-t-frase);            /* textos grandes que en celular bajan (años, frase de valores) */
   --pq-t-texto: max(18px, 1.67vw);              /* textos de lectura */
@@ -135,7 +136,7 @@
     --pq-m: 20px; --pq-g: 12px; --pq-aire: 96px; --pq-aire-cierre: 96px;
     --pq-aire-apertura: 40px; --pq-aire-apertura-fin: 96px;
     --pq-t-titular: 18px; --pq-t-titular-seccion: 26px;
-    --pq-t-hero: 46px; --pq-t-frase: 24px; --pq-t-frase-2: 20px; --pq-t-texto: 17px;
+    --pq-t-hero: 46px; --pq-t-seccion: 32px; --pq-t-frase: 24px; --pq-t-frase-2: 20px; --pq-t-texto: 17px;
     --pq-t-cifra: 40px; --pq-t-cifra-grande: 56px; --pq-t-palabra: 36px;
     --pq-t-nombre: 14px; --pq-t-cargo: 12px; --pq-t-dato: 15px;
   }

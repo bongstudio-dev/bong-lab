@@ -40,6 +40,7 @@ pagina-eje-capas/
     Pila.astro        pila: una tarjeta a pantalla completa por pieza, que se apilan, con indicador fijo (+ pila.css)
     Galeria.astro     galeria: las fotos de un programa en el Carrusel de fotos de la librería (+ galeria.css)
     Hitos.astro       hitos: lista de hitos con foto flotante (+ hitos.css)
+    Secciones.astro   secciones: las secciones del sitio en acordeón, de la librería (c/secciones-acordeon.js)
     Cierre.astro      "Seguí explorando", al final de toda página (+ cierre.css)
 ```
 
@@ -176,6 +177,7 @@ Titulares en Familjen Grotesk (`--f-display`), textos en DM Sans (`--f-body`). U
 | `--pq-t-hero` | nombre sobre la foto (`?titulo-foto`) | 72 | 46 |
 | `--pq-t-titular` | titulares fijos, de cards, de tarjetas del cierre | 20 | 18 |
 | `--pq-t-titular-seccion` | titulares que abren un tramo (historia, cierre) | 32 | 26 |
+| `--pq-t-seccion` | nombre de una sección del sitio en su panel (`secciones`) | 52 | 32 |
 | `--pq-t-frase` | frase de la apertura, texto de las cards | 34 | 24 |
 | `--pq-t-frase-2` | textos grandes que bajan en celular (años, frase de valores) | 34 | 20 |
 | `--pq-t-texto` | textos de lectura | 24 | 17 |
@@ -428,6 +430,7 @@ Lo que tiene que cumplir:
 | `pila` | `items: [{ t, p, f, i? }]` (hasta seis) | pocas piezas del mismo peso (los servicios), sin titular a la vista (queda para lectores de pantalla). La sección es una superficie del color del eje (`--pe-1`) con las esquinas redondeadas (`--pq-radio`) y el margen de la grilla arriba y abajo. En una página con pila la barra no lleva fondo en ningún momento (la franja del color nunca baja; la clase `.pq-con-pila` que pone el JS de la pila en `<html>`, en `pila.css`, y no `:root:has(...)`: ver "La foto del hero que salta en el iPhone". Con `cards: "slider"` no hay pila y la barra baja como en las demás) y las tarjetas se pegan justo debajo de la barra, sin pisarla, hasta un margen del borde de abajo. Una tarjeta por pieza del alto de la pantalla menos la barra y el margen de abajo, a todo el ancho entre márgenes, con el radio de superficie: foto a sangre con el velo (`--pq-velo`, negro al 20%; `?velo=degradado` prueba `--pq-velo-degradado`), el título (`--pq-t-titular-seccion`) y el texto (`--pq-t-dato`) en tiza abajo en las cols 3 y 4. Arriba, centrado y fijo mientras dura la pila, el indicador: una barra por pieza, del ancho de su nombre (12 de aire a cada lado y 6 entre barras, a 1440) (vidrio claro, `--radio-control`, 24 de alto) con su ícono (`i`, de `src/lib/iconos-eje/`) y su nombre adentro, en `--pq-t-interfaz` y en caja baja; el indicador mide lo mismo que una tarjeta y se pega igual (la lista sube lo que mide), así se va con la última, que se llena de tiza mientras su tarjeta está arriba; el lleno lleva el mismo texto en el color del eje y se descubre con `clip-path`, así el color cambia justo en el borde. Tocar una barra lleva a su tarjeta (JS: solo el scroll, con el lugar de su marca; Lenis iría a la tarjeta pegada). Cada tarjeta tiene una marca quieta en su lugar sin pegar: la tarjeta pegada no avanza su línea de tiempo, la marca sí, y de ella salen el revelado del texto, el lleno y cómo se va la de abajo (`timeline-scope`). En celular el texto en una columna y las barras solo con el ícono. Sin líneas de tiempo o con movimiento reducido, tarjetas una debajo de otra y sin indicador | tarjetas que se pegan y se apilan (la de abajo se achica y se oscurece mientras sube la siguiente), texto que se revela al llegar, indicador quieto que se llena, foto que se desliza en su marco |
 | `galeria` | `linea?`, `items: [{ f, alt, tono?, pos? }]` | el Carrusel de fotos de la librería (`c/carrusel.js`) a sangre de la hoja, debajo del titular y de su línea (cols 3 y 4). Su CSS y su JS salen de la librería al armar (`registro/carrusel.mjs`, `pieza("carrusel-fotos")`): un ajuste allá llega acá en el próximo build. Del sistema toma el radio de las fotos (`--pq-radio-foto`) y la pastilla "Arrastrá" en el color del eje. `tono` es el color promedio de la foto, que se ve mientras carga. El carrusel agranda cada foto (132% del marco) y recorta arriba y abajo: el encuadre va al 30% de alto para no cortar caras, y `pos` lo corrige foto por foto. Una galería por página (con dos, el JS del carrusel arrancaría dos veces cada una) | titular fijo, carrusel que sube al entrar, paralaje de cada foto en su marco al arrastrar |
 | `hitos` | `linea?`, `items: [{ n?, t, p?, f?, tono? }]` | ver [Hitos con foto flotante](#hitos-con-foto-flotante) | titular fijo, filas que suben con su filete que se dibuja, ventana con la foto en un plano propio |
+| `secciones` | `titulo`, `sin?: [ids]` | ver [Secciones en acordeón](#secciones-en-acordeón) | escena fija, foto que se abre mientras la anterior se cierra, imagen que se corre en su marco, anillo que se llena |
 
 ## Piezas compartidas entre bloques
 
@@ -520,6 +523,24 @@ se dibuja (`pq-hf-filete`); la ventana, encima de todo. En celular el filete va 
 Proyectos 2026 en Figma (`Xq4XYTaJsvoO00gooFClZF`, páginas 02 a 17). Los años que el cuaderno no da salen de las notas
 de Novedades (anfiteatro 2017, monumento 2024, diez años 2025). Lo que no tiene fecha en ninguna fuente va en un
 segundo bloque `hitos` sin `n`, numerado ("Más proyectos de la Mesa"): no se inventan años.
+
+## Secciones en acordeón
+
+Bloque `secciones` (`bloques/Secciones.astro`, `registro/secciones.mjs`). Es el componente Secciones en acordeón de la
+librería (`c/secciones-acordeon.js`), una variante `split-sticky` de la ficha de abajo. Sirve para presentar todas las
+secciones del sitio en un solo momento de la página.
+
+- **Contenido**: sale de `menu-sitio.js` (nombre, bajada breve, foto, páginas y links). No se escribe en la página. El
+  color de cada sección, su portada y la foto de Novedades están arriba del componente.
+- **Grilla**: panel en las columnas 1 y 2, fotos en la 3 y la 4, con el margen de la grilla en los cuatro lados y pegado
+  debajo de la barra. En celular, fotos arriba (46% del alto) y panel abajo.
+- **Fotos**: la pila siempre mide lo mismo. La abierta mide el alto de la pila menos las tiras (5svh cada una) y las
+  calles (`--pq-e-2`). En cada tramo de 70svh solo se mueven dos: lo que cede una es lo que gana la otra, en línea recta
+  con el scroll. Nada anima el alto: se ubican con `translate` y se recortan con `clip-path`. Las cerradas llevan un velo negro al 45%.
+- **Texto**: no lleva `<Revela>`, porque la escena está quieta y no hay scroll que lo revele. Cambia por tiempo (520 ms,
+  `--curva-vista`) cuando la foto nueva pasa la mitad: el nombre sale hacia arriba, las páginas hacia abajo, y el botón no se mueve.
+- **JS**: elige el texto con `IntersectionObserver` y lleva el scroll a una sección al tocar su tira. No mide por cuadro.
+- **Sin animaciones atadas al scroll, con movimiento reducido o sin JS**: una sección debajo de otra, foto y texto completos.
 
 # Ficha Técnica: Carruseles Sticky con Scroll Transforms (Framer Motion)
 

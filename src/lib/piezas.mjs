@@ -9,7 +9,7 @@ import vm from "node:vm";
 import { RAIZ } from "./sistema.mjs";
 
 const COMP = path.join(RAIZ, "profertil", "componentes");
-const ARCHIVOS = ["formas.js", "c/sistema.js", "c/cifras.js", "c/carrusel.js", "c/scroll-fotos.js", "c/revela-scroll.js",
+const ARCHIVOS = ["formas.js", "c/sistema.js", "c/cifras.js", "c/carrusel.js", "c/scroll-fotos.js", "c/secciones-acordeon.js", "c/revela-scroll.js",
   "c/lista-valores.js", "c/lista-apilada.js", "c/secuencia.js", "c/fichas.js", "c/desplegables.js", "c/formulario.js",
   "c/boton-fijo.js", "c/fondos-motor.js", "c/fondos.js"];
 
