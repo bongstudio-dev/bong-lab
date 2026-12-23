@@ -205,23 +205,25 @@
 /* Las tarjetas que viajan se pintan en una capa por encima de toda la página: con la página bajada, pasaban por arriba de lo que
    está fijo en pantalla. Durante el cambio de vista eso fijo también viaja como capa propia (no se mueve, solo se apila) y cada
    capa toma la altura que tiene en la página, así queda siempre arriba de las tarjetas. */
-:root.pf-vt-vista #pf-top { view-transition-name: pf-vt-barra; }
 :root.pf-vt-vista .pf-herramientas { view-transition-name: pf-vt-herr; }
 :root.pf-vt-vista .pf-filters { view-transition-name: pf-vt-filtros; }
 :root.pf-vt-vista .pf-ancla { view-transition-name: pf-vt-ancla; }
 :root.pf-vt-vista .pf-tr-panel { view-transition-name: pf-vt-panel; }
-/* El vidrio (backdrop-filter) solo se conserva en la capa del elemento que lo tiene: dentro de la foto de la barra no hay fondo que
-   desenfocar. Por eso el menú y la lupa viajan como capas propias, con su forma, y el azul de la barra repite acá su desenfoque.
-   Con el buscador o la caja del menú abiertos, esas piezas están transparentes y no llevan capa: su desenfoque quedaría a la vista. */
+/* La barra no lleva nombre: un elemento con nombre le corta el fondo al vidrio (backdrop-filter) que tiene adentro, en su foto y también
+   en la página, desde el clic hasta que arranca la animación. Viajan sus piezas, cada una con su vidrio y su forma.
+   Con el buscador o la caja del menú abiertos, las que están transparentes no llevan capa: su desenfoque quedaría a la vista. */
+:root.pf-vt-vista .pf-barra::before { view-transition-name: pf-vt-barra; }
+:root.pf-vt-vista .pf-barra__logo { view-transition-name: pf-vt-logo; }
 :root.pf-vt-vista:not(.pf-nl-abierto) .pf-barra__nav:not(.pf-buscando) :is(.pf-barra__menu, .pf-barra__menu-mobile) { view-transition-name: pf-vt-menu; }
 :root.pf-vt-vista:not(.pf-nl-abierto) .pf-barra__busca { view-transition-name: pf-vt-busca; }
-::view-transition-group(pf-vt-menu), ::view-transition-group(pf-vt-busca) { z-index: 51; border-radius: 999px; }
-:root.pf-vt-vista:has(.pf-barra--solida)::view-transition-group(pf-vt-barra) { backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+:root.pf-vt-vista .pf-barra__nav.pf-buscando .pf-barra__cerrar { view-transition-name: pf-vt-cerrar; }
+::view-transition-group(pf-vt-logo) { z-index: 51; }
+::view-transition-group(pf-vt-menu), ::view-transition-group(pf-vt-busca), ::view-transition-group(pf-vt-cerrar) { z-index: 51; border-radius: 999px; }
 /* Lo fijo no cambia: queda quieta su foto vieja, sin fundido con la nueva. WebKit (Safari) no pinta la foto nueva de lo que está fijo, y con el
    fundido la barra, los selectores y el dock se borraban a mitad de camino. */
-::view-transition-old(pf-vt-barra), ::view-transition-old(pf-vt-menu), ::view-transition-old(pf-vt-busca),
+::view-transition-old(pf-vt-barra), ::view-transition-old(pf-vt-logo), ::view-transition-old(pf-vt-menu), ::view-transition-old(pf-vt-busca), ::view-transition-old(pf-vt-cerrar),
 ::view-transition-old(pf-vt-herr), ::view-transition-old(pf-vt-filtros), ::view-transition-old(pf-vt-ancla) { animation: none; }
-::view-transition-new(pf-vt-barra), ::view-transition-new(pf-vt-menu), ::view-transition-new(pf-vt-busca),
+::view-transition-new(pf-vt-barra), ::view-transition-new(pf-vt-logo), ::view-transition-new(pf-vt-menu), ::view-transition-new(pf-vt-busca), ::view-transition-new(pf-vt-cerrar),
 ::view-transition-new(pf-vt-herr), ::view-transition-new(pf-vt-filtros), ::view-transition-new(pf-vt-ancla) { display: none; }
 ::view-transition-group(pf-vt-herr) { z-index: 20; }
 ::view-transition-group(pf-ind-vista), ::view-transition-group(pf-vista-chico),
