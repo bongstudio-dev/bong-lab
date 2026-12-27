@@ -1,0 +1,128 @@
+---
+// Home: /profertil/home/. Prototipo sobre la estructura de la referencia (Haven Foods), con las piezas del sistema.
+// Contenido en src/paginas/home/contenido.mjs. El inicio provisorio (/profertil/) no se toca.
+import Pagina from "../../../componentes/Pagina.astro";
+import Cabeza from "../../../componentes/Cabeza.astro";
+import Simbolos from "../../../componentes/Simbolos.astro";
+import Barra from "../../../componentes/Barra.astro";
+import Pie from "../../../componentes/Pie.astro";
+import { pieza, forma, CATEGORIAS } from "../../../lib/piezas.mjs";
+import { leer } from "../../../lib/sistema.mjs";
+import CSS from "../../../paginas/home/home.css?raw";
+import JS from "../../../paginas/home/home.js?raw";
+import { R, HERO, PANELES, EJES, TIERRA, BIBLIOTECA, CIERRE, NOVEDADES } from "../../../paginas/home/contenido.mjs";
+const DP = pieza("desplegables");
+const CURSOR = { css: leer("src/compartido/cursor/cursor.css"), js: leer("src/compartido/cursor/cursor.js") };
+const FLECHA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const ATRAS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';
+---
+<Pagina firma={{ nombre: "PROFERTIL · HOME", que: "Home del sitio, armada con las piezas del sistema.", contexto: "Prototipo de la home para la web de Profertil." }} transicion="biblioteca" css={DP.css + "\n" + CSS}>
+<Cabeza slot="head" titulo="Profertil · Vida para nuestra tierra" descripcion={HERO.bajada} raiz="../" temaColor alcance={{ seccion: "", nombre: "Profertil" }}>
+  <link rel="stylesheet" href={R + "animadores-texto/animadores.css"}>
+  <script is:inline src={R + "animadores-texto/animadores.js"} defer></script>
+  <style is:inline set:html={CURSOR.css}></style>
+</Cabeza>
+<Simbolos badge />
+<a class="pf-saltar" href="#pf-contenido">Ir al contenido</a>
+<Barra busca={{ etiqueta: "Buscar en el sitio", placeholder: "Buscá: urea, maíz, huertas…" }} />
+
+<main id="pf-contenido" tabindex="-1">
+  <section class="hm-hero" aria-labelledby="hm-t">
+    <div class="hm-hero__marco">
+      <div class="hm-hero__fotos" aria-hidden="true">
+        {HERO.fotos.map((x, i) => (
+          <picture class:list={[{ "hm-va": i === 0 }]}><source media="(max-width: 760px)" srcset={x.f + "-chica.webp"} /><img src={x.f + ".webp"} alt="" style={"object-position:" + x.foco} loading={i ? "lazy" : "eager"} fetchpriority={i ? "low" : "high"} decoding="async" /></picture>
+        ))}
+      </div>
+      <div class="hm-hero__txt">
+        <h1 id="hm-t">{HERO.titulo[0]} <br />{HERO.titulo[1]}</h1>
+        <p>{HERO.bajada}</p>
+        <div class="hm-acciones"><a class="pf-boton hm-lleno" href={R + "productos/"}>Ver productos</a><a class="pf-boton hm-vidrio" href={R + "empresa/quienes-somos/"}>Quiénes somos</a></div>
+      </div>
+      <button class="hm-pausa" type="button" aria-label="Pausar las fotos" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="hm-pausa__p" d="M9 6v12M15 6v12"/><path class="hm-pausa__s" d="M9 6l9 6-9 6Z"/></svg></button>
+    </div>
+  </section>
+
+  <section class="hm-pila" aria-label="Qué hacemos">
+    {PANELES.map((x) => (
+      <article class="hm-panel">
+        <div class="hm-panel__txt">
+          <p class="hm-ante">{x.ante}</p>
+          <div><h2 data-anim="ventana">{x.t}</h2><p class="hm-p">{x.p}</p></div>
+          <a class="pf-boton" href={R + x.r}>{x.b}<Fragment set:html={FLECHA} /></a>
+        </div>
+        <div class="hm-panel__foto"><picture><source media="(max-width: 760px)" srcset={x.f + "-chica.webp"} /><img src={x.f + ".webp"} alt="" loading="lazy" decoding="async" style={"object-position:" + x.foco} /></picture></div>
+      </article>
+    ))}
+  </section>
+
+  <section class="hm-ejes" aria-labelledby="hm-ejes-t">
+    <div class="hm-ejes__foto" aria-hidden="true">
+      {EJES.items.map((x, i) => <img class:list={[{ "hm-va": i === 0 }]} src={x.f + ".webp"} alt="" loading="lazy" decoding="async" style={"object-position:" + x.foco} />)}
+    </div>
+    <div class="hm-ejes__lado">
+      <div><h2 id="hm-ejes-t" data-anim="ventana">{EJES.titulo}</h2><p class="hm-p">{EJES.linea}</p></div>
+      <div class="pf-dp"><div class="pf-dp__lista">
+        {EJES.items.map((x, i) => (
+          <details class="pf-dp__item" name="hm-ejes" open={i === 0}>
+            <summary class="pf-dp__tema"><span>{x.t}</span><span class="pf-dp__signo" aria-hidden="true"></span></summary>
+            <div class="pf-dp__cuerpo"><p>{x.p}</p><a class="pf-dp__link" href={R + x.r} aria-label={"Ir a " + x.t}>Ir a la sección<Fragment set:html={FLECHA} /></a></div>
+          </details>
+        ))}
+      </div></div>
+    </div>
+  </section>
+
+  <section class="hm-tierra" aria-labelledby="hm-tierra-t">
+    <div class="hm-tierra__fondo" aria-hidden="true"><picture><source media="(max-width: 760px)" srcset={TIERRA.foto + "-chica.webp"} /><img src={TIERRA.foto + ".webp"} alt="" loading="lazy" decoding="async" style={"object-position:" + TIERRA.foco} /></picture></div>
+    <div class="hm-tierra__capa">
+      <h2 class="hm-calado" id="hm-tierra-t"><span class="hm-solo-lector">{TIERRA.titulo.join(" ")}</span>
+        <svg class="hm-calado__svg" aria-hidden="true" width="100%" height="100%">
+          <defs><mask id="hm-mascara" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%"><rect width="100%" height="100%" fill="#fff" /><text x="50%" y="50%" text-anchor="middle" fill="#000"><tspan x="50%" dy="-.1em">{TIERRA.titulo[0]}</tspan><tspan x="50%" dy=".98em">{TIERRA.titulo[1]}</tspan></text></mask></defs>
+          <rect class="hm-calado__hoja" width="100%" height="100%" mask="url(#hm-mascara)" />
+        </svg>
+      </h2>
+      <div class="hm-tierra__txt">
+        <p class="hm-tierra__p">{TIERRA.p}</p>
+        <ul>{TIERRA.items.map((x) => <li><Fragment set:html={forma(x.forma, "hm-forma")} /><h3><a href={R + x.r}>{x.t}</a></h3><p>{x.p}</p></li>)}</ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="hm-sec hm-biblio" aria-labelledby="hm-bib-t">
+    <div class="hm-cab"><h2 id="hm-bib-t" data-anim="ventana">{BIBLIOTECA.titulo}</h2>
+      <div class="hm-cab__der"><a class="pf-boton" href={R + "biblioteca/"}>Ver todo<Fragment set:html={FLECHA} /></a><button class="pf-boton-icono" type="button" data-mueve="-1" aria-label="Anteriores" set:html={ATRAS} /><button class="pf-boton-icono" type="button" data-mueve="1" aria-label="Siguientes" set:html={FLECHA} /></div></div>
+    <ul class="hm-tira" id="hm-tira">
+      {BIBLIOTECA.items.map((d) => (
+        <li><a href={d.href}><span class="hm-tapa" data-fam={d.fam}><Fragment set:html={forma(d.forma)} /></span><span class="hm-dato"><b>{d.c}</b><span>{d.y}</span></span><span class="hm-nombre">{d.t}</span></a></li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="hm-junta" aria-labelledby="hm-junta-t">
+    <div class="hm-junta__fija">
+      <div class="hm-junta__txt"><p class="hm-ante">{CIERRE.ante}</p><h2 id="hm-junta-t">{CIERRE.titulo}</h2><p class="hm-p">{CIERRE.p}</p>
+        <div class="hm-acciones"><a class="pf-boton pf-boton--principal" href={R + "comercial/atencion-regional/"}>Encontrar tu contacto</a><a class="pf-boton" href={R + "contacto/contacto-directo/"}>Contacto directo</a></div></div>
+      {["izq", "der"].map((l) => (
+        <div class="hm-mitad" data-lado={l} aria-hidden="true" inert>
+          <picture><source media="(max-width: 760px)" srcset={CIERRE.foto + "-chica.webp"} /><img src={CIERRE.foto + ".webp"} alt="" loading="lazy" decoding="async" style={"object-position:" + CIERRE.foco} /></picture>
+          <div class="hm-junta__txt"><p class="hm-ante">{CIERRE.ante}</p><p class="hm-junta__h">{CIERRE.titulo}</p><p class="hm-p">{CIERRE.p}</p>
+            <div class="hm-acciones"><span class="pf-boton hm-lleno">Encontrar tu contacto</span><span class="pf-boton hm-vidrio">Contacto directo</span></div></div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="hm-sec" aria-labelledby="hm-nov-t">
+    <div class="hm-cab"><h2 id="hm-nov-t" data-anim="ventana">Novedades</h2><div class="hm-cab__der"><a class="pf-boton" href={R + "novedades/"}>Ver todas las notas<Fragment set:html={FLECHA} /></a></div></div>
+    <ul class="hm-notas">
+      {NOVEDADES.map((n) => (
+        <li><a href={n.href}><span class="hm-nota__foto"><img src={n.img} alt="" loading="lazy" decoding="async" /></span><span class="hm-dato"><b>{CATEGORIAS[n.tp]?.nombre ?? "Novedades"}</b><span>{n.fecha}</span></span><span class="hm-nombre">{n.t}</span></a></li>
+      ))}
+    </ul>
+  </section>
+</main>
+<Pie />
+<script is:inline set:html={"\n" + JS}></script>
+<script is:inline set:html={"\n" + CURSOR.js}></script>
+</Pagina>
