@@ -1,4 +1,4 @@
-// Home: fotos del hero, foto de los desplegables, carrusel de la Biblioteca y las dos mitades del cierre.
+// Home: fotos del hero, foto de los desplegables, carrusel de la Biblioteca y la Forma del cierre.
 (function () {
   var $ = function (s, r) { return (r || document).querySelector(s); }, $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
   var quieto = matchMedia("(prefers-reduced-motion: reduce)");
@@ -33,13 +33,29 @@
   }); });
   tira.addEventListener("scroll", puntas, { passive: true });
 
-  // Mitades: se cierran en los primeros tres cuartos del recorrido y quedan juntas el resto.
-  var junta = $(".hm-junta"), fija = $(".hm-junta__fija"), pedido = 0;
+  // Cierre: la Forma arranca más grande que la pantalla, se recorta y sale por arriba; al final queda la foto entera.
+  var junta = $(".hm-junta"), capa = $(".hm-junta__forma"), pedido = 0;
+  var vb = capa.dataset.vb.split(" ").map(Number), trazo = capa.dataset.d.match(/[a-z]|-?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/gi);
+  // El trazo de la Forma (coordenadas absolutas) a escala k y centrado en cx, cy.
+  function escalar(k, cx, cy) {
+    var c = "", i = 0;
+    return trazo.map(function (t) {
+      if (/^[a-z]$/i.test(t)) { c = t; i = 0; return t; }
+      var y = c === "V" || (c !== "H" && i++ % 2);
+      return (y ? (t - vb[1] - vb[3] / 2) * k + cy : (t - vb[0] - vb[2] / 2) * k + cx).toFixed(1);
+    }).join(" ");
+  }
   function cerrar() {
     pedido = 0;
     var r = junta.getBoundingClientRect(), alto = innerHeight;
-    if (r.bottom < 0 || r.top > alto) return;
-    fija.style.setProperty("--p", quieto.matches ? 1 : Math.min(1, Math.max(0, -r.top / ((r.height - alto) * .75))).toFixed(4));
+    if (quieto.matches || r.bottom < 0 || r.top > alto) return;
+    var p = Math.min(1, Math.max(0, -r.top / ((r.height - alto) * .88))), w = capa.clientWidth, h = capa.clientHeight;
+    // Primero baja de tamaño, sin dejar de ser grande (en vertical, hasta que se ven las muescas a los lados); después sube hasta salir por arriba.
+    var tapa = Math.max(w * 1.25 / vb[2], h * 1.05 / vb[3]), queda = Math.min(tapa, w > h ? Math.max(w * 1.02 / vb[2], h * .92 / vb[3]) : w * 1.14 / vb[2]);
+    var a = Math.min(1, p / .5), b = Math.max(0, (p - .35) / .65);
+    a = a * (2 - a); b = b * b * (3 - 2 * b);
+    var k = tapa + (queda - tapa) * a;
+    capa.style.clipPath = b < 1 ? 'path("' + escalar(k, w / 2, h / 2 - b * (h + vb[3] * k) / 2) + '")' : "inset(50%)";
   }
   function pedir() { if (!pedido) pedido = requestAnimationFrame(cerrar); }
   addEventListener("scroll", pedir, { passive: true });

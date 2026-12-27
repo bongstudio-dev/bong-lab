@@ -90,18 +90,18 @@ main .hm-calado { height: 86svh; }
 .hm-nota__foto { display: block; aspect-ratio: 3 / 2; overflow: hidden; border-radius: var(--radio-tarjeta); background: var(--line); }
 .hm-nota__foto img { transition: scale 600ms var(--ease); }
 
-/* 6 · Dos mitades de una foto que se cierran sobre el texto. --p va de 0 (abierta) a 1 (cerrada). */
-.hm-junta { height: 220svh; }
-.hm-junta__fija { --p: 0; --hueco: calc((1 - var(--p)) * 36%); position: sticky; top: 0; height: 100svh; min-height: 520px; overflow: hidden; }
+/* 6 · Una Forma grande en marfil, cortada por los bordes, se recorta con el scroll y sale por arriba hasta que la foto queda entera.
+   La Forma recorta (clip-path, lo escribe home.js) una copia del texto en azul: lo de adentro y lo de afuera se lee siempre. */
+.hm-junta { height: 260svh; }
+.hm-junta__fija { position: sticky; top: 0; height: 100svh; min-height: 520px; overflow: hidden; isolation: isolate; }
+.hm-junta picture { position: absolute; inset: 0; z-index: -1; }
+.hm-junta picture::after { content: ""; position: absolute; inset: 0; background: rgba(10, 30, 74, .5); }
+.hm-junta__forma { position: absolute; inset: 0; background: var(--bg); clip-path: inset(50%); pointer-events: none; }
 .hm-junta__txt { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 18px; padding: 0 24px; text-align: center; }
 .hm-junta :is(h2, .hm-junta__h) { max-width: 9ch; font-size: var(--texto-display); line-height: .94; letter-spacing: -.04em; }
 .hm-junta .hm-p { max-width: 40ch; }
+.hm-sobre-foto :is(.hm-ante, h2, .hm-p) { color: var(--tiza); }
 .hm-junta .hm-acciones { margin-top: 8px; }
-.hm-mitad { position: absolute; inset: 0; pointer-events: none; }
-.hm-mitad[data-lado="izq"] { clip-path: inset(0 calc(50% + var(--hueco) - .5px) 0 0); }
-.hm-mitad[data-lado="der"] { clip-path: inset(0 0 0 calc(50% + var(--hueco) - .5px)); }
-.hm-mitad picture::after { content: ""; position: absolute; inset: 0; background: rgba(10, 30, 74, .5); }
-.hm-mitad :is(p, .hm-ante, .hm-p, .hm-junta__h) { color: var(--tiza); }
 
 @media (hover: hover) and (pointer: fine) {
   main .pf-boton.hm-lleno:hover { background: var(--color-blanco); }
@@ -133,6 +133,7 @@ main .hm-calado { height: 86svh; }
 @media (max-width: 520px) { .hm-notas { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) {
   .hm-junta { height: auto; }
-  .hm-junta__fija { position: relative; --p: 1 !important; }
+  .hm-junta__fija { position: relative; }
+  .hm-junta__forma { display: none; }
   .hm-hero__fotos picture, .hm-ejes__foto img, .hm-tapa svg, .hm-nota__foto img { transition: none; }
 }

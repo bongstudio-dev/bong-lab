@@ -1,5 +1,5 @@
 // Contenido de la Home. La estructura sigue la referencia elegida (Haven Foods, de Le:mma Studio): hero enmarcado, tres paneles
-// que se apilan, desplegables con foto, foto que se ve a través del título, carrusel, dos mitades que se cierran y notas.
+// que se apilan, desplegables con foto, foto que se ve a través del título, carrusel, una Forma grande que descubre la foto y notas.
 // Los textos salen de lo ya escrito para las portadas de eje y el menú; los que son nuevos van marcados con NUEVO.
 import { NOTAS, BIB } from "../../lib/datos.mjs";
 import { MENU } from "../../lib/sistema.mjs";
@@ -71,6 +71,7 @@ export const CIERRE = {
   titulo: "Crezcamos juntos",                                                      // NUEVO
   p: "Contanos qué producís y dónde, y te ponemos en contacto con quien conoce tu zona.",   // NUEVO
   foto: M + "hero", foco: "50% 50%",
+  forma: "plantas",   // la Forma marfil que descubre la foto; "capas" también va,
 };
 
 const MES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
