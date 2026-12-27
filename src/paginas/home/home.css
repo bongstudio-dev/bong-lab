@@ -90,17 +90,24 @@ main .hm-calado { height: 86svh; }
 .hm-nota__foto { display: block; aspect-ratio: 3 / 2; overflow: hidden; border-radius: var(--radio-tarjeta); background: var(--line); }
 .hm-nota__foto img { transition: scale 600ms var(--ease); }
 
-/* 6 · Una Forma grande en marfil, cortada por los bordes, se recorta con el scroll y sale por arriba hasta que la foto queda entera.
-   La Forma recorta (clip-path, lo escribe home.js) una copia del texto en azul: lo de adentro y lo de afuera se lee siempre. */
-.hm-junta { height: 260svh; }
-.hm-junta__fija { position: sticky; top: 0; height: 100svh; min-height: 520px; overflow: hidden; isolation: isolate; }
-.hm-junta picture { position: absolute; inset: 0; z-index: -1; }
-.hm-junta picture::after { content: ""; position: absolute; inset: 0; background: rgba(10, 30, 74, .5); }
-.hm-junta__forma { position: absolute; inset: 0; background: var(--bg); clip-path: inset(50%); pointer-events: none; }
+/* 6 · La bola (el squircle del sistema, como en la prueba Máscaras p5) crece con el scroll hasta ser la foto entera
+   y empuja las dos palabras del título; después entran el texto y los botones. Lo mueve home.js.
+   Sin JS o con movimiento reducido queda el final: foto entera y texto. */
+.hm-junta__fija { position: relative; height: 100vh; height: 100lvh; min-height: 520px; overflow: hidden; isolation: isolate; background: var(--bg); }
+.hm-junta--viva { height: 300vh; height: 300lvh; }
+.hm-junta--viva .hm-junta__fija { position: sticky; top: 0; }
+.hm-junta__bola, .hm-junta__bola::after { position: absolute; inset: 0; }
+.hm-junta__bola { --velo: 1; }
+.hm-junta__bola::after { content: ""; background: rgba(10, 30, 74, .5); opacity: var(--velo); }
+.hm-junta__bola picture { will-change: transform; }
+.hm-junta__palabra { display: none; position: absolute; color: var(--azul); font: 600 7.4vw/1 var(--f-display); letter-spacing: -.045em; white-space: nowrap; will-change: transform; }
+.hm-junta--viva .hm-junta__palabra { display: block; }
+.hm-junta__palabra:first-child { right: 50%; top: calc(50% - .54em); }
+.hm-junta__palabra:nth-child(2) { left: 50%; top: calc(50% - .54em); }
 .hm-junta__txt { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 18px; padding: 0 24px; text-align: center; }
-.hm-junta :is(h2, .hm-junta__h) { max-width: 9ch; font-size: var(--texto-display); line-height: .94; letter-spacing: -.04em; }
+.hm-junta__txt :is(.hm-ante, h2, .hm-p) { color: var(--tiza); }
+.hm-junta h2 { max-width: 9ch; font-size: var(--texto-display); line-height: .94; letter-spacing: -.04em; }
 .hm-junta .hm-p { max-width: 40ch; }
-.hm-sobre-foto :is(.hm-ante, h2, .hm-p) { color: var(--tiza); }
 .hm-junta .hm-acciones { margin-top: 8px; }
 
 @media (hover: hover) and (pointer: fine) {
@@ -131,9 +138,13 @@ main .hm-calado { height: 86svh; }
   .hm-pausa { right: 12px; bottom: auto; top: 76px; }
 }
 @media (max-width: 520px) { .hm-notas { grid-template-columns: 1fr; } }
+/* En vertical, una palabra va arriba de la bola y la otra abajo. */
+@media (max-aspect-ratio: 1/1) {
+  .hm-junta__palabra { font-size: 17vw; }
+  .hm-junta__palabra:first-child, .hm-junta__palabra:nth-child(2) { left: 0; right: 0; text-align: center; }
+  .hm-junta__palabra:first-child { top: auto; bottom: 50%; }
+  .hm-junta__palabra:nth-child(2) { top: 50%; }
+}
 @media (prefers-reduced-motion: reduce) {
-  .hm-junta { height: auto; }
-  .hm-junta__fija { position: relative; }
-  .hm-junta__forma { display: none; }
   .hm-hero__fotos picture, .hm-ejes__foto img, .hm-tapa svg, .hm-nota__foto img { transition: none; }
 }

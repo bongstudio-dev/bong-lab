@@ -1,4 +1,4 @@
-// Home: fotos del hero, foto de los desplegables, carrusel de la Biblioteca y la Forma del cierre.
+// Home: fotos del hero, foto de los desplegables, carrusel de la Biblioteca y la bola del cierre.
 (function () {
   var $ = function (s, r) { return (r || document).querySelector(s); }, $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
   var quieto = matchMedia("(prefers-reduced-motion: reduce)");
@@ -33,32 +33,52 @@
   }); });
   tira.addEventListener("scroll", puntas, { passive: true });
 
-  // Cierre: la Forma arranca más grande que la pantalla, se recorta y sale por arriba; al final queda la foto entera.
-  var junta = $(".hm-junta"), capa = $(".hm-junta__forma"), pedido = 0;
-  var vb = capa.dataset.vb.split(" ").map(Number), trazo = capa.dataset.d.match(/[a-z]|-?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/gi);
-  // El trazo de la Forma (coordenadas absolutas) a escala k y centrado en cx, cy.
-  function escalar(k, cx, cy) {
-    var c = "", i = 0;
-    return trazo.map(function (t) {
-      if (/^[a-z]$/i.test(t)) { c = t; i = 0; return t; }
-      var y = c === "V" || (c !== "H" && i++ % 2);
-      return (y ? (t - vb[1] - vb[3] / 2) * k + cy : (t - vb[0] - vb[2] / 2) * k + cx).toFixed(1);
-    }).join(" ");
+  // Cierre: la bola crece hasta ser la foto entera y empuja las palabras; después entra el texto.
+  var junta = $(".hm-junta"), fija = $(".hm-junta__fija"), bola = $(".hm-junta__bola"), foto = $("picture", bola), texto = $(".hm-junta__txt"), palabras = $$(".hm-junta__palabra");
+  var va01 = -1, antes = 0, pedido = 0;
+  function tope(v) { return Math.min(1, Math.max(0, v)); }
+  function suave(t) { return t * t * (3 - 2 * t); }
+  // Rectángulo de w × h centrado en cx, cy, con las esquinas suavizadas de Figma (mismas cuentas que profertil/mascaras-p5).
+  function squircle(cx, cy, w, h, r) {
+    var x = cx - w / 2, y = cy - h / 2, m = Math.min(w, h) / 2;
+    if (r < 1) return "M" + [x, y, "H", x + w, "V", y + h, "H", x, "Z"].join(" ");
+    var g = Math.PI / 180, s = Math.max(0, Math.min(1, m / r - 1)), p = Math.min((1 + s) * r, m);
+    var arco = Math.sin(45 * (1 - s) * g) * r * Math.SQRT2, c = r * Math.tan(22.5 * s * g) * Math.cos(45 * s * g), d = c * Math.tan(45 * s * g);
+    var b = (p - arco - c - d) / 3, a = 2 * b, A = "a" + r + " " + r + " 0 0 1 ", t = a + b + c;
+    return ["M", x + p, y, "H", x + w - p, "c", a, 0, a + b, 0, t, d, A, arco, arco, "c", d, c, d, b + c, d, t,
+      "V", y + h - p, "c", 0, a, 0, a + b, -d, t, A, -arco, arco, "c", -c, d, -(b + c), d, -t, d,
+      "H", x + p, "c", -a, 0, -(a + b), 0, -t, -d, A, -arco, -arco, "c", -d, -c, -d, -(b + c), -d, -t,
+      "V", y + p, "c", 0, -a, 0, -(a + b), d, -t, A, arco, -arco, "c", c, -d, b + c, -d, t, -d, "Z"].join(" ");
   }
-  function cerrar() {
+  function crecer(ahora) {
     pedido = 0;
-    var r = junta.getBoundingClientRect(), alto = innerHeight;
-    if (quieto.matches || r.bottom < 0 || r.top > alto) return;
-    var p = Math.min(1, Math.max(0, -r.top / ((r.height - alto) * .88))), w = capa.clientWidth, h = capa.clientHeight;
-    // Primero baja de tamaño, sin dejar de ser grande (en vertical, hasta que se ven las muescas a los lados); después sube hasta salir por arriba.
-    var tapa = Math.max(w * 1.25 / vb[2], h * 1.05 / vb[3]), queda = Math.min(tapa, w > h ? Math.max(w * 1.02 / vb[2], h * .92 / vb[3]) : w * 1.14 / vb[2]);
-    var a = Math.min(1, p / .5), b = Math.max(0, (p - .35) / .65);
-    a = a * (2 - a); b = b * b * (3 - 2 * b);
-    var k = tapa + (queda - tapa) * a;
-    capa.style.clipPath = b < 1 ? 'path("' + escalar(k, w / 2, h / 2 - b * (h + vb[3] * k) / 2) + '")' : "inset(50%)";
+    var r = junta.getBoundingClientRect(), w = fija.clientWidth, h = fija.clientHeight, meta = tope(-r.top / (r.height - h));
+    // Sigue al scroll con un poco de inercia; fuera de pantalla va directo.
+    var lejos = va01 < 0 || r.bottom < 0 || r.top > innerHeight, dt = Math.min(50, ahora - antes || 16); antes = ahora;
+    va01 = lejos ? meta : va01 + (meta - va01) * (1 - Math.exp(-dt / 90));
+    if (Math.abs(meta - va01) < .0005) va01 = meta; else pedir();
+    var e = suave(tope((va01 - .04) / .6)), alto = h > w, chica = alto ? Math.min(w * .5, h * .3) : Math.min(w * .19, h * .42);
+    var bw = chica + (w - chica) * e, bh = chica + (h - chica) * e, cy = h / 2 + 34 * (1 - e), aire = (alto ? 14 : w * .018) + 60 * e;
+    bola.style.clipPath = e < 1 ? 'path("' + squircle(w / 2, cy, bw, bh, .32 * Math.min(bw, bh) * (1 - tope((e - .55) / .45))) + '")' : "none";
+    // La foto acompaña el tamaño de la bola: chica se ve casi entera, no un recorte del medio.
+    foto.style.transform = "translateY(" + (cy - h / 2) + "px) scale(" + Math.min(1.12 - .12 * e, Math.max(bw / w, bh / h) * (1.12 - .12 * e)) + ")";
+    palabras.forEach(function (x, i) {
+      var l = i ? 1 : -1;
+      x.style.transform = alto ? "translateY(" + (cy - h / 2 + l * (bh / 2 + aire)) + "px)" : "translate(" + l * (bw / 2 + aire) + "px, " + (cy - h / 2) + "px)";
+    });
+    var t = suave(tope((va01 - .6) / .16));
+    bola.style.setProperty("--velo", t); texto.style.opacity = t; texto.style.transform = "translateY(" + 28 * (1 - t) + "px)";
+    texto.style.pointerEvents = t > .5 ? "" : "none";
   }
-  function pedir() { if (!pedido) pedido = requestAnimationFrame(cerrar); }
+  function vivir() {
+    junta.classList.toggle("hm-junta--viva", !quieto.matches); va01 = -1;
+    if (quieto.matches) [bola, foto, texto].forEach(function (x) { x.removeAttribute("style"); }); else pedir();
+  }
+  function pedir() { if (!pedido && !quieto.matches) pedido = requestAnimationFrame(crecer); }
+  quieto.addEventListener("change", vivir);
+  // Con teclado: al llegar a los botones, el recorrido salta al final para que se vean.
+  texto.addEventListener("focusin", function () { if (!quieto.matches && va01 < .76) scrollTo({ top: junta.getBoundingClientRect().bottom + scrollY - fija.clientHeight, behavior: "instant" }); });
   addEventListener("scroll", pedir, { passive: true });
   addEventListener("resize", function () { pedir(); puntas(); });
-  cerrar(); puntas();
+  vivir(); puntas();
 })();

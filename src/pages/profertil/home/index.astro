@@ -6,7 +6,7 @@ import Cabeza from "../../../componentes/Cabeza.astro";
 import Simbolos from "../../../componentes/Simbolos.astro";
 import Barra from "../../../componentes/Barra.astro";
 import Pie from "../../../componentes/Pie.astro";
-import { pieza, forma, FORMAS, CATEGORIAS } from "../../../lib/piezas.mjs";
+import { pieza, forma, CATEGORIAS } from "../../../lib/piezas.mjs";
 import { leer } from "../../../lib/sistema.mjs";
 import CSS from "../../../paginas/home/home.css?raw";
 import JS from "../../../paginas/home/home.js?raw";
@@ -101,13 +101,11 @@ const ATRAS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 
 
   <section class="hm-junta" aria-labelledby="hm-junta-t">
     <div class="hm-junta__fija">
-      <picture><source media="(max-width: 760px)" srcset={CIERRE.foto + "-chica.webp"} /><img src={CIERRE.foto + ".webp"} alt="" loading="lazy" decoding="async" style={"object-position:" + CIERRE.foco} /></picture>
-      <div class="hm-junta__txt hm-sobre-foto"><p class="hm-ante">{CIERRE.ante}</p><h2 id="hm-junta-t">{CIERRE.titulo}</h2><p class="hm-p">{CIERRE.p}</p>
+      <p class="hm-junta__palabra" aria-hidden="true">{CIERRE.titulo.split(" ")[0]}</p>
+      <p class="hm-junta__palabra" aria-hidden="true">{CIERRE.titulo.split(" ").slice(1).join(" ")}</p>
+      <div class="hm-junta__bola"><picture><source media="(max-width: 760px)" srcset={CIERRE.foto + "-chica.webp"} /><img src={CIERRE.foto + ".webp"} alt="" loading="lazy" decoding="async" style={"object-position:" + CIERRE.foco} /></picture></div>
+      <div class="hm-junta__txt"><p class="hm-ante">{CIERRE.ante}</p><h2 id="hm-junta-t">{CIERRE.titulo}</h2><p class="hm-p">{CIERRE.p}</p>
         <div class="hm-acciones"><a class="pf-boton hm-lleno" href={R + "comercial/atencion-regional/"}>Encontrar tu contacto</a><a class="pf-boton hm-vidrio" href={R + "contacto/contacto-directo/"}>Contacto directo</a></div></div>
-      <div class="hm-junta__forma" data-vb={FORMAS[CIERRE.forma].vb} data-d={[...FORMAS[CIERRE.forma].d.matchAll(/ d="([^"]+)"/g)].map((m) => m[1]).join(" ")} aria-hidden="true" inert>
-        <div class="hm-junta__txt"><p class="hm-ante">{CIERRE.ante}</p><p class="hm-junta__h">{CIERRE.titulo}</p><p class="hm-p">{CIERRE.p}</p>
-          <div class="hm-acciones"><span class="pf-boton pf-boton--principal">Encontrar tu contacto</span><span class="pf-boton">Contacto directo</span></div></div>
-      </div>
     </div>
   </section>
 
